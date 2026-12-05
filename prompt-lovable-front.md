@@ -433,3 +433,120 @@ Este front vai ser acoplado a um back já especificado. Entregue de um jeito que
 6. **Um `LEIA-ME.md`** curto, com: a árvore de `src/componentes/`, o que cada camada pode e não pode fazer, qual componente desenha qual tela, e — importante — **a lista do que você decidiu e eu não pedi**, para eu conferir antes de acoplar.
 
 Comece pelos primitivos de `base/`, depois `compostos/NumeroComEvidencia` e `compostos/CartaoDeAcao`, e só então as telas. Se alguma coisa deste prompt estiver ambígua, escolha o caminho mais simples e escreva a escolha no `LEIA-ME.md` — não invente número nem texto para preencher buraco.
+
+---
+
+## 17. Correção de 05/12 — o seletor dos três e a tira de prontidão
+
+**Esta seção é um acréscimo, escrito depois do resto do prompt.** Se você já
+colou o prompt no Lovable, cole **só esta seção** como mensagem seguinte: nada
+acima muda, e o que entra é a entrada do fluxo (ganha um seletor) e a tela 1
+(ganha uma tira). Se ainda não colou, leia na ordem: isto vale sobre as seções
+5 e 6.
+
+### 17.1 A entrada do fluxo: três restaurantes com nome
+
+Antes da tela 1, o produto abre com a escolha de um entre **três restaurantes de
+demonstração**, nomeados. Não é tela de login nem onboarding longo: é um cartão
+por restaurante, com o nome, uma linha de contexto e o estado em que a leitura
+dele está.
+
+| Restaurante | Nível de evidência | Estado da leitura | O que ele mostra de diferente |
+|---|---|---|---|
+| **Brava Osteria** | forte | positivo | Sorteio fechado, com a semente e a taxa de cumprimento visíveis |
+| **Taco & Brasa** | média | positivo | Ganho real, mas com canibalização alta — o caso em que o número é bom e a leitura pede cuidado |
+| **Dona Nena Café & Bistro** | fraca | **inconclusivo** | O caso honesto: o produto não sabe, e diz isso sem enfeite |
+
+Três regras sobre esses nomes:
+
+- **Os nomes vêm dos dados, nunca do código da tela.** Eles moram no mock (e,
+  no produto, no seed do banco). Nenhum componente escreve "Brava Osteria"
+  dentro de si. Se eu trocar um nome no mock, a tela inteira acompanha sem que
+  você toque em componente.
+- **O terceiro cartão não é um caso de erro.** `inconclusivo` é resultado
+  legítimo e tem de ser desenhado com o mesmo cuidado dos outros dois — mesma
+  tipografia, mesmo peso, sem cor de alerta, sem ícone de problema. Um produto
+  que só mostra bem o caso bom está escondendo o caso ruim.
+- **O seletor continua acessível depois.** Quem está dentro de um restaurante
+  consegue voltar e trocar, sem perder o que preencheu.
+
+```ts
+export type RestauranteDemo = {
+  id: string
+  nome: string                 // vem do mock/seed, nunca escrito na tela
+  contexto: string             // uma linha: bairro, tipo de casa
+  nivel: NivelEvidencia
+  status: StatusLeitura
+}
+```
+
+### 17.2 A tira de prontidão, na tela 1
+
+Enquanto o dono preenche o perfil, uma tira responde **a que nível de evidência
+ele chega e em quanto tempo**. Ela atualiza a cada campo preenchido.
+
+O que ela mostra, e nada além disso:
+
+1. **O nível alcançável** — `forte`, `media` ou `fraca` —, com o mesmo
+   componente de nível que você já usa no resultado.
+2. **Os pares que faltam**, como `NumeroNomeado`.
+3. **Os dias até fechar a primeira leitura**, como `NumeroNomeado`.
+4. **O efeito mínimo previsto**, como `NumeroNomeado`.
+
+```ts
+export type Prontidao = {
+  nivelAlcancavel: NivelEvidencia
+  paresNecessarios: NumeroNomeado
+  paresFaltantes: NumeroNomeado
+  diasAteFechar: NumeroNomeado
+  efeitoMinimoPrevisto: NumeroNomeado
+  /** Quando o perfil impede um nível melhor, diz qual campo impede e por quê. */
+  bloqueio: null | { campo: 'diasBeneficio' | 'turnos' | 'unidade'; texto: string }
+}
+```
+
+**Proibido, e há teste do meu lado que falha se aparecer:** o tipo `Prontidao`
+não tem, e não pode ganhar, campo `score`, `pontuacao` ou `percentual`. Nada de
+nota de 0 a 100, barra de progresso, anel de completude ou porcentagem de
+preenchimento. O motivo é o mesmo do produto inteiro: **número sem método não
+entra na tela**, e um índice desses seria exatamente isso — um número bonito que
+ninguém sabe recalcular. A tira é feita de números nomeados, cada um com
+unidade e rótulo, ou não é feita.
+
+**Dois mocks, e são estes:**
+
+| Perfil | `nivelAlcancavel` | `paresNecessarios` | `diasAteFechar` | `bloqueio` |
+|---|---|---|---|---|
+| Almoço e jantar, benefício em **dois** dias da semana | `forte` | `4` | `28` | `null` |
+| Benefício nos **sete** dias da semana | `fraca` | — | — | `diasBeneficio` |
+
+O segundo caso é a razão de a tira existir. Benefício todo dia não deixa dia de
+comparação, e sem comparação não há leitura forte. **A tira informa e não
+impede:** o formulário grava do mesmo jeito, o botão de salvar não desabilita, e
+o texto do bloqueio explica o que mudaria o resultado — *"com o benefício em
+todos os dias não sobra dia de comparação; limitar a dois ou três dias leva a
+leitura a forte"*. Avisar é respeito; travar é paternalismo.
+
+**Onde ela fica.** Presa ao fim do formulário da tela 1, visível enquanto se
+preenche, sem empurrar os campos para fora da tela. Não é modal, não é toast,
+não desaparece sozinha.
+
+**Acessibilidade.** A tira é uma `region` com `aria-label` próprio e
+`aria-live="polite"`: quem usa leitor de tela ouve a mudança quando ela
+acontece, sem que o foco salte do campo que está preenchendo. Cada número vai
+no mesmo padrão `role="group"` da seção 15, para ser ouvido como uma frase
+inteira: rótulo, valor, unidade.
+
+### 17.3 Números novos liberados para mock
+
+Acrescente estes à tabela da seção 5. Continuam valendo as duas regras: nenhum
+outro número inventado, e todo número chega com `formatado` pronto.
+
+| nome | formatado | rótulo |
+|---|---|---|
+| `pares_necessarios` | `4` | pares de turno até a primeira leitura |
+| `dias_ate_fechar` | `28` | dias até a primeira leitura fechar |
+| `efeito_minimo_previsto` | `13` | menor efeito que dá para enxergar com este perfil |
+
+O `pares_necessarios` aparece com `6` na tabela da seção 5 e com `4` aqui: são
+perfis diferentes, e é justamente isso que a tira mostra. Não unifique os dois.
