@@ -1,0 +1,298 @@
+/* Tokens do Casa Cheia, derivados do iFood Design Language.
+   Procedencia de cada valor em design-system-casa-cheia.md secao 2.
+   Comentario "corrigido" = valor do ifdl que reprovava em WCAG AA. */
+:root {
+  /* --- SUPERFÍCIE E TEXTO ------------------------------------------------ */
+  --cc-cor-fundo:              #ffffff;  /* ifdl --ifdl-background-color-primary */
+  --cc-cor-superficie:         #ffffff;  /* ifdl: o cartão NÃO tem fundo próprio;
+                                            ele se separa por borda, não por fill */
+  --cc-cor-superficie-inset:   #f5f5f5;  /* ifdl background-secondary */
+  --cc-cor-superficie-inset-2: #e0e0e0;  /* ifdl background-tertiary */
+  --cc-cor-texto:              #151515;  /* ifdl --ifdl-text-color-primary */
+  --cc-cor-texto-secundario:   #666666;  /* ifdl --ifdl-text-color-secondary */
+  --cc-cor-texto-desabilitado: #a3a3a3;  /* ifdl text-color-disabled (isento 1.4.3) */
+
+  /* --- ACENTO (IDENTIDADE) — ver a seção 1 ------------------------------- */
+  --cc-cor-acento:         #eb0033;  /* ifdl --ifdl-background-color-brand-primary */
+  --cc-cor-acento-hover:   #d8002f;  /* derivado: #eb0033 + camada preta 8% */
+  --cc-cor-acento-pressed: #c5002b;  /* derivado: #eb0033 + camada preta 16% */
+  --cc-cor-acento-suave:   #ffebef;  /* ifdl rampa 96 */
+  --cc-cor-acento-texto:   #ffffff;  /* ifdl: 4,58:1 sobre #eb0033 — passa AA raspando */
+  --cc-cor-acento-forte:   #a30023;  /* ifdl rampa 32 — acento como TEXTO sobre
+                                        acento-suave; o #eb0033 reprova ali (4,01) */
+
+  /* --- FOCO -------------------------------------------------------------- */
+  --cc-cor-foco: #0069a3;  /* corrigido; ifdl outline-brand é #0083cc, que dá 4,10
+                              sobre branco e reprova como TEXTO de link. #0069a3 = 5,92.
+                              NUNCA é o vermelho: no ifdl o foco é azul, não a marca. */
+  --cc-cor-foco-contraste: #ffffff;
+
+  /* --- BORDAS ------------------------------------------------------------ */
+  --cc-cor-borda:          #ebebeb;  /* ifdl --ifdl-outline-color-default — decorativa */
+  --cc-cor-borda-caminho:  #cccccc;  /* ifdl outline de caminho — stepper, trilho */
+  --cc-cor-borda-controle: #7b7b7b;  /* derivado: menor cinza da rampa ifdl que passa
+                                        3:1 sobre branco (4,23). Campo e botão
+                                        secundário PRECISAM disso (WCAG 1.4.11) */
+
+  /* --- SEMÂNTICAS (fora do dado) ----------------------------------------- */
+  --cc-cor-sucesso-texto:   #00753d;  /* ifdl text-color-success */
+  --cc-cor-aviso-texto:     #8a5c00;  /* corrigido; ifdl #a36d00 dá 4,19 e reprova AA */
+  --cc-cor-aviso-fundo:     #fff8eb;  /* ifdl background-warning-subdued — usado SÓ no
+                                         aviso de portal da alavanca `inferido` */
+  --cc-cor-aviso-forte:     #ffc347;  /* ifdl background-warning */
+  --cc-cor-info-texto:      #0069a3;  /* corrigido, mesmo motivo do foco */
+  --cc-cor-info-fundo:      #ebf8ff;  /* ifdl background-info-subdued */
+  --cc-cor-critico-texto:   #cc0000;  /* ifdl text-color-critical — ERRO. Marca ≠ erro */
+  --cc-cor-critico-forte:   #ff4747;  /* ifdl background-critical */
+  --cc-cor-critico-suave:   #ffebeb;  /* ifdl background-critical-subdued */
+  --cc-cor-desabilitado-fundo: #ebebeb;  /* ifdl botão desabilitado */
+  --cc-cor-desabilitado-texto: #8f8f8f;  /* ifdl botão desabilitado (isento 1.4.3) */
+
+  /* --- DADO — paleta própria, SEM a cor de marca ------------------------- */
+  /* O canal primário é o PREENCHIMENTO (sólido / hachurado / contorno).
+     A cor é o canal secundário — a seção 8 mostra por quê. */
+  --cc-cor-dado-medido:        #2e74b8;  /* achado 2 — azul; 4,88 sobre fundo */
+  --cc-cor-dado-neutro:        #525252;  /* achado 2 — "já pedia delivery"; 7,81 */
+  --cc-cor-dado-contraponto:   #38184a;  /* achado 2 — ameixa, matiz 278°;
+                                            69° longe da marca (347°). 15,02 */
+  --cc-cor-dado-zero:          #8f8f8f;  /* achado 2 — linha do zero; 3,23 (1.4.11) */
+  --cc-cor-dado-texto-interno: #ffffff;  /* texto DENTRO da rosca: 4,5:1 contra o
+                                            preenchimento, não contra a página */
+  --cc-cor-dado-contorno:      #151515;  /* inconclusivo é contorno em cor de texto
+                                            CHEIA, nunca cinza-desabilitado */
+
+  /* --- EVIDÊNCIA — é dado, então sai da paleta de dado -------------------- */
+  --cc-cor-evidencia-forte:  #2e74b8;  /* = dado-medido; 3 degraus sólidos */
+  --cc-cor-evidencia-media:  #525252;  /* = dado-neutro; 2 sólidos + 1 contorno */
+  --cc-cor-evidencia-fraca:  #151515;  /* = dado-contorno; 1 sólido + 2 contorno */
+
+  /* --- CAMADA TRANSLÚCIDA (hover/pressed) -------------------------------- */
+  --cc-camada-hover:   rgba(0, 0, 0, 0.08);   /* ifdl */
+  --cc-camada-pressed: rgba(0, 0, 0, 0.16);   /* ifdl */
+
+  /* --- ESPAÇAMENTO — escada de 4px; 7/9/11/13/15 fora da escala ifdl ------ */
+  --cc-espaco-micro: 0.125rem; /*   2px  ifdl */
+  --cc-espaco-0:  0;           /*   0px  ifdl */
+  --cc-espaco-1:  0.25rem;     /*   4px  ifdl */
+  --cc-espaco-2:  0.5rem;      /*   8px  ifdl */
+  --cc-espaco-3:  0.75rem;     /*  12px  ifdl */
+  --cc-espaco-4:  1rem;        /*  16px  ifdl */
+  --cc-espaco-5:  1.25rem;     /*  20px  ifdl */
+  --cc-espaco-6:  1.5rem;      /*  24px  ifdl */
+  --cc-espaco-7:  1.75rem;     /*  28px  FORA da escala ifdl — não usar em código novo */
+  --cc-espaco-8:  2rem;        /*  32px  ifdl */
+  --cc-espaco-9:  2.25rem;     /*  36px  FORA — não usar em código novo */
+  --cc-espaco-10: 2.5rem;      /*  40px  ifdl */
+  --cc-espaco-11: 2.75rem;     /*  44px  FORA — não usar em código novo */
+  --cc-espaco-12: 3rem;        /*  48px  ifdl */
+  --cc-espaco-13: 3.25rem;     /*  52px  FORA — não usar em código novo */
+  --cc-espaco-14: 3.5rem;      /*  56px  ifdl */
+  --cc-espaco-15: 3.75rem;     /*  60px  FORA — não usar em código novo */
+  --cc-espaco-16: 4rem;        /*  64px  ifdl */
+  --cc-espaco-17: 5rem;        /*  80px  ifdl */
+  --cc-espaco-18: 7.5rem;      /* 120px  ifdl */
+  --cc-espaco-19: 10rem;       /* 160px  ifdl */
+  --cc-espaco-20: 12.5rem;     /* 200px  ifdl */
+
+  /* --- GRADE (ifdl, redefinida por breakpoint no fim do arquivo) --------- */
+  --cc-gutter:        0.5rem;  /*  8px ifdl sm 320–767 */
+  --cc-margem-pagina: 1.5rem;  /* 24px ifdl sm */
+
+  /* --- TIPOGRAFIA — UMA família, hierarquia por tamanho e peso ----------- */
+  --cc-fonte-corpo:  'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;  /* subst. */
+  --cc-fonte-titulo: var(--cc-fonte-corpo);  /* subst. — MESMA família, de propósito */
+  --cc-fonte-numero: var(--cc-fonte-corpo);  /* subst. */
+  --cc-numero-tabular: 'tnum' 1, 'zero' 1;   /* derivado: grade e rosca pedem
+                                                algarismo de largura fixa */
+
+  --cc-peso-regular: 400;  /* ifdl */
+  --cc-peso-medio:   500;  /* ifdl — é o peso do BOTÃO, não 600 nem 700 */
+  --cc-peso-forte:   700;  /* ifdl */
+
+  --cc-tamanho-numero-destaque:       4.5rem;   /* 72px ifdl — mantido */
+  --cc-tamanho-numero-destaque-fraco: 2.5rem;   /* 40px ifdl — evidência fraca PERDE
+                                                   destaque; é um degrau, não cor */
+  --cc-tamanho-numero-apoio: 2rem;      /* 32px ifdl — mantido */
+  --cc-tamanho-titulo:       1.75rem;   /* 28px ifdl — era 1.875rem (30px), fora da escala */
+  --cc-tamanho-subtitulo:    1.125rem;  /* 18px ifdl — mantido */
+  --cc-tamanho-corpo:        1rem;      /* 16px ifdl — era .9375rem (15px), fora */
+  --cc-tamanho-apoio:        0.875rem;  /* 14px ifdl — era .8125rem (13px), fora */
+  --cc-tamanho-pequeno:      0.75rem;   /* 12px ifdl — era .6875rem (11px), fora.
+                                           O ifdl tem 10px; 12px é piso por acessibilidade */
+
+  --cc-entrelinha-12: 1rem;     /* 16px ifdl */
+  --cc-entrelinha-14: 1.25rem;  /* 20px ifdl */
+  --cc-entrelinha-16: 1.5rem;   /* 24px ifdl */
+  --cc-entrelinha-18: 1.5rem;   /* 24px ifdl */
+  --cc-entrelinha-28: 2rem;     /* 32px ifdl */
+  --cc-entrelinha-32: 2.5rem;   /* 40px ifdl */
+  --cc-entrelinha-40: 3rem;     /* 48px ifdl */
+  --cc-entrelinha-72: 5rem;     /* 80px ifdl */
+  --cc-linha-corpo:  1.5;  /* corrigido de 1.6 — 16×1,6 = 25,6px, fora da grade de 4 */
+  --cc-linha-titulo: 1.2;  /* mantido */
+
+  --cc-tracking-loose:  0.125rem;   /*  2px ifdl */
+  --cc-tracking-normal: 0;          /*  0   ifdl */
+  --cc-tracking-tight:  -0.0625rem; /* -1px ifdl */
+  --cc-tracking-super:  -0.125rem;  /* -2px ifdl */
+
+  /* --- RAIO -------------------------------------------------------------- */
+  --cc-raio-0:    0;         /* ifdl none */
+  --cc-raio-sm:   0.25rem;   /*  4px ifdl */
+  --cc-raio-md:   0.5rem;    /*  8px ifdl */
+  --cc-raio-re:   0.75rem;   /* 12px ifdl */
+  --cc-raio-lg:   1rem;      /* 16px ifdl */
+  --cc-raio-xl:   1.5rem;    /* 24px ifdl */
+  --cc-raio-pill: 9999px;    /* ifdl */
+  --cc-raio-circulo: 100%;   /* ifdl */
+  --cc-raio-cartao:      var(--cc-raio-md);   /*  8px ifdl — mantido */
+  --cc-raio-controle:    var(--cc-raio-re);   /* 12px ifdl — era .375rem (6px) */
+  --cc-raio-controle-sm: var(--cc-raio-md);   /*  8px ifdl — botão sm */
+  --cc-raio-selo:        var(--cc-raio-pill); /* ifdl: chip e avatar são pill — era 2rem */
+
+  /* --- ELEVAÇÃO ---------------------------------------------------------- */
+  --cc-sombra-cartao: none;  /* ifdl: o cartão padrão NÃO tem sombra. É borda 1px. */
+  --cc-sombra-menor:  0 1px 6px   rgba(0, 0, 0, 0.08);  /* ifdl lower */
+  --cc-sombra-baixa:  0 2px 8px   rgba(0, 0, 0, 0.16);  /* ifdl low */
+  --cc-sombra-alta:   0 6px 12px  rgba(0, 0, 0, 0.16);  /* ifdl high — dropdown */
+  --cc-sombra-maior:  0 10px 20px rgba(0, 0, 0, 0.16);  /* ifdl higher — modal */
+  --cc-sombra-topo:   0 -1px 12px rgba(0, 0, 0, 0.16);  /* ifdl top — barra inferior */
+
+  /* --- BORDA E TRAÇO ----------------------------------------------------- */
+  --cc-borda-fina:   1px;  /* ifdl hairline — mantido */
+  --cc-borda-media:  2px;  /* ifdl thin */
+  --cc-borda-grossa: 4px;  /* ifdl thick */
+  --cc-borda-foco:   2px;  /* ifdl thin — mantido */
+  --cc-foco-afastamento: 2px;  /* derivado — é isto que faz o anel PASSAR sobre o
+                                  botão primário (1,29:1 se encostar) */
+
+  /* --- LAYOUT ------------------------------------------------------------ */
+  --cc-largura-conteudo:   77.375rem; /* 1238px ifdl — era 72rem (1152px) */
+  --cc-largura-formulario: 48rem;     /* 768px — mantido (início do md do ifdl) */
+  --cc-largura-menu:       15rem;     /* 240px APROXIMAÇÃO — não medido no ifdl */
+  --cc-altura-cabecalho:   4rem;      /* 64px APROXIMAÇÃO — cai na escala de espaço */
+  --cc-alvo-toque:         2.75rem;   /* 44px WCAG 2.5.5. FORA da escala de espaçamento
+                                         de propósito: é ergonomia, não ritmo */
+
+  /* --- DADO: FORMA ------------------------------------------------------- */
+  --cc-trilho-altura:      0.75rem;  /* 12px achado 2 */
+  --cc-trilho-alvo:        2.75rem;  /* 44px achado 2 */
+  --cc-hachura-espessura:  0.125rem; /* 2px achado 2 — 1px some no tema escuro */
+  --cc-hachura-passo:      0.375rem; /* 6px derivado — listra 2px + vão 4px */
+  --cc-hachura-angulo-abaixo-zero: 45deg;  /* achado 2 */
+  --cc-hachura-angulo-ja-delivery: 135deg; /* achado 2 */
+  --cc-contorno-espessura: 0.125rem; /* 2px derivado — o canal "ainda não se sabe" */
+  --cc-degrau-largura:  0.375em;  /* achado 2 — em `em`, escala com o texto ao lado */
+  --cc-degrau-altura-1: 0.5em;    /* achado 2 */
+  --cc-degrau-altura-2: 0.75em;   /* achado 2 */
+  --cc-degrau-altura-3: 1em;      /* achado 2 */
+  --cc-degrau-vao:      0.125em;  /* derivado */
+
+  /* --- MOTION ------------------------------------------------------------ */
+  --cc-tempo-instantaneo: 0ms;    /* ifdl instantly */
+  --cc-tempo-imediato:    50ms;   /* ifdl immediately */
+  --cc-tempo-rapido:      100ms;  /* ifdl quickly  — HOVER usa este */
+  --cc-tempo-pronto:      250ms;  /* ifdl promptly — TROCA DE ESTADO usa este */
+  --cc-tempo-lento:       400ms;  /* ifdl slowly */
+  --cc-aceleracao:         ease;        /* ifdl */
+  --cc-aceleracao-entrada: ease-in;     /* ifdl */
+  --cc-aceleracao-ambas:   ease-in-out; /* ifdl */
+}
+
+.dark {
+  --cc-cor-fundo:              #04040f;  /* ifdl dark background */
+  --cc-cor-superficie:         #12121b;  /* derivado — no escuro o cartão PRECISA de
+                                            fill: a borda sozinha some */
+  --cc-cor-superficie-inset:   #1b1b26;  /* derivado */
+  --cc-cor-superficie-inset-2: #25252f;  /* derivado */
+  --cc-cor-texto:              #ffffff;  /* ifdl dark text */
+  --cc-cor-texto-secundario:   #b8b8b8;  /* ifdl rampa 72 */
+  --cc-cor-texto-desabilitado: #7b7b7b;  /* ifdl rampa 56 */
+
+  /* ACENTO — ifdl: como FUNDO escurece, como TEXTO clareia. São dois valores. */
+  --cc-cor-acento:         #c01d31;  /* ifdl: marca como fundo, no escuro */
+  --cc-cor-acento-hover:   #b11b2d;  /* derivado: camada preta 8% */
+  --cc-cor-acento-pressed: #a11829;  /* derivado: camada preta 16% */
+  --cc-cor-acento-suave:   #2a0a12;  /* derivado */
+  --cc-cor-acento-texto:   #ffffff;  /* ifdl — 6,07 sobre #c01d31 */
+  --cc-cor-acento-forte:   #fa5266;  /* ifdl: marca como TEXTO, no escuro */
+
+  --cc-cor-foco:           #4db8f0;  /* derivado do #0083cc clareado — 9,16 */
+  --cc-cor-foco-contraste: #04040f;
+
+  --cc-cor-borda:          #2e2e3a;  /* derivado */
+  --cc-cor-borda-caminho:  #45454f;  /* derivado */
+  --cc-cor-borda-controle: #6e6e7d;  /* derivado — 3,71 sobre superfície (1.4.11) */
+
+  --cc-cor-sucesso-texto:  #4ecb8f;  /* derivado */
+  --cc-cor-aviso-texto:    #ffc347;  /* ifdl background-warning, virado texto */
+  --cc-cor-aviso-fundo:    #2a2008;  /* derivado — 10,05 com o texto acima */
+  --cc-cor-aviso-forte:    #ffc347;  /* ifdl */
+  --cc-cor-info-texto:     #4db8f0;  /* derivado */
+  --cc-cor-info-fundo:     #0a1e2a;  /* derivado */
+  --cc-cor-critico-texto:  #ff8080;  /* derivado — 8,40 sobre fundo */
+  --cc-cor-critico-forte:  #ff4747;  /* ifdl */
+  --cc-cor-critico-suave:  #2a0a0a;  /* derivado */
+  --cc-cor-desabilitado-fundo: #25252f;  /* derivado */
+  --cc-cor-desabilitado-texto: #6e6e7d;  /* derivado */
+
+  /* DADO no escuro: o azul NÃO clareia, e o contraponto INVERTE. Ver seção 8. */
+  --cc-cor-dado-medido:        #2f6fc4;  /* achado 2 — 4,07 sobre fundo */
+  --cc-cor-dado-neutro:        #a3a3a3;  /* achado 2 — 8,09 */
+  --cc-cor-dado-contraponto:   #e8cdf5;  /* achado 2 — matiz 281°, par do #38184a. 14,07 */
+  --cc-cor-dado-zero:          #6e6e7d;  /* achado 2 — 4,07 */
+  --cc-cor-dado-texto-interno: #ffffff;  /* MAS o contraponto claro usa #04040f */
+  --cc-cor-dado-contorno:      #ffffff;  /* cor de texto CHEIA */
+
+  --cc-cor-evidencia-forte: #2f6fc4;
+  --cc-cor-evidencia-media: #a3a3a3;
+  --cc-cor-evidencia-fraca: #ffffff;
+
+  /* A camada PRETA do ifdl some sobre #04040f (medido: 1,00× — hover invisível).
+     Os dois tokens ifdl ficam, para fundo colorido; superfície transparente usa
+     a camada clara. É a única divergência deliberada do ifdl neste arquivo. */
+  --cc-camada-hover:         rgba(0, 0, 0, 0.08);        /* ifdl */
+  --cc-camada-pressed:       rgba(0, 0, 0, 0.16);        /* ifdl */
+  --cc-camada-hover-clara:   rgba(255, 255, 255, 0.08);  /* derivado */
+  --cc-camada-pressed-clara: rgba(255, 255, 255, 0.16);  /* derivado */
+
+  --cc-sombra-cartao: none;
+}
+
+@media (min-width: 768px)  { :root { --cc-gutter: 1rem;   --cc-margem-pagina: 2rem; } }
+@media (min-width: 1140px) { :root { --cc-gutter: 1.5rem; --cc-margem-pagina: 3rem; } }
+@media (min-width: 1366px) { :root { --cc-gutter: 1.5rem; --cc-margem-pagina: 4rem; } }
+
+html { font-size: 100%; }
+
+body {
+  background: var(--cc-cor-fundo);
+  color: var(--cc-cor-texto);
+  font-family: var(--cc-fonte-corpo);
+  font-size: var(--cc-tamanho-corpo);
+  line-height: var(--cc-entrelinha-16);
+  font-weight: var(--cc-peso-regular);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Todo número de resultado usa algarismo tabular: a grade do dia e a rosca
+   dependem de largura fixa para não dançar entre estados. */
+.numero-valor, table td, table th, .grade-do-dia input {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: var(--cc-numero-tabular);
+}
+
+/* Foco: o AFASTAMENTO não é estética. O anel encostado no botão primário dá
+   1,29:1 contra #eb0033 e reprova. Afastado, ele cai sobre a página: 5,92. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--cc-borda-foco) solid var(--cc-cor-foco);
+  outline-offset: var(--cc-foco-afastamento);
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

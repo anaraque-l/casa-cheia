@@ -471,7 +471,7 @@ export type EfeitoPareado = {
 export function estimarPareado(pares: ParFechado[]): EfeitoPareado
 
 export type OpcoesPermutacao = {
-  repeticoes: number           // 2000 no MVP
+  repeticoes?: number          // so quando n > 16; abaixo disso o motor enumera
   seed: number
   confianca: number            // 0.95
   passoBusca?: number          // passo da bissecao, default 1e-3
@@ -480,7 +480,9 @@ export type OpcoesPermutacao = {
 export type SaidaPermutacao = {
   intervalo: Intervalo
   p: number                    // p bilateral para efeito zero
-  repeticoes: number
+  pMinimo: number              // 2^(1-n): o menor p que este desenho pode devolver
+  exato: boolean               // true quando as 2^n trocas foram enumeradas
+  repeticoes: number | null
   seed: number
   numeros: Record<string, NumeroNomeado>
 }
@@ -493,12 +495,17 @@ export function intervaloPorPermutacao(
 
 **Como o intervalo sai.** O teste de permutação pareado troca o sinal de cada `d` ao acaso, porque foi o sorteio que decidiu qual semana do par é a ligada. Para cada candidato de efeito `tau`, o motor aplica o teste sobre `d - tau` e guarda se `tau` foi rejeitado. O intervalo é o conjunto dos `tau` não rejeitados ao nível `1 - confianca`, achado por bisseção em cada lado, a partir da média observada. O `p` da saída é o teste com `tau = 0`.
 
+**Quantas trocas de sinal, e por que isso não é detalhe.** Com `n` diferenças existem `2^n` trocas de sinal, e não mais que isso. Até `n = 16` são 65.536 padrões, que o motor **enumera por inteiro**: o `p` sai exato, sem semente e sem tolerância. Acima disso o motor sorteia `repeticoes` padrões e devolve `p = (b + 1) / (m + 1)`, com `b` os padrões ao menos tão extremos e `m` as repetições, porque o padrão observado é ele mesmo uma das trocas possíveis e dividir só por `m` devolve `p = 0`, que não existe neste teste.
+
+**O piso do `p`, que é a conta que manda no desenho.** Todo padrão empata em valor absoluto com a sua negação, então o menor `p` bilateral alcançável é `2 / 2^n = 2^(1-n)`, qualquer que seja o efeito. Com 4 pares o piso é 0,125 e com 5 é 0,0625: **nenhum dos dois pode devolver `p < 0,05`, por maior que seja o efeito**. O primeiro `n` que cruza 0,05 é 6, e ali só o padrão mais extremo de todos rejeita. Com `n = 8` o piso cai para 0,0078 e seis padrões diferentes rejeitam, que é quando o teste passa a ter margem em vez de uma única saída possível. Por isso o produto pede **8 diferenças**, e por isso `pMinimo` é campo de saída e não nota de rodapé: a tela precisa poder dizer ao dono qual é o menor `p` que o desenho dele comporta, antes de ele olhar para o `p` que saiu.
+
 - **Invariante 1, reprodutibilidade.** Mesma entrada, mesma seed e mesmas repetições dão o mesmo intervalo, bit a bit.
 - **Invariante 2, simetria.** Trocar o sinal de todos os `d` espelha o intervalo em torno do zero, dentro de 1e-9.
 - **Invariante 3, escala.** Multiplicar todos os `d` por uma constante positiva `k` multiplica efeito e extremos do intervalo por `k`, e deixa o `p` inalterado.
 - **Invariante 4, o intervalo contém o ponto.** `efeito` sempre está dentro de `[baixo, alto]`.
-- **Invariante 5, caso escrito à mão.** Com `d = [2, -1, 3, 0, 1]`, o efeito é 1,0. Com 5 pares, as 32 trocas de sinal são enumeráveis, então o teste enumera todas e compara o `p` exato com o que o motor devolve com 2.000 repetições, exigindo diferença menor que 0,02. Esse é o teste que prova que a permutação está certa.
-- **Invariante 6, poucos pares.** Com menos de 3 pares, a função devolve intervalo `(-Infinity, +Infinity)` e `p = 1`, e não lança. A tela lê isso como inconclusivo.
+- **Invariante 5, caso escrito à mão.** Com `d = [2, -1, 3, 0, 1]`, o efeito é 1,0. O teste enumera as 32 trocas de sinal à mão, fora do código, e exige **igualdade exata** com o `p` do motor, porque até `n = 16` não há sorteio no meio. Esse é o teste que prova que a permutação está certa. Um segundo caso, com `n = 17`, confere que aí sim o motor cai no sorteio, devolve `exato = false` e aplica `(b + 1) / (m + 1)`.
+- **Invariante 6, o piso do `p` é devolvido, não descoberto.** Para `n` de 3 a 10, `pMinimo` bate com `2^(1-n)` na tabela escrita à mão: 0,25, 0,125, 0,0625, 0,0312, 0,0156, 0,0078. O teste também monta o caso mais favorável que existe, `d = [5, 5, 5, 5]`, e exige `p = 0,125`, não menos. **É o teste que impede alguém de prometer significância a um desenho que não a comporta.**
+- **Invariante 7, poucos pares.** Com menos de 6 diferenças a função devolve intervalo `(-Infinity, +Infinity)`, `p = 1` e o `pMinimo` do `n` recebido, e não lança. A tela lê isso como inconclusivo e mostra o `pMinimo` junto, para que a razão apareça: não é que o efeito foi pequeno, é que o desenho não tinha como responder.
 
 ### 3.5 Intenção de tratar e cumprimento
 
@@ -594,6 +601,7 @@ Regra, em ordem, e a primeira que casar vence:
 - **Invariante 1, ordem.** Um restaurante com sorteio fechado e painel completo é `forte`, não `media`. O teste cobre as oito combinações de bandeiras.
 - **Invariante 2, benefício todos os dias cai para fraca.** `diasBeneficio` com sete dias nunca devolve `media`, mesmo com painel completo, porque não existe dia de comparação.
 - **Invariante 3, o nível é por leitura e por alavanca.** A função devolve o nível da leitura; o cartão de ação carrega o nível da sua própria alavanca. O teste confere que uma leitura `forte` pela A4 não promove a A1 para `forte`.
+- **Invariante 4, sorteio fechado tem tamanho mínimo.** `temSorteioFechado` não é só "houve sorteio e ele terminou": é um sorteio com **ao menos 8 diferenças fechadas**, que é o que a §3.4 precisa para que o `p` possa sair abaixo de 0,05. Um sorteio fechado com 4 pares devolve `media`, não `forte`, e o teste cobre exatamente essa fronteira, em 7 e em 8. Sem isso a escada prometeria `forte` a um desenho cujo menor `p` possível é 0,125, e o dono veria o rótulo mais alto do produto ao lado de um número que nunca ia fechar.
 
 ### 3.8 Efeito mínimo detectável
 
@@ -614,7 +622,7 @@ export function emdDid(sigma: number, d: DesenhoDid, k = 2.8): {
   numeros: Record<string, NumeroNomeado>
 }
 
-export function emdPareado(d: number[], paresPlanejados: number, k = 2.8): {
+export function emdPareado(d: number[], paresPlanejados: number): {
   emd: number
   paresParaEfeito: (efeito: number) => number
   numeros: Record<string, NumeroNomeado>
@@ -623,11 +631,12 @@ export function emdPareado(d: number[], paresPlanejados: number, k = 2.8): {
 
 - **Invariante 1, a conta do DiD.** erroPadrao = sigma × raiz(1/diasAlvoAntes + 1/diasAlvoDepois + 1/diasCompAntes + 1/diasCompDepois); emd = k × erroPadrao. O teste usa sigma = 10 e o desenho 16, 32, 12, 24 e exige erro-padrão ≈ 4,7 e emd ≈ 13, os números do Gargalo 3, com tolerância de 0,2.
 - **Invariante 2, o desenho do escopo antigo.** Com sigma = 10 e o desenho 4, 8, 4, 8, o emd fica ≈ 24, também do Gargalo 3. Os dois casos juntos provam a fórmula.
-- **Invariante 3, o pareado tem a sua própria conta e o seu próprio caso.** Os dois números acima são **os dois do `emdDid`**, em dois desenhos diferentes; o `emdPareado` não aparece em nenhum deles, e sem um caso próprio a única função de efeito mínimo que serve ao sorteio pareado entraria sem teste de número. A conta é outra: erroPadrao = desvioAmostral(d) ÷ raiz(paresPlanejados); emd = k × erroPadrao, com o desvio amostral em n − 1. O teste usa `d = [2, 6, 4, 8]` e 6 pares planejados: média 5, desvio amostral ≈ 2,582, erro-padrão ≈ 1,054 e **emd ≈ 2,95**, com tolerância de 0,02. O mesmo caso fecha `paresParaEfeito(4) = 4`, porque (2,8 × 2,582 ÷ 4)² ≈ 3,27 e o resultado é arredondado para cima. Os dois números são calculados fora do código e escritos no teste.
-- **Invariante 4, o pareado conversa com o E1b.** Com 6 pares, o efeito mínimo detectável é 2,95 e o E1b planta um efeito de 4 primeiras visitas por turno. O teste exige emd menor que o efeito plantado, porque um eval que planta um efeito abaixo do detectável estaria medindo ruído e passaria por sorte.
+- **Invariante 3, o pareado tem a sua própria conta e o seu próprio caso.** Os dois números acima são **os dois do `emdDid`**, em dois desenhos diferentes; o `emdPareado` não aparece em nenhum deles, e sem um caso próprio a única função de efeito mínimo que serve ao sorteio pareado entraria sem teste de número. A conta é outra: erroPadrao = desvioAmostral(d) ÷ raiz(paresPlanejados); emd = k × erroPadrao, com o desvio amostral em n − 1. O teste usa `d = [2, 6, 4, 8]` e 8 pares planejados: média 5, desvio amostral ≈ 2,582, erro-padrão ≈ 0,913 e **emd ≈ 2,98**, com tolerância de 0,02. Os números são calculados fora do código e escritos no teste.
+- **Invariante 3b, `paresParaEfeito` responde a duas perguntas e devolve a mais exigente.** A potência pede um `n`; a inferência da §3.4 pede outro. Para efeito 4 no caso acima, a potência fecha em 6 pares e o piso do `p` pede 8, então `paresParaEfeito(4) = 8`. O teste exige os dois braços: que o resultado nunca caia abaixo de 8, **e** que com um efeito bem menor, onde a potência pede mais que 8, seja a potência que manda. Uma função que só olhasse a potência devolveria 6 e prometeria ao dono uma leitura que o teste não pode devolver.
+- **Invariante 4, o pareado conversa com o E1b.** Com 8 pares, o efeito mínimo detectável é 2,98 e o E1b planta um efeito de 4 primeiras visitas por turno. O teste exige emd menor que o efeito plantado, porque um eval que planta um efeito abaixo do detectável estaria medindo ruído e passaria por sorte.
 - **Invariante 5, mais dias nunca piora.** Aumentar qualquer um dos quatro contadores não aumenta o emd do `emdDid`, e aumentar `paresPlanejados` nunca aumenta o emd do `emdPareado`.
 - **Invariante 6, o número vai para a tela.** `emd` é nomeado como `efeito_minimo_detectavel`, com unidade `pessoa`, e a frase da tela é montada por template a partir dele.
-- **Invariante 7, k é parâmetro declarado.** O default 2,8 corresponde a 80% de poder a 5% bilateral. Trocar `k` muda o emd proporcionalmente. **Decisão desta spec:** 2,8 é constante exportada e comentada, não número solto no meio do cálculo.
+- **Invariante 7, k é declarado, e não é o mesmo nos dois.** No `emdDid` o default **2,8** é z(0,975) + z(0,80), correto porque ali os graus de liberdade vêm de dezenas de dias. No `emdPareado` não há parâmetro `k`: o multiplicador é **a t de Student com n − 1 graus**, t(0,975) + t(0,80), porque com 8 pares o multiplicador correto é 3,261 contra 2,802, um sexto maior, e usar a normal subestimaria o efeito mínimo detectável nessa proporção. Os três valores que o MVP usa são 4,161 com 4 pares, 3,490 com 6 e 3,261 com 8, escritos como tabela no código, com a fonte comentada. O teste confere os três e exige que o multiplicador caia quando os pares sobem. **Decisão desta spec:** os dois multiplicadores são constantes exportadas e comentadas, nunca número solto no meio do cálculo, e o do pareado volta na saída, porque é ele que explica por que o número é o que é.
 
 ### 3.9 Margem, canibalização e rateio da recompensa
 
@@ -723,7 +732,8 @@ export function calcularProntidao(p: PerfilParcial): Prontidao
 - **Invariante 1, prontidão é prospectiva e se declara prospectiva.** O campo é `nivelAlcancavel`, nunca `nivelEvidencia`. O teste exige que nenhuma tela de perfil mostre o rótulo de nível alcançado, e que a palavra que acompanha o nível na tira seja sempre a de alcance, nunca a de resultado.
 - **Invariante 2, não existe nota.** `Prontidao` não tem campo de pontuação, porcentagem ou barra de progresso, e o teste falha se um campo chamado `score`, `pontuacao` ou `percentual` aparecer no tipo. O motivo é a regra que o produto cobra do dono em toda tela: **número sem método não entra**. Um índice de 0 a 100 seria exatamente isso.
 - **Invariante 3, nenhuma conta nova.** `calcularProntidao` não implementa escada nem efeito mínimo próprios: chama `classificarEvidencia` e `paresParaEfeito`. O teste monta as oito combinações de bandeiras da §3.7 e exige que o `nivelAlcancavel` bata, uma a uma, com o que a `classificarEvidencia` devolve.
-- **Invariante 4, o caso escrito à mão.** Perfil com almoço e jantar, benefício em dois dias da semana, unidade coerente e fator declarado: `nivelAlcancavel = 'forte'`, `paresNecessarios = 4` (o caso da §3.8), um par por semana, **`diasAteFechar = 28`**. O teste confere os três números.
+- **Invariante 4, o caso escrito à mão.** Perfil com almoço e jantar, benefício em dois dias da semana, unidade coerente e fator declarado: `nivelAlcancavel = 'forte'`, `paresNecessarios = 8` (o caso da §3.8, já com o piso do `p` da §3.4 mandando), **dois pares por semana, um em cada turno elegível**, e **`diasAteFechar = 28`**. O teste confere os três números. A conta de dias é `paresNecessarios ÷ paresPorSemana`, e `paresPorSemana` é a quantidade de turnos elegíveis que o próprio perfil declara, porque cada par vive dentro de um turno: é o `turnoId` do `ParFechado` da §3.4 que permite juntá-los todos na mesma permutação.
+- **Invariante 4b, um turno só custa o dobro do tempo, e a tira diz isso.** O mesmo perfil com **apenas o jantar** elegível rende um par por semana, então `paresNecessarios = 8` continua, mas `diasAteFechar = 56`. O teste exige o 56, e exige que o bloqueio que acompanha nomeie o campo `turnos`, com a frase de que abrir o almoço corta o prazo pela metade. **É o único lugar do produto onde a prontidão mostra ao dono uma troca que ele pode fazer**, em vez de só informar o que falta.
 - **Invariante 5, o caso que justifica a tela existir.** Perfil com benefício nos sete dias da semana: `nivelAlcancavel = 'fraca'`, com um `Bloqueio` apontando o campo `diasBeneficio` e a frase de que não sobra dia de comparação. É a Invariante 2 da §3.7 dita ao dono **antes** de ele rodar um mês inteiro de benefício que não dá para medir.
 - **Invariante 6, prontidão informa e não impede.** Um perfil de nível `fraca` grava normalmente. O teste salva o perfil dos sete dias e exige gravação bem-sucedida, com a tira de prontidão presente. A decisão continua sendo do dono (§1.5).
 
@@ -981,8 +991,8 @@ Doze blocos, 24,5 horas, contra um orçamento de 23. **A conta não fecha por 1,
 | # | Bloco | Horas | O teste que fecha o bloco |
 |---|---|---|---|
 | 0 | Esqueleto no ar: `create-next-app`, deploy vazio na Vercel, Neon pelo Marketplace, chave no workspace com limite de gasto, tokens visuais | 1,5 | A URL pública abre numa aba anônima, com o rodapé de dados sintéticos |
-| 1 | Motor núcleo: tipos, número nomeado, conversão de unidade, DiD, margem, canibalização, rateio, efeito mínimo detectável | 3,5 | `npm test` verde nos invariantes de §3.1, §3.2, §3.6, §3.8 e §3.9, com os números escritos à mão: 8 no DiD, −10 na variação do pico vizinho, 77 na margem, 13 e 24 nos dois desenhos do `emdDid` e 2,95 no `emdPareado` |
-| 2 | Sorteio em pares, intenção de tratar e inferência por permutação | 2,5 | O caso de 5 pares da §3.4 bate com a enumeração exata das 32 trocas de sinal, com diferença menor que 0,02; o cumprimento parcial não muda o vetor `d` |
+| 1 | Motor núcleo: tipos, número nomeado, conversão de unidade, DiD, margem, canibalização, rateio, efeito mínimo detectável | 3,5 | `npm test` verde nos invariantes de §3.1, §3.2, §3.6, §3.8 e §3.9, com os números escritos à mão: 8 no DiD, −10 na variação do pico vizinho, 77 na margem, 13 e 24 nos dois desenhos do `emdDid` e 2,98 no `emdPareado` |
+| 2 | Sorteio em pares, intenção de tratar e inferência por permutação | 2,5 | O caso de 5 pares da §3.4 bate **exatamente** com a enumeração das 32 trocas de sinal, sem tolerância, e `pMinimo` devolve 2^(1-n); o cumprimento parcial não muda o vetor `d` |
 | 3 | Gerador sintético com efeito plantado, nas duas escalas: 10 restaurantes para a tela e mil para a avaliação | 2,0 | E1 sobre os mil com cobertura entre 93% e 97%, falso positivo entre 3,0% e 7,0% e viés dentro de ±2%; E1b com cobertura entre 92% e 98%; E1c entre 3,0% e 7,0%. Tudo na linha de comando e sem API. **E, nos dez da tela, ao menos um fecha `inconclusivo`**, preso pela semente e não deixado ao acaso |
 | 4 | Banco, migrations, seed dos 10 restaurantes, grade do dia com unidade por linha e `interpretarColagem`, tela única de resultado com o nível como estado e a lacuna de pesquisa declarada, **tela das três métricas do produto** (§9.3), **seletor dos três e tira de prontidão** (§6.3) | 4,5 | Os 10 restaurantes navegáveis na URL; os oito invariantes de banco da §2.3 verdes no PGlite; uma série com dias em branco fecha leitura e mostra quantos dias faltam; a tela de limites traz as oito linhas da §6.2 e as cinco do que a IA não faz (§1.5); as três métricas presentes, as duas calculadas batendo com o banco e nenhum dígito na linha da retenção; **a semente do sorteio e a taxa de cumprimento visíveis na tela de resultado**; o seletor abre os três nomeados e a tira de prontidão muda a cada campo do perfil |
 | 5 | Regra de elegibilidade, catálogo com `base`, cartão de ação com os cinco campos | 1,5 | A regra nunca devolve vazio em 200 leituras; A1 como principal lança `ErroCatalogo`; nenhum `{{...}}` sobra no cartão |

@@ -1,30 +1,33 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import { Casca } from '@/componentes/telas/EstruturaAplicativo/Casca'
+import './globals.css'
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+/**
+ * Inter e substituicao declarada: a familia do iFood e proprietaria e nao esta
+ * disponivel. Mesma classificacao, mesma altura-x alta e com algarismo tabular,
+ * que a grade de turnos exige. Uma familia so, hierarquia por tamanho e peso.
+ * Ver design-system-casa-cheia.md secao 5.
+ */
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--cc-fonte-inter',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: "Casa Cheia",
+  title: 'Casa Cheia',
   description:
-    "Copiloto de salao: quanto o Comer Fora trouxe de gente nova, com o nivel de evidencia ao lado do numero.",
-};
+    'Quanta gente nova o Comer Fora trouxe para o seu salao, em reais, com o nivel de evidencia ao lado de cada numero. Case com dados sinteticos.',
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR" className={inter.variable}>
+      <body>
+        <Casca>{children}</Casca>
+      </body>
     </html>
-  );
+  )
 }
