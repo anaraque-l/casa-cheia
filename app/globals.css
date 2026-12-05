@@ -214,26 +214,28 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
   transition: background var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
 }
 
-.porta:hover::after { background: var(--cc-camada-hover); }
-.porta:active::after { background: var(--cc-camada-pressed); }
-.porta:hover { border-color: var(--cc-cor-texto); }
+/* Em superficie neutra o iFood tinge de marca, nao escurece de preto. O preto
+   dos tokens --cc-camada-* e para botao JA preenchido de vermelho. */
+.porta:hover::after { background: rgb(235 0 51 / .07); }
+.porta:active::after { background: rgb(235 0 51 / .14); }
+.porta:hover { border-color: var(--cc-cor-acento); }
 
 .porta:focus-visible {
   outline: var(--cc-borda-foco) solid var(--cc-cor-foco);
   outline-offset: var(--cc-foco-afastamento);
 }
 
-/* A primeira escolha e tinta, nao vermelho: o campo acima ja e vermelho, e um
-   segundo bloco de marca brigaria com ele em vez de guiar. */
+/* A primeira escolha e marca SUAVE, nao tinta: um cartao preto entre dois
+   brancos le como estado pressionado, e #151515 vinha da familia de DADO, que
+   nao pode pintar navegacao. #ffebef e a rampa 96 do proprio iFood.
+   Texto em tinta, nunca em vermelho: #eb0033 sobre #ffebef mede 4,01 e reprova. */
 .porta--principal {
-  background: var(--cc-cor-dado-contorno);
-  border-color: var(--cc-cor-dado-contorno);
-  color: #fff;
+  background: var(--cc-cor-acento-suave);
+  border-color: var(--cc-cor-acento);
+  color: var(--cc-cor-texto);
 }
 
-.porta--principal:hover::after { background: var(--cc-camada-hover-clara); }
-.porta--principal:active::after { background: var(--cc-camada-pressed-clara); }
-.porta--principal:hover { border-color: var(--cc-cor-dado-contorno); }
+.porta--principal:hover { border-color: var(--cc-cor-acento-hover); }
 
 .porta-icone {
   grid-area: icone;
@@ -245,7 +247,7 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
   color: var(--cc-cor-acento);
 }
 
-.porta--principal .porta-icone { color: #fff; }
+.porta--principal .porta-icone { color: var(--cc-cor-acento); }
 .porta-icone svg { width: 100%; height: 100%; }
 
 .porta-titulo {
@@ -264,7 +266,7 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
 }
 
 /* Sem opacity: ela mistura o fundo no texto e derruba o contraste. */
-.porta--principal .porta-texto { color: #e8e8e8; }
+.porta--principal .porta-texto { color: var(--cc-cor-texto-secundario); }
 
 .porta-seta {
   grid-area: seta;
@@ -277,10 +279,57 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
   transition: transform var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
 }
 
-.porta--principal .porta-seta { color: #fff; }
+.porta--principal .porta-seta { color: var(--cc-cor-acento); }
 .porta:hover .porta-seta { transform: translateX(var(--cc-espaco-1)); }
 
 @media (prefers-reduced-motion: reduce) {
   .porta, .porta::after, .porta-seta { transition: none; }
   .porta:hover .porta-seta { transform: none; }
+}
+
+/* --- o metodo, abaixo da tese -------------------------------------------- */
+
+.portal-metodo {
+  margin: var(--cc-espaco-4) 0 0;
+  max-width: 46ch;
+  font-size: var(--cc-tamanho-apoio);
+  line-height: 1.5;
+  color: #fff;
+  text-wrap: pretty;
+}
+
+/* --- responsividade ------------------------------------------------------- */
+
+/* Tablet: o heroi para de esticar, para nao empurrar as escolhas para fora. */
+@media (max-height: 44rem) {
+  .portal-campo { flex: none; }
+}
+
+@media (max-width: 48rem) {
+  .portal-campo {
+    flex: none;
+    padding: var(--cc-espaco-8) var(--cc-margem-pagina) var(--cc-espaco-9);
+  }
+
+  /* Em tela estreita o bloco de 15ch quebraria em palavras soltas. */
+  .portal-chamada { max-width: none; }
+
+  .portal-tese,
+  .portal-metodo { max-width: none; }
+
+  .portal-escolhas {
+    padding: var(--cc-espaco-6) var(--cc-margem-pagina) var(--cc-espaco-5);
+  }
+
+  /* Uma coluna: tres cartoes de 15rem nao cabem lado a lado num celular. */
+  .portal-portas { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 30rem) {
+  .portal-marca { margin-bottom: var(--cc-espaco-5); }
+
+  /* A seta some: no toque nao ha hover para ela anunciar, e ela rouba largura
+     do titulo, que e o que precisa de espaco. */
+  .porta { grid-template-columns: auto 1fr; grid-template-areas: 'icone titulo' '. texto'; }
+  .porta-seta { display: none; }
 }

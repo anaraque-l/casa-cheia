@@ -58,6 +58,11 @@ export function TelaBoasVindas() {
             <br />
             <strong>Quantos não viriam sem ele.</strong>
           </p>
+
+          <p className="portal-metodo">
+            O Casa Cheia compara os turnos com benefício e sem benefício na mesma
+            semana. O que sobra é efeito do benefício, não movimento de dezembro.
+          </p>
         </div>
       </section>
 
