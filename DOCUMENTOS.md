@@ -1,9 +1,8 @@
 # Pesquisa e decisões do Casa Cheia
 
-Tudo o que foi pesquisado e decidido antes da primeira linha de código, escrito
-em 05/12/2026. A raiz do repositório guarda o material de construção
-(`README.md`, `COMECE-AQUI.md`, `prompt-lovable-front.md`, configuração); aqui
-fica o porquê de cada escolha.
+Índice dos documentos de pesquisa e de decisão, todos na raiz do repositório,
+escritos em 05/12/2026. Eles guardam o porquê de cada escolha; o material de
+construção é o `README.md`, o `COMECE-AQUI.md` e o `prompt-lovable-front.md`.
 
 **As etiquetas de evidência são parte do método, não enfeite.** Cada afirmação
 carrega como ela foi conhecida: `[FATO]` e `[FATO-IFOOD]` para o que tem fonte

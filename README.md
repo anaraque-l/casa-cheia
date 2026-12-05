@@ -12,11 +12,11 @@ precisa sobreviver sozinho por tempo indeterminado.
 
 - **`COMECE-AQUI.md`** — o que precisa ser feito fora do codigo (contas, chaves,
   variaveis), em ordem, com custo, tempo e qual bloco cada item desbloqueia.
-- **`docs/spec-implementacao-casa-cheia.md`** — manda na construcao. Doze blocos,
+- **`spec-implementacao-casa-cheia.md`** — manda na construcao. Doze blocos,
   schema, assinaturas e invariantes.
-- **`docs/proposta-tdd-casa-cheia.md`** — como o laco de teste roda.
-- **`docs/testes-automatizados-casa-cheia.md`** — os 107 testes nomeados, por bloco.
-- **`docs/README.md`** — o indice da pesquisa e das decisoes, com a ordem de leitura.
+- **`proposta-tdd-casa-cheia.md`** — como o laco de teste roda.
+- **`testes-automatizados-casa-cheia.md`** — os 107 testes nomeados, por bloco.
+- **`DOCUMENTOS.md`** — o indice da pesquisa e das decisoes, com a ordem de leitura.
 - **`prompt-lovable-front.md`** — o prompt do front, para colar no Lovable.
 
 ## Comandos
