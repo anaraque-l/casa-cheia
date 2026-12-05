@@ -259,6 +259,11 @@ Decidida em 05/12/2026, depois de saber que a sessão de demonstração cai na s
 
 Trinta dias de link aberto em Sonnet custam mais do que todo o desenvolvimento. Em Haiku, custam menos do que uma rodada de eval. **O Haiku atende a produção. O Sonnet aparece só na avaliação final.** Se o eval mostrar que o Haiku não segura a trava ou o catálogo, a decisão é revista **antes** do deploy, não depois, porque depois do congelamento não há depois.
 
+**Conferido no Portal em 05/12/2026.** Haiku 5.5 a US$ 0,10 de entrada e US$ 0,50 de saída por Mtok; Sonnet 5.5 a US$ 2,00 e US$ 10,00. É **20× exatos nos dois lados**, e a razão de 19,9× entre os US$ 28,50 e os US$ 1,43 desta tabela fecha com isso. Duas ressalvas que a conferência levantou e que a tabela não mostra:
+
+- **A faixa barata do Haiku vale até 100 mil tokens de prompt.** Acima dela o preço sobe para US$ 0,50 e US$ 2,50 por Mtok, cinco vezes. O prompt do Casa Cheia fica muito abaixo desse degrau, então a faixa usada aqui é a certa — mas é esse o degrau se alguém perguntar por que o número não escala linearmente.
+- **O preço de leitura de cache do Haiku 5.5 não foi conferido** [LACUNA]. O número de US$ 0,10 por milhão citado na §5.1 é do **Sonnet**, não do Haiku, e as contas desta seção não descontam cache nenhum — são teto, como está escrito lá. Quem for contar com cache para baixar o custo em produção confere esse preço antes.
+
 **Crédito.** US$ 15 pré-pagos, recarga automática desligada, limite de gasto do workspace em US$ 7. Com a recarga desligada, o pior caso é o crédito acabar, e o app continua de pé (5.1.3). A compra é da Ana; o agente não põe cartão em lugar nenhum.
 
 **A avaliação final roda contra o link no ar, não contra esta máquina.** O teste local prova o código; o link prova a entrega. Só no deploy aparecem a variável de ambiente que faltou, o tempo da função na Vercel, o Postgres acordando frio depois de dias sem tráfego, o corpo de 4,5 MB e o limite por IP visto de fora. O `npm run avaliar` aponta para a URL pública, e é o resultado dessa rodada que vai para a apresentação.
