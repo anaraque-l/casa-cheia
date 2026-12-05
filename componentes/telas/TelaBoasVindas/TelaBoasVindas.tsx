@@ -60,8 +60,9 @@ export function TelaBoasVindas() {
           </p>
 
           <p className="portal-metodo">
-            O Casa Cheia compara os turnos com benefício e sem benefício na mesma
-            semana. O que sobra é efeito do benefício, não movimento de dezembro.
+            Você liga o benefício em alguns turnos da semana e deixa desligado em
+            outros. O Casa Cheia compara os dois e mostra quantos clientes só
+            apareceram por causa dele.
           </p>
         </div>
       </section>
