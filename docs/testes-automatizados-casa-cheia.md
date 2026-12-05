@@ -4,7 +4,7 @@ Peça irmã da `spec-implementacao-casa-cheia.md` e da `proposta-tdd-casa-cheia.
 
 Convenção de nomes: arquivos em `tests/<área>/<assunto>.test.ts`, nomes de teste em português, começando pelo que precisa ser verdade. A lista de nomes de um bloco é escrita inteira antes da primeira linha de código daquele bloco, todos falhando.
 
-**Totais.** 133 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
+**Totais.** 123 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
 
 ---
 
@@ -157,7 +157,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/agente/sem-rede.test.ts` — com `ANTHROPIC_API_KEY` definida no ambiente, o fluxo roda pelo falso e o contador de rede fica em zero | Invariante 5, e a regra do `npm test`. **Falha deste teste é motivo de parar tudo** | — |
 | `tests/agente/payload.test.ts` — **todo campo do payload tem origem na saída nomeada do motor**, e o teste falha no primeiro que não tiver | Barreira 7 na forma nova, depois do corte das fotos, e é o **E6** sem gastar API. Asserção sobre a estrutura do prompt, não sobre a esperteza de um filtro: não há como um dado pessoal chegar ao modelo se todo campo vem do motor | Não julga o conteúdo do que o motor produziu. Se o motor nomear um número errado, o payload continua estruturalmente correto |
 | `tests/agente/payload.test.ts` — nome e CPF injetados nos dois únicos lugares em que texto livre do dono entra não aparecem no payload | O reforço da barreira 7, no caminho por onde um dado pessoal realmente poderia tentar entrar | Nome próprio solto não é pego por regex. É reforço, não defesa principal |
-| `tests/agente/sem-ferramenta-de-escrita.test.ts` — as ferramentas registradas no laço do agente do app são exatamente as três de leitura, e nenhuma abre transação de escrita | §1.5, porta 3: o agente de dentro tem o mesmo limite do agente de fora. Toda ação sobre o restaurante é do dono, no salão | Não impede que uma leitura seja cara. Não cobre ferramenta adicionada fora do registro central, que o próprio teste de contagem derrubaria |
+| `tests/agente/sem-ferramenta-de-escrita.test.ts` — o laço do agente do app registra zero ferramentas | §1.5, porta 3: o agente recebe a leitura pronta e escolhe entre as elegíveis; não lê, não grava, não chama nada. Toda ação sobre o restaurante é do dono, no salão. Com o MCP cortado, não há agente de fora | Não impede que uma leitura seja cara. Não cobre ferramenta adicionada fora do registro central, que o próprio teste de contagem derrubaria |
 | `tests/agente/apenas-um-cliente.test.ts` — nenhum arquivo fora de `lib/agente/cliente.ts` constrói um `Anthropic` | Que a costura do cliente falso cobre todos os caminhos | Varredura por texto |
 | `tests/agente/versao-prompt.test.ts` — `versaoPrompt` sai do arquivo do prompt e é gravada na recomendação | O material da apresentação de prompts | Não compara versões; isso é o placar |
 
@@ -218,22 +218,9 @@ Nenhum destes roda no `npm test`. São a entrega.
 
 ---
 
-## Bloco 11 — Servidor MCP de leitura
+## Bloco 11 — Servidor MCP de leitura: cortado
 
-Entrou em 05/12 como decisão fechada (§8 da spec). Nenhuma das três ferramentas chama modelo: as três leem do banco.
-
-| Teste | O que prova | O que deixa de fora |
-|---|---|---|
-| `tests/mcp/ler-resultado.test.ts` — a saída bate com `montarLeitura` do mesmo restaurante, casa por casa | Que `ler_resultado` **não calcula**: lê o que o motor gravou. Se precisar de conta própria, o desenho está errado | Não prova que a leitura gravada está certa; isso é o bloco 1 |
-| `tests/mcp/ler-resultado.test.ts` — a resposta carrega a unidade declarada e o efeito mínimo detectável | Que o número nunca sai sozinho para fora do produto | — |
-| `tests/mcp/explicar-evidencia.test.ts` — toda resposta traz a semente registrada e quantos pares fecharam | Que o agente hospedeiro pode narrar o desenho em vez de narrar de memória | Não controla o que o agente de fora faz com isso |
-| `tests/mcp/explicar-evidencia.test.ts` — para evidência média ou fraca, a lista do que o método **não** prova nunca vem vazia | A trava de números estendida para fora da nossa tela. É a razão de existir da ferramenta | — |
-| `tests/mcp/simular-cenario.test.ts` — a saída traz efeito mínimo detectável e nenhum verbo de promessa da lista fechada | Que simular é dizer o que dá para detectar, nunca prever resultado | Lista fechada de verbos, como no E4 |
-| `tests/mcp/sem-escrita.test.ts` — as três ferramentas publicadas são exatamente três, e nenhuma grava | **Qualquer agente pode perguntar; nenhum pode mexer no restaurante.** O teste falha se uma quarta ferramenta aparecer, ou se alguma abrir transação de escrita | Não impede que alguma leitura seja cara; o limite por IP cobre isso |
-| `tests/mcp/uma-definicao.test.ts` — a ferramenta do SDK e a da rota MCP chamam a mesma função de `lib/ferramentas/` | Que não há duas verdades. É o que permite ao E2 e ao E3 cobrirem os dois caminhos sem rodar duas vezes | — |
-| `tests/mcp/trava.test.ts` — a saída das três passa por `conferirTextoFinal` contra os números do motor e vai acompanhada da lista de números permitidos | Que a trava vale dentro do MCP igual vale na tela | — |
-| `tests/mcp/sem-credito.test.ts` — exercitar as três deixa o contador do cliente falso em zero | Que o MCP não gasta crédito e por isso não ameaça o congelamento | — |
-| `tests/mcp/flag.test.ts` — com `MCP_LIGADO` desligada a rota some e nenhuma tela quebra | O caminho de desligar depois da tag: variável de ambiente, não deploy de código | — |
+Cortado em 05/12, por decisão da Ana, pela conta de horas da §6 da spec. Os 10 testes que estavam aqui saíram da lista junto com o bloco. O desenho continua na §8 da spec, para Escalabilidade, e os testes voltam com ele.
 
 ---
 
