@@ -14,6 +14,9 @@ import {
   date, timestamp, jsonb, index, uniqueIndex, unique, check
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
+import type { NumeroNomeado } from '../motor/tipos'
+
+export type { NumeroNomeado }
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -71,14 +74,6 @@ export type BeneficioCfg = {
   custoDoisPorUmPorVisita: number   // R$ por primeira visita com benefício
 }
 
-export type NumeroNomeado = {
-  nome: string               // 'clientes_a_mais'
-  valor: number              // valor cru, já na unidade canônica
-  unidade: 'pessoa' | 'comanda' | 'BRL' | 'pp' | 'semana' | 'par' | 'dia' | 'contagem'
-  casas: number              // casas decimais, para formatar e para a tolerância da trava
-  formatado: string          // '12', 'R$ 1.234,56', '18%'
-  rotulo: string             // 'clientes a mais por semana'
-}
 
 // ---------------------------------------------------------------------------
 // 1. restaurante
