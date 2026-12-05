@@ -427,6 +427,7 @@ export type EntradaSorteio = {
 export type SlotSorteado = {
   turnoId: string
   par: number
+  ordem: 1 | 2                     // qual das duas semanas do par e esta
   semanaIso: string
   data: string                     // 'YYYY-MM-DD'
   braco: 'ligado' | 'desligado'
@@ -449,6 +450,24 @@ export function prng(seed: number): () => number     // xorshift32, sem dependen
 - **Invariante 3, quem sorteia é o app.** `sortearPares` não lê nenhum dado de resultado. A assinatura não recebe contagens, e o teste confere, por inspeção do tipo e por um caso em que duas entradas com históricos opostos e a mesma seed produzem o mesmo calendário.
 - **Invariante 4, aleatoriedade honesta.** Em 1.000 sorteios com seeds diferentes, a parcela de pares em que a primeira semana é a `ligado` fica entre 46% e 54%.
 - **Invariante 5, turno sem benefício não entra.** Um turno fora de `diasBeneficio` passado em `turnosElegiveis` lança `ErroSorteio`, porque nele não há check-in.
+- **Invariante 6, a ordem dentro do par é dado, não detalhe.** Todo slot carrega `ordem`, e o teste exige que cada par tenha exatamente um slot com `ordem = 1` e um com `ordem = 2`, e que a semana da `ordem = 1` seja a anterior. Sem esse campo a §3.4 não tem como medir o arrasto, e o arrasto não medido é o buraco mais caro deste desenho.
+
+**O arrasto entre as semanas do par, e por que ele não vira um período de descanso.** As duas semanas de um par são consecutivas, então o que acontece na primeira pode vazar para a segunda. Vale listar os canais, porque eles não são iguais:
+
+| Canal | Como vaza | Para onde empurra a medida |
+|---|---|---|
+| Cliente que volta | Veio na semana ligada e retorna na desligada | **Nenhum. A métrica é primeira visita**, e quem volta não é primeira visita |
+| Boca a boca | Quem veio na semana ligada conta a um conhecido, que estreia na semana desligada | Encolhe o efeito medido, para perto de zero |
+| Esgotamento | A semana ligada antecipa estreias de um bairro que tem um tanto finito de gente que nunca veio | Infla o efeito medido, para longe de zero |
+| Operação e vitrine | Semana cheia muda escala de equipe, estoque e a posição do restaurante na própria vitrine do app | Qualquer um dos dois |
+
+**A primeira linha dessa tabela é o motivo de este desenho ser defensável.** O canal mais forte de arrasto em promoção de restaurante é o cliente que volta, e a escolha de medir primeira visita o elimina por construção, não por suposição. Sobram canais populacionais, que são mais fracos e, no caso do boca a boca, conservadores: se houver, o produto está subestimando o efeito, e errar para baixo num número que o dono usa para decidir gastar é o lado certo de errar.
+
+**Por que não existe semana de descanso entre as duas.** A saída óbvia seria separar as semanas do par com um intervalo. Esta spec não faz isso, por duas razões, e a segunda é a que decide. A primeira é preço: o benefício vale em dois dias da semana, e o prazo de 28 dias da §3.11 não comporta intervalo nenhum sem virar 56. A segunda é que **não funcionaria**: descanso cura arrasto de cliente que volta, que aqui já não existe, e não cura boca a boca nem esgotamento, que são de população e duram mais que qualquer intervalo que caiba no orçamento. Pagar semanas por uma cura que não trata o que sobrou seria gasto sem contrapartida.
+
+**O que esta spec faz no lugar: mede.** O sorteio já decide ao acaso qual das duas semanas é a ligada, então metade dos pares, mais ou menos, roda ligado primeiro e metade roda desligado primeiro. Os pares de ordem oposta sofrem arrasto em sentidos opostos, e comparar os dois grupos é uma estimativa direta do tamanho do vazamento, **sem custar um dia a mais de coleta**. A conta está na §3.4, em `estimarCarryover`, e o que ela devolve é um guarda-corpo, não um teste.
+
+**Duas saídas que foram consideradas e recusadas, com o número que as recusou.** Forçar o sorteio a dar exatamente metade de cada ordem deixaria a comparação sempre equilibrada, mas o teste de permutação da §3.4 teria de restringir o conjunto de referência aos padrões com metade das trocas, que com 8 pares são 70 em vez de 256: o piso do `p` sobe para 0,029 e volta a existir um único nível que rejeita, exatamente a fragilidade de que a §3.4 acabou de sair. Proibir só os dois sorteios degenerados, em que todos os pares saem na mesma ordem, é pior ainda: tirado o padrão mais extremo do conjunto, o mais extremo que sobra é alcançado por `2n` padrões empatados, e com 8 pares o piso vai a 16/254, ou 0,063, **acima de 0,05**. O desenho deixaria de poder rejeitar qualquer coisa. Então o sorteio fica livre, o degenerado continua possível com probabilidade de 1 em 128, e quem trata dele é a escada da §3.7, derrubando o nível, em vez de o sorteio fingir que ele não existe.
 
 ### 3.4 Estimador pareado e inferência por permutação
 
@@ -457,9 +476,21 @@ export function prng(seed: number): () => number     // xorshift32, sem dependen
 export type ParFechado = {
   turnoId: string
   par: number
-  ligado: number        // primeiras visitas no braco ligado, em pessoa
-  desligado: number     // idem no braco desligado
+  ligado: number           // primeiras visitas no braco ligado, em pessoa
+  desligado: number        // idem no braco desligado
+  ligadoPrimeiro: boolean  // veio do campo `ordem` do slot, na 3.3
 }
+
+export type Carryover = {
+  dLigadoPrimeiro: number | null
+  dDesligadoPrimeiro: number | null
+  diferencaDeOrdem: number | null
+  suspeito: boolean
+  motivo: 'ordem_unica' | 'diferenca_supera_efeito' | null
+  numeros: Record<string, NumeroNomeado>
+}
+
+export function estimarCarryover(pares: ParFechado[], efeito: number): Carryover
 
 export type EfeitoPareado = {
   d: number[]                  // diferencas por par
@@ -495,6 +526,10 @@ export function intervaloPorPermutacao(
 
 **Como o intervalo sai.** O teste de permutação pareado troca o sinal de cada `d` ao acaso, porque foi o sorteio que decidiu qual semana do par é a ligada. Para cada candidato de efeito `tau`, o motor aplica o teste sobre `d - tau` e guarda se `tau` foi rejeitado. O intervalo é o conjunto dos `tau` não rejeitados ao nível `1 - confianca`, achado por bisseção em cada lado, a partir da média observada. O `p` da saída é o teste com `tau = 0`.
 
+**O guarda-corpo de arrasto, que custa zero dia a mais.** Pelos motivos da §3.3, o arrasto entre as semanas do par não é curado com intervalo, é medido. Como o sorteio decide ao acaso qual semana é a ligada, os pares se separam sozinhos em dois grupos de ordem oposta, e o arrasto empurra os dois em sentidos contrários. `estimarCarryover` tira a média dos `d` de cada grupo e devolve `diferencaDeOrdem = dLigadoPrimeiro − dDesligadoPrimeiro`. Sem arrasto os dois grupos estimam a mesma coisa e a diferença fica perto de zero. **O sinal diz qual canal mandou:** negativo aponta boca a boca, porque a semana desligada que veio depois de uma ligada herdou estreias que a ligada gerou; positivo aponta esgotamento, porque a ligada antecipou estreias que faltaram depois. A leitura é marcada `suspeito` quando `|diferencaDeOrdem| ≥ efeito`, isto é, quando o vazamento é grande o bastante para explicar sozinho o resultado, e a §3.7 derruba o nível por causa disso.
+
+**E o que este guarda-corpo não é.** Não é teste e não devolve `p`. Com 8 pares, cada grupo tem cerca de 4, e o erro-padrão da diferença de ordem fica em 1,83 para o desvio do caso da §3.8: contra um efeito de 4, isso dá alarme falso em 2,8% das leituras sem arrasto nenhum, e **deixa passar arrasto moderado sem piscar**. Os dois lados estão declarados de propósito. Um guarda-corpo que derruba o nível em 3% dos casos limpos é barato; um que prometesse detectar vazamento pequeno seria mentira, e a tela não promete.
+
 **Quantas trocas de sinal, e por que isso não é detalhe.** Com `n` diferenças existem `2^n` trocas de sinal, e não mais que isso. Até `n = 16` são 65.536 padrões, que o motor **enumera por inteiro**: o `p` sai exato, sem semente e sem tolerância. Acima disso o motor sorteia `repeticoes` padrões e devolve `p = (b + 1) / (m + 1)`, com `b` os padrões ao menos tão extremos e `m` as repetições, porque o padrão observado é ele mesmo uma das trocas possíveis e dividir só por `m` devolve `p = 0`, que não existe neste teste.
 
 **O piso do `p`, que é a conta que manda no desenho.** Todo padrão empata em valor absoluto com a sua negação, então o menor `p` bilateral alcançável é `2 / 2^n = 2^(1-n)`, qualquer que seja o efeito. Com 4 pares o piso é 0,125 e com 5 é 0,0625: **nenhum dos dois pode devolver `p < 0,05`, por maior que seja o efeito**. O primeiro `n` que cruza 0,05 é 6, e ali só o padrão mais extremo de todos rejeita. Com `n = 8` o piso cai para 0,0078 e seis padrões diferentes rejeitam, que é quando o teste passa a ter margem em vez de uma única saída possível. Por isso o produto pede **8 diferenças**, e por isso `pMinimo` é campo de saída e não nota de rodapé: a tela precisa poder dizer ao dono qual é o menor `p` que o desenho dele comporta, antes de ele olhar para o `p` que saiu.
@@ -505,7 +540,11 @@ export function intervaloPorPermutacao(
 - **Invariante 4, o intervalo contém o ponto.** `efeito` sempre está dentro de `[baixo, alto]`.
 - **Invariante 5, caso escrito à mão.** Com `d = [2, -1, 3, 0, 1]`, o efeito é 1,0. O teste enumera as 32 trocas de sinal à mão, fora do código, e exige **igualdade exata** com o `p` do motor, porque até `n = 16` não há sorteio no meio. Esse é o teste que prova que a permutação está certa. Um segundo caso, com `n = 17`, confere que aí sim o motor cai no sorteio, devolve `exato = false` e aplica `(b + 1) / (m + 1)`.
 - **Invariante 6, o piso do `p` é devolvido, não descoberto.** Para `n` de 3 a 10, `pMinimo` bate com `2^(1-n)` na tabela escrita à mão: 0,25, 0,125, 0,0625, 0,0312, 0,0156, 0,0078. O teste também monta o caso mais favorável que existe, `d = [5, 5, 5, 5]`, e exige `p = 0,125`, não menos. **É o teste que impede alguém de prometer significância a um desenho que não a comporta.**
-- **Invariante 7, poucos pares.** Com menos de 6 diferenças a função devolve intervalo `(-Infinity, +Infinity)`, `p = 1` e o `pMinimo` do `n` recebido, e não lança. A tela lê isso como inconclusivo e mostra o `pMinimo` junto, para que a razão apareça: não é que o efeito foi pequeno, é que o desenho não tinha como responder.
+- **Invariante 7, o arrasto tem caso escrito à mão nos dois sentidos.** Com quatro pares `ligadoPrimeiro` de `d = [6, 6, 6, 6]` e quatro de `d = [2, 2, 2, 2]`, `diferencaDeOrdem = 4`. Com os grupos trocados, −4. O teste exige o valor e **o sinal**, porque é o sinal que separa boca a boca de esgotamento, e trocar os dois inverteria o diagnóstico sem mudar nenhum número da tela.
+- **Invariante 8, o limiar é relativo ao efeito.** No caso acima, com `efeito = 4` a leitura sai `suspeito = true` e `motivo = 'diferenca_supera_efeito'`; com `efeito = 6` sai `suspeito = false`. O teste cobre os dois lados da fronteira. A pergunta que o limiar faz não é "houve arrasto", é "o arrasto explica sozinho o que estou vendo", e essa pergunta é sempre relativa ao resultado.
+- **Invariante 9, sorteio de ordem única não passa calado.** Se todos os pares têm a mesma ordem, o que o sorteio livre produz com probabilidade de 1 em 128 com 8 pares, os três campos de média voltam `null`, `suspeito = true` e `motivo = 'ordem_unica'`. **Não é falha, é confissão:** esse estudo inteiro está confundido com a ordem no tempo, e a §3.7 o trata como tal. O teste monta exatamente esse calendário.
+- **Invariante 10, efeito perto de zero não vira alarme útil.** Com `efeito` abaixo de 0,5 qualquer diferença de ordem dispara o limiar. É um terceiro caso dentro do mesmo teste da Invariante 8, registrado como comportamento esperado e não como defeito: uma leitura de efeito quase nulo já é inconclusiva pela §3.7, então derrubar o nível dela não muda nada que o dono veja.
+- **Invariante 11, poucos pares.** Com menos de 6 diferenças a função devolve intervalo `(-Infinity, +Infinity)`, `p = 1` e o `pMinimo` do `n` recebido, e não lança. A tela lê isso como inconclusivo e mostra o `pMinimo` junto, para que a razão apareça: não é que o efeito foi pequeno, é que o desenho não tinha como responder.
 
 ### 3.5 Intenção de tratar e cumprimento
 
@@ -601,7 +640,15 @@ Regra, em ordem, e a primeira que casar vence:
 - **Invariante 1, ordem.** Um restaurante com sorteio fechado e painel completo é `forte`, não `media`. O teste cobre as oito combinações de bandeiras.
 - **Invariante 2, benefício todos os dias cai para fraca.** `diasBeneficio` com sete dias nunca devolve `media`, mesmo com painel completo, porque não existe dia de comparação.
 - **Invariante 3, o nível é por leitura e por alavanca.** A função devolve o nível da leitura; o cartão de ação carrega o nível da sua própria alavanca. O teste confere que uma leitura `forte` pela A4 não promove a A1 para `forte`.
-- **Invariante 4, sorteio fechado tem tamanho mínimo.** `temSorteioFechado` não é só "houve sorteio e ele terminou": é um sorteio com **ao menos 8 diferenças fechadas**, que é o que a §3.4 precisa para que o `p` possa sair abaixo de 0,05. Um sorteio fechado com 4 pares devolve `media`, não `forte`, e o teste cobre exatamente essa fronteira, em 7 e em 8. Sem isso a escada prometeria `forte` a um desenho cujo menor `p` possível é 0,125, e o dono veria o rótulo mais alto do produto ao lado de um número que nunca ia fechar.
+- **Invariante 4, `temSorteioFechado` são três condições, não uma.** Não é só "houve sorteio e ele terminou". São três, e cada uma tem o seu teste:
+
+| Condição | Por quê | Fronteira testada |
+|---|---|---|
+| O sorteio fechou | Sem os dois braços do par não há diferença | — |
+| Ao menos 8 diferenças | É o que a §3.4 precisa para o `p` poder sair abaixo de 0,05 | 7 devolve `media`, 8 devolve `forte` |
+| `suspeito = false` no arrasto | Vazamento que explica sozinho o resultado não sustenta o rótulo mais alto | `suspeito` derruba `forte` para `media`, com os mesmos 8 pares |
+
+  As três juntas na mesma bandeira mantêm a escada em oito combinações, e não dezesseis: o que entra na `classificarEvidencia` continua sendo uma bandeira só. Sem a segunda condição a escada prometeria `forte` a um desenho cujo menor `p` possível é 0,125. Sem a terceira, prometeria `forte` a um estudo em que todos os pares rodaram na mesma ordem, ou em que a diferença de ordem supera o efeito. **Nos dois casos o dono veria o rótulo mais alto do produto em cima de uma medida que não o sustenta, que é precisamente o que esta escada existe para impedir.**
 
 ### 3.8 Efeito mínimo detectável
 
@@ -984,7 +1031,7 @@ Notas de execução:
 
 ## 6. Ordem de construção
 
-Doze blocos, 24,5 horas, contra um orçamento de 23. **A conta não fecha por 1,5 h, e isso está escrito de propósito.** A §9.4 concilia esta conta com a da `stack-recomendada.md`, bloco a bloco: a diferença está em três lugares, e os três vieram depois daquela tabela: quatro horas de motor, que a stack orçou antes do sorteio pareado e da inferência por permutação existirem, a hora e meia do MCP, e a meia hora do onboarding com prontidão. A folga de 6,5 h da stack não existe: aquela tabela soma 25 horas contra um orçamento de 23, porque as horas que o corte da foto devolveu foram contadas duas vezes. Então esta spec trabalha com folga negativa de uma hora e meia — meia do próprio desenho, meia da tela das três métricas que a §9.3 trouxe para o bloco 4 e meia da tira de prontidão do onboarding (§6.3) —, e com a ordem de corte tratada como decisão já tomada, não como plano de emergência. O motor vem primeiro porque é ele que sustenta a nota de Profundidade da construção. Nenhum bloco começa com o anterior vermelho.
+Doze blocos, 25,0 horas, contra um orçamento de 23. **A conta não fecha por 2,0 h, e isso está escrito de propósito.** A §9.4 concilia esta conta com a da `stack-recomendada.md`, bloco a bloco: a diferença está em três lugares, e os três vieram depois daquela tabela: quatro horas e meia de motor, que a stack orçou antes do sorteio pareado, da inferência por permutação e do guarda-corpo de arrasto existirem, a hora e meia do MCP, e a meia hora do onboarding com prontidão. A folga de 6,5 h da stack não existe: aquela tabela soma 25 horas contra um orçamento de 23, porque as horas que o corte da foto devolveu foram contadas duas vezes. Então esta spec trabalha com folga negativa de duas horas — meia do próprio desenho, meia da tela das três métricas que a §9.3 trouxe para o bloco 4, meia da tira de prontidão do onboarding (§6.3) e meia do guarda-corpo de arrasto da §3.3 —, e com a ordem de corte tratada como decisão já tomada, não como plano de emergência. O motor vem primeiro porque é ele que sustenta a nota de Profundidade da construção. Nenhum bloco começa com o anterior vermelho.
 
 **O dia 07/12 é congelamento, não entrega.** A sessão de demonstração é na semana seguinte, sem data marcada, e nada é tocado depois dele. Isso muda a ordem em dois pontos. O primeiro: tudo que protege o link é bloco de construção com teste, não item de checklist, e está no bloco 9. O segundo: o último teste antes de enviar é desligar a chave de propósito e conferir que o fluxo roda do começo ao fim, porque depois do dia 7 não há quem conserte.
 
@@ -992,7 +1039,7 @@ Doze blocos, 24,5 horas, contra um orçamento de 23. **A conta não fecha por 1,
 |---|---|---|---|
 | 0 | Esqueleto no ar: `create-next-app`, deploy vazio na Vercel, Neon pelo Marketplace, chave no workspace com limite de gasto, tokens visuais | 1,5 | A URL pública abre numa aba anônima, com o rodapé de dados sintéticos |
 | 1 | Motor núcleo: tipos, número nomeado, conversão de unidade, DiD, margem, canibalização, rateio, efeito mínimo detectável | 3,5 | `npm test` verde nos invariantes de §3.1, §3.2, §3.6, §3.8 e §3.9, com os números escritos à mão: 8 no DiD, −10 na variação do pico vizinho, 77 na margem, 13 e 24 nos dois desenhos do `emdDid` e 2,98 no `emdPareado` |
-| 2 | Sorteio em pares, intenção de tratar e inferência por permutação | 2,5 | O caso de 5 pares da §3.4 bate **exatamente** com a enumeração das 32 trocas de sinal, sem tolerância, e `pMinimo` devolve 2^(1-n); o cumprimento parcial não muda o vetor `d` |
+| 2 | Sorteio em pares, intenção de tratar, inferência por permutação e guarda-corpo de arrasto | 3,0 | O caso de 5 pares da §3.4 bate **exatamente** com a enumeração das 32 trocas de sinal, sem tolerância, `pMinimo` devolve 2^(1-n), o `estimarCarryover` acerta valor e sinal nos dois casos à mão; o cumprimento parcial não muda o vetor `d` |
 | 3 | Gerador sintético com efeito plantado, nas duas escalas: 10 restaurantes para a tela e mil para a avaliação | 2,0 | E1 sobre os mil com cobertura entre 93% e 97%, falso positivo entre 3,0% e 7,0% e viés dentro de ±2%; E1b com cobertura entre 92% e 98%; E1c entre 3,0% e 7,0%. Tudo na linha de comando e sem API. **E, nos dez da tela, ao menos um fecha `inconclusivo`**, preso pela semente e não deixado ao acaso |
 | 4 | Banco, migrations, seed dos 10 restaurantes, grade do dia com unidade por linha e `interpretarColagem`, tela única de resultado com o nível como estado e a lacuna de pesquisa declarada, **tela das três métricas do produto** (§9.3), **seletor dos três e tira de prontidão** (§6.3) | 4,5 | Os 10 restaurantes navegáveis na URL; os oito invariantes de banco da §2.3 verdes no PGlite; uma série com dias em branco fecha leitura e mostra quantos dias faltam; a tela de limites traz as oito linhas da §6.2 e as cinco do que a IA não faz (§1.5); as três métricas presentes, as duas calculadas batendo com o banco e nenhum dígito na linha da retenção; **a semente do sorteio e a taxa de cumprimento visíveis na tela de resultado**; o seletor abre os três nomeados e a tira de prontidão muda a cada campo do perfil |
 | 5 | Regra de elegibilidade, catálogo com `base`, cartão de ação com os cinco campos | 1,5 | A regra nunca devolve vazio em 200 leituras; A1 como principal lança `ErroCatalogo`; nenhum `{{...}}` sobra no cartão |
@@ -1002,12 +1049,12 @@ Doze blocos, 24,5 horas, contra um orçamento de 23. **A conta não fecha por 1,
 | 9 | **Congelamento: proteger o link** (§6.1) | 1,5 | Os seis testes da §6.1, e o último deles é a chave desligada: com `ANTHROPIC_API_KEY` inválida, o fluxo vai do perfil ao material sem erro na tela |
 | 10 | Avaliação final contra a URL pública, tag `demo-07-12`, aba anônima, celular, ensaio cronometrado de 8 minutos | 1,0 | `npm run avaliar -- --alvo https://...` verde contra o deploy; fluxo completo duas vezes seguidas, sem a Ana tocar em nada entre as duas |
 | 11 | Servidor MCP: as três ferramentas em `lib/ferramentas/`, publicadas pelo SDK e pela rota `app/api/mcp/route.ts` com `mcp-handler`, flag `MCP_LIGADO` | 1,5 | O Claude Desktop ligado à URL devolve, para um restaurante sintético, o mesmo número da tela; `ler_resultado` bate com `montarLeitura` casa por casa; `simular_cenario` não contém verbo de promessa; desligar a flag não quebra nenhuma tela |
-| — | Folga | −1,5 | Não há folga. A ordem de corte abaixo começa valendo no primeiro atraso, e os dois primeiros itens dela já estão escolhidos (§9.4) |
+| — | Folga | −2,0 | Não há folga. A ordem de corte abaixo começa valendo no primeiro atraso, e os dois primeiros itens dela já estão escolhidos (§9.4) |
 
-**A ordem de corte, que começa valendo no primeiro atraso.** Com a conciliação da §9.4, a tela das três métricas e a tira de prontidão dentro do bloco 4, não há folga: a primeira hora e meia de problema já está gasta antes de começar. A ordem está decidida agora, para não ser discutida de madrugada:
+**A ordem de corte, que começa valendo no primeiro atraso.** Com a conciliação da §9.4, a tela das três métricas, a tira de prontidão dentro do bloco 4 e o guarda-corpo de arrasto no bloco 2, não há folga: as duas primeiras horas de problema já estão gastas antes de começar. A ordem está decidida agora, para não ser discutida de madrugada:
 
 1. **O extra do arquivo** (0,5 h, §9.1), que já estava fora da conta.
-2. **O bloco 11, o MCP** (1,5 h). Desligá-lo é a variável `MCP_LIGADO`, não um deploy. Cortando 1 e 2, o trabalho volta a 22,5 h e a folga a 0,5 h.
+2. **O bloco 11, o MCP** (1,5 h). Desligá-lo é a variável `MCP_LIGADO`, não um deploy. Cortando 1 e 2, o trabalho volta a 23,0 h e a folga a **zero**: os dois cortes já decididos não compram mais nenhuma margem, só devolvem a conta ao orçamento. O terceiro item da ordem passa a ser o primeiro que de fato sobra.
 3. A tira do garçom, a cartela estática e o E5 automático, que vira casos rodados à mão e mostrados na apresentação. Cerca de 1 h juntos.
 
 **Nunca saem:** motor com nível de evidência, sorteio em pares, trava, catálogo fechado, texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública. **Nada do bloco 9 entra na ordem de corte**, porque é ele que mantém o link de pé nas semanas em que ninguém olha.
@@ -1224,24 +1271,24 @@ O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção 
 
 Este ponto era um choque com a `stack-recomendada.md`, não com o escopo. A Ana mandou conciliar em 05/12, e a conciliação fecha exatamente. Fica registrada aqui porque o resultado muda o que se pode prometer até o dia 7.
 
-**Os dois lados, antes.** A §6 da stack tem seis blocos somando 18,5 h de trabalho, mais uma linha de folga de cerca de 6,5 h. Esta spec tem doze blocos somando 24,5 h, sem folga. As duas dizem o mesmo orçamento: 23 horas úteis.
+**Os dois lados, antes.** A §6 da stack tem seis blocos somando 18,5 h de trabalho, mais uma linha de folga de cerca de 6,5 h. Esta spec tem doze blocos somando 25,0 h, sem folga. As duas dizem o mesmo orçamento: 23 horas úteis.
 
 **Bloco a bloco.** Os seis da stack mapeiam nos doze desta spec sem sobra nem falta:
 
 | Bloco da stack | Horas | Blocos desta spec | Horas | Diferença |
 |---|---|---|---|---|
 | 1. Esqueleto no ar | 1,5 | 0 | 1,5 | — |
-| 2. Motor + gerador | 4,0 | 1 motor núcleo, 2 sorteio e permutação, 3 gerador sintético | 8,0 | **+4,0** |
+| 2. Motor + gerador | 4,0 | 1 motor núcleo, 2 sorteio, permutação e arrasto, 3 gerador sintético | 8,5 | **+4,5** |
 | 3. Banco + telas de leitura | 4,0 | 4 banco, grade, tela única, tela das três métricas e onboarding com prontidão | 4,5 | +0,5 |
 | 4. Agente + trava + catálogo | 4,0 | 5 catálogo e elegibilidade, 6 camada do LLM | 4,0 | — |
 | 5. Entrada + material + eval | 2,0 | 7 material, 8 `avaliar.ts` (a entrada está no bloco 4) | 2,5 | +0,5 |
 | 6. Endurecer e congelar | 3,0 | 9 congelamento, 10 avaliação final | 2,5 | −0,5 |
 | — (decidido depois) | — | 11 servidor MCP | 1,5 | +1,5 |
-| **Soma** | **18,5** | | **24,5** | **+6,0** |
+| **Soma** | **18,5** | | **25,0** | **+6,5** |
 
 **A diferença está em três lugares, e os três têm explicação.**
 
-**Quatro horas no motor.** A stack orça 4 h para "motor + gerador" e fecha o bloco com "E1 passa em 9 de 10". Essa estimativa é anterior a duas coisas que vieram depois: o sorteio de turnos em pares virou a espinha da evidência forte, trazendo inferência por permutação com intervalo por bisseção e intenção de tratar, e o critério "9 em 10" foi aposentado por circular, substituído por cobertura, falso positivo e viés sobre mil restaurantes, mais três cenários adversos. O que a stack chama de "motor + gerador" hoje são três blocos com dezoito testes de número escrito à mão. **Quatro horas não cobrem isso, e esta spec não tem como baixar essa conta sem tirar o que dá a nota de Profundidade.**
+**Quatro horas e meia no motor.** A stack orça 4 h para "motor + gerador" e fecha o bloco com "E1 passa em 9 de 10". Essa estimativa é anterior a duas coisas que vieram depois: o sorteio de turnos em pares virou a espinha da evidência forte, trazendo inferência por permutação com intervalo por bisseção e intenção de tratar, e o critério "9 em 10" foi aposentado por circular, substituído por cobertura, falso positivo e viés sobre mil restaurantes, mais três cenários adversos. O que a stack chama de "motor + gerador" hoje são três blocos cheios de testes de número escrito à mão, com os dois sentidos do arrasto entre eles. **Quatro horas não cobrem isso, e esta spec não tem como baixar essa conta sem tirar o que dá a nota de Profundidade.**
 
 **Uma hora e meia no MCP.** Decidido em 05/12, depois que a tabela da stack foi escrita. Não é divergência de estimativa, é item que ainda não existia lá.
 
@@ -1256,10 +1303,10 @@ Os outros quatro blocos batem dentro de meia hora, que é o passo de granularida
 | | Horas |
 |---|---|
 | Orçamento | 23,0 |
-| Trabalho, com o motor na estimativa realista, com o MCP, com a tela das três métricas e com a prontidão | 24,5 |
-| Folga | **−1,5** |
+| Trabalho, com o motor na estimativa realista, com o MCP, com a tela das três métricas, com a prontidão e com o guarda-corpo de arrasto | 25,0 |
+| Folga | **−2,0** |
 
-**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: a primeira hora e meia de problema já está gasta antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a tira do garçom, a cartela estática e o E5 automático (cerca de 1 h juntos). Cortando o extra e o MCP, o trabalho volta a 22,5 h e a folga a 0,5 h.
+**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: as duas primeiras horas de problema já estão gastas antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a tira do garçom, a cartela estática e o E5 automático (cerca de 1 h juntos). Cortando o extra e o MCP, o trabalho volta a 23,0 h e a folga a **zero**, não a 0,5 h: esses dois cortes agora só devolvem a conta ao orçamento, e a primeira margem real vem do terceiro item.
 
 **O que não entra na ordem de corte, em nenhuma hipótese:** o motor com nível de evidência, o sorteio em pares, a trava de números, o catálogo fechado, o texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública.
 
