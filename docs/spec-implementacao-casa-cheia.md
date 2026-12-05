@@ -1034,11 +1034,13 @@ Três peças de entrada, e só uma delas é trabalho novo.
 
 **Os três da frente, e por que são três e não dez.** O seed continua com dez, porque o critério do bloco 3 exige variedade de estado e a avaliação precisa de base. O que muda é o seletor: três aparecem na frente, fixos, e os outros sete ficam acessíveis. Os três são escolhidos por **estado**, não por simpatia, e cobrem a escada inteira:
 
-| Restaurante | Estado que ele demonstra | O que a tela mostra |
+| Caso | Estado que ele demonstra | O que a tela mostra |
 |---|---|---|
-| **Brava Osteria** | Evidência forte, status positivo | Sorteio fechado, semente e taxa de cumprimento à vista. É a parada que sustenta a palavra "forte" |
-| **Taco & Brasa** | Evidência média, positivo com canibalização alta | O desconto do movimento que já viria, que é o que separa leitura de dashboard |
-| **Dona Nena Café & Bistrô** | **Inconclusivo** | "Ainda não sei, faltam N dias de contagem." A parada mais forte das seis |
+| **Caso 1** | Evidência forte, status positivo | Sorteio fechado, semente e taxa de cumprimento à vista. É a parada que sustenta a palavra "forte" |
+| **Caso 2** | Evidência média, positivo com canibalização alta | O desconto do movimento que já viria, que é o que separa leitura de dashboard |
+| **Caso 3** | **Inconclusivo** | "Ainda não sei, faltam N dias de contagem." A parada mais forte das seis |
+
+**Os três não têm nome, e é de propósito.** Nenhum restaurante foi medido: a base inteira é sintética e o seed só nasce aqui, no bloco 4. O que o seletor precisa fixar é o **estado** de cada um dos três, porque é o estado que a demonstração mostra. O nome é dado de seed, escolhido na hora de escrever o seed, e o critério de aceitação logo abaixo já garante que ele nunca é escrito dentro de componente — trocá-lo depois custa uma linha.
 
 Isso prende o critério do bloco 3 no lugar certo: **o inconclusivo preso pela semente tem de ser um dos três da frente**, senão a demonstração não o alcança sem o apresentador procurar.
 

@@ -447,22 +447,26 @@ acima muda, e o que entra é a entrada do fluxo (ganha um seletor) e a tela 1
 ### 17.1 A entrada do fluxo: três restaurantes com nome
 
 Antes da tela 1, o produto abre com a escolha de um entre **três restaurantes de
-demonstração**, nomeados. Não é tela de login nem onboarding longo: é um cartão
-por restaurante, com o nome, uma linha de contexto e o estado em que a leitura
-dele está.
+demonstração**. Não é tela de login nem onboarding longo: é um cartão por
+restaurante, com o nome, uma linha de contexto e o estado em que a leitura dele
+está.
 
-| Restaurante | Nível de evidência | Estado da leitura | O que ele mostra de diferente |
+| Caso | Nível de evidência | Estado da leitura | O que ele mostra de diferente |
 |---|---|---|---|
-| **Brava Osteria** | forte | positivo | Sorteio fechado, com a semente e a taxa de cumprimento visíveis |
-| **Taco & Brasa** | média | positivo | Ganho real, mas com canibalização alta — o caso em que o número é bom e a leitura pede cuidado |
-| **Dona Nena Café & Bistro** | fraca | **inconclusivo** | O caso honesto: o produto não sabe, e diz isso sem enfeite |
+| **Caso 1** | forte | positivo | Sorteio fechado, com a semente e a taxa de cumprimento visíveis |
+| **Caso 2** | média | positivo | Ganho real, mas com canibalização alta — o caso em que o número é bom e a leitura pede cuidado |
+| **Caso 3** | fraca | **inconclusivo** | O caso honesto: o produto não sabe, e diz isso sem enfeite |
 
-Três regras sobre esses nomes:
+Quatro regras sobre esses três cartões:
 
+- **Os nomes ainda não foram escolhidos, e a tela não depende disso.** Nenhum
+  restaurante foi medido: a base é sintética inteira. Use um rótulo neutro no
+  mock — "Restaurante 1", "Restaurante 2" e "Restaurante 3" servem. O que não
+  pode mudar é o estado de cada cartão, porque é ele que a demonstração mostra.
 - **Os nomes vêm dos dados, nunca do código da tela.** Eles moram no mock (e,
-  no produto, no seed do banco). Nenhum componente escreve "Brava Osteria"
-  dentro de si. Se eu trocar um nome no mock, a tela inteira acompanha sem que
-  você toque em componente.
+  no produto, no seed do banco). Nenhum componente escreve um nome de
+  restaurante dentro de si. Se eu trocar um nome no mock, a tela inteira
+  acompanha sem que você toque em componente.
 - **O terceiro cartão não é um caso de erro.** `inconclusivo` é resultado
   legítimo e tem de ser desenhado com o mesmo cuidado dos outros dois — mesma
   tipografia, mesmo peso, sem cor de alerta, sem ícone de problema. Um produto
