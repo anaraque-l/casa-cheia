@@ -60,10 +60,10 @@ export function TelaBoasVindas() {
           </p>
 
           <p className="portal-metodo">
-            O benefício fica sempre ligado para o seu cliente. O que muda é o
-            aviso na mesa: o app sorteia os turnos da semana em que ele entra.
-            Comparando turno com aviso e turno sem, o Casa Cheia separa quem veio
-            por causa dele de quem viria de qualquer jeito.
+            A resposta vem em reais, com o nível de confiança ao lado: número
+            sem isso é chute. Do seu lado é um dado por dia, quantos clientes
+            entraram no salão. O Casa Cheia só mede, não mexe em nada na sua
+            operação.
           </p>
         </div>
       </section>
