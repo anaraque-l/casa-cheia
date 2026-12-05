@@ -46,11 +46,11 @@ describe('leitura da casa: quantos dias de contagem faltam', () => {
     expect(r.apresentacao.lacuna).not.toMatch(/faltam/)
   })
 
-  it('benefício nos sete dias não deixa dia de comparação, e a frase diz isso', () => {
+  it('benefício nos sete dias não bloqueia o prazo: o sorteio é do display, não do benefício', () => {
     const semana = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
     const r = leitura(semana.map(dia => `${dia} · Jantar`))
-    expect(r.leitura.diasFaltantes).toBe(0)
-    expect(r.apresentacao.lacuna).toContain('não sobra dia sem o benefício')
+    expect(r.leitura.diasFaltantes).toBe(56)
+    expect(r.apresentacao.lacuna).not.toMatch(/sem o benefício|desliga|pausa/i)
   })
 
   it('o prazo nunca vem em semanas nem em pares', () => {

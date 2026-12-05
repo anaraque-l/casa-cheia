@@ -59,16 +59,18 @@ function partesDoTurno(chave: string): { dia: string; turno: string } {
  * "pelo menos" porque uma casa de movimento muito irregular pode pedir mais.
  *
  * O prazo sai em dias, nunca em semanas nem em pares: a cadência é do dono.
+ *
+ * Benefício nos sete dias NÃO bloqueia o prazo. O que o sorteio liga e desliga
+ * é o display na mesa, nunca o benefício (§2.1: "nenhuma regra pode propor
+ * pausar"), então o par existe com o benefício valendo todo dia. O que os sete
+ * dias tiram é o dia de comparação do DiD, o nível `media` (§3.7, Inv. 2), e
+ * a escada põe o sorteio fechado acima disso.
  */
 function prazoDoSorteio(beneficio: string[]): { dias: number; frase: string } {
   const partes = beneficio.map(partesDoTurno)
   const turnos = new Set(partes.map(p => p.turno).filter(Boolean))
-  const diasComBeneficio = new Set(partes.map(p => p.dia).filter(Boolean))
   if (turnos.size === 0) {
     return { dias: 0, frase: 'Marque os turnos com o benefício no perfil para saber quanto tempo a leitura do efeito leva.' }
-  }
-  if (diasComBeneficio.size >= 7) {
-    return { dias: 0, frase: 'Com o benefício nos sete dias, não sobra dia sem o benefício para comparar, e o efeito não se lê.' }
   }
   const dias = Math.ceil(PISO_DE_PARES / turnos.size) * 7
   return { dias, frase: `Para ler o efeito, faltam pelo menos ${dias} dias de contagem com os turnos sorteados.` }
