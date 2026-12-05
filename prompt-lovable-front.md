@@ -387,7 +387,7 @@ Ela traz **oito linhas**, em linguagem de dono, cada uma com um título curto e 
 
 Sem exceção, e isto não é preferência de estilo:
 
-- **Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood.** O nome "Comer Fora" aparece apenas como contexto escrito. Construa uma identidade neutra e própria. Em particular, **não use vermelho como cor de marca** — ele é lido como a marca e, além disso, é a pior escolha para uma interface que precisa distinguir "ruim" de "forte".
+- **Nenhum logotipo do iFood, e nenhuma tela que se passe por comunicação oficial.** O nome "Comer Fora" aparece como contexto escrito, e o rodapé de que este não é um produto oficial do iFood fica visível. **A regra anterior, de identidade neutra e sem vermelho, caiu em 05/12 por instrução da Ana:** o produto usa o design system do iFood, o vermelho de marca e o branco, e o fluxo no mesmo esquema do Comer Fora. A objeção que motivava a proibição continua de pé e vira regra de uso, não de proibição — **a paleta é partida por função.** Vermelho de marca só em ação primária, item selecionado, selo e link. Em **dado** — número herói, nível de evidência, estado da leitura — não entra vermelho de marca nenhum: o número herói é tinta neutra, e o canal primário de distinção é preenchimento e forma. Cor de marca em cima de número faz "forte" e "ruim" lerem igual.
 - **Nenhum texto que prometa pesquisa com donos.** Estão banidas da interface inteira, inclusive de rótulo, tooltip e texto de apoio, as expressões: *donos relatam*, *segundo os restaurantes*, *pesquisa com donos*, *entrevistamos*, *validado com*. O produto não falou com nenhum dono, e a tela não pode insinuar que falou.
 - **Nenhum número nos mocks fora da tabela da seção 5.** Nada de preencher a tela com valores bonitos inventados. Se precisar de um número que não está lá, deixe o campo visivelmente vazio e me diga qual faltou.
 - **Nenhuma chamada de rede dentro de componente.**
@@ -444,12 +444,11 @@ acima muda, e o que entra é a entrada do fluxo (ganha um seletor) e a tela 1
 (ganha uma tira). Se ainda não colou, leia na ordem: isto vale sobre as seções
 5 e 6.
 
-### 17.1 A entrada do fluxo: três restaurantes com nome
+### 17.1 A entrada do fluxo: três casos de demonstração
 
 Antes da tela 1, o produto abre com a escolha de um entre **três restaurantes de
-demonstração**. Não é tela de login nem onboarding longo: é um cartão por
-restaurante, com o nome, uma linha de contexto e o estado em que a leitura dele
-está.
+demonstração**. Não é tela de login nem onboarding longo: é um cartão por caso,
+com um rótulo, uma linha de contexto e o estado em que a leitura dele está.
 
 | Caso | Nível de evidência | Estado da leitura | O que ele mostra de diferente |
 |---|---|---|---|

@@ -82,7 +82,7 @@ O `#EA1D2C`, que circula como "vermelho do iFood", não aparece nesse CSS. O tok
 | "Comer Fora" no texto, como contexto do produto | Ilustrações, ícones ou fotos tirados do app ou do site |
 | Rodapé fixo: *"Protótipo. Não é produto do iFood. Dados sintéticos."* | Qualquer tela que imite o app a ponto de parecer oficial |
 
-**Consequência no escopo.** O §13 diz hoje "Sem logo nem identidade visual do iFood". Com esta proposta, passaria a dizer: "Usa tokens públicos de cor e forma do site de parceiros do iFood; sem logo, sem a fonte da marca e com aviso de protótipo." A decisão é da Ana.
+**Consequência no escopo — decidida em 05/12, e foi além desta proposta.** A §14 do escopo dizia "Sem logo nem identidade visual do iFood". A Ana decidiu usar o design system do iFood, com o vermelho de marca e o branco, e o fluxo no mesmo esquema do Comer Fora — mais, portanto, do que os "tokens públicos de cor e forma" que esta seção propunha. O que permanece é o que esta tabela já pedia: sem logotipo, sem nenhuma tela que se passe por comunicação oficial, e o rodapé de protótipo fixo. O limite de uso ficou escrito na §14 do escopo e na §14 do `prompt-lovable-front.md`: vermelho de marca em ação, nunca em dado.
 
 ---
 
