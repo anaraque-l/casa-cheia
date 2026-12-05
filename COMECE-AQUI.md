@@ -58,27 +58,45 @@ Na ordem:
 
 ---
 
-### 3. Conta no GitHub e o repositório remoto, privado
+### 3. Conta no GitHub e o repositório remoto, privado — feito em 05/12
 
 | | |
 |---|---|
 | **O que é** | O remoto de onde a Vercel vai puxar o código a cada push |
-| **Onde** | `github.com` → New repository. Marque **Private** |
+| **Onde** | <https://github.com/anaraque-l/casa-cheia> — **privado**, criado em 05/12/2026 |
 | **Custo** | Zero |
 | **Tempo** | 5 minutos |
 | **Bloqueia** | Bloco 0 (a URL pública é o critério de aceitação) e, por consequência, tudo o que roda contra a URL |
 
-O repositório local já existe, com o bloco 0 commitado na branch `bloco-0-esqueleto`. Para ligar ao remoto, **não crie README nem `.gitignore` pela tela do GitHub** — eles já existem aqui e isso só gera conflito. Repositório vazio, e depois:
+**Como ficou.** Três branches publicadas, todas no mesmo ponto (`ba4143f`):
+
+| Branch | Para que serve | O que a Vercel faz com ela |
+|---|---|---|
+| **`main`** | A branch padrão. É o que fica congelado e é o que vai no link | **Produção.** A URL que vai para a apresentação sai daqui |
+| **`develop`** | Onde os blocos continuam sendo construídos | *Preview*, uma URL por push. Não mexe na produção |
+| **`bloco-0-esqueleto`** | O histórico do bloco 0, onde as sessões estão trabalhando agora | *Preview* |
+
+O fluxo, daqui para a frente: **construa na `develop`, mescle na `main` quando o
+bloco fechar.** Enquanto a `main` não se mexe, a URL de produção não muda — que
+é exatamente o que o congelamento precisa.
+
+**Um aviso sobre o seu e-mail.** Os commits levam `123raquelana321@gmail.com`,
+porque é o que está no `git config`. Em repositório **privado** isso não aparece
+para ninguém. Se um dia você abrir o repositório, o e-mail fica visível em cada
+commit do histórico. Para evitar isso nos commits novos, o GitHub dá um endereço
+de reenvio (Settings → Emails → *Keep my email addresses private*), que se liga
+com `git config user.email SEU-ID+anaraque-l@users.noreply.github.com`. Commit
+velho não muda; só os próximos.
+
+**Não há nada a fazer neste item.** O remoto já está ligado e as três branches
+já estão lá. Para conferir com os seus próprios olhos, numa linha:
 
 ```powershell
-git remote add origin https://github.com/SEU-USUARIO/casa-cheia.git
+gh repo view anaraque-l/casa-cheia --json visibility,defaultBranchRef
 ```
 
-```powershell
-git push -u origin bloco-0-esqueleto
-```
-
-Se preferir que a branch principal seja a `main`, mescle a `bloco-0-esqueleto` nela antes de ligar a Vercel — a Vercel trata a branch principal como produção e as outras como *preview*, e é a URL de produção que vai para a apresentação.
+Tem de responder `PRIVATE` e `main`. Se um dia responder `PUBLIC` sem você ter
+mudado, alguém mudou — e aí o aviso do e-mail acima passa a valer.
 
 ---
 
