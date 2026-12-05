@@ -81,6 +81,7 @@ export const NOMES_DE_NUMERO = [
   'efeito_intervalo_alto',
   'p_do_efeito',
   'piso_do_p',
+  'diferenca_de_ordem',
   'pares_necessarios',
   'pares_faltantes',
   'taxa_cumprimento',

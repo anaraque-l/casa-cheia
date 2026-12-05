@@ -287,9 +287,31 @@ describe('§3.4, Inv. 9: sorteio de ordem única não passa calado', () => {
 })
 
 describe('§3.4: o arrasto é guarda-corpo, não teste', () => {
-  it('não devolve p, e não devolve número nomeado', () => {
+  it('não devolve p: é guarda-corpo, não teste', () => {
     const r = estimarCarryover([...pares(true, 6, 4), ...pares(false, 2, 4)], 4)
     expect(r).not.toHaveProperty('p')
+  })
+
+  it('o número só sai quando a bandeira sobe', () => {
+    // efeito 4 contra diferença de ordem 4: suspeito, o número justifica a
+    // queda de nível e por isso vai à tela
+    const sobe = estimarCarryover([...pares(true, 6, 4), ...pares(false, 2, 4)], 4)
+    expect(sobe.suspeito).toBe(true)
+    expect(sobe.numeros.diferenca_de_ordem).toBeDefined()
+    expect(sobe.numeros.diferenca_de_ordem.unidade).toBe('pessoa')
+    expect(sobe.numeros.diferenca_de_ordem.valor).toBeCloseTo(4, 10)
+
+    // efeito 6 contra a mesma diferença 4: leitura limpa. O valor existe no
+    // retorno, mas não ganha nome — sozinho, seria convite a interpretar ruído
+    const naoSobe = estimarCarryover([...pares(true, 6, 4), ...pares(false, 2, 4)], 6)
+    expect(naoSobe.suspeito).toBe(false)
+    expect(naoSobe.diferencaDeOrdem).toBeCloseTo(4, 10)
+    expect(naoSobe.numeros).toEqual({})
+  })
+
+  it('ordem única não produz número, porque não há diferença de ordem', () => {
+    const r = estimarCarryover(pares(true, 5, 8), 4)
+    expect(r.motivo).toBe('ordem_unica')
     expect(r.numeros).toEqual({})
   })
 

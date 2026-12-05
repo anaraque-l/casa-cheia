@@ -435,9 +435,25 @@ export function estimarCarryover(pares: ParFechado[], efeito: number): Carryover
     diferencaDeOrdem,
     suspeito,
     motivo: suspeito ? 'diferenca_supera_efeito' : null,
-    numeros: {}
-    // `diferenca_de_ordem` ainda não tem nome em NOMES_DE_NUMERO, então a tela
-    // não pode escrever este número. A bandeira `suspeito` é texto de
-    // template e passa; o valor, não.
+    // `diferenca_de_ordem` tem nome, mas **só sai quando `suspeito`**. Em
+    // leitura limpa o valor seria convite a interpretar ruído de um
+    // guarda-corpo que a própria §3.4 declara fraco; quando a bandeira sobe,
+    // ele deixa de ser ruído e passa a ser a justificativa da queda de nível.
+    //
+    // A regra de companhia vem junto, e é a mesma do `p`: este número nunca
+    // aparece sem `efeito_pareado` no mesmo texto. A afirmação é relativa —
+    // o que importa não é o vazamento ter dado 4,2 pessoas, é ele ser do
+    // tamanho do resultado que está explicando. Sozinho, não quer dizer nada.
+    numeros: suspeito
+      ? {
+          diferenca_de_ordem: nomear(
+            'diferenca_de_ordem',
+            diferencaDeOrdem,
+            'pessoa',
+            1,
+            'quanto a ordem dos turnos explica, do tamanho do efeito'
+          )
+        }
+      : {}
   }
 }
