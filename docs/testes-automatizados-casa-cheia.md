@@ -4,7 +4,7 @@ Peça irmã da `spec-implementacao-casa-cheia.md` e da `proposta-tdd-casa-cheia.
 
 Convenção de nomes: arquivos em `tests/<área>/<assunto>.test.ts`, nomes de teste em português, começando pelo que precisa ser verdade. A lista de nomes de um bloco é escrita inteira antes da primeira linha de código daquele bloco, todos falhando.
 
-**Totais.** 107 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
+**Totais.** 108 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
 
 ---
 
@@ -32,6 +32,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/motor/did.test.ts` — `diferencaEmDiferencas` devolve **8** no caso escrito à mão | A conta central da leitura completa, com o número calculado fora do código | Não prova que o desenho é válido; isso é a escada de evidência |
 | `tests/motor/margem.test.ts` — `calcularMargem` devolve **77** no caso escrito à mão | Margem incremental com CMV e rateio da recompensa | Não prova que o CMV informado pelo dono é verdadeiro |
 | `tests/motor/margem.test.ts` — `ratearRecompensa` divide o custo da cartela pelas visitas do ciclo | Que a recompensa não é lançada toda no dia do resgate | Não cobre cartela incompleta no fim do período, que fica como dado em aberto na leitura |
+| `tests/motor/canibalizacao.test.ts` — as chaves em `numeros` são `canibalizados` e `taxa_canibalizacao`, e não existe chave `taxa` solta | Invariante 6 da §3.9: campo de retorno é local, chave do dicionário é qualificada. Uma razão sem dono troca de significado entre a tela e o prompt | Varredura de nome de chave. Não impede que o valor esteja errado |
 | `tests/motor/canibalizacao.test.ts` — com 50 check-ins e 12 clientes a mais, `calcularCanibalizacao` devolve 38 e 76%; com clientes a mais acima dos check-ins, devolve 0 e 0% | Quanto do movimento era gente que já viria. **Não é o pico vizinho**: esta função não conhece turno nenhum | Não distingue canibalização de sazonalidade; a tela diz isso |
 | `tests/motor/did.test.ts` — `diferencaEmDiferencas` sobre o painel do turno de pico (70, 64, 40, 44) devolve **−10**, nomeado `variacao_pico_vizinho` | Que o movimento que mudou de turno é medido, e com a mesma conta do DiD, sem função nova. Negativo significa que o pico caiu | Não prova que a queda foi causada pelo benefício; é o mesmo limite de tendência comum do DiD |
 | `tests/motor/leitura.test.ts` — a variação no pico vizinho não entra na conta de `calcularCanibalizacao` | Que o mesmo cliente não é descontado duas vezes, uma por canibalização entre dias e outra por troca de turno | — |

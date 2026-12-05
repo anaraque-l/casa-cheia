@@ -663,6 +663,7 @@ export function calcularCanibalizacao(a: {
 - **Invariante 3, o rateio.** A visita da cartela é a preço normal; só a visita da recompensa custa. O custo da recompensa é dividido pelas visitas da cartela. Com 4 recompensas de R$ 25 e 40 visitas, o rateado por visita é R$ 2,50 e o total é R$ 100.
 - **Invariante 4, canibalização.** canibalizados = max(0, checkinsComBeneficio − clientesAMais); taxa = canibalizados ÷ checkinsComBeneficio. Com 50 check-ins e 12 clientes a mais, são 38 e 76%. Com clientes a mais maior que os check-ins, canibalizados é 0 e a taxa é 0, sem número negativo.
 - **Invariante 5, margem negativa aparece.** Nada no motor piso em zero a margem. O teste cobre um caso negativo, porque o produto não esconde resultado ruim.
+- **Invariante 6, campo de retorno e chave do dicionário não são a mesma coisa.** `calcularCanibalizacao` devolve os campos `canibalizados` e `taxa`, que são locais à função. As chaves correspondentes em `numeros`, que é espaço de nome único para a leitura inteira, são **`canibalizados` e `taxa_canibalizacao`**. A regra vale para todo o motor: nome de campo pode ser curto, chave de `numeros` é sempre qualificada, como já são `margem_incremental`, `clientes_a_mais`, `taxa_cumprimento` e `variacao_pico_vizinho`. O teste exige as duas chaves presentes e falha se encontrar uma chave `taxa` solta, porque uma razão sem dono é a forma mais fácil de um número trocar de significado entre a tela e o prompt.
 
 ### 3.10 Montagem da leitura
 
