@@ -1,4 +1,5 @@
 import type { CartaoAcao, DadosResultado, DiaContagem, PerfilRestaurante } from '@/contratos'
+import { PISO_DE_PARES } from '../lib/motor/emd'
 
 /** Um campo que a pessoa declarou, devolvido na tela com o mesmo texto que ela
  *  escreveu. Nao e numero de desempenho: e o eco da declaracao dela. */
@@ -41,6 +42,38 @@ export function declaracaoDaCasa(perfil: PerfilRestaurante, dias: DiaContagem[])
   return itens
 }
 
+/** Chave do seletor de turnos: `Dia · Turno`. */
+function partesDoTurno(chave: string): { dia: string; turno: string } {
+  const [dia = '', turno = ''] = chave.split(' · ')
+  return { dia, turno }
+}
+
+/**
+ * Quantos dias de contagem o sorteio desta casa ainda pede (§3.10, Inv. 5, e
+ * §3.11, Inv. 4 e 4b).
+ *
+ * A casa ainda não fechou par nenhum, então o número é o piso do desenho, não
+ * uma estimativa da variância dela: são `PISO_DE_PARES` pares, e cada turno com
+ * o benefício (café, almoço, jantar) fecha um par por semana. A semana
+ * incompleta conta inteira, porque par não fecha pela metade. A frase diz
+ * "pelo menos" porque uma casa de movimento muito irregular pode pedir mais.
+ *
+ * O prazo sai em dias, nunca em semanas nem em pares: a cadência é do dono.
+ */
+function prazoDoSorteio(beneficio: string[]): { dias: number; frase: string } {
+  const partes = beneficio.map(partesDoTurno)
+  const turnos = new Set(partes.map(p => p.turno).filter(Boolean))
+  const diasComBeneficio = new Set(partes.map(p => p.dia).filter(Boolean))
+  if (turnos.size === 0) {
+    return { dias: 0, frase: 'Marque os turnos com o benefício no perfil para saber quanto tempo a leitura do efeito leva.' }
+  }
+  if (diasComBeneficio.size >= 7) {
+    return { dias: 0, frase: 'Com o benefício nos sete dias, não sobra dia sem o benefício para comparar, e o efeito não se lê.' }
+  }
+  const dias = Math.ceil(PISO_DE_PARES / turnos.size) * 7
+  return { dias, frase: `Para ler o efeito, faltam pelo menos ${dias} dias de contagem com os turnos sorteados.` }
+}
+
 /**
  * A leitura da casa de quem declarou o perfil.
  *
@@ -56,10 +89,12 @@ export function montarLeituraDaCasa(
   acoes: CartaoAcao[],
 ): DadosResultado {
   const contados = diasContados(dias)
-  const lacuna =
+  const prazo = prazoDoSorteio(perfil.beneficio)
+  const inicio =
     contados.length === 0
       ? 'Nenhum dia contado ainda. Cole o seu mês na grade do dia.'
-      : `${plural(contados.length, 'dia contado', 'dias contados')}. Para ler o efeito, falta comparar os turnos sorteados.`
+      : `${plural(contados.length, 'dia contado', 'dias contados')}.`
+  const lacuna = `${inicio} ${prazo.frase}`
 
   return {
     leitura: {
@@ -73,7 +108,7 @@ export function montarLeituraDaCasa(
         pessoa: contados.filter(dia => dia.unidade === 'pessoa').length,
       },
       diasUsados: contados.length,
-      diasFaltantes: 0,
+      diasFaltantes: prazo.dias,
       temHistoricoAntes: false,
       // Vazio de proposito: nenhum numero medido existe para esta casa ainda.
       numeros: {},
