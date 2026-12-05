@@ -4,7 +4,7 @@ Peça irmã da `spec-implementacao-casa-cheia.md` e da `proposta-tdd-casa-cheia.
 
 Convenção de nomes: arquivos em `tests/<área>/<assunto>.test.ts`, nomes de teste em português, começando pelo que precisa ser verdade. A lista de nomes de um bloco é escrita inteira antes da primeira linha de código daquele bloco, todos falhando.
 
-**Totais.** 129 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
+**Totais.** 131 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
 
 ---
 
@@ -75,6 +75,8 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/motor/nomes.test.ts` — `fundir` lança ao receber a mesma chave com valores diferentes, montando as saídas de `emdDid` e `emdPareado` de propósito | Escolher calado entre dois valores do mesmo nome é um número trocando de significado entre a tela e o prompt, que é o defeito da Invariante 6 da §3.9 | Não cobre colisão com valores iguais, que é inofensiva e passa de propósito |
 | `tests/motor/nomes.test.ts` — o multiplicador da t volta como campo do `emdPareado` e **não** está em `NOMES_DE_NUMERO` | A regra não é "todo número ganha nome", é "todo número que chega à tela ganha nome". Este é o caso que mostra a diferença | — |
 | `tests/motor/nomes.test.ts` — `efeito_intervalo_baixo`, `efeito_intervalo_alto`, `p_do_efeito` e `piso_do_p` estão em `NOMES_DE_NUMERO`, as duas últimas com unidade `probabilidade` e 3 casas | Sem os quatro nomes a §3.4 não consegue escrever nada na tela, e a frase da própria §3.4 sobre mostrar o piso ao dono seria impossível de cumprir | — |
+| `tests/motor/nomes.test.ts` — com `d = [5,5,5,5,5]`, `intervaloPorPermutacao` emite `p_do_efeito` e `piso_do_p` e **não emite chave nenhuma** para os dois limites do intervalo | Invariante 9b da §3.10: limite infinito fica ausente, não zero. Nome é a licença que o template tem para imprimir o valor, e nomear um infinito autorizaria a tela a escrever “de -∞ a +∞” | Confere ausência de chave. Não impede a tela de ter texto próprio para o caso sem intervalo, que é o desejado |
+| `tests/motor/nomes.test.ts` — `nomear` com unidade `probabilidade` e valor 6,25 lança; com 0,0625 passa | Invariante 9c da §3.10: pega quem confundir por cento com proporção, que é o erro que passaria por todas as outras travas e chegaria à tela como um p de 625% | Só vale para a unidade `probabilidade`. Um valor errado dentro de 0..1 passa |
 | `tests/sorteio/permutacao.test.ts` — a bisseção do intervalo converge pelos dois lados e devolve limites ordenados | Que o intervalo é construído invertendo o teste, e não por atalho | Não prova cobertura; cobertura é o E1b e o E1c |
 
 ---
