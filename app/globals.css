@@ -85,73 +85,114 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
 /* ---------------------------------------------------------------------------
    A porta de entrada (/)
 
-   Unica tela sem chassi. Tudo aqui e marca, nao dado: nao ha numero nesta tela,
-   entao o vermelho da marca pode pintar a acao principal sem violar a particao.
-   O foco usa afastamento porque o anel encostado no botao primario mede 1,29:1.
+   O vermelho e CAMPO, nao detalhe: o iFood usa a marca como superficie inteira,
+   com tipo grande e linha curta. A afirmacao ocupa a tela; as escolhas vem
+   depois, neutras, para nao disputar com ela.
+
+   Nao ha numero nesta tela, entao o vermelho pode ocupar tudo sem confundir
+   marca com dado. Branco sobre #eb0033 mede 4,58. Nunca use opacity em texto
+   aqui: .92 derruba esse valor para 4,00 e reprova em AA.
    --------------------------------------------------------------------------- */
 
 .portal {
   min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: var(--cc-espaco-10) var(--cc-margem-pagina);
+  display: flex;
+  flex-direction: column;
   background: var(--cc-cor-fundo);
+}
+
+.portal-campo {
+  /* O espaco vertical que sobra vai para o campo vermelho, nao para um vazio
+     entre os cartoes e o rodape. */
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--cc-cor-acento);
+  color: #fff;
+  padding: clamp(var(--cc-espaco-9), 9vh, var(--cc-espaco-14)) var(--cc-margem-pagina);
 }
 
 .portal-dentro {
   width: 100%;
   max-width: var(--cc-largura-conteudo);
-  display: flex;
-  flex-direction: column;
-  gap: var(--cc-espaco-6);
+  margin-inline: auto;
 }
+
+/* --- marca ---------------------------------------------------------------- */
 
 .portal-marca {
   display: flex;
   align-items: center;
-  gap: var(--cc-espaco-3);
+  gap: var(--cc-espaco-2);
+  margin: 0 0 var(--cc-espaco-7);
+  font-size: var(--cc-tamanho-apoio);
   font-weight: var(--cc-peso-forte);
-  color: var(--cc-cor-texto);
-  margin: 0;
+  letter-spacing: var(--cc-tracking-loose);
+  text-transform: uppercase;
 }
+
+.portal-marca-icone {
+  display: inline-flex;
+  width: var(--cc-espaco-6);
+  height: var(--cc-espaco-6);
+  align-items: center;
+  justify-content: center;
+}
+
+.portal-marca-icone svg { width: 100%; height: 100%; }
+
+/* --- a afirmacao ---------------------------------------------------------- */
 
 .portal-chamada {
+  margin: 0;
   font-family: var(--cc-fonte-titulo);
-  font-size: var(--cc-tamanho-titulo);
-  line-height: var(--cc-linha-titulo);
-  letter-spacing: var(--cc-tracking-tight);
+  /* Tipo grande e o que torna a tela do iFood reconhecivel. */
+  font-size: clamp(2.25rem, 5.2vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -.025em;
   font-weight: var(--cc-peso-forte);
-  color: var(--cc-cor-texto);
-  max-width: 20ch;
-  margin: 0;
+  /* Bloco curto: a quebra ragged e deliberada, nao acidente de largura. */
+  max-width: 15ch;
+  text-wrap: balance;
 }
 
-.portal-apoio {
-  font-size: var(--cc-tamanho-subtitulo);
-  line-height: var(--cc-linha-corpo);
-  color: var(--cc-cor-texto-secundario);
-  max-width: 58ch;
-  margin: 0;
+.portal-tese {
+  margin: var(--cc-espaco-6) 0 0;
+  padding-top: var(--cc-espaco-6);
+  border-top: var(--cc-borda-grossa) solid rgba(255, 255, 255, .28);
+  max-width: 26ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  line-height: 1.35;
 }
 
-.portal-apoio strong {
-  color: var(--cc-cor-texto);
-  font-weight: var(--cc-peso-forte);
+.portal-tese strong { font-weight: var(--cc-peso-forte); }
+
+/* --- as escolhas ---------------------------------------------------------- */
+
+.portal-escolhas {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-espaco-6);
+  padding: var(--cc-espaco-8) var(--cc-margem-pagina) var(--cc-espaco-6);
 }
 
 .portal-portas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--cc-espaco-4);
-  margin-top: var(--cc-espaco-4);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--cc-espaco-3);
 }
 
 .porta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--cc-espaco-2);
-  min-height: var(--cc-alvo-toque);
-  padding: var(--cc-espaco-5);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'icone titulo seta'
+    '.     texto  .';
+  align-items: center;
+  column-gap: var(--cc-espaco-3);
+  row-gap: var(--cc-espaco-1);
+  padding: var(--cc-espaco-4) var(--cc-espaco-4) var(--cc-espaco-5);
   border: var(--cc-borda-fina) solid var(--cc-cor-borda);
   border-radius: var(--cc-raio-cartao);
   background: var(--cc-cor-superficie);
@@ -159,10 +200,10 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
   text-decoration: none;
   position: relative;
   isolation: isolate;
-  transition: box-shadow var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
+  transition: border-color var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
 }
 
-/* Camada translucida em vez de trocar o hex, que e a tecnica do iFood. */
+/* Camada translucida em vez de trocar o hex: e a tecnica do iFood. */
 .porta::after {
   content: '';
   position: absolute;
@@ -175,63 +216,69 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
 
 .porta:hover::after { background: var(--cc-camada-hover); }
 .porta:active::after { background: var(--cc-camada-pressed); }
-.porta:hover { box-shadow: var(--cc-sombra-cartao); }
+.porta:hover { border-color: var(--cc-cor-texto); }
 
 .porta:focus-visible {
   outline: var(--cc-borda-foco) solid var(--cc-cor-foco);
   outline-offset: var(--cc-foco-afastamento);
 }
 
+/* A primeira escolha e tinta, nao vermelho: o campo acima ja e vermelho, e um
+   segundo bloco de marca brigaria com ele em vez de guiar. */
 .porta--principal {
-  background: var(--cc-cor-acento);
-  border-color: var(--cc-cor-acento);
+  background: var(--cc-cor-dado-contorno);
+  border-color: var(--cc-cor-dado-contorno);
   color: #fff;
 }
 
 .porta--principal:hover::after { background: var(--cc-camada-hover-clara); }
 .porta--principal:active::after { background: var(--cc-camada-pressed-clara); }
+.porta--principal:hover { border-color: var(--cc-cor-dado-contorno); }
 
 .porta-icone {
+  grid-area: icone;
   display: inline-flex;
-  width: var(--cc-espaco-9);
-  height: var(--cc-espaco-9);
+  width: var(--cc-espaco-5);
+  height: var(--cc-espaco-5);
   align-items: center;
   justify-content: center;
-  border-radius: var(--cc-raio-circulo);
-  background: var(--cc-cor-superficie-inset);
-  color: var(--cc-cor-texto);
+  color: var(--cc-cor-acento);
 }
 
-.porta--principal .porta-icone {
-  background: var(--cc-camada-hover-clara);
-  color: #fff;
-}
+.porta--principal .porta-icone { color: #fff; }
+.porta-icone svg { width: 100%; height: 100%; }
 
 .porta-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cc-espaco-2);
-  font-weight: var(--cc-peso-forte);
+  grid-area: titulo;
   font-size: var(--cc-tamanho-subtitulo);
+  font-weight: var(--cc-peso-forte);
+  letter-spacing: var(--cc-tracking-tight);
 }
 
+.porta-texto {
+  grid-area: texto;
+  font-size: var(--cc-tamanho-apoio);
+  line-height: 1.4;
+  color: var(--cc-cor-texto-secundario);
+  text-wrap: pretty;
+}
+
+/* Sem opacity: ela mistura o fundo no texto e derruba o contraste. */
+.porta--principal .porta-texto { color: #e8e8e8; }
+
 .porta-seta {
-  flex: none;
+  grid-area: seta;
+  display: inline-flex;
+  width: var(--cc-espaco-5);
+  height: var(--cc-espaco-5);
+  align-items: center;
+  justify-content: center;
+  color: var(--cc-cor-texto-secundario);
   transition: transform var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
 }
 
-.porta:hover .porta-seta { transform: translateX(var(--cc-espaco-micro)); }
-
-.porta-texto {
-  font-size: var(--cc-tamanho-apoio);
-  line-height: var(--cc-linha-corpo);
-  color: var(--cc-cor-texto-secundario);
-}
-
-/* Sem opacidade: .92 mistura o vermelho no branco e derruba o contraste de
-   4,58 para 4,00, que reprova em AA. Medido na pagina em 05/12/2026. */
-.porta--principal .porta-texto { color: #fff; }
+.porta--principal .porta-seta { color: #fff; }
+.porta:hover .porta-seta { transform: translateX(var(--cc-espaco-1)); }
 
 @media (prefers-reduced-motion: reduce) {
   .porta, .porta::after, .porta-seta { transition: none; }
