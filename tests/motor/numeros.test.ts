@@ -69,3 +69,14 @@ describe('§3.1, Inv. 2: fundir', () => {
     expect(() => fundir(a, a3)).toThrow(ErroNumero)
   })
 })
+
+describe('§3.1: sinal de dinheiro negativo', () => {
+  it('o menos vem antes do R$, como se escreve em pt-BR', () => {
+    const n = nomear('margem_incremental', -76, 'BRL', 2, 'margem incremental')
+    expect(n.formatado).toBe('-R$ 76,00')
+  })
+
+  it('negativo em pp mantém o menos à frente e o % ao fim', () => {
+    expect(nomear('cmv_percentual', -3.5, 'pp', 1, 'variação').formatado).toBe('-3,5%')
+  })
+})

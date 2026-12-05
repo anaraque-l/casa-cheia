@@ -71,8 +71,17 @@ export function nomear(
     )
   }
   const corpo = formatarPtBr(valor, casas)
+  // Em pt-BR o sinal vem antes do simbolo: -R$ 76,00, nunca R$ -76,00. Importa
+  // porque a margem incremental negativa aparece na tela (Inv. 5 da 3.9), e um
+  // sinal no lugar errado e a diferenca entre um prejuizo lido e um nao lido.
   const formatado =
-    unidade === 'BRL' ? `R$ ${corpo}` : unidade === 'pp' ? `${corpo}%` : corpo
+    unidade === 'BRL'
+      ? corpo.startsWith('-')
+        ? `-R$ ${corpo.slice(1)}`
+        : `R$ ${corpo}`
+      : unidade === 'pp'
+        ? `${corpo}%`
+        : corpo
 
   return { nome, valor, unidade, casas, formatado, rotulo }
 }
