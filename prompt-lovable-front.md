@@ -203,13 +203,21 @@ export type CartaoAcao = {
 | `ticket_medio` | `R$ 60,00` | ticket médio por comanda |
 | `cmv_percentual` | `35%` | custo da matéria-prima |
 | `custo_recompensa` | `R$ 40,00` | custo da cartela no ciclo |
-| `canibalizados` | `18%` | parte do benefício que foi para quem já viria |
+| `canibalizados` | `18` | clientes do benefício que já viriam |
+| `taxa_canibalizacao` | `86%` | parte do benefício que foi para quem já viria |
 | `efeito_minimo_detectavel` | `13` | menor efeito que dá para enxergar |
 | `pares_necessarios` | `6` | pares de turno até a primeira leitura |
 | `pares_faltantes` | `2` | pares que ainda faltam |
 | `taxa_cumprimento` | `83%` | turnos em que o display ficou na mesa |
 | `checkins_qr` | `142` | check-ins pelo QR |
 | `custo_impressao` | `R$ 12,00` | impressão do material |
+
+> **Canibalização são dois números, nunca um.** `canibalizados` é **contagem**,
+> em pessoa; `taxa_canibalizacao` é a **razão**. Os dois batem com o
+> `clientes_a_mais` deste mock: 21 check-ins com benefício menos 3 clientes a
+> mais dão 18 canibalizados, e 18 ÷ 21 dá 86%. Uma chave só, formatada como
+> porcentagem, funde contagem com razão — e número sem método é exatamente o
+> que a trava existe para barrar. **Não una os dois, e não renomeie nenhum.**
 | `semanas_isencao_restantes` | `5` | semanas até o fim da isenção |
 | `data_primeira_leitura` | `19/01` | data estimada da primeira leitura |
 
@@ -503,10 +511,27 @@ export type Prontidao = {
   paresFaltantes: NumeroNomeado
   diasAteFechar: NumeroNomeado
   efeitoMinimoPrevisto: NumeroNomeado
-  /** Quando o perfil impede um nível melhor, diz qual campo impede e por quê. */
-  bloqueio: null | { campo: 'diasBeneficio' | 'turnos' | 'unidade'; texto: string }
+  /** Tudo o que impede um nível melhor. Lista vazia = nada impede. */
+  bloqueios: Bloqueio[]
+}
+
+export type Bloqueio = {
+  /** Qual campo do perfil resolve este bloqueio. */
+  campo: 'diasBeneficio' | 'turnos' | 'unidade'
+  /** Frase de template, nunca escrita pelo modelo. */
+  oQueFalta: string
+  /** O nível a que o perfil chega se este bloqueio for resolvido. */
+  nivelQueDestrava: NivelEvidencia
 }
 ```
+
+**É lista, e o item tem três campos — as duas coisas importam.** Um perfil pode
+estar bloqueado por mais de um campo ao mesmo tempo: benefício nos sete dias
+**e** unidade incoerente com o ticket. Um campo anulável obrigaria a tira a
+escolher um e esconder o resto; com a lista, a tira pode renderizar só o
+primeiro item e nada quebra. E o `nivelQueDestrava` é o que permite dizer ao
+dono **o que ele ganha** ao resolver aquele bloqueio, em vez de só o que está
+errado.
 
 **Proibido, e há teste do meu lado que falha se aparecer:** o tipo `Prontidao`
 não tem, e não pode ganhar, campo `score`, `pontuacao` ou `percentual`. Nada de
@@ -518,15 +543,15 @@ unidade e rótulo, ou não é feita.
 
 **Dois mocks, e são estes:**
 
-| Perfil | `nivelAlcancavel` | `paresNecessarios` | `diasAteFechar` | `bloqueio` |
+| Perfil | `nivelAlcancavel` | `paresNecessarios` | `diasAteFechar` | `bloqueios` |
 |---|---|---|---|---|
-| Almoço e jantar, benefício em **dois** dias da semana | `forte` | `4` | `28` | `null` |
-| Benefício nos **sete** dias da semana | `fraca` | — | — | `diasBeneficio` |
+| Almoço e jantar, benefício em **dois** dias da semana | `forte` | `4` | `28` | `[]` |
+| Benefício nos **sete** dias da semana | `fraca` | — | — | um item, `campo: 'diasBeneficio'`, `nivelQueDestrava: 'forte'` |
 
 O segundo caso é a razão de a tira existir. Benefício todo dia não deixa dia de
 comparação, e sem comparação não há leitura forte. **A tira informa e não
 impede:** o formulário grava do mesmo jeito, o botão de salvar não desabilita, e
-o texto do bloqueio explica o que mudaria o resultado — *"com o benefício em
+o `oQueFalta` do bloqueio explica o que mudaria o resultado — *"com o benefício em
 todos os dias não sobra dia de comparação; limitar a dois ou três dias leva a
 leitura a forte"*. Avisar é respeito; travar é paternalismo.
 
