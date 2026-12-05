@@ -60,10 +60,10 @@ export function TelaBoasVindas() {
           </p>
 
           <p className="portal-metodo">
-            A resposta vem em reais, com o nível de confiança ao lado: número
-            sem isso é chute. Do seu lado é um dado por dia, quantos clientes
-            entraram no salão. O Casa Cheia só mede, não mexe em nada na sua
-            operação.
+            Começar não pede nada de você: a primeira leitura sai dos check‑ins
+            que o benefício já gera. Contar o movimento do dia destrava o valor
+            em reais, no ritmo que der, porque dia em branco não quebra a conta.
+            O Casa Cheia só mede, não mexe na sua operação.
           </p>
         </div>
       </section>

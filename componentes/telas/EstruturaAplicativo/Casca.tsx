@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { EstruturaAplicativo } from './EstruturaAplicativo'
+import { useCasa } from '@/estado/casa'
 
 /**
  * Ponte entre o App Router e a EstruturaAplicativo.
@@ -13,8 +14,9 @@ import { EstruturaAplicativo } from './EstruturaAplicativo'
  */
 export function Casca({ children }: { children: ReactNode }) {
   const caminho = usePathname()
+  const { modo } = useCasa()
   // A tela de boas-vindas e a unica sem menu lateral e cabecalho: o menu
   // ofereceria os mesmos destinos que as portas, e a escolha perderia o sentido.
   if (caminho === '/') return <>{children}</>
-  return <EstruturaAplicativo caminho={caminho}>{children}</EstruturaAplicativo>
+  return <EstruturaAplicativo caminho={caminho} modo={modo}>{children}</EstruturaAplicativo>
 }

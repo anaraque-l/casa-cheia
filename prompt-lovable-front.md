@@ -366,7 +366,7 @@ O que o dono imprime e leva para o salão. **O garçom é a peça central**, por
 1. **Display de mesa com QR** — imagem estática, com a frase curta.
 2. **A frase do garçom** — grande, copiável com um clique, escrita para ser dita em voz alta.
 3. **A tira do garçom** — uma tira para o bolso do avental, listando **exatamente os turnos sorteados da semana** em que o display deve ficar na mesa. Nos outros turnos, guardado.
-4. **Prévia da cartela** — como o cliente vê o progresso dos selos. Imagem estática.
+**Não há um quarto item, e isso é decisão, não esquecimento.** A prévia da cartela foi cortada em 05/12: a cartela já é online no Comer Fora, então desenhá-la aqui redesenha superfície do iFood sem servir à medição. **Não coloque cartela, selos nem progresso de recompensa em tela nenhuma.** A cartela continua existindo como número — o custo rateado e o grupo "retorno pela cartela" na tela de resultado —, mas não como desenho.
 
 Exigência de impressão: **o cartaz sai em uma página só**, com uma regra `@media print` que esconde navegação, botões e rodapé. Teste isso na pré-visualização de impressão do navegador.
 

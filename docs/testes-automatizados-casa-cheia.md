@@ -168,7 +168,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/material/cartaz.test.ts` — o cartaz traz o QR e a frase do garçom, e o QR aponta para a URL do restaurante | Que o material leva ao check-in, que é o antecedente da §12 do escopo | Não lê o QR renderizado; confere o valor codificado |
 | `tests/material/tira.test.ts` — a tira lista exatamente os turnos `ligado` do calendário sorteado, nem um a mais | Que o garçom recebe o sorteio, e não uma lista genérica. Vazamento entre turnos começa aqui | Não garante que o garçom siga |
 | `tests/material/qr.test.ts` — o material nunca gera QR: ele emoldura o valor recebido, e o teste falha se achar geração de código no caminho do material | O QR é do Comer Fora. Qualquer coisa que pareça o Casa Cheia emitindo identificador de cliente é a barreira 4 da §5 furada em papel | Confere o caminho do material, não o resto do app |
-| `tests/material/cartela.test.ts` — a cartela é imagem estática e nenhuma rota a gera no servidor | O corte aprovado no pacote de simplificação | — |
+| `tests/material/cartela.test.ts` — **o material não desenha cartela nenhuma**, nem estática: nenhuma rota a gera no servidor e nenhuma tela a renderiza | O corte de 05/12 (spec §1), que tirou a prévia da cartela por redesenhar superfície do Comer Fora sem servir à medição. O teste existe para ela não voltar sem decisão | Não impede a cartela de existir como conceito no banco e no rateio, que é onde ela deve continuar |
 | `tests/material/impressao.test.ts` — o cartaz tem a regra `@media print` e nenhuma quebra de página dentro dele | Que imprime em uma página | Não renderiza impressão de verdade. A conferência visual fica no `README` |
 
 ---
