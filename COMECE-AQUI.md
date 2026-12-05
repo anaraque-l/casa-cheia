@@ -6,8 +6,8 @@ Escrito em 05/12/2026, depois que o bloco 0 da spec entrou no repositório. Aqui
 
 Três coisas antes da lista:
 
-- **O repositório pode ser privado, e eu faria privado.** A Vercel no plano Hobby publica repositório privado sem custo, e quem abre a demo chega pela URL, não pelo repo. Se alguém precisar do código, dá para adicionar a pessoa como colaboradora, ou abrir o repositório só no dia da sessão. Se você estagia em outro lugar, privado é o caminho de menor atrito.
-- **O e-mail dos commits fica visível em cada commit.** O repositório local já está configurado com `123raquelana321@gmail.com`. Se preferir que ele não apareça, troque antes do primeiro push: pegue o endereço `@users.noreply.github.com` em GitHub → Settings → Emails e rode `git config user.email "SEU-ID+usuario@users.noreply.github.com"` dentro da pasta.
+- **Decidido em 05/12: o repositório fica privado e o link do deploy fica aberto para quem quiser.** São duas coisas separadas, e é por isso que dá para ter as duas: a Vercel no plano Hobby publica repositório privado sem custo, e a URL de produção abre para qualquer pessoa, sem login. Quem for ver a demo chega pela URL, não pelo repo. Se alguém precisar do código, dá para adicionar a pessoa como colaboradora, ou abrir o repositório só no dia da sessão.
+- **O e-mail dos commits já está resolvido, não há nada a fazer aqui.** O repositório local foi configurado em 05/12 com `169409525+anaraque-l@users.noreply.github.com`, e o histórico foi reescrito para que nenhum commit antigo carregue o endereço pessoal. Confira com `git log --format=%ae | sort -u` dentro da pasta: só deve aparecer o `noreply`.
 - **Nada aqui depende do Lovable, e o Lovable não depende de nada aqui.** Os dois caminhos são paralelos de verdade. Veja a última seção.
 
 ---
@@ -80,13 +80,13 @@ O fluxo, daqui para a frente: **construa na `develop`, mescle na `main` quando o
 bloco fechar.** Enquanto a `main` não se mexe, a URL de produção não muda — que
 é exatamente o que o congelamento precisa.
 
-**Um aviso sobre o seu e-mail.** Os commits levam `123raquelana321@gmail.com`,
-porque é o que está no `git config`. Em repositório **privado** isso não aparece
-para ninguém. Se um dia você abrir o repositório, o e-mail fica visível em cada
-commit do histórico. Para evitar isso nos commits novos, o GitHub dá um endereço
-de reenvio (Settings → Emails → *Keep my email addresses private*), que se liga
-com `git config user.email SEU-ID+anaraque-l@users.noreply.github.com`. Commit
-velho não muda; só os próximos.
+**O seu e-mail já saiu dos commits, e isso também não dá trabalho.** Em 05/12 o
+repositório local foi configurado com o endereço de reenvio do GitHub,
+`169409525+anaraque-l@users.noreply.github.com`, e o histórico foi reescrito
+para que nenhum commit antigo carregue o endereço pessoal. O repositório segue
+privado por decisão, mas agora abri-lo um dia não expõe e-mail nenhum. Para
+conferir, dentro da pasta: `git log --all --format=%ae | sort -u` deve devolver
+só o `noreply`.
 
 **Não há nada a fazer neste item.** O remoto já está ligado e as três branches
 já estão lá. Para conferir com os seus próprios olhos, numa linha:
@@ -113,6 +113,10 @@ mudado, alguém mudou — e aí o aviso do e-mail acima passa a valer.
 **Faça isto cedo, antes de ter código para perder.** O valor deste passo não é mostrar a página: é matar o risco de deploy na primeira hora, enquanto o que está no ar é um esqueleto e não há nada em jogo. Deploy que quebra no domingo à noite custa o fim de semana; deploy que quebra agora custa vinte minutos.
 
 O primeiro build vai passar sem nenhuma variável de ambiente — a página inicial do bloco 0 não lê banco nem chave. **Abra a URL numa aba anônima** e confira que ela carrega com o rodapé de dados sintéticos. Registre a data na tabela do `README`.
+
+**A aba anônima é o teste da decisão de 05/12**, não só do build: é ela que prova que o link abre para quem não é você, com o repositório privado do outro lado. Se a página pedir login da Vercel, é Deployment Protection ligada — vá em Settings → Deployment Protection e deixe a produção sem proteção. Proteger as prévias, se quiser, não atrapalha: quem recebe o link recebe o endereço de produção.
+
+**Quando a URL existir, cole-a no topo do `README`**, no lugar de `<link a publicar>`. É o primeiro bloco do arquivo, antes de qualquer seção, e hoje é o único pedaço do README que ainda está em branco.
 
 Entre no projeto → Settings → General e confira a região. A Neon do item 5 deve ficar na mesma região do projeto, senão cada consulta atravessa o Atlântico duas vezes e o Postgres acordando frio fica ainda mais lento.
 
