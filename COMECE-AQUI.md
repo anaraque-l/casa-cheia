@@ -68,7 +68,7 @@ Na ordem:
 | **Tempo** | 5 minutos |
 | **Bloqueia** | Bloco 0 (a URL pública é o critério de aceitação) e, por consequência, tudo o que roda contra a URL |
 
-**Como ficou.** Três branches publicadas, todas no mesmo ponto (`ba4143f`):
+**Como ficou.** Três branches publicadas, todas no mesmo ponto:
 
 | Branch | Para que serve | O que a Vercel faz com ela |
 |---|---|---|
