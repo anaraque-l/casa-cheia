@@ -762,7 +762,25 @@ export function montarLeitura(entrada: EntradaLeitura): SaidaLeitura
 - **Invariante 1, o conjunto é fechado.** `numeros` é a união de todos os dicionários das funções acima, por `fundir`. Nenhum número aparece na tela ou no prompt fora dele. O teste varre a saída e falha se encontrar um valor numérico em campo de texto da leitura.
 - **Invariante 2, status.** `positivo` quando o intervalo fica todo acima de zero; `negativo` quando fica todo abaixo; `inconclusivo` quando cruza o zero, quando o nível é `fraca` ou quando o intervalo é nulo. O teste cobre os quatro casos.
 - **Invariante 3, básico não inventa resultado.** Com nível `basico`, `numeros` não contém `clientes_a_mais`, `margem_incremental` nem `canibalizados`. O teste confere a ausência das chaves, porque é o que impede a tela de afirmar incrementalidade sem dado.
-- **Invariante 4, nomes estáveis.** A lista de nomes possíveis é uma constante exportada, `NOMES_DE_NUMERO`. O teste falha se `montarLeitura` produzir um nome fora dela. Isso é o que permite escrever o prompt e os templates contra uma lista fixa.
+- **Invariante 4, nomes estáveis, e a lista vale nos dois sentidos.** A lista de nomes possíveis é uma constante exportada, `NOMES_DE_NUMERO`. O teste falha se `montarLeitura` produzir um nome fora dela — **e também se um nome da lista não for produzido por função nenhuma**. Os dois sentidos, porque cada um pega um defeito diferente: o primeiro pega número inventado, o segundo pega nome morto, que é lixo que ninguém percebe. Nenhum dos dois é o defeito que de fato apareceu duas vezes nesta spec, e que a tabela abaixo existe para matar.
+
+**A tabela de quem produz o quê, que é o remédio de um defeito que já aconteceu duas vezes.** Nove funções do motor devolvem `numeros`, e por duas vezes uma delas devolveu um valor para o qual não havia nome: o custo rateado da §3.9 e o `p` da §3.4. Nos dois casos o efeito foi o mesmo e silencioso — **a tela simplesmente não podia escrever aquele número**, e ninguém descobria isso lendo a função. A tabela é o lugar único onde se confere isso, e fechá-la é parte de fechar qualquer seção nova:
+
+| Função | Seção | Chaves que ela põe em `numeros` |
+|---|---|---|
+| `sortearPares` | 3.3 | `pares_planejados`, `turnos_sorteados` |
+| `estimarPareado` | 3.4 | `efeito_pareado` (pessoa), `pares_fechados` (par) |
+| `intervaloPorPermutacao` | 3.4 | `efeito_intervalo_baixo`, `efeito_intervalo_alto`, `p_do_efeito`, `piso_do_p` |
+| `estimarCarryover` | 3.4 | `diferenca_de_ordem` (pessoa) |
+| `montarItt` | 3.5 | `taxa_cumprimento` (pp), `pares_faltantes` (par), `slots_sem_resposta` (contagem) |
+| `diferencaEmDiferencas` | 3.6 | `clientes_a_mais` (pessoa), `dias_usados` (dia) |
+| `classificarEvidencia` | 3.7 | **nenhuma, de propósito.** Ela devolve nível e motivo, que são texto. Um classificador que produzisse número estaria inventando nota, que é o que a §3.11 proíbe |
+| `emdDid` e `emdPareado` | 3.8 | `efeito_minimo_detectavel` (pessoa), nos dois |
+| `calcularMargem`, `calcularCanibalizacao`, `ratearRecompensa` | 3.9 | `margem_incremental`, `canibalizados`, `taxa_canibalizacao`, `custo_rateado_por_visita`, `custo_total` |
+| `calcularProntidao` | 3.11 | `pares_necessarios` (par), `dias_ate_fechar` (dia), e o `emdPrevisto`, que já chega nomeado |
+
+- **Invariante 8, o mesmo nome em duas funções é colisão, e colisão não passa calada.** `emdDid` e `emdPareado` produzem os dois a chave `efeito_minimo_detectavel`, e está certo: é o mesmo conceito, e a tela diz a mesma frase nos dois desenhos. Mas uma leitura usa um ou outro, nunca os dois, então `fundir` **lança** se receber a mesma chave com valores diferentes, em vez de escolher uma. Escolher calado seria exatamente o defeito que a Invariante 6 da §3.9 descreve: um número trocando de significado entre a tela e o prompt. O teste monta as duas saídas de propósito e exige a exceção.
+- **Invariante 9, multiplicador não é número nomeado, e isso é a regra funcionando.** O `emdPareado` devolve o multiplicador da t como campo, porque ele explica por que o efeito mínimo é o que é. Ele **não** entra em `NOMES_DE_NUMERO`, porque a tela nunca o mostra: quem lê a tela quer saber quantas pessoas, não qual quantil. A regra não é "todo número ganha nome", é "todo número **que chega à tela** ganha nome", e este é o caso que mostra a diferença.
 - **Invariante 5, o que falta é dia, não semana.** `diasFaltantes` conta dias de contagem. Nenhum número nomeado se chama `semanas_faltantes`, e o teste falha se esse nome aparecer. A tela diz "faltam N dias de contagem", porque a cadência é do dono.
 - **Invariante 6, o fator é rastreável.** `fatorAplicado` e `linhasPorUnidade` saem em toda leitura, inclusive na básica. O teste monta uma série com 7 linhas em comanda e 3 em pessoa e exige `{ comanda: 7, pessoa: 3 }`, para que a tela possa mostrar de onde veio a multiplicação.
 - **Invariante 7, buraco no intervalo não quebra.** Uma série com dias em branco no meio produz leitura válida, com `diasUsados` contando só os dias com dado. O teste tira 5 dias de 30 e exige `diasUsados = 25` e nenhuma exceção.
