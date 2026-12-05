@@ -452,7 +452,55 @@ E o denominador da parcela por QR (§4.2, A4) é `primeiras_visitas + retornos_c
 
 ### 11.3 O que continua aberto, e por quê
 
-- **C4, C5 e C6** dependem do que o front já desenhou. Foram perguntados à sessão que conduz o front, com os três pontos separados; o backend se ajusta ao que ela responder, em vez de inventar um terceiro formato. O C4 é erro meu: a §17.2 do prompt do Lovable contradiz a §3.11 da spec, e quem escreveu a §17.2 fui eu.
+- **C4, C5 e C6 fecharam** na mesma noite, com a resposta da sessão do front. Estão na §11.4.
 - **R4** (PGlite com Drizzle) só se confirma rodando, e isso é o bloco 1, não este documento.
 - **L2** (os dois indicadores da validação 3B.3) continua uma escolha de produto, não de schema.
 - **C8** permanece como está: a §4.1 da stack é texto superado, e nada deve ser conferido contra ela.
+
+### 11.4 C4, C5 e C6, fechados com a sessão do front
+
+Um achado que muda a leitura dos três: **não existe contrato de front
+implementado neste repositório.** Não há `src/contratos/leitura.ts`; o front
+vive no repositório do Lovable. Então não havia dois códigos divergindo —
+havia a spec de um lado e o `prompt-lovable-front.md` do outro. Com isso, em
+todos os três casos **a spec é que vale, e o que precisa de correção é o
+prompt**.
+
+**C4 — `Prontidao` fica com a lista da spec.** `bloqueios: Bloqueio[]`
+(§3.11), não o `bloqueio` singular e anulável da §17.2 do prompt. A razão é
+assimétrica e decide sozinha: um perfil pode estar bloqueado por mais de um
+campo ao mesmo tempo — benefício nos sete dias **e** unidade incoerente com o
+ticket — e a forma anulável obriga a tela a escolher um e esconder o resto. A
+tira renderiza o primeiro item da lista e nada quebra; o contrário não é
+verdade. Os dois mocks da §17.2 só exibem um bloqueio, então a lista não custa
+nada ao desenho. **Nada muda no schema**: `Prontidao` é calculada, nunca
+persistida.
+
+Junto vem uma proibição que vale para o backend também: `Prontidao` **não
+ganha** `score`, `pontuacao` nem `percentual`.
+
+**C5 — são dois campos, e o backend já estava certo.** A §3.9 devolve
+`{ canibalizados: number; taxa: number }`, e a Invariante 4 não deixa dúvida:
+com 50 check-ins e 12 clientes a mais, `canibalizados = 38` (contagem, em
+pessoa) e `taxa = 76%` (razão). Quem fundiu os dois foi a tabela da §5 do
+`prompt-lovable-front.md`, que deu à chave `canibalizados` o `formatado` `18%`
+e rótulo de parcela. **O motor emite os dois campos como a spec manda**, sem
+renomear nada e sem terceiro formato.
+
+Uma consequência disso que a §3.10, Invariante 3, impõe e o backend tem de
+respeitar: no nível `basico`, as chaves `clientes_a_mais`, `margem_incremental`
+e `canibalizados` **não existem** em `numeros`. Ausentes, não zero — é o que
+impede a tela de afirmar incrementalidade sem dado.
+
+**C6 — confirmado: são restaurantes diferentes, e isso já estava escrito.** A
+§17.3 do prompt diz com todas as letras que o `6` da §5 e o `4` da §17.3 são
+perfis diferentes e que não devem ser unificados. `paresNecessarios` fica
+**calculado por restaurante**, sem valor fixo em lugar nenhum — é exatamente o
+que a tira de prontidão existe para demonstrar.
+
+**O que sobra, e não é desta sessão resolver sozinha.** Duas correções no
+`prompt-lovable-front.md`: a §5, onde `canibalizados` está como `18%`, e a
+§17.2, onde `Prontidao` tem `bloqueio` singular. A §17 fui eu quem escreveu,
+então o erro do C4 é meu — mas o arquivo é da raiz e outra sessão já foi
+acionada sobre ele. Duas sessões editando o mesmo arquivo é justamente o
+estrago que se quer evitar, então fica combinado antes de ser feito.
