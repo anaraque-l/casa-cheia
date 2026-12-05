@@ -1,0 +1,435 @@
+# Prompt para o Lovable: front do Casa Cheia
+
+Cole no Lovable **tudo o que está abaixo da linha**. O texto acima dela é para você, não para a ferramenta.
+
+**Como usar.** Cole a primeira vez inteiro. O Lovable vai entregar demais de uma vez; o jeito de corrigir é pedir uma tela por vez depois, citando a seção pelo número ("refaz a tela 3 seguindo a seção 8"). As seções 5 (contrato de dados) e 9 (hierarquia visual) são as que não podem ser negociadas no refino: é delas que depende o acoplamento sem retrabalho.
+
+**O que este prompt não pede, de propósito.** Não pede integração com banco, não pede autenticação, não pede chamada de API. O front sai do Lovable desacoplado de dados; o acoplamento com o back acontece aqui, nos blocos 4 a 7 da spec, e é por isso que a seção 5 exige tipos exportados e mocks separados dos componentes.
+
+**De onde vieram os padrões de engenharia.** Da leitura do artigo *IFDS: Por dentro dos padrões de engenharia e arquitetura de componentes do iFood Design System*, de Augusto Sandim, publicado em `tech.ifood.com.br`. O que foi aproveitado é engenharia — separação entre linguagem de design e biblioteca de componentes, hierarquia de três níveis, tokens obrigatórios, props semânticas, inversão de controle por composição, e qualidade como critério de merge. **Nada de marca.** As telas do artigo que importam aqui são as de arquitetura, não as de identidade visual.
+
+---
+
+# Casa Cheia — front
+
+Construa o front de um produto web chamado **Casa Cheia**. Ele é um copiloto para o dono de um restaurante independente que tem salão e participa de um programa de benefício para quem come no local. O produto responde a uma pergunta só, e responde com honestidade: **quanta gente nova o benefício realmente trouxe, e quanto isso deixou de margem.**
+
+Quem usa é o dono, ou o gerente, quase sempre no celular, quase sempre entre uma coisa e outra no salão. Ele não é analista: pesquisa com pequenos negócios mostra que a barreira não é falta de dado, é dificuldade de entender o dado e a ferramenta, e mais da metade das casas não usa sistema de metas. Então a interface não pode ter jargão, não pode ter sigla técnica e não pode pedir que ele monte a conta de cabeça.
+
+Este é um case técnico com **dados sintéticos**. Não há restaurante real, não há cliente real e não há número real em lugar nenhum.
+
+---
+
+## 1. Stack e destino
+
+- **React + TypeScript + Tailwind CSS.** Pode usar shadcn/ui como base dos primitivos.
+- O código vai ser **acoplado depois a um back em Next.js com App Router**. Por isso:
+  - **Nenhum componente faz chamada de rede.** Nenhum `fetch`, nenhum `axios`, nenhum `useEffect` que busca dado. Componente recebe dado por `props` e pronto.
+  - Todo tipo de dado fica em `src/contratos/` e é **exportado**. Os tipos são o contrato com o back, e a seção 5 dá os nomes exatos dos campos. Não renomeie nenhum.
+  - Os dados de exemplo ficam em `src/mocks/`, separados dos componentes, e só são importados nas páginas e nas stories — nunca dentro de um componente.
+- Escreva em **português do Brasil**: nomes de componentes, de props, de arquivos e de tipos. Os nomes de campo da seção 5 são os do back e já estão em português.
+
+---
+
+## 2. Arquitetura de componentes: três níveis
+
+Organize `src/componentes/` em três camadas, e respeite o que separa uma da outra. A regra que vale: **componente de camada de baixo nunca conhece regra de negócio.**
+
+```
+src/componentes/
+├── base/          # primitivos mudos: Botao, Campo, Rotulo, Selo, Cartao, Pilha, Tabela
+├── compostos/     # padroes do produto, montados com os primitivos:
+│                  #   NumeroComEvidencia, CartaoDeAcao, GradeDoDia, SeletorDeTurnos,
+│                  #   RodapeDadosSinteticos, AvisoDeLacuna
+└── telas/         # cada tela, montada com os de cima. So aqui entra o vocabulario do dominio
+```
+
+- **`base/`** são os blocos fundamentais, sem lógica de negócio. Um `Selo` não sabe o que é nível de evidência; ele sabe desenhar um selo com uma variante.
+- **`compostos/`** são os padrões que se repetem no produto inteiro e que **não podem divergir entre telas**. `NumeroComEvidencia` é o mais importante deles: ele é a regra da seção 9 virada componente.
+- **`telas/`** são as quatro telas mais a de limites. Só aqui existe "restaurante", "turno", "leitura".
+
+**Cada componente é uma pasta, com esta estrutura:**
+
+```
+NumeroComEvidencia/
+├── NumeroComEvidencia.tsx    # implementacao
+├── tipos.ts                  # as props publicas, exportadas
+└── index.ts                  # a API publica da pasta
+```
+
+Se o projeto tiver Storybook, acrescente `NumeroComEvidencia.stories.tsx` para cada componente de `compostos/`, com uma story por estado da seção 10.
+
+---
+
+## 3. Props semânticas, nunca valores de estilo
+
+Props descrevem **intenção ou comportamento**, nunca aparência:
+
+```tsx
+// certo
+<Selo variante="evidencia-forte" />
+<Botao variante="primario" carregando />
+
+// errado
+<Selo cor="verde" />
+<Botao fundo="#ea1d2c" fonte="14px" />
+```
+
+Monte os tipos compondo props próprias com os atributos nativos do HTML, em vez de reinventá-los:
+
+```ts
+// base/Botao/tipos.ts
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+
+type PropsProprias = {
+  children?: ReactNode
+  variante?: 'primario' | 'secundario' | 'texto'
+  carregando?: boolean
+}
+
+export type BotaoProps = PropsProprias &
+  Omit<ComponentPropsWithoutRef<'button'>, keyof PropsProprias>
+```
+
+Isso vale para todos os primitivos: quem usa `Botao` deve conseguir passar `type`, `aria-label`, `onClick` e `disabled` sem que o componente precise declarar cada um.
+
+---
+
+## 4. Tokens: o componente consome, nunca inventa
+
+Crie **um arquivo só** de tokens, `src/estilos/tokens.css`, com variáveis CSS no `:root`, e ligue-as ao tema do Tailwind. Nenhum componente escreve cor, raio, espaçamento ou tamanho de fonte na mão. Nada de "número mágico" no CSS.
+
+```css
+:root {
+  /* cor */
+  --cc-cor-fundo: ...;
+  --cc-cor-texto: ...;
+  --cc-cor-texto-secundario: ...;
+  --cc-cor-acento: ...;              /* uma cor de acento neutra, veja a secao 11 */
+  --cc-cor-evidencia-forte: ...;
+  --cc-cor-evidencia-media: ...;
+  --cc-cor-evidencia-fraca: ...;
+  --cc-cor-aviso-fundo: ...;
+  --cc-cor-borda: ...;
+  --cc-cor-foco: ...;
+
+  /* espacamento, numa escala, nao valores soltos */
+  --cc-espaco-1: ...; --cc-espaco-2: ...; --cc-espaco-3: ...; /* ... */
+
+  /* tipografia */
+  --cc-fonte-corpo: ...;
+  --cc-tamanho-numero-destaque: ...;
+  --cc-tamanho-corpo: ...;
+  --cc-tamanho-apoio: ...;
+
+  /* raio e sombra */
+  --cc-raio-cartao: ...;
+  --cc-sombra-cartao: ...;
+}
+```
+
+Defina também o modo escuro, redefinindo os mesmos tokens. Trocar o tema inteiro tem que ser trocar este arquivo e mais nada.
+
+---
+
+## 5. Contrato de dados: estes nomes não mudam
+
+Crie `src/contratos/leitura.ts` **exatamente assim**. São os nomes que o back já usa. Trocar um nome aqui custa retrabalho dos dois lados.
+
+```ts
+export type Unidade = 'comanda' | 'pessoa'
+export type NivelEvidencia = 'forte' | 'media' | 'fraca'
+export type StatusLeitura = 'positivo' | 'negativo' | 'inconclusivo'
+export type Alavanca = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6'
+export type BaseAlavanca = 'confirmado' | 'inferido'
+
+/**
+ * A unidade que todo numero da tela usa. O front NUNCA formata numero e NUNCA
+ * calcula nada: ele le `formatado` e desenha. `valor` existe so para ordenar e
+ * para comparar com zero, jamais para fazer conta.
+ */
+export type NumeroNomeado = {
+  nome: string        // 'clientes_a_mais'
+  valor: number       // valor cru, ja na unidade canonica
+  unidade: 'pessoa' | 'comanda' | 'BRL' | 'pp' | 'semana' | 'par' | 'dia' | 'contagem'
+  casas: number
+  formatado: string   // '3', 'R$ 77,00', '18%'  <- e isto que aparece na tela
+  rotulo: string      // 'clientes a mais por semana'
+}
+
+export type Intervalo = { baixo: number; alto: number; confianca: number }
+
+export type SaidaLeitura = {
+  nivel: 'basico' | 'completo'
+  nivelEvidencia: NivelEvidencia
+  status: StatusLeitura
+  intervalo: Intervalo | null
+  fatorAplicado: number                                  // pessoas por comanda
+  linhasPorUnidade: { comanda: number; pessoa: number }
+  diasUsados: number
+  diasFaltantes: number                                  // dias, nunca semanas
+  temHistoricoAntes: boolean
+  numeros: Record<string, NumeroNomeado>
+  versaoMotor: string
+}
+
+export type CartaoAcao = {
+  alavanca: Alavanca
+  base: BaseAlavanca
+  principal: boolean
+  fraseAbertura: string
+  oQue: string
+  quemFazQuando: string
+  quantoCusta: string
+  comoVamosSaber: string
+  prontoQuando: string
+  numerosCitados: string[]   // NOMES de numeros, nunca valores
+}
+```
+
+**Quatro regras que saem deste contrato e valem no front inteiro:**
+
+1. **O front nunca formata número.** Nada de `toFixed`, `toLocaleString`, `Intl.NumberFormat`, `R$ ${x}` ou `${x}%`. O campo `formatado` já vem pronto, em português do Brasil, com ponto no milhar e vírgula no decimal. Se um número precisa aparecer de um jeito novo, quem muda é o back.
+2. **O front nunca calcula.** Nenhuma soma, média, porcentagem ou diferença dentro de componente. Se um número não está em `leitura.numeros`, ele não existe na tela.
+3. **`numerosCitados` são nomes, não valores.** Para mostrar um número citado pelo cartão, procure em `leitura.numeros[nome]` e use o `formatado`.
+4. **Nível básico não tem os números do completo.** Com `nivel === 'basico'`, as chaves `clientes_a_mais`, `margem_incremental` e `canibalizados` **não existem** em `numeros`. A tela não pode supor que existem, e não pode mostrar zero no lugar delas.
+
+**Mocks.** Crie `src/mocks/leituras.ts` com quatro leituras, uma por estado da seção 10. **Todo número dos mocks sai da lista abaixo**, que vem dos exemplos da especificação. Não invente nenhum outro.
+
+| Nome do número | `formatado` | `rotulo` |
+|---|---|---|
+| `clientes_a_mais` | `3` | clientes a mais por semana |
+| `margem_incremental` | `R$ 77,00` | margem incremental por semana |
+| `ticket_medio` | `R$ 60,00` | ticket médio por comanda |
+| `cmv_percentual` | `35%` | custo da matéria-prima |
+| `custo_recompensa` | `R$ 40,00` | custo da cartela no ciclo |
+| `canibalizados` | `18%` | parte do benefício que foi para quem já viria |
+| `efeito_minimo_detectavel` | `13` | menor efeito que dá para enxergar |
+| `pares_necessarios` | `6` | pares de turno até a primeira leitura |
+| `pares_faltantes` | `2` | pares que ainda faltam |
+| `taxa_cumprimento` | `83%` | turnos em que o display ficou na mesa |
+| `checkins_qr` | `142` | check-ins pelo QR |
+| `custo_impressao` | `R$ 12,00` | impressão do material |
+| `semanas_isencao_restantes` | `5` | semanas até o fim da isenção |
+| `data_primeira_leitura` | `19/01` | data estimada da primeira leitura |
+
+O fator pessoas por comanda nos mocks é **2,0** (padrão da categoria) numa leitura e **2,1** (informado pelo dono) em outra.
+
+---
+
+## 6. Tela 1 — Perfil do restaurante
+
+É um formulário de cadastro, feito **uma vez na vida do restaurante**. Diga isso na tela, com todas as letras, porque é o que convence o dono a preencher: *"Isto é uma vez só. Depois, o produto pede um número por dia, e só."*
+
+Campos, nesta ordem:
+
+1. **Turnos de funcionamento.** Dia da semana × turno (almoço, jantar). Um seletor visual, não uma lista de caixas soltas.
+2. **Ocupação estimada por turno:** `cheio`, `metade`, `vazio`. Três botões, não um menu.
+3. **Em que dias vale o benefício.** Mesmo seletor visual dos turnos, marcando os dias.
+4. **Unidade de contagem** — `comanda` ou `pessoa` — e **fator pessoas por comanda**, com o rótulo em linguagem de dono: *"Quantas pessoas, em média, sentam por comanda?"*. O padrão é **2,0**, marcado como **estimativa editável**, e ao lado fica a origem: *informado por você* ou *padrão da categoria*.
+5. **Opcionais, numa seção recolhida:** ticket médio (com a unidade dele ao lado, porque ticket por comanda e ticket por pessoa são números diferentes), pratos com preço e custo de matéria-prima, número de lugares.
+
+**Uma regra de validação aparece na tela:** se o ticket estiver numa unidade e a contagem em outra sem o fator preenchido, o formulário avisa. Um erro de três pessoas por comanda lido como três pessoas infla o resultado em três vezes, e esse é exatamente o erro que esta tela evita.
+
+---
+
+## 7. Tela 2 — Grade do dia
+
+É aqui que o dono informa a única coisa recorrente: **o total de clientes do dia**. O desenho inteiro desta tela existe para que isso custe um gesto.
+
+- **Não há cadência obrigatória.** Nada de "um número por semana". A tela nunca cobra, nunca mostra ofensiva, nunca mostra sequência perdida.
+- **Uma grade de dias**, onde o dono digita direto na célula; e uma **caixa de colagem** que aceita um mês inteiro de uma vez, separado por vírgula ou ponto e vírgula, com data em `dd/mm` ou `aaaa-mm-dd`.
+- **Cada linha declara a sua unidade** (`comanda` ou `pessoa`), com o padrão vindo do perfil e editável por linha. O dono pode mudar a forma de contar no meio do ciclo.
+- **Prévia antes de gravar.** O que foi colado aparece interpretado, linha a linha. Linha ruim é **ignorada com aviso na prévia**, nunca descartada em silêncio e nunca travando as outras.
+- **Nada é gravado sem o clique de confirmação do dono.** O botão de confirmar é o único caminho de gravação, e isso é regra de privacidade, não detalhe de UX.
+- **Dia em branco é estado normal**, desenhado como normal: cinza claro, sem ícone de erro, sem vermelho. Em algum lugar calmo da tela: *"faltam N dias de contagem para a leitura fechar"* — **dias**, nunca semanas.
+- Um botão opcional de **ler arquivo** `.csv` ou `.txt`: ele lê o arquivo como texto, **joga o conteúdo dentro da mesma caixa de colagem** e some. Não é um caminho próprio, não tem tela própria e não tem prévia própria.
+
+---
+
+## 8. Tela 3 — Resultado, com o nível como estado
+
+**Uma tela só.** Não existe "tela do básico" e "tela do completo": existe uma tela que muda de estado. O nível aparece como um indicador no topo, e o que muda é quanto ela consegue dizer.
+
+De cima para baixo:
+
+1. **A resposta, em uma frase, em linguagem de dono.** Não é um título, é a conclusão.
+2. **O número principal**, desenhado pela regra da seção 9 — grande, com o nível de evidência colado e o fator ao lado.
+3. **O intervalo**, quando existe: o produto diz uma faixa, não um ponto. Quando a faixa cruza o zero, o status é `inconclusivo` e a tela diz isso sem rodeio.
+4. **Três números de apoio**, juntos e no mesmo tamanho, porque eles só fazem sentido lidos um ao lado do outro:
+   - clientes a mais;
+   - quanto do benefício foi para quem já viria (`canibalizados`);
+   - margem incremental em reais.
+   Mostrar o ganho sem o canibalizado seria vender como ganho o cliente que só mudou de dia.
+5. **Os check-ins em três grupos**: primeira visita, retorno pela cartela, e quem já pedia delivery. É isto que separa cliente novo de cliente que já era seu.
+6. **Taxa de cumprimento do sorteio**, quando houver: em quantos turnos o display ficou de fato na mesa.
+7. **Cartões de ação** (seção 11), um ou dois.
+8. **Um cartão de isenção**: *"faltam N semanas de isenção"*.
+9. **Rodapé de dados sintéticos** (seção 12).
+
+**No nível básico**, a tela não mostra clientes a mais, canibalização nem margem — essas chaves não existem. No lugar, ela mostra o que **já dá** para saber pelos check-ins, e diz, em uma frase, o que destravaria o resto. Nunca mostre `0` nem `—` no lugar de um número que não existe: o estado é "ainda não dá para saber", e ele tem texto próprio.
+
+---
+
+## 9. A hierarquia visual que o produto exige
+
+**Esta seção é regra de produto, não enfeite. Se for quebrada, o produto mente.**
+
+Todo número que fala de resultado aparece **sempre** como um conjunto de três coisas, juntas, no mesmo bloco visual, e nunca separadas por rolagem:
+
+| Peça | O que é | Por que é obrigatória |
+|---|---|---|
+| **O número** | o `formatado` | é a resposta |
+| **O nível de evidência** | `forte`, `média` ou `fraca`, com uma frase curta do que aquilo significa | o mesmo número vale coisas diferentes conforme o desenho que o produziu. Sem o nível, o dono lê um palpite como se fosse medição |
+| **O fator pessoas por comanda** | `fatorAplicado`, com a origem (*informado por você* ou *padrão da categoria*) | se o fator estiver errado, o número erra na mesma proporção, e nenhuma conta percebe isso sozinha. O dono precisa ver de onde veio a multiplicação |
+
+Construa isso como **um componente só**, `compostos/NumeroComEvidencia`, e use esse componente em toda tela que mostra número de resultado. Não reimplemente o arranjo em nenhuma tela: se existirem duas versões, uma vai divergir.
+
+```tsx
+// uso pretendido
+<NumeroComEvidencia
+  numero={leitura.numeros.clientes_a_mais}
+  nivelEvidencia={leitura.nivelEvidencia}
+  fatorAplicado={leitura.fatorAplicado}
+  origemFator="padrao_categoria"
+  intervalo={leitura.intervalo}
+/>
+```
+
+Três coisas mais sobre hierarquia:
+
+- **Evidência fraca nunca é desenhada como forte.** Não é só uma etiqueta diferente de cor: o número perde destaque, e a frase de conclusão muda de verbo. Com evidência fraca ou intervalo cruzando o zero, a tela **não pode usar nenhum verbo de ganho** — nada de *trouxe*, *rendeu*, *aumentou*, *ganhou*, *subiu*, *deu resultado*. Use *a leitura ainda não distingue*, *não dá para separar de variação normal*.
+- **Nada de sigla nem nome técnico na tela.** Nem "RevPASH", nem "CMV", nem "DiD", nem "intervalo de confiança". Diga "custo da matéria-prima", "comparação entre turnos sorteados", "faixa".
+- **O custo anda junto do ganho.** Nunca mostre a margem incremental sem o custo que a produziu na mesma tela.
+
+---
+
+## 10. Os estados, todos desenhados
+
+Cada um destes é um estado de primeira classe, com desenho próprio. Nenhum deles é um erro.
+
+| Estado | Como aparece |
+|---|---|
+| **Carregando** | esqueleto com a forma do conteúdo final, nunca um giro no meio da tela. O dono tem que ver que a tela está vindo, não que travou |
+| **Vazio** | nenhum dia informado ainda. Diz o que fazer em uma frase e aponta o caminho mais barato (colar o mês inteiro), nunca uma ilustração com um texto genérico |
+| **Leitura parcial, com dias faltando** | a leitura aparece com o que tem. Os dias em branco ficam visíveis na grade, em cinza calmo, e a tela diz *"faltam N dias de contagem"*. Não é aviso, não é alerta, não é vermelho: é informação |
+| **Evidência fraca** | número sem destaque, selo de evidência fraca, frase que explica em linguagem de dono por que ainda não dá para afirmar, e o que mudaria isso |
+
+Faça uma story, ou pelo menos uma rota de exemplo, para cada um dos quatro.
+
+---
+
+## 11. O cartão de ação: cinco campos fixos
+
+O produto recomenda no máximo duas ações, e cada uma é um **cartão com exatamente cinco campos**, sempre na mesma ordem e sempre com o mesmo rótulo. Não resuma, não junte dois campos, não esconda nenhum atrás de "ver mais".
+
+| Campo | Rótulo na tela | Exemplo |
+|---|---|---|
+| `oQue` | **O quê** | Display de mesa com QR e a frase do garçom |
+| `quemFazQuando` | **Quem faz e quando** | Garçom, nos turnos sorteados desta semana. Nos outros, o display fica guardado |
+| `quantoCusta` | **Quanto custa** | Impressão. O benefício já está no plano. Custo estimado: R$ 12,00 |
+| `comoVamosSaber` | **Como vamos saber** | Primeiras visitas nos turnos ligados contra os desligados. Primeira leitura em 19/01, depois de 6 pares |
+| `prontoQuando` | **Pronto quando** | O dono confirma, no fim de cada turno, se o display ficou na mesa |
+
+Mais:
+
+- `fraseAbertura` aparece **acima** dos cinco campos, como abertura do cartão. É o único texto do cartão escrito pelo modelo de linguagem.
+- Quando `base === 'inferido'`, o cartão mostra um **aviso de conferir a regra no portal do programa**, e esse cartão **nunca** é o principal. Só cartão com `base === 'confirmado'` pode ter `principal: true`.
+- O cartão principal tem destaque visual; o segundo é claramente secundário.
+- Se sobrar qualquer `{{marcador}}` em algum dos cinco campos, isso é defeito. Nos mocks, nenhum campo contém chaves duplas.
+- Faça o `CartaoDeAcao` por **composição**, não por uma lista de vinte props:
+
+```tsx
+<CartaoDeAcao acao={acao} leitura={leitura}>
+  <CartaoDeAcao.Abertura />
+  <CartaoDeAcao.Campos />
+  <CartaoDeAcao.AvisoDePortal />
+</CartaoDeAcao>
+```
+
+O cartão pai não precisa saber o que vai dentro do rodapé dele. É o mesmo padrão de inversão de controle que um `Dialog` usa com `Dialog.Header`, `Dialog.Body` e `Dialog.Footer`.
+
+---
+
+## 12. Tela 4 — Material de salão
+
+O que o dono imprime e leva para o salão. **O garçom é a peça central**, porque é ele quem orienta o cliente na mesa.
+
+1. **Display de mesa com QR** — imagem estática, com a frase curta.
+2. **A frase do garçom** — grande, copiável com um clique, escrita para ser dita em voz alta.
+3. **A tira do garçom** — uma tira para o bolso do avental, listando **exatamente os turnos sorteados da semana** em que o display deve ficar na mesa. Nos outros turnos, guardado.
+4. **Prévia da cartela** — como o cliente vê o progresso dos selos. Imagem estática.
+
+Exigência de impressão: **o cartaz sai em uma página só**, com uma regra `@media print` que esconde navegação, botões e rodapé. Teste isso na pré-visualização de impressão do navegador.
+
+---
+
+## 13. Tela 5 — Limites, com as oito linhas
+
+Uma tela própria, alcançável de qualquer lugar por um link discreto mas permanente no rodapé, chamado **"O que este produto não sabe"**.
+
+Ela traz **oito linhas**, em linguagem de dono, cada uma com um título curto e um parágrafo. O conteúdo está fechado:
+
+1. **Evidência.** Só a divulgação no salão é medida por sorteio. As outras alavancas usam comparação entre dias, mais fraca; antes e depois é mais fraco ainda. A tela sempre mostra qual nível está valendo.
+2. **Sorteio.** Depende de o dono guardar o display nos turnos desligados. A taxa de cumprimento aparece na tela, e o vazamento entre turnos faz o efeito parecer menor, nunca maior.
+3. **A entrada do dono.** Não há exigência de formato nem de cadência. O custo disso é que a data da primeira leitura não é previsível no cadastro, só estimada a cada entrada nova.
+4. **A unidade de contagem.** Se o fator pessoas por comanda estiver errado, a margem erra na mesma proporção, e nenhuma conta percebe sozinha. Por isso o fator aparece ao lado do número que ele gerou.
+5. **Regras do benefício.** Horário, pausa e limite de quantidade não aparecem nas fontes públicas. As recomendações que dependem disso dizem que é preciso conferir no portal.
+6. **Isenção de 3 meses.** Vem de material público de parceiros e remete às condições atualizadas no portal. A regra pode mudar.
+7. **Dados sintéticos.** Provam o método, não o efeito no mundo real.
+8. **A dor do dono não foi validada com donos.** O diagnóstico vem de fonte pública e da observação do aplicativo, sem conversa nem pesquisa com dono de restaurante. As hipóteses estão escritas, e o que cada uma precisaria para ser testada também, mas nenhuma foi testada.
+
+**O rodapé de dados sintéticos aparece em toda tela que mostra número** — as quatro telas, sem exceção. Faça dele um componente só, `compostos/RodapeDadosSinteticos`, com o texto em um lugar só, para que ele não divirja entre telas.
+
+---
+
+## 14. Proibido
+
+Sem exceção, e isto não é preferência de estilo:
+
+- **Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood.** O programa aparece apenas como contexto escrito do case. Construa uma identidade neutra e própria. Em particular, **não use vermelho como cor de marca** — ele é lido como a marca e, além disso, é a pior escolha para uma interface que precisa distinguir "ruim" de "forte".
+- **Nenhum texto que prometa pesquisa com donos.** Estão banidas da interface inteira, inclusive de rótulo, tooltip e texto de apoio, as expressões: *donos relatam*, *segundo os restaurantes*, *pesquisa com donos*, *entrevistamos*, *validado com*. O produto não falou com nenhum dono, e a tela não pode insinuar que falou.
+- **Nenhum número nos mocks fora da tabela da seção 5.** Nada de preencher a tela com valores bonitos inventados. Se precisar de um número que não está lá, deixe o campo visivelmente vazio e me diga qual faltou.
+- **Nenhuma chamada de rede dentro de componente.**
+- **Nenhum número formatado ou calculado no front.**
+- **Nenhuma ilustração genérica de banco de imagens**, nenhum emoji como ícone de estado, nenhum confete em sucesso. O produto fala de dinheiro apertado de restaurante: a seriedade é parte da mensagem.
+
+---
+
+## 15. Acessibilidade
+
+Não como item de checklist, e sim como parte do desenho:
+
+- **Contraste.** Todo texto atende WCAG AA: 4,5:1 no corpo, 3:1 no texto grande. Confira isso nos dois temas, claro e escuro. Os selos de evidência precisam atender o contraste **com o texto dentro deles**, não só contra o fundo da página.
+- **Cor nunca é o único canal.** O nível de evidência tem **texto e forma**, não só cor: *forte*, *média* e *fraca* estão escritos, e os selos têm formas distinguíveis. Um dono com daltonismo precisa ler o nível, não deduzi-lo.
+- **Foco visível em tudo.** Nada de `outline: none` sem substituto. Use o token `--cc-cor-foco`, com um anel de pelo menos 2px e afastado do elemento, visível nos dois temas.
+- **Teclado do começo ao fim.** A grade do dia é navegável por `Tab` e setas; a caixa de colagem é alcançável por teclado; nenhum fluxo exige o mouse. A ordem de foco segue a ordem visual.
+- **Leitor de tela nos números — e aqui está o cuidado principal.** Um número solto, lido em voz alta sem o nível de evidência, vira uma afirmação que o produto não sustenta. Então, em `NumeroComEvidencia`, o leitor de tela precisa ouvir **rótulo, valor, nível de evidência e fator numa frase só**. Use um texto acessível explícito no elemento que agrupa os três, e esconda dos leitores as peças decorativas:
+
+```tsx
+<div
+  role="group"
+  aria-label={`${numero.rotulo}: ${numero.formatado}. Evidência ${nivelEvidencia}. Fator ${fatorAplicado} pessoas por comanda, ${origemFator}.`}
+>
+  {/* as pecas visuais, com aria-hidden no que for decorativo */}
+</div>
+```
+
+- **Estados anunciados.** Carregando e leitura parcial usam `aria-busy` e `aria-live="polite"` para que a mudança seja percebida sem ver a tela.
+- **Semântica de verdade.** Botão é `<button>`, cabeçalho é `<h1>`…`<h3>` em ordem, a grade do dia é `<table>` com `<th scope>`, e cada campo de formulário tem `<label>` ligado — não `placeholder` no lugar de rótulo.
+- Se der, rode `eslint-plugin-jsx-a11y` no projeto.
+
+---
+
+## 16. O que eu preciso receber de volta
+
+Este front vai ser acoplado a um back já especificado. Entregue de um jeito que o acoplamento seja **importar tipo e trocar o mock pela chamada**, nunca reescrever componente:
+
+1. **Componentes desacoplados de dados.** Todo componente recebe dado por `props`. Nenhum busca, nenhum deriva do estado global, nenhum conhece de onde o dado veio.
+2. **Tipos exportados**, em `src/contratos/`, com os nomes de campo da seção 5 intactos, prontos para serem importados pelo back.
+3. **Mocks isolados**, em `src/mocks/`, importados só pelas páginas e pelas stories. Trocar mock por dado real tem que ser mudar uma linha por tela.
+4. **Zero chamada de rede** em qualquer lugar do código.
+5. **Um arquivo de tokens só**, `src/estilos/tokens.css`, com os dois temas.
+6. **Um `LEIA-ME.md`** curto, com: a árvore de `src/componentes/`, o que cada camada pode e não pode fazer, qual componente desenha qual tela, e — importante — **a lista do que você decidiu e eu não pedi**, para eu conferir antes de acoplar.
+
+Comece pelos primitivos de `base/`, depois `compostos/NumeroComEvidencia` e `compostos/CartaoDeAcao`, e só então as telas. Se alguma coisa deste prompt estiver ambígua, escolha o caminho mais simples e escreva a escolha no `LEIA-ME.md` — não invente número nem texto para preencher buraco.
