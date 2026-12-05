@@ -19,6 +19,7 @@
 
 import { describe, it, expect } from 'vitest'
 import {
+  estimarCarryover,
   estimarPareado,
   intervaloPorPermutacao,
   ErroPareado,
@@ -34,8 +35,8 @@ const SEIS_FORTES = [3, 4, 2, 5, 3, 4]
 describe('estimarPareado', () => {
   it('a diferença é ligado menos desligado, e o efeito é a média', () => {
     const pares: ParFechado[] = [
-      { turnoId: 'almoco', par: 1, ligado: 30, desligado: 22 },
-      { turnoId: 'jantar', par: 1, ligado: 41, desligado: 39 }
+      { turnoId: 'almoco', par: 1, ligado: 30, desligado: 22, ligadoPrimeiro: true },
+      { turnoId: 'jantar', par: 1, ligado: 41, desligado: 39, ligadoPrimeiro: false }
     ]
     const r = estimarPareado(pares)
     expect(r.d).toEqual([8, 2])
@@ -47,8 +48,20 @@ describe('estimarPareado', () => {
     // é o que faz 8 diferenças fecharem em 4 semanas em vez de 8
     const pares: ParFechado[] = []
     for (let semana = 1; semana <= 4; semana++) {
-      pares.push({ turnoId: 'almoco', par: semana, ligado: 20, desligado: 18 })
-      pares.push({ turnoId: 'jantar', par: semana, ligado: 30, desligado: 27 })
+      pares.push({
+        turnoId: 'almoco',
+        par: semana,
+        ligado: 20,
+        desligado: 18,
+        ligadoPrimeiro: semana % 2 === 1
+      })
+      pares.push({
+        turnoId: 'jantar',
+        par: semana,
+        ligado: 30,
+        desligado: 27,
+        ligadoPrimeiro: semana % 2 === 0
+      })
     }
     expect(estimarPareado(pares).pares).toBe(8)
   })
@@ -206,5 +219,87 @@ describe('§3.4: nenhum número nomeado sai daqui', () => {
     expect(() => intervaloPorPermutacao([1, 2, 3], { seed: 1, confianca: 1 })).toThrow(
       ErroPareado
     )
+  })
+})
+
+// ---------------------------------------------------------------------------
+// §3.4, Invariantes 7 a 10 — o guarda-corpo de arrasto
+// ---------------------------------------------------------------------------
+
+/** Monta pares com a diferença e a ordem que o caso pede. */
+function pares(ligadoPrimeiro: boolean, d: number, quantos: number): ParFechado[] {
+  return Array.from({ length: quantos }, (_, i) => ({
+    turnoId: 'almoco',
+    par: i + 1,
+    ligado: 10 + d,
+    desligado: 10,
+    ligadoPrimeiro
+  }))
+}
+
+describe('§3.4, Inv. 7: o arrasto tem caso à mão nos dois sentidos', () => {
+  it('quatro pares de d = 6 na frente e quatro de d = 2 atrás dão +4', () => {
+    const r = estimarCarryover([...pares(true, 6, 4), ...pares(false, 2, 4)], 4)
+    expect(r.dLigadoPrimeiro).toBe(6)
+    expect(r.dDesligadoPrimeiro).toBe(2)
+    expect(r.diferencaDeOrdem).toBe(4)
+  })
+
+  it('com os grupos trocados dá −4, e o sinal é o diagnóstico', () => {
+    // positivo aponta esgotamento, negativo aponta boca a boca. Trocar os dois
+    // inverteria o diagnóstico sem mudar nenhum número da tela.
+    const r = estimarCarryover([...pares(true, 2, 4), ...pares(false, 6, 4)], 4)
+    expect(r.diferencaDeOrdem).toBe(-4)
+  })
+})
+
+describe('§3.4, Inv. 8 e 10: o limiar é relativo ao efeito', () => {
+  const oitoPares = [...pares(true, 6, 4), ...pares(false, 2, 4)]
+
+  it('com efeito 4 o arrasto explica sozinho o resultado: suspeito', () => {
+    const r = estimarCarryover(oitoPares, 4)
+    expect(r.suspeito).toBe(true)
+    expect(r.motivo).toBe('diferenca_supera_efeito')
+  })
+
+  it('com efeito 6 o arrasto não explica sozinho: não suspeito', () => {
+    const r = estimarCarryover(oitoPares, 6)
+    expect(r.suspeito).toBe(false)
+    expect(r.motivo).toBeNull()
+  })
+
+  it('Inv. 10: efeito perto de zero dispara sempre, e isso é esperado', () => {
+    // uma leitura de efeito quase nulo já é inconclusiva pela §3.7, então
+    // derrubar o nível dela não muda nada que o dono veja
+    const r = estimarCarryover(oitoPares, 0.4)
+    expect(r.suspeito).toBe(true)
+  })
+})
+
+describe('§3.4, Inv. 9: sorteio de ordem única não passa calado', () => {
+  it('todos os pares na mesma ordem zeram as médias e confessam o motivo', () => {
+    const r = estimarCarryover(pares(true, 5, 8), 4)
+    expect(r.dLigadoPrimeiro).toBeNull()
+    expect(r.dDesligadoPrimeiro).toBeNull()
+    expect(r.diferencaDeOrdem).toBeNull()
+    expect(r.suspeito).toBe(true)
+    expect(r.motivo).toBe('ordem_unica')
+  })
+
+  it('vale também quando todos saíram desligado primeiro', () => {
+    expect(estimarCarryover(pares(false, 5, 8), 4).motivo).toBe('ordem_unica')
+  })
+})
+
+describe('§3.4: o arrasto é guarda-corpo, não teste', () => {
+  it('não devolve p, e não devolve número nomeado', () => {
+    const r = estimarCarryover([...pares(true, 6, 4), ...pares(false, 2, 4)], 4)
+    expect(r).not.toHaveProperty('p')
+    expect(r.numeros).toEqual({})
+  })
+
+  it('lista vazia ou efeito não finito lança', () => {
+    expect(() => estimarCarryover([], 4)).toThrow(ErroPareado)
+    expect(() => estimarCarryover(pares(true, 5, 4), NaN)).toThrow(ErroPareado)
   })
 })

@@ -36,6 +36,23 @@ export type ParFechado = {
   ligado: number
   /** Idem no braço desligado. */
   desligado: number
+  /**
+   * Qual das duas semanas consecutivas veio primeiro. Vem do campo `ordem` do
+   * slot, na §3.3.
+   *
+   * Sem este campo não há como medir o arrasto entre as semanas do par, e
+   * arrasto não medido é o buraco mais caro deste desenho.
+   */
+  ligadoPrimeiro: boolean
+}
+
+export type Carryover = {
+  dLigadoPrimeiro: number | null
+  dDesligadoPrimeiro: number | null
+  diferencaDeOrdem: number | null
+  suspeito: boolean
+  motivo: 'ordem_unica' | 'diferenca_supera_efeito' | null
+  numeros: Record<string, NumeroNomeado>
 }
 
 export type EfeitoPareado = {
@@ -300,4 +317,76 @@ function acharIntervalo(
   }
 
   return { baixo: buscar(-1), alto: buscar(1), confianca }
+}
+
+/**
+ * Guarda-corpo de arrasto entre as semanas do par — a §3.3, medida na §3.4.
+ *
+ * As duas semanas de um par são consecutivas, então o que acontece na primeira
+ * pode vazar para a segunda. O canal mais forte em promoção de restaurante é o
+ * cliente que volta, e a escolha de medir **primeira visita** o elimina por
+ * construção. Sobram boca a boca e esgotamento, que são de população.
+ *
+ * Como o sorteio decide ao acaso qual semana é a ligada, os pares se separam
+ * sozinhos em dois grupos de ordem oposta, e o arrasto empurra os dois em
+ * sentidos contrários. A conta é a diferença das duas médias, e **não custa um
+ * dia a mais de coleta**.
+ *
+ * `diferencaDeOrdem = dLigadoPrimeiro − dDesligadoPrimeiro`. O sinal diz qual
+ * canal mandou: **negativo aponta boca a boca** (a semana desligada que veio
+ * depois herdou estreias que a ligada gerou); **positivo aponta esgotamento**
+ * (a ligada antecipou estreias que faltaram depois).
+ *
+ * **Isto não é teste e não devolve `p`.** Com 8 pares cada grupo tem cerca de
+ * 4, e o guarda-corpo deixa passar arrasto moderado sem piscar. Os dois lados
+ * estão declarados: um guarda-corpo que derruba o nível em alguns casos limpos
+ * é barato; um que prometesse detectar vazamento pequeno seria mentira.
+ */
+export function estimarCarryover(pares: ParFechado[], efeito: number): Carryover {
+  if (!Array.isArray(pares) || pares.length === 0) {
+    throw new ErroPareado('estimarCarryover precisa de ao menos um par fechado')
+  }
+  if (typeof efeito !== 'number' || !Number.isFinite(efeito)) {
+    throw new ErroPareado(`efeito não finito: ${JSON.stringify(efeito)}`)
+  }
+
+  const media = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
+  const d = (p: ParFechado) => p.ligado - p.desligado
+
+  const ligadoPrimeiro = pares.filter((p) => p.ligadoPrimeiro === true).map(d)
+  const desligadoPrimeiro = pares.filter((p) => p.ligadoPrimeiro === false).map(d)
+
+  // Sorteio de ordem única: com 8 pares livres isso sai 1 vez em 128. Não é
+  // falha, é confissão — o estudo inteiro está confundido com a ordem no
+  // tempo, e a escada da §3.7 o trata como tal.
+  if (ligadoPrimeiro.length === 0 || desligadoPrimeiro.length === 0) {
+    return {
+      dLigadoPrimeiro: null,
+      dDesligadoPrimeiro: null,
+      diferencaDeOrdem: null,
+      suspeito: true,
+      motivo: 'ordem_unica',
+      numeros: {}
+    }
+  }
+
+  const a = media(ligadoPrimeiro)
+  const b = media(desligadoPrimeiro)
+  const diferencaDeOrdem = a - b
+
+  // O limiar é relativo ao efeito de propósito. A pergunta não é "houve
+  // arrasto", é "o arrasto explica sozinho o que estou vendo".
+  const suspeito = Math.abs(diferencaDeOrdem) >= Math.abs(efeito)
+
+  return {
+    dLigadoPrimeiro: a,
+    dDesligadoPrimeiro: b,
+    diferencaDeOrdem,
+    suspeito,
+    motivo: suspeito ? 'diferenca_supera_efeito' : null,
+    numeros: {}
+    // `diferenca_de_ordem` ainda não tem nome em NOMES_DE_NUMERO, então a tela
+    // não pode escrever este número. A bandeira `suspeito` é texto de
+    // template e passa; o valor, não.
+  }
 }

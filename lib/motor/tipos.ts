@@ -74,6 +74,7 @@ export const NOMES_DE_NUMERO = [
   'ticket_medio',
   'cmv_percentual',
   'custo_recompensa',
+  'custo_rateado_por_visita',
   'efeito_minimo_detectavel',
   'pares_necessarios',
   'pares_faltantes',

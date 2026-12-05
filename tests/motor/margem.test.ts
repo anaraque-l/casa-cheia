@@ -107,10 +107,23 @@ describe('§3.9, Inv. 3: rateio da recompensa', () => {
     expect(Number.isFinite(r.custoRateadoPorVisita)).toBe(true)
   })
 
-  it('o rateado por visita não vira número nomeado', () => {
-    // não existe nome para ele em NOMES_DE_NUMERO, e a lista é contrato
+  it('Inv. 6b: o rateado por visita agora tem nome, e sai no dicionário', () => {
+    // a ordem foi respeitada: enquanto `custo_rateado_por_visita` não estava
+    // em NOMES_DE_NUMERO, o valor existia como campo e não ia para a tela
     const r = ratearRecompensa(4, 25, 40)
-    expect(Object.keys(r.numeros)).toEqual(['custo_recompensa'])
+    expect(Object.keys(r.numeros).sort()).toEqual([
+      'custo_rateado_por_visita',
+      'custo_recompensa'
+    ])
+    expect(r.numeros.custo_rateado_por_visita.formatado).toBe('R$ 2,50')
+    expect(r.numeros.custo_rateado_por_visita.valor).toBe(r.custoRateadoPorVisita)
+  })
+
+  it('os dois nomes do rateio estão em NOMES_DE_NUMERO', async () => {
+    const { NOMES_DE_NUMERO } = await import('../../lib/motor/tipos')
+    for (const chave of Object.keys(ratearRecompensa(4, 25, 40).numeros)) {
+      expect(NOMES_DE_NUMERO as readonly string[]).toContain(chave)
+    }
   })
 })
 

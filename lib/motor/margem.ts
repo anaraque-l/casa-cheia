@@ -50,10 +50,10 @@ export type EntradaMargem = {
  * custo total das recompensas é dividido pelas visitas da cartela para dizer
  * quanto cada visita carregou.
  *
- * `custoRateadoPorVisita` sai como campo, **não** como número nomeado: não
- * existe nome para ele em `NOMES_DE_NUMERO`, e a lista é contrato com a tela e
- * com os templates. Se um dia a tela precisar mostrá-lo, o nome entra na lista
- * primeiro, não aqui.
+ * `custoRateadoPorVisita` é número nomeado desde que a §3.9 ganhou a
+ * Invariante 6b e a chave `custo_rateado_por_visita` entrou em
+ * `NOMES_DE_NUMERO`. A ordem é a regra, e ela foi respeitada: enquanto o nome
+ * não estava na lista, o valor existia como campo e não ia para a tela.
  *
  * Sem visitas de cartela na semana, o rateado é 0 — não é divisão por zero
  * disfarçada de infinito, é a leitura certa: não houve visita para carregar o
@@ -85,6 +85,13 @@ export function ratearRecompensa(
         'BRL',
         2,
         'custo das recompensas na semana'
+      ),
+      custo_rateado_por_visita: nomear(
+        'custo_rateado_por_visita',
+        custoRateadoPorVisita,
+        'BRL',
+        2,
+        'quanto cada visita da cartela carregou de recompensa'
       )
     }
   }
