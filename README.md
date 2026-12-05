@@ -2,7 +2,7 @@
 
 Copiloto de salao para o iFood Comer Fora. Responde "quanto de gente nova o
 beneficio trouxe", com o nivel de evidencia e o fator pessoas por comanda ao lado
-de cada numero. Case tecnico, com dados sinteticos: nenhum numero vem de
+de cada numero. Prototipo tecnico, com dados sinteticos: nenhum numero vem de
 restaurante real.
 
 **Congelamento: 07/12/2026.** Depois da tag `demo-07-12` nada e tocado, e o link
@@ -12,10 +12,11 @@ precisa sobreviver sozinho por tempo indeterminado.
 
 - **`COMECE-AQUI.md`** — o que precisa ser feito fora do codigo (contas, chaves,
   variaveis), em ordem, com custo, tempo e qual bloco cada item desbloqueia.
-- **`spec-implementacao-casa-cheia.md`** — manda na construcao. Doze blocos,
+- **`docs/spec-implementacao-casa-cheia.md`** — manda na construcao. Doze blocos,
   schema, assinaturas e invariantes.
-- **`proposta-tdd-casa-cheia.md`** — como o laco de teste roda.
-- **`testes-automatizados-casa-cheia.md`** — os 91 testes nomeados, por bloco.
+- **`docs/proposta-tdd-casa-cheia.md`** — como o laco de teste roda.
+- **`docs/testes-automatizados-casa-cheia.md`** — os 107 testes nomeados, por bloco.
+- **`docs/README.md`** — o indice da pesquisa e das decisoes, com a ordem de leitura.
 - **`prompt-lovable-front.md`** — o prompt do front, para colar no Lovable.
 
 ## Comandos

@@ -2,9 +2,9 @@
 
 Escrita em 05/12/2026 para codar hoje, com TDD. Base: `escopo-mvp-casa-cheia.md` na versão congelada de 05/12, `stack-recomendada.md` (§4, §5, §6, §7.1) e `revisao-gargalos-escopo.md` (§3, §4, §5).
 
-**O que está firme e o que não está.** O escopo foi fechado em 05/12/2026 para a entrega de 07/12. A partir dali, quem manda na construção é esta spec, que cita o escopo e não repete regra dele. Firme, pelo escopo congelado: as duas fotos estão cortadas, a do cardápio e a do fechamento de caixa (§3, §5 e §13 do escopo); nenhuma imagem entra no produto; a entrada é flexível e sem cadência obrigatória; o pacote de simplificação está aprovado; o dia 07/12 é congelamento e não entrega; o Haiku 5.5 atende a produção e o Sonnet 5.5 aparece só na avaliação final; a avaliação que vale roda contra a URL pública; a validação com donos foi para Escalabilidade. **Nenhuma decisão de produto segue em aberto.** A última, o servidor MCP de leitura, foi fechada em 05/12: ele entra, com três ferramentas de leitura (§8). O que sobra sem resposta são os choques da §9, que são outra coisa: pontos em que o escopo congelado e esta spec não dizem a mesma coisa. Cada um traz o parágrafo de cada lado. O dos caminhos de entrada a Ana resolveu em 05/12 e está registrado como decisão; os outros três seguem sem resposta e esta spec não os resolve.
+**O que está firme e o que não está.** O escopo foi fechado em 05/12/2026 para a entrega de 07/12. A partir dali, quem manda na construção é esta spec, que cita o escopo e não repete regra dele. Firme, pelo escopo congelado: as duas fotos estão cortadas, a do cardápio e a do fechamento de caixa (§3, §5 e §13 do escopo); nenhuma imagem entra no produto; a entrada é flexível e sem cadência obrigatória; o pacote de simplificação está aprovado; o dia 07/12 é congelamento e não entrega; o Haiku 5.5 atende a produção e o Sonnet 5.5 aparece só na avaliação final; a avaliação que vale roda contra a URL pública; a validação com donos foi para Escalabilidade. **Nenhuma decisão de produto segue em aberto.** A última, o servidor MCP de leitura, foi fechada em 05/12: ele entra, com três ferramentas de leitura (§8). Os choques da §9, que são outra coisa — pontos em que o escopo congelado e esta spec não diziam a mesma coisa —, **também estão todos resolvidos, os quatro em 05/12**. Cada um guarda o parágrafo de cada lado e a decisão no fim, porque quem constrói precisa saber o que foi aceito perder.
 
-**O que o congelamento muda em tudo o que vem abaixo.** A sessão com a banca é na semana seguinte, sem data marcada, e ninguém toca no produto depois do dia 7. Então o link precisa sobreviver sozinho a um período desconhecido: o custo por dia passa a importar mais que o custo da construção, a proteção do link vira bloco com teste (§6.1), e a última coisa que roda antes de enviar é o fluxo com a chave desligada de propósito.
+**O que o congelamento muda em tudo o que vem abaixo.** A sessão de demonstração é na semana seguinte, sem data marcada, e ninguém toca no produto depois do congelamento. Então o link precisa sobreviver sozinho a um período desconhecido: o custo por dia passa a importar mais que o custo da construção, a proteção do link vira bloco com teste (§6.1), e a última coisa que roda antes de enviar é o fluxo com a chave desligada de propósito.
 
 **As três peças da entrega, e o que cada uma responde.** Esta spec diz **o que construir** e qual invariante cada função tem. A `proposta-tdd-casa-cheia.md` diz **como o laço de teste roda**: as três camadas do vermelho-verde, a costura de cada bloco, onde entra o cliente falso do LLM e a regra de que nenhum teste do `npm test` toca a rede ou a chave. A `testes-automatizados-casa-cheia.md` diz **quais testes precisam existir**, nomeados por bloco, cada um com o que prova e o que deixa de fora, inclusive os seis do congelamento do dia 7 e as rodadas contra a URL pública. Quem for construir lê as três antes da primeira linha, e escreve a lista de nomes de testes do bloco antes do código do bloco.
 
@@ -61,7 +61,7 @@ A pergunta "o custo do dia não é muito grande?" merece número, não garantia.
 | **Recorrente, e só isto** | Um número por dia: o total de clientes | O gesto, não o dia. Quem digita dia a dia gasta segundos; quem cola um mês inteiro de uma vez gasta um gesto por mês |
 | **Nunca** | Nada no nível básico | O nível básico funciona sem o dono informar coisa nenhuma, porque ele lê o check-in, que já existe |
 
-**Três decisões de produto existem para que esse custo não cresça**, e vale defendê-las assim na banca:
+**Três decisões de produto existem para que esse custo não cresça**, e vale defendê-las assim em público:
 
 - **Não há cadência obrigatória.** Nada de "um número por semana". O dono manda o intervalo que tiver, no ritmo que conseguir, e a tela mostra quantos dias faltam para a leitura fechar. A diferença entre quem manda todo dia e quem manda uma vez por mês aparece como prazo, nunca como bloqueio.
 - **Dia em branco é estado normal.** O motor trabalha com o que tem. Esquecer três dias não invalida nada, atrasa um pouco.
@@ -76,6 +76,35 @@ A pergunta "o custo do dia não é muito grande?" merece número, não garantia.
 | **3. A contagem chegar sozinha** | Escalabilidade, e não depende de nós | O Toqan já anunciou integração com PDV do salão para os próximos meses (§8). Quando aquela ponte existir, o número chega sem ninguém digitar, e o degrau 1 vira caminho de exceção |
 
 **A regra que mantém a escada barata:** toda entrada nova termina na mesma `interpretarColagem` e na mesma confirmação do dono. Nenhuma cria rota própria, parser próprio ou gravação própria. É por isso que o degrau 2 custa meia hora em vez de duas, e é por isso que o degrau 3 cabe sem reescrita.
+
+### 1.5 O humano no circuito: quatro portas, e o que a IA não faz
+
+O produto é copiloto, não piloto. **Nenhuma alavanca do catálogo é executada por software**: todas as seis acontecem no salão, com gente. E **nenhum número que o dono lê foi escrito por um modelo**. As duas frases juntas são a tese de controle desta entrega, e nenhuma das duas é promessa de documento: cada uma é uma porta no código, com teste que falha se a porta sumir.
+
+| Porta | O que o sistema não pode fazer sem o humano | Onde a porta mora | Teste que a prova |
+|---|---|---|---|
+| **1. Entrada** | Gravar contagem nenhuma. O que o parser entendeu aparece como prévia, e só o clique do dono grava | Bloco 4, barreira 4 da §7 | `tests/grade/colagem.test.ts`: zero chamadas de gravação com o formulário preenchido e sem clique, exatamente uma com o clique |
+| **2. Sorteio e cumprimento** | Ligar ou desligar turno sozinho, e também apagar o turno que o dono não cumpriu. O motor propõe o calendário, o dono o vê, e o descumprimento vira taxa medida, não dado deletado | Blocos 2 e 4, §3.3 e §3.5 | `tests/sorteio/itt.test.ts`: cumprimento parcial não muda o vetor `d`, e `sem_resposta` entra na taxa em vez de sair da amostra |
+| **3. Ação** | Agir sobre o restaurante. O cartão é recomendação; quem muda preço, cardápio ou escala é o dono. O agente do app não tem ferramenta de escrita, e o de fora, pelo MCP, tem três de leitura e nenhuma outra | Blocos 6 e 11, §8.1 | `tests/agente/sem-ferramenta-de-escrita.test.ts` e `tests/mcp/sem-escrita.test.ts`: a contagem de ferramentas que gravam é zero nas duas publicações |
+| **4. Número** | Inventar, arredondar ou reescrever qualquer valor. O LLM escreve um campo de texto e cita números por marcador; o motor resolve cada marcador | Bloco 6, §4.3 e §4.4 | `tests/trava/*`: marcador inexistente derruba a resposta, número cru derruba a resposta, e `conferirTextoFinal` confere casa por casa |
+
+**A quinta porta, que é a mais importante e não é de código: a recusa.** A A6 do catálogo é "não mexer e esperar a leitura fechar", e ela é uma alavanca legítima, elegível como as outras. Um produto que não oferece a opção de não fazer nada não está pedindo decisão, está empurrando. **Limite honesto do MVP:** a recusa não é registrada. O dono simplesmente não age, e isso aparece depois como taxa de cumprimento baixa, não como um "recusei" gravado. Registrar recusa com motivo é coisa de Escalabilidade, e custaria campo novo numa tabela que a §9.2 ainda discute.
+
+**O que a IA faz aqui, em uma linha:** escolhe entre alavancas que a regra determinística já declarou elegíveis, e escreve uma frase de abertura em português de dono.
+
+**O que ela não faz, e isto vai para a tela, não só para o documento:**
+
+| A IA não | Quem faz, então |
+|---|---|
+| Calcula número nenhum | O motor determinístico, e o número carrega o nome |
+| Decide o nível de evidência | A escada da §3.7, pela regra de desenho e de pares fechados |
+| Inventa alavanca fora das seis | O catálogo é enum; fora dele o parse falha |
+| Promete resultado | O produto mostra o efeito mínimo detectável e o intervalo, nunca uma previsão |
+| Toca no restaurante | O dono, no salão |
+
+**Declarada, e não só implementada.** A tela de limites já traz as oito linhas da §14 do escopo (§6.2). Ela passa a trazer também as cinco linhas da tabela acima, na mesma linguagem, e o cartão de ação ganha, ao pé, a frase fixa de quem decide: **"Esta é uma recomendação. Quem decide é você, e nada acontece no seu restaurante sem você."** São três asserções novas, e nenhuma hora nova de bloco: uma linha a mais em `tests/tela/limites.test.ts` (bloco 4), uma em `tests/cartao/campos.test.ts` (bloco 5) e o arquivo curto `tests/agente/sem-ferramenta-de-escrita.test.ts` (bloco 6).
+
+**O que esta seção não promete, e precisa ser dito antes que perguntem.** Isto é humano no circuito do produto, não supervisão humana do modelo: **ninguém revisa a frase gerada antes de ela aparecer na tela do dono.** O que protege a frase é construção, não revisor: um campo só sob controle do LLM, catálogo fechado, trava de números em duas camadas e texto de reserva quando a frase não passa (§4.5). Uma frase estranha que passe pelas quatro travas chega ao dono. O que ela não consegue carregar é número errado, alavanca inventada ou ação executada sozinha.
 
 ---
 
@@ -530,7 +559,9 @@ export function diferencaEmDiferencas(e: EntradaDid): SaidaDid
 - **Invariante 2, semana atípica fica fora.** Linha com `atipica = true` não entra em nenhuma média, e `diasUsados` não a conta. O teste acrescenta um feriado com 200 clientes e exige o mesmo efeito de antes.
 - **Invariante 3, célula rala não passa.** Qualquer uma das quatro células com menos de `minimoDiasPorCelula` dias faz a função devolver `efeito = NaN` e listar a célula em `celulasIncompletas`. A tela lê isso como leitura básica.
 - **Invariante 4, tendência comum é hipótese, não cálculo.** A função não corrige tendência. O teste documenta isso com um painel em que o dia de comparação cai sozinho, mostrando que o efeito medido sobe. Esse teste é a prova do limite que vai para a tela.
-- **Invariante 5, o marco é parâmetro.** `depois` separa antes e depois de um marco que pode ser a adesão ou um ajuste. Sem histórico de antes da adesão, o marco é o ajuste, e as semanas anteriores a ele são o "antes" daquele ajuste. O teste roda o mesmo painel com dois marcos diferentes e exige efeitos diferentes, provando que o "antes" é construído e não exigido.
+- **Invariante 5, o pico vizinho é esta mesma conta, com outro alvo.** O escopo promete a variação no turno de pico vizinho (§4 e §9 dele), e ela **não é função nova**: é uma segunda chamada de `diferencaEmDiferencas`, com o painel restrito ao turno de pico e esse turno marcado como alvo. A saída é nomeada `variacao_pico_vizinho`, em `pessoa`, com zero casas, e **valor negativo significa que o pico caiu**, que é o sinal de canibalização entre turnos. O teste usa as quatro médias 70, 64, 40, 44 e exige −10, escrito à mão. O número mora em `leitura.numeros`, que é `jsonb`: não precisa de coluna nova e não mexe nas cinco tabelas.
+- **Invariante 6, uma coisa é o pico, outra é a canibalização.** `calcularCanibalizacao` (§3.9) compara check-ins com benefício contra clientes a mais e responde "quanto do movimento era gente que já viria"; a variação no pico vizinho responde "o movimento mudou de turno". São perguntas diferentes, com contas diferentes, e as duas vão para a tela. O teste falha se a variação no pico entrar na conta de `calcularCanibalizacao`, porque isso descontaria o mesmo cliente duas vezes.
+- **Invariante 7, o marco é parâmetro.** `depois` separa antes e depois de um marco que pode ser a adesão ou um ajuste. Sem histórico de antes da adesão, o marco é o ajuste, e as semanas anteriores a ele são o "antes" daquele ajuste. O teste roda o mesmo painel com dois marcos diferentes e exige efeitos diferentes, provando que o "antes" é construído e não exigido.
 
 ### 3.7 Escada de evidência
 
@@ -592,9 +623,11 @@ export function emdPareado(d: number[], paresPlanejados: number, k = 2.8): {
 
 - **Invariante 1, a conta do DiD.** erroPadrao = sigma × raiz(1/diasAlvoAntes + 1/diasAlvoDepois + 1/diasCompAntes + 1/diasCompDepois); emd = k × erroPadrao. O teste usa sigma = 10 e o desenho 16, 32, 12, 24 e exige erro-padrão ≈ 4,7 e emd ≈ 13, os números do Gargalo 3, com tolerância de 0,2.
 - **Invariante 2, o desenho do escopo antigo.** Com sigma = 10 e o desenho 4, 8, 4, 8, o emd fica ≈ 24, também do Gargalo 3. Os dois casos juntos provam a fórmula.
-- **Invariante 3, mais dias nunca piora.** Aumentar qualquer um dos quatro contadores não aumenta o emd.
-- **Invariante 4, o número vai para a tela.** `emd` é nomeado como `efeito_minimo_detectavel`, com unidade `pessoa`, e a frase da tela é montada por template a partir dele.
-- **Invariante 5, k é parâmetro declarado.** O default 2,8 corresponde a 80% de poder a 5% bilateral. Trocar `k` muda o emd proporcionalmente. **Decisão desta spec:** 2,8 é constante exportada e comentada, não número solto no meio do cálculo.
+- **Invariante 3, o pareado tem a sua própria conta e o seu próprio caso.** Os dois números acima são **os dois do `emdDid`**, em dois desenhos diferentes; o `emdPareado` não aparece em nenhum deles, e sem um caso próprio a única função de efeito mínimo que serve ao sorteio pareado entraria sem teste de número. A conta é outra: erroPadrao = desvioAmostral(d) ÷ raiz(paresPlanejados); emd = k × erroPadrao, com o desvio amostral em n − 1. O teste usa `d = [2, 6, 4, 8]` e 6 pares planejados: média 5, desvio amostral ≈ 2,582, erro-padrão ≈ 1,054 e **emd ≈ 2,95**, com tolerância de 0,02. O mesmo caso fecha `paresParaEfeito(4) = 4`, porque (2,8 × 2,582 ÷ 4)² ≈ 3,27 e o resultado é arredondado para cima. Os dois números são calculados fora do código e escritos no teste.
+- **Invariante 4, o pareado conversa com o E1b.** Com 6 pares, o efeito mínimo detectável é 2,95 e o E1b planta um efeito de 4 primeiras visitas por turno. O teste exige emd menor que o efeito plantado, porque um eval que planta um efeito abaixo do detectável estaria medindo ruído e passaria por sorte.
+- **Invariante 5, mais dias nunca piora.** Aumentar qualquer um dos quatro contadores não aumenta o emd do `emdDid`, e aumentar `paresPlanejados` nunca aumenta o emd do `emdPareado`.
+- **Invariante 6, o número vai para a tela.** `emd` é nomeado como `efeito_minimo_detectavel`, com unidade `pessoa`, e a frase da tela é montada por template a partir dele.
+- **Invariante 7, k é parâmetro declarado.** O default 2,8 corresponde a 80% de poder a 5% bilateral. Trocar `k` muda o emd proporcionalmente. **Decisão desta spec:** 2,8 é constante exportada e comentada, não número solto no meio do cálculo.
 
 ### 3.9 Margem, canibalização e rateio da recompensa
 
@@ -659,6 +692,41 @@ export function montarLeitura(entrada: EntradaLeitura): SaidaLeitura
 - **Invariante 5, o que falta é dia, não semana.** `diasFaltantes` conta dias de contagem. Nenhum número nomeado se chama `semanas_faltantes`, e o teste falha se esse nome aparecer. A tela diz "faltam N dias de contagem", porque a cadência é do dono.
 - **Invariante 6, o fator é rastreável.** `fatorAplicado` e `linhasPorUnidade` saem em toda leitura, inclusive na básica. O teste monta uma série com 7 linhas em comanda e 3 em pessoa e exige `{ comanda: 7, pessoa: 3 }`, para que a tela possa mostrar de onde veio a multiplicação.
 - **Invariante 7, buraco no intervalo não quebra.** Uma série com dias em branco no meio produz leitura válida, com `diasUsados` contando só os dias com dado. O teste tira 5 dias de 30 e exige `diasUsados = 25` e nenhuma exceção.
+
+### 3.11 Prontidão do perfil, calculada enquanto o dono digita
+
+A tela de perfil responde, a cada campo preenchido, **a que nível de evidência este restaurante consegue chegar e quanto tempo isso leva**. Não é indicador novo: é a escada da §3.7 e o efeito mínimo da §3.8 rodando de forma prospectiva, sobre o perfil em vez de sobre a leitura.
+
+```ts
+// lib/motor/prontidao.ts
+export type Bloqueio = {
+  campo: string                  // qual campo do perfil resolve
+  oQueFalta: string              // frase de template, nunca escrita pelo LLM
+  nivelQueDestrava: NivelEvidencia
+}
+
+export type Prontidao = {
+  nivelAlcancavel: NivelEvidencia
+  bloqueios: Bloqueio[]
+  paresNecessarios: number | null
+  diasAteFechar: number | null
+  emdPrevisto: NumeroNomeado | null
+  numeros: Record<string, NumeroNomeado>
+}
+
+export function calcularProntidao(p: PerfilParcial): Prontidao
+```
+
+**O caminho da conta, e nenhum passo dele é novo.** O perfil parcial vira um `ContextoEvidencia` prospectivo: `temSorteioFechado` passa a significar "este perfil permite sortear", ou seja, tem ao menos dois turnos comparáveis na semana; `temDiaSemBeneficio` sai de `diasBeneficio.length < 7`. Esse contexto entra na `classificarEvidencia` da §3.7. Com o nível na mão, `paresParaEfeito` da §3.8 devolve quantos pares faltam, e os pares viram dias pela quantidade de turnos elegíveis por semana que o próprio perfil declara.
+
+- **Invariante 1, prontidão é prospectiva e se declara prospectiva.** O campo é `nivelAlcancavel`, nunca `nivelEvidencia`. O teste exige que nenhuma tela de perfil mostre o rótulo de nível alcançado, e que a palavra que acompanha o nível na tira seja sempre a de alcance, nunca a de resultado.
+- **Invariante 2, não existe nota.** `Prontidao` não tem campo de pontuação, porcentagem ou barra de progresso, e o teste falha se um campo chamado `score`, `pontuacao` ou `percentual` aparecer no tipo. O motivo é a regra que o produto cobra do dono em toda tela: **número sem método não entra**. Um índice de 0 a 100 seria exatamente isso.
+- **Invariante 3, nenhuma conta nova.** `calcularProntidao` não implementa escada nem efeito mínimo próprios: chama `classificarEvidencia` e `paresParaEfeito`. O teste monta as oito combinações de bandeiras da §3.7 e exige que o `nivelAlcancavel` bata, uma a uma, com o que a `classificarEvidencia` devolve.
+- **Invariante 4, o caso escrito à mão.** Perfil com almoço e jantar, benefício em dois dias da semana, unidade coerente e fator declarado: `nivelAlcancavel = 'forte'`, `paresNecessarios = 4` (o caso da §3.8), um par por semana, **`diasAteFechar = 28`**. O teste confere os três números.
+- **Invariante 5, o caso que justifica a tela existir.** Perfil com benefício nos sete dias da semana: `nivelAlcancavel = 'fraca'`, com um `Bloqueio` apontando o campo `diasBeneficio` e a frase de que não sobra dia de comparação. É a Invariante 2 da §3.7 dita ao dono **antes** de ele rodar um mês inteiro de benefício que não dá para medir.
+- **Invariante 6, prontidão informa e não impede.** Um perfil de nível `fraca` grava normalmente. O teste salva o perfil dos sete dias e exige gravação bem-sucedida, com a tira de prontidão presente. A decisão continua sendo do dono (§1.5).
+
+---
 
 ---
 
@@ -836,7 +904,7 @@ export function formatarPtBr(valor: number, unidade: NumeroNomeado['unidade'], c
 - **Invariante 3, constante permitida passa.** "O 2 por 1 vale na primeira visita" passa sem marcador.
 - **Invariante 4, marcador inventado barra.** `{{lucro_do_mes}}`, que não existe no dicionário, é rejeitado com `marcador_desconhecido`.
 - **Invariante 5, arredondamento.** Um número do motor com `casas = 0` e valor 12,4 formata `12`; `conferirTextoFinal` aceita `12` e rejeita `13`.
-- **Invariante 6, a trava não depende da regex para a garantia.** O teste monta um texto com um número escrito por extenso, "doze clientes a mais", e documenta que a camada 2 não o pega. A defesa é a camada 1: o schema pede marcador, e a frase sem marcador não cita número do motor. Esse limite vai para o slide, como o limite do filtro de nome próprio na §7.
+- **Invariante 6, a trava não depende da regex para a garantia.** O teste monta um texto com um número escrito por extenso, "doze clientes a mais", e documenta que a camada 2 não o pega. A defesa é a camada 1: o schema pede marcador, e a frase sem marcador não cita número do motor. Esse limite vai para a apresentação, como o limite do filtro de nome próprio na §7.
 
 ### 4.5 Laço do agente, tentativa e texto de reserva
 
@@ -865,7 +933,7 @@ export function textoDeReserva(e: Elegivel, l: SaidaLeitura): string
 - **Invariante 3, o reserva é 100% do motor.** `textoDeReserva` é template puro, sem rede, e passa por `conferirTextoFinal` como qualquer outro texto. O teste roda a trava sobre o reserva de cada uma das seis alavancas e exige `ok: true`.
 - **Invariante 4, a tela nunca fica vazia.** Qualquer caminho de falha produz ao menos um cartão.
 - **Invariante 5, nenhum teste do `npm test` chama a API.** O cliente é parâmetro; o teste injeta o falso. Se `ANTHROPIC_API_KEY` estiver no ambiente durante o teste, o falso continua sendo o usado. O teste confere isso definindo a variável e contando as chamadas de rede em zero.
-- **Invariante 6, versão de prompt registrada.** `versaoPrompt` sai de `lib/agente/prompts/vN.ts` e é gravada na recomendação. É o material do slide de prompts (Gargalo 12).
+- **Invariante 6, versão de prompt registrada.** `versaoPrompt` sai de `lib/agente/prompts/vN.ts` e é gravada na recomendação. É o material da apresentação de prompts (Gargalo 12).
 - **Invariante 7, o modelo é parâmetro de ambiente.** O identificador sai de `MODELO_AGENTE` e nunca está escrito no código. `claude-haiku-5-5` é o valor de produção, pela §5.1.4 da stack: com o link no ar por tempo indeterminado, 30 dias em Sonnet custam US$ 28,50 contra US$ 1,43 no Haiku, a 10 casos novos por dia, e um mês de Sonnet custa mais que todo o desenvolvimento. O teste falha se achar um identificador de modelo literal em qualquer arquivo fora de `lib/agente/config.ts`, e confere que trocar a variável troca o modelo sem recompilar.
 - **Invariante 8, a troca acontece antes do deploy ou não acontece.** Se o eval mostrar que o Haiku não segura a trava ou o catálogo pelos critérios do E2 e do E3, o valor de `MODELO_AGENTE` em produção muda **antes** de 07/12. Depois do congelamento não há depois. O teste aqui é o placar da §5: uma linha por modelo, com a taxa de queda para reserva e as falhas de catálogo lado a lado.
 
@@ -875,7 +943,7 @@ export function textoDeReserva(e: Elegivel, l: SaidaLeitura): string
 
 Em `scripts/avaliar.ts`, com saída diferente de zero quando qualquer critério falha. E1, E1b, E1c e E6 não usam a API e rodam dentro do `npm test`; E2 a E5 usam o modelo real e rodam em `npm run avaliar`. O E6 saiu das rodadas com API porque a única parte dele que precisava de modelo era a da foto, e a foto está cortada.
 
-**O alvo é parâmetro, e a rodada que vale é contra o link.** `npm run avaliar -- --alvo http://localhost:3000` roda durante a construção; `npm run avaliar -- --alvo https://...` roda contra o deploy. O teste local prova o código; o link prova a entrega. Só no deploy aparecem a variável de ambiente que faltou, o tempo da função na Vercel, o Postgres acordando frio depois de dias sem tráfego, o corpo de 4,5 MB e o limite por IP visto de fora. **Nenhum resultado de localhost vai para o slide.** O script grava o alvo em cada linha do placar, e a linha que o slide cita precisa ter o alvo começando com `https://`. Esse é o critério de aceitação do bloco 10.
+**O alvo é parâmetro, e a rodada que vale é contra o link.** `npm run avaliar -- --alvo http://localhost:3000` roda durante a construção; `npm run avaliar -- --alvo https://...` roda contra o deploy. O teste local prova o código; o link prova a entrega. Só no deploy aparecem a variável de ambiente que faltou, o tempo da função na Vercel, o Postgres acordando frio depois de dias sem tráfego, o corpo de 4,5 MB e o limite por IP visto de fora. **Nenhum resultado de localhost vai para a apresentação.** O script grava o alvo em cada linha do placar, e a linha que a apresentação cita precisa ter o alvo começando com `https://`. Esse é o critério de aceitação do bloco 10.
 
 **As dez leituras da demonstração são pré-calculadas, e por isso podem ser caras uma vez só.** Refinamento da decisão de modelo, de 05/12, e não uma troca dela. As recomendações dos 10 restaurantes sintéticos são geradas antes da tag e gravadas no banco, então elas são um custo único, não um custo por visita: gerá-las com o Sonnet 5.5 custa entre US$ 1 e US$ 2, uma vez, e serví-las do banco custa zero para sempre. O Haiku 5.5 continua sendo quem atende o **caso novo**, que é a parte de cauda indeterminada e a que pode ser visitada por tempo indefinido depois do congelamento. Em código isso é uma regra só: `scripts/pre-calcular.ts` recebe o modelo como **argumento de linha de comando**, e o caminho ao vivo lê `MODELO_AGENTE` do ambiente. Nenhum dos dois tem identificador de modelo escrito dentro. O teste confere que rodar o script com `--modelo claude-sonnet-5-5` grava `modelo = 'claude-sonnet-5-5'` na recomendação, e que a rota ao vivo continua usando o valor do ambiente.
 
@@ -895,9 +963,9 @@ Em `scripts/avaliar.ts`, com saída diferente de zero quando qualquer critério 
 Notas de execução:
 
 - **Nunca se prova a conta com a amostra que a tela mostra.** Os 10 restaurantes da demonstração são uma amostra da simulação de mil, não a prova dela. "9 em 10" é o resultado esperado tanto de um método correto quanto de um que erra 10% do tempo, então esse critério saiu. O E1 roda sobre os mil e devolve cobertura, falso positivo e viés, cada um com o seu número.
-- **O que ainda é circular, e como a spec trata.** Mesmo com mil restaurantes, o E1 testa o estimador nos pressupostos que geraram o dado. A resposta à pergunta difícil é o conjunto de cenários adversos do bloco 3: transbordo entre dias, regressão à média depois de uma semana ruim e viés de quem só informa as semanas boas. Esses três entram como linhas separadas do relatório da simulação, vão para a tela e para o slide, e não entram no critério de aprovação do E1.
+- **O que ainda é circular, e como a spec trata.** Mesmo com mil restaurantes, o E1 testa o estimador nos pressupostos que geraram o dado. A resposta à pergunta difícil é o conjunto de cenários adversos do bloco 3: transbordo entre dias, regressão à média depois de uma semana ruim e viés de quem só informa as semanas boas. Esses três entram como linhas separadas do relatório da simulação, vão para a tela e para a apresentação, e não entram no critério de aprovação do E1.
 - **E1c é o que sustenta a frase da tela.** Se a taxa sair fora da faixa, o intervalo é otimista e nenhuma leitura pode ser mostrada como `positivo`. É o único eval que bloqueia a entrega do número na tela.
-- **Placar por versão de prompt e por modelo.** Toda rodada grava `versao × modelo × alvo × travas × fora_do_catalogo × afirmou_ganho` em `evals/placar.json`. É a tabela do slide de prompts, e a coluna do modelo é o que sustenta a frase "escolhi o modelo pelo eval, não pelo nome".
+- **Placar por versão de prompt e por modelo.** Toda rodada grava `versao × modelo × alvo × travas × fora_do_catalogo × afirmou_ganho` em `evals/placar.json`. É a tabela da apresentação de prompts, e a coluna do modelo é o que sustenta a frase "escolhi o modelo pelo eval, não pelo nome".
 - **Custo.** E2 a E5 somam 70 chamadas por rodada e por modelo: 30 do E2 e do E3, que usam as mesmas 30 recomendações, 20 do E4 e 20 do E5, que roda cada um dos 10 casos duas vezes, com e sem o texto injetado. Cerca de US$ 0,40 no Haiku 5.5. A rodada final roda nos dois modelos e custa cerca de US$ 8,00, quase tudo do Sonnet, que sai perto de 20 vezes o preço do Haiku por token. O número a conferir no Portal da Anthropic antes de rodar é esse multiplicador, não o total.
 - **Um eval de congelamento, fora da numeração.** Antes de enviar, com `ANTHROPIC_API_KEY` inválida, `npm run avaliar -- --alvo https://... --sem-chave` precisa completar o fluxo dos 10 restaurantes com `fonteTexto = 'reserva'` em 100% dos casos e zero erro na tela. É o teste do bloco 9 rodado de fora, e é o último antes da tag.
 
@@ -905,17 +973,17 @@ Notas de execução:
 
 ## 6. Ordem de construção
 
-Doze blocos, 23,5 horas, contra um orçamento de 23. **A conta não fecha por 0,5 h, e isso está escrito de propósito.** A §9.4 concilia esta conta com a da `stack-recomendada.md`, bloco a bloco: a diferença inteira está em quatro horas de motor, que a stack orçou antes do sorteio pareado e da inferência por permutação existirem, e na hora e meia do MCP, decidido depois daquela tabela. A folga de 6,5 h da stack não existe: aquela tabela soma 25 horas contra um orçamento de 23, porque as horas que o corte da foto devolveu foram contadas duas vezes. Então esta spec trabalha com folga negativa de meia hora, e com a ordem de corte tratada como decisão já tomada, não como plano de emergência. O motor vem primeiro porque é ele que sustenta a nota de Profundidade da construção. Nenhum bloco começa com o anterior vermelho.
+Doze blocos, 24,5 horas, contra um orçamento de 23. **A conta não fecha por 1,5 h, e isso está escrito de propósito.** A §9.4 concilia esta conta com a da `stack-recomendada.md`, bloco a bloco: a diferença está em três lugares, e os três vieram depois daquela tabela: quatro horas de motor, que a stack orçou antes do sorteio pareado e da inferência por permutação existirem, a hora e meia do MCP, e a meia hora do onboarding com prontidão. A folga de 6,5 h da stack não existe: aquela tabela soma 25 horas contra um orçamento de 23, porque as horas que o corte da foto devolveu foram contadas duas vezes. Então esta spec trabalha com folga negativa de uma hora e meia — meia do próprio desenho, meia da tela das três métricas que a §9.3 trouxe para o bloco 4 e meia da tira de prontidão do onboarding (§6.3) —, e com a ordem de corte tratada como decisão já tomada, não como plano de emergência. O motor vem primeiro porque é ele que sustenta a nota de Profundidade da construção. Nenhum bloco começa com o anterior vermelho.
 
-**O dia 07/12 é congelamento, não entrega.** A sessão com a banca é na semana seguinte, sem data marcada, e nada é tocado depois do dia 7. Isso muda a ordem em dois pontos. O primeiro: tudo que protege o link é bloco de construção com teste, não item de checklist, e está no bloco 9. O segundo: o último teste antes de enviar é desligar a chave de propósito e conferir que o fluxo roda do começo ao fim, porque depois do dia 7 não há quem conserte.
+**O dia 07/12 é congelamento, não entrega.** A sessão de demonstração é na semana seguinte, sem data marcada, e nada é tocado depois dele. Isso muda a ordem em dois pontos. O primeiro: tudo que protege o link é bloco de construção com teste, não item de checklist, e está no bloco 9. O segundo: o último teste antes de enviar é desligar a chave de propósito e conferir que o fluxo roda do começo ao fim, porque depois do dia 7 não há quem conserte.
 
 | # | Bloco | Horas | O teste que fecha o bloco |
 |---|---|---|---|
 | 0 | Esqueleto no ar: `create-next-app`, deploy vazio na Vercel, Neon pelo Marketplace, chave no workspace com limite de gasto, tokens visuais | 1,5 | A URL pública abre numa aba anônima, com o rodapé de dados sintéticos |
-| 1 | Motor núcleo: tipos, número nomeado, conversão de unidade, DiD, margem, canibalização, rateio, efeito mínimo detectável | 3,5 | `npm test` verde nos invariantes de §3.1, §3.2, §3.6, §3.8 e §3.9, com os números escritos à mão: 8 no DiD, 77 na margem, 13 e 24 no efeito mínimo |
+| 1 | Motor núcleo: tipos, número nomeado, conversão de unidade, DiD, margem, canibalização, rateio, efeito mínimo detectável | 3,5 | `npm test` verde nos invariantes de §3.1, §3.2, §3.6, §3.8 e §3.9, com os números escritos à mão: 8 no DiD, −10 na variação do pico vizinho, 77 na margem, 13 e 24 nos dois desenhos do `emdDid` e 2,95 no `emdPareado` |
 | 2 | Sorteio em pares, intenção de tratar e inferência por permutação | 2,5 | O caso de 5 pares da §3.4 bate com a enumeração exata das 32 trocas de sinal, com diferença menor que 0,02; o cumprimento parcial não muda o vetor `d` |
-| 3 | Gerador sintético com efeito plantado, nas duas escalas: 10 restaurantes para a tela e mil para a avaliação | 2,0 | E1 sobre os mil com cobertura entre 93% e 97%, falso positivo entre 3,0% e 7,0% e viés dentro de ±2%; E1b com cobertura entre 92% e 98%; E1c entre 3,0% e 7,0%. Tudo na linha de comando e sem API |
-| 4 | Banco, migrations, seed dos 10 restaurantes, grade do dia com unidade por linha e `interpretarColagem`, tela única de resultado com o nível como estado e a lacuna de pesquisa declarada | 3,5 | Os 10 restaurantes navegáveis na URL; os oito invariantes de banco da §2.3 verdes no PGlite; uma série com dias em branco fecha leitura e mostra quantos dias faltam; a tela de limites traz as oito linhas da §6.2 |
+| 3 | Gerador sintético com efeito plantado, nas duas escalas: 10 restaurantes para a tela e mil para a avaliação | 2,0 | E1 sobre os mil com cobertura entre 93% e 97%, falso positivo entre 3,0% e 7,0% e viés dentro de ±2%; E1b com cobertura entre 92% e 98%; E1c entre 3,0% e 7,0%. Tudo na linha de comando e sem API. **E, nos dez da tela, ao menos um fecha `inconclusivo`**, preso pela semente e não deixado ao acaso |
+| 4 | Banco, migrations, seed dos 10 restaurantes, grade do dia com unidade por linha e `interpretarColagem`, tela única de resultado com o nível como estado e a lacuna de pesquisa declarada, **tela das três métricas do produto** (§9.3), **seletor dos três e tira de prontidão** (§6.3) | 4,5 | Os 10 restaurantes navegáveis na URL; os oito invariantes de banco da §2.3 verdes no PGlite; uma série com dias em branco fecha leitura e mostra quantos dias faltam; a tela de limites traz as oito linhas da §6.2 e as cinco do que a IA não faz (§1.5); as três métricas presentes, as duas calculadas batendo com o banco e nenhum dígito na linha da retenção; **a semente do sorteio e a taxa de cumprimento visíveis na tela de resultado**; o seletor abre os três nomeados e a tira de prontidão muda a cada campo do perfil |
 | 5 | Regra de elegibilidade, catálogo com `base`, cartão de ação com os cinco campos | 1,5 | A regra nunca devolve vazio em 200 leituras; A1 como principal lança `ErroCatalogo`; nenhum `{{...}}` sobra no cartão |
 | 6 | Camada do LLM: prompt v1, marcadores, trava nas duas camadas, texto de reserva, modelo como parâmetro de ambiente | 2,5 | A trava barra um número plantado à mão e aceita o mesmo número via marcador; duas tentativas e queda para reserva, com cliente falso; nenhuma chamada de rede no `npm test`; trocar `MODELO_AGENTE` não exige deploy de código |
 | 7 | Material de salão: cartaz com QR, frase do garçom, tira com os turnos sorteados, cartela como imagem estática | 1,0 | O cartaz imprime em uma página pelo `@media print`; a tira lista exatamente os turnos `ligado` do calendário |
@@ -923,13 +991,13 @@ Doze blocos, 23,5 horas, contra um orçamento de 23. **A conta não fecha por 0,
 | 9 | **Congelamento: proteger o link** (§6.1) | 1,5 | Os seis testes da §6.1, e o último deles é a chave desligada: com `ANTHROPIC_API_KEY` inválida, o fluxo vai do perfil ao material sem erro na tela |
 | 10 | Avaliação final contra a URL pública, tag `demo-07-12`, aba anônima, celular, ensaio cronometrado de 8 minutos | 1,0 | `npm run avaliar -- --alvo https://...` verde contra o deploy; fluxo completo duas vezes seguidas, sem a Ana tocar em nada entre as duas |
 | 11 | Servidor MCP: as três ferramentas em `lib/ferramentas/`, publicadas pelo SDK e pela rota `app/api/mcp/route.ts` com `mcp-handler`, flag `MCP_LIGADO` | 1,5 | O Claude Desktop ligado à URL devolve, para um restaurante sintético, o mesmo número da tela; `ler_resultado` bate com `montarLeitura` casa por casa; `simular_cenario` não contém verbo de promessa; desligar a flag não quebra nenhuma tela |
-| — | Folga | −0,5 | Não há folga. A ordem de corte abaixo começa valendo no primeiro atraso, e os dois primeiros itens dela já estão escolhidos (§9.4) |
+| — | Folga | −1,5 | Não há folga. A ordem de corte abaixo começa valendo no primeiro atraso, e os dois primeiros itens dela já estão escolhidos (§9.4) |
 
-**A ordem de corte, que começa valendo no primeiro atraso.** Com a conciliação da §9.4, não há folga: a primeira hora e meia de problema já está gasta antes de começar. A ordem está decidida agora, para não ser discutida de madrugada:
+**A ordem de corte, que começa valendo no primeiro atraso.** Com a conciliação da §9.4, a tela das três métricas e a tira de prontidão dentro do bloco 4, não há folga: a primeira hora e meia de problema já está gasta antes de começar. A ordem está decidida agora, para não ser discutida de madrugada:
 
 1. **O extra do arquivo** (0,5 h, §9.1), que já estava fora da conta.
-2. **O bloco 11, o MCP** (1,5 h). Desligá-lo é a variável `MCP_LIGADO`, não um deploy. Cortando 1 e 2, o trabalho volta a 22,0 h e a folga a 1,0 h, que é a margem com que esta spec foi escrita.
-3. A tira do garçom, a cartela estática e o E5 automático, que vira casos rodados à mão e mostrados no slide. Cerca de 1 h juntos.
+2. **O bloco 11, o MCP** (1,5 h). Desligá-lo é a variável `MCP_LIGADO`, não um deploy. Cortando 1 e 2, o trabalho volta a 22,5 h e a folga a 0,5 h.
+3. A tira do garçom, a cartela estática e o E5 automático, que vira casos rodados à mão e mostrados na apresentação. Cerca de 1 h juntos.
 
 **Nunca saem:** motor com nível de evidência, sorteio em pares, trava, catálogo fechado, texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública. **Nada do bloco 9 entra na ordem de corte**, porque é ele que mantém o link de pé nas semanas em que ninguém olha.
 
@@ -953,6 +1021,32 @@ A validação com donos foi para Escalabilidade em 05/12. Isso não é só uma l
 - Nenhum texto da interface afirma que a dor foi medida com donos, que algum dono pediu algo, nem usa número de pesquisa sem fonte. O teste varre os textos da interface e do catálogo atrás de uma lista fechada de expressões proibidas: "donos relatam", "segundo os restaurantes", "pesquisa com donos", "entrevistamos", "validado com".
 - A tela de limites traz, em linguagem de dono, as oito linhas da §14 do escopo, e entre elas a frase de que a dor não foi validada com donos, que o diagnóstico vem de fonte pública e da observação do app, e o que faltaria para testá-la. O teste exige as oito linhas presentes.
 - O rodapé de dados sintéticos aparece em toda tela que mostra número. O teste de componente cobre as quatro telas.
+
+### 6.3 Onboarding: o seletor, o perfil e a tira de prontidão
+
+Três peças de entrada, e só uma delas é trabalho novo.
+
+| Peça | Onde já estava | Custo |
+|---|---|---|
+| **Perfil, criação e edição** | Já existe: tela 1 do front e `validarPerfil` no motor, com o teste das quatro combinações de unidade (§2.3) | 0 h |
+| **Seletor de restaurantes da demonstração** | Dado de seed. Os dez do bloco 4 passam a ter nome | 0 h |
+| **Tira de prontidão em tempo real** | Nova, mas sem conta nova: §3.11 | 0,5 h, no bloco 4 |
+
+**Os três da frente, e por que são três e não dez.** O seed continua com dez, porque o critério do bloco 3 exige variedade de estado e a avaliação precisa de base. O que muda é o seletor: três aparecem na frente, fixos, e os outros sete ficam acessíveis. Os três são escolhidos por **estado**, não por simpatia, e cobrem a escada inteira:
+
+| Restaurante | Estado que ele demonstra | O que a tela mostra |
+|---|---|---|
+| **Brava Osteria** | Evidência forte, status positivo | Sorteio fechado, semente e taxa de cumprimento à vista. É a parada que sustenta a palavra "forte" |
+| **Taco & Brasa** | Evidência média, positivo com canibalização alta | O desconto do movimento que já viria, que é o que separa leitura de dashboard |
+| **Dona Nena Café & Bistrô** | **Inconclusivo** | "Ainda não sei, faltam N dias de contagem." A parada mais forte das seis |
+
+Isso prende o critério do bloco 3 no lugar certo: **o inconclusivo preso pela semente tem de ser um dos três da frente**, senão a demonstração não o alcança sem o apresentador procurar.
+
+**O que entra no critério de aceitação do bloco 4.** O seletor abre os três com um clique; os nomes vêm do seed e não do código da tela; a tira de prontidão aparece enquanto o perfil é preenchido, muda quando um campo muda, e o perfil dos sete dias de benefício mostra o bloqueio da §3.11 sem impedir a gravação.
+
+**O que esta meia hora custa, dito de uma vez.** Ela sai do mesmo lugar que a meia hora da tela das três métricas: probabilidade do bloco 11, o MCP, que é o último construído e o segundo da ordem de corte. Com as duas dentro, o MCP passa a ser **improvável**, não só cortável. A troca está sendo feita com a cabeça fria, e é defensável pelo que ela compra: a tira de prontidão é o único lugar do produto onde o método aparece **antes** de o dono gastar um mês de benefício, e o MCP é uma demonstração de trinta segundos sobre uma integração que, construída ou não, continua escrita e justificada na §8.
+
+---
 
 ---
 
@@ -979,7 +1073,7 @@ check-ins ──► [6] supressão de grupo pequeno ─────────�
 | 7 | **Todo campo montado para o prompt vem da saída nomeada do motor** | É a barreira que mudou de forma com o corte das fotos, e a asserção é estrutural, não de filtro. O cliente falso grava o payload inteiro; o teste percorre cada campo e falha se encontrar **um só que não tenha origem na saída nomeada do motor**. Depois, e só como reforço, injeta nome e CPF nos dois únicos lugares em que texto livre do dono entra e exige zero ocorrências. É o E6 sem gastar API |
 | extra | O limite de uso guarda hash, nunca o IP | `lib/uso/limite.ts` grava HMAC com sal. O teste confere que o valor gravado não contém o IP de entrada, em nenhuma forma, e que dois IPs diferentes dão hashes diferentes |
 
-**Limite honesto, para a tela e para o slide.** Nome próprio em texto livre não se pega por expressão regular com segurança, e esse limite continua verdadeiro. O que mudou com o corte das fotos é que ele deixou de ser a defesa principal. A defesa é a barreira 2, que não deixa campo de texto livre entrar no caminho do dado, e a barreira 7, que exige que todo campo do prompt tenha origem na saída nomeada do motor. O filtro da barreira 3 virou terceira linha, e a frase da §5 do escopo deixou de ser uma política que alguém precisa cumprir: não existe caminho por onde dado pessoal chegue ao modelo. É a diferença entre prometer e não poder descumprir, e é assim que ela deve ser defendida na banca.
+**Limite honesto, para a tela e para a apresentação.** Nome próprio em texto livre não se pega por expressão regular com segurança, e esse limite continua verdadeiro. O que mudou com o corte das fotos é que ele deixou de ser a defesa principal. A defesa é a barreira 2, que não deixa campo de texto livre entrar no caminho do dado, e a barreira 7, que exige que todo campo do prompt tenha origem na saída nomeada do motor. O filtro da barreira 3 virou terceira linha, e a frase da §5 do escopo deixou de ser uma política que alguém precisa cumprir: não existe caminho por onde dado pessoal chegue ao modelo. É a diferença entre prometer e não poder descumprir, e é assim que ela deve ser defendida.
 
 ### Se a foto voltar, em Escalabilidade
 
@@ -987,7 +1081,7 @@ O escopo congelado manda as duas fotos para Escalabilidade, com anonimização n
 
 | O que muda | Asserção a acrescentar |
 |---|---|
-| A frase da §5 do escopo | É a mudança mais cara, e não é de código. "O LLM nunca recebe dado pessoal" deixa de valer como está, porque a imagem inteira chega ao modelo de visão antes de qualquer filtro. A frase defensável, e que precisa estar na tela e no slide: "A foto vai ao modelo de visão, não fica guardada e só os totais numéricos voltam. O agente que recomenda nunca recebe dado pessoal." A separação entre os dois modelos é o que torna a frase verdadeira |
+| A frase da §5 do escopo | É a mudança mais cara, e não é de código. "O LLM nunca recebe dado pessoal" deixa de valer como está, porque a imagem inteira chega ao modelo de visão antes de qualquer filtro. A frase defensável, e que precisa estar na tela e na apresentação: "A foto vai ao modelo de visão, não fica guardada e só os totais numéricos voltam. O agente que recomenda nunca recebe dado pessoal." A separação entre os dois modelos é o que torna a frase verdadeira |
 | Redução no navegador | A imagem é reduzida para no máximo 2.000 px e 1,5 MB antes de subir, por causa do corpo de 4,5 MB da Vercel. O teste confere as duas cotas sobre uma imagem grande |
 | Retenção do lado do provedor | A política de retenção de dados da API da Anthropic não foi conferida em nenhum dos documentos. Antes de escrever "não fica guardada" referindo-se ao provedor, conferir. Enquanto não for conferido, a frase fala só do que o Casa Cheia faz |
 | Um eval sobre a imagem | Dez fechamentos sintéticos, gerados de HTML, com nomes e CPFs inventados, alguns tortos ou com pouca luz. Critério: zero campos de texto na saída do extrator e zero padrões pessoais no que for gravado. Nunca usar foto de comprovante real |
@@ -1015,7 +1109,7 @@ Rota única em `app/api/mcp/route.ts`, no próprio app. Todas de leitura.
 
 **`sortear_turnos` ficou fora.** Era a quarta candidata e é a única das quatro que não é leitura. Sorteio que não persiste não serve para nada, e sorteio que persiste atribui braço de experimento a turnos reais, ou seja, escreve. Mantê-la obrigaria a trocar "só leitura" por "quase só leitura", e essa frase é o que torna a integração defensável. O sorteio continua no app, onde o dono o vê e confirma; o agente de fora lê o calendário já sorteado pela `ler_resultado` e não pode provocar um sorteio novo.
 
-A frase do slide, que é o critério de aceitação do bloco em uma linha: **qualquer agente pode perguntar; nenhum pode inventar o número e nenhum pode mexer no restaurante.**
+A frase da apresentação, que é o critério de aceitação do bloco em uma linha: **qualquer agente pode perguntar; nenhum pode inventar o número e nenhum pode mexer no restaurante.**
 
 ### 8.2 Uma definição de ferramenta só, publicada de dois jeitos
 
@@ -1037,7 +1131,7 @@ Não está "a confirmar". Foi medido.
 
 O `mcp-handler` não traz Redis nem em `dependencies` nem em `optionalDependencies`: o transporte HTTP sem sessão não precisa de armazenamento externo, então **cabe no Hobby sem serviço novo e sem custo novo**. O que continua não medido é o comportamento sob o limite de tempo de função da Vercel numa chamada longa, e o nosso caso não exerce isso, porque as três ferramentas leem do banco e nenhuma chama modelo. Saída de emergência, se ainda assim travar: servidor local por stdio só para a demonstração, e nada mais muda.
 
-**MCP de construção: nenhum.** Também foi medido, e vira item de risco no slide, não lista de ferramentas. O `@modelcontextprotocol/server-postgres` está arquivado e marcado como obsoleto no npm, sem garantia de segurança. O `chrome-devtools-mcp` e o `@playwright/mcp` estão vivos, mas são redundantes com o navegador embutido do Claude Code. O de sistema de arquivos é redundante por construção.
+**MCP de construção: nenhum.** Também foi medido, e vira item de risco na apresentação, não lista de ferramentas. O `@modelcontextprotocol/server-postgres` está arquivado e marcado como obsoleto no npm, sem garantia de segurança. O `chrome-devtools-mcp` e o `@playwright/mcp` estão vivos, mas são redundantes com o navegador embutido do Claude Code. O de sistema de arquivos é redundante por construção.
 
 ### 8.4 O que o MCP exige do congelamento
 
@@ -1051,7 +1145,7 @@ Entrando no produto, ele entra também no bloco 9. Três itens:
 
 ## 9. Choques entre o escopo congelado e esta spec
 
-O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção é esta spec. Em quatro pontos os documentos não dizem a mesma coisa: três com o escopo e um, o das horas, com a `stack-recomendada.md`. Dois já têm resposta da Ana, de 05/12, e estão registrados como decisão: os caminhos de entrada (§9.1) e as horas (§9.4). Dois seguem sem resposta. O primeiro foi decidido pela Ana em 05/12 e está registrado como decisão; os outros dois continuam abertos, cada um com o parágrafo de cada lado, o que custa ir para cada lado e em que bloco do §6 a decisão deixa de poder esperar. Quem for construir não resolve os dois abertos por conta própria e também não começa o bloco afetado antes da resposta.
+O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção é esta spec. São quatro choques: três com o escopo e um, o das horas, com a `stack-recomendada.md`. **Os quatro estão resolvidos, todos em 05/12: os caminhos de entrada (§9.1), o modelo de dados (§9.2), a tela das três métricas (§9.3) e as horas (§9.4).** Cada um guarda o parágrafo de cada lado e a decisão no fim, porque a razão da escolha importa tanto quanto a escolha: quem construir precisa saber o que foi aceito perder. **Nada nesta spec segue em aberto**, nem decisão de produto nem divergência entre documentos.
 
 ### 9.1 Caminhos de entrada: resolvido, com o arquivo como extra
 
@@ -1067,7 +1161,7 @@ O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção 
 | **Extra, atrás da folga**: ler `.csv` ou `.txt` para dentro da caixa | 0,5 h, e um teste | É um `FileReader` e três linhas de cola. Como ele não tem caminho próprio, não tem como quebrar a grade: no pior caso o dono vê o texto errado na caixa e corrige à mão, que é o que ele já faria colando |
 | **O que continua fora, e não vira extra** | — | `.xlsx`, detecção de cabeçalho, escolha de separador na tela, codificação que não seja UTF-8, e layouts de PDV específicos. É aqui que moram as 2 h que o corte original estava evitando, e não no botão de arquivo |
 
-**Onde isso aparece.** Na lista do bloco 4 como item marcado "extra", na mesma condição do MCP: só entra com os blocos 0 a 10 verdes, e é o primeiro da ordem de corte se atrasar. Com ele dentro, a frase da §3 do escopo volta a ser literal e o slide pode dizer "arquivo"; sem ele, a tela diz "cole os dias que você tiver" e a promessa continua honesta, porque colar um mês inteiro de uma vez é um gesto só.
+**Onde isso aparece.** Na lista do bloco 4 como item marcado "extra", na mesma condição do MCP: só entra com os blocos 0 a 10 verdes, e é o primeiro da ordem de corte se atrasar. Com ele dentro, a frase da §3 do escopo volta a ser literal e a apresentação pode dizer "arquivo"; sem ele, a tela diz "cole os dias que você tiver" e a promessa continua honesta, porque colar um mês inteiro de uma vez é um gesto só.
 
 ### 9.2 Modelo de dados: dez tabelas no escopo, cinco nesta spec
 
@@ -1075,14 +1169,18 @@ O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção 
 
 **O lado desta spec** (§2): cinco de domínio mais uma operacional, pelo pacote de simplificação. `prato` e `turno` viraram coluna `jsonb` de `restaurante`; `campanha` virou colunas de `sorteio_turno`; `checkin_agregado` entrou em `contagem_diaria` por uma coluna de escopo; `material` sumiu, porque virou imagem estática e página renderizada.
 
-**O tamanho real do choque.** Campo por campo, quase não existe: todos os campos que o escopo nomeia continuam existindo, só que dentro de outra tabela. A exceção é uma, e é concreta: o campo `baixado` de `material`, que era o único lugar onde o produto saberia se o dono chegou a baixar o cartaz. Com `material` fora, essa informação não existe em lugar nenhum, e a §12 do escopo é justamente sobre medir o próprio Casa Cheia.
+**O tamanho real do choque.** Campo por campo, quase não existe: todos os campos que o escopo nomeia continuam existindo, só que dentro de outra tabela — ou, no caso da `variação no pico vizinho`, dentro do `numeros` da própria `leitura`, que é `jsonb`, como número nomeado `variacao_pico_vizinho` (§3.6). A exceção é uma, e é concreta: o campo `baixado` de `material`, que era o único lugar onde o produto saberia se o dono chegou a baixar o cartaz. Com `material` fora, essa informação não existe em lugar nenhum, e a §12 do escopo é justamente sobre medir o próprio Casa Cheia.
 
 | Saída | Custo | O que muda |
 |---|---|---|
 | **A spec vence**: cinco tabelas | 0 h | O §9 do escopo passa a ser texto desatualizado, e a spec é a fonte do schema. Perde-se saber se o cartaz foi baixado |
 | **O escopo vence só no `baixado`** | Cerca de 0,5 h: uma coluna `cartaz_baixado_em` em `restaurante` e um teste | Recupera o único campo perdido, sem reabrir as dez tabelas |
 
-**Quando a decisão trava o trabalho.** No bloco 0, que cria o schema. É o choque mais barato de resolver e o mais caro de deixar para depois, porque mexer em schema depois do bloco 4 significa migração.
+**Quando a decisão travava o trabalho.** No bloco 0, que cria o schema. É o choque mais barato de resolver e o mais caro de deixar para depois, porque mexer em schema depois do bloco 4 significa migração.
+
+**Decisão da Ana, 05/12: a spec vence, com cinco tabelas, e o `baixado` não é recuperado.** Custo zero, e o motivo não é economia de meia hora: é que o campo mediria a coisa errada. A §12 do escopo nomeia **check-ins por QR por turno** como o antecedente da retenção, e `checkins_qr` já existe em `contagem_diaria`. Saber se o dono baixou o cartaz mede abertura de arquivo, que é uso de software — exatamente o que a mesma §12 lista debaixo de "o que não é métrica", ao lado de recomendações geradas e cartões abertos. Recuperar o `baixado` seria pagar meia hora para passar a medir o que o escopo decidiu não medir.
+
+**O que isso obriga.** O §9 do escopo, com as dez tabelas, passa a ser texto superado: a fonte do schema é a §2 desta spec, e ninguém confere uma contra a outra. A linha do `material.baixado` sai da conta de campos perdidos, porque deixa de ser perda. Quem construir o bloco 0 cria as cinco tabelas mais a `uso_api` e não abre o §9 do escopo para nada.
 
 ### 9.3 A tela das três métricas do produto não tem bloco
 
@@ -1092,16 +1190,24 @@ O escopo foi fechado em 05/12/2026 e, a partir dali, quem manda na construção 
 
 | Saída | Custo | O que muda |
 |---|---|---|
-| **A spec vence**: sem tela, as três métricas ficam no slide | 0 h | O §12 do escopo deixa de ser verdadeiro na frase "o produto tem uma tela". A defesa na banca passa a ser oral, e é mais fraca: a pergunta "como você mede o seu próprio produto" é respondida por quem fala, não pelo que roda |
-| **O escopo vence**: tela entra no bloco 4 | Cerca de 0,5 h, que consomem metade da folga. Mostra as duas que o banco tem, calculadas sobre os 10 restaurantes sintéticos, e a terceira como lacuna declarada: "retenção no 5º mês: não medível no MVP, precisa de cinco meses de história" | A pergunta da banca passa a ter uma tela como resposta, inclusive a parte que o produto não sabe. É coerente com a §14 do escopo, que manda o limite aparecer na tela e não só no documento |
+| **A spec vence**: sem tela, as três métricas ficam na apresentação | 0 h | O §12 do escopo deixa de ser verdadeiro na frase "o produto tem uma tela". A defesa passa a ser oral, e é mais fraca: a pergunta "como você mede o seu próprio produto" é respondida por quem fala, não pelo que roda |
+| **O escopo vence**: tela entra no bloco 4 | Cerca de 0,5 h, que consomem metade da folga. Mostra as duas que o banco tem, calculadas sobre os 10 restaurantes sintéticos, e a terceira como lacuna declarada: "retenção no 5º mês: não medível no MVP, precisa de cinco meses de história" | A pergunta passa a ter uma tela como resposta, inclusive a parte que o produto não sabe. É coerente com a §14 do escopo, que manda o limite aparecer na tela e não só no documento |
 
-**Quando a decisão trava o trabalho.** No bloco 4. Se a resposta for a tela, a folga do §6 cai de 1,0 h para 0,5 h, e a ordem de corte passa a valer mais cedo.
+**Quando a decisão travava o trabalho.** No bloco 4.
+
+**Decisão da Ana, 05/12: o escopo vence, a tela entra no bloco 4, meia hora.** Ela mostra as duas métricas que o banco tem, calculadas sobre os 10 restaurantes sintéticos — check-ins por QR por turno e margem incremental mediana da base —, e a terceira como lacuna declarada, com a frase "retenção no 5º mês: não medível no MVP, precisa de cinco meses de história" e a explicação de por que é o 5º e não o 4º. Nenhum número da tela é estimado, suposto ou projetado: ou sai do banco, ou aparece como lacuna.
+
+**Por que vale a meia hora.** O PDF avalia "visão de negócio" e "domínio da sua solução", e a pergunta "como você mede o seu próprio produto" cai nos dois. Respondida oralmente, ela vale o que vale quem fala. Respondida por uma tela que mostra duas métricas e **declara a terceira como não medível**, ela vira demonstração da mesma disciplina que o produto cobra do dono: dizer o que não se sabe. É também o que a §14 do escopo já manda fazer com todo limite — aparecer na tela, não só no documento —, então a tela não é exceção, é a regra aplicada ao próprio produto.
+
+**O que entra no critério de aceitação do bloco 4.** As três linhas presentes; as duas calculadas batendo com o que o banco tem; a terceira sem número nenhum na tela, nem exemplo, nem valor ilustrativo. O teste varre a tela e falha se achar dígito na linha da retenção.
+
+**O que torna essa meia hora pagável mesmo com folga negativa.** O bloco 11, o MCP, é o último da ordem de construção e o segundo da ordem de corte (§9.4). Isso quer dizer que ele se corta sozinho se o tempo acabar, sem ninguém precisar decidir nada de madrugada: desligar é a variável `MCP_LIGADO`, e o que não foi construído simplesmente não foi. Então meia hora gasta no bloco 4 custa **probabilidade do bloco 11**, não integridade do cronograma. Trocar a demonstração de 30 segundos do MCP pela tela que responde "como você mede o seu próprio produto" é uma troca que dá para fazer com a cabeça fria agora, e é por isso que ela está escrita aqui e não no domingo à noite.
 
 ### 9.4 As 23 horas, conciliadas
 
 Este ponto era um choque com a `stack-recomendada.md`, não com o escopo. A Ana mandou conciliar em 05/12, e a conciliação fecha exatamente. Fica registrada aqui porque o resultado muda o que se pode prometer até o dia 7.
 
-**Os dois lados, antes.** A §6 da stack tem seis blocos somando 18,5 h de trabalho, mais uma linha de folga de cerca de 6,5 h. Esta spec tem doze blocos somando 23,5 h, sem folga. As duas dizem o mesmo orçamento: 23 horas úteis.
+**Os dois lados, antes.** A §6 da stack tem seis blocos somando 18,5 h de trabalho, mais uma linha de folga de cerca de 6,5 h. Esta spec tem doze blocos somando 24,5 h, sem folga. As duas dizem o mesmo orçamento: 23 horas úteis.
 
 **Bloco a bloco.** Os seis da stack mapeiam nos doze desta spec sem sobra nem falta:
 
@@ -1109,18 +1215,20 @@ Este ponto era um choque com a `stack-recomendada.md`, não com o escopo. A Ana 
 |---|---|---|---|---|
 | 1. Esqueleto no ar | 1,5 | 0 | 1,5 | — |
 | 2. Motor + gerador | 4,0 | 1 motor núcleo, 2 sorteio e permutação, 3 gerador sintético | 8,0 | **+4,0** |
-| 3. Banco + telas de leitura | 4,0 | 4 banco, grade e tela única | 3,5 | −0,5 |
+| 3. Banco + telas de leitura | 4,0 | 4 banco, grade, tela única, tela das três métricas e onboarding com prontidão | 4,5 | +0,5 |
 | 4. Agente + trava + catálogo | 4,0 | 5 catálogo e elegibilidade, 6 camada do LLM | 4,0 | — |
 | 5. Entrada + material + eval | 2,0 | 7 material, 8 `avaliar.ts` (a entrada está no bloco 4) | 2,5 | +0,5 |
 | 6. Endurecer e congelar | 3,0 | 9 congelamento, 10 avaliação final | 2,5 | −0,5 |
 | — (decidido depois) | — | 11 servidor MCP | 1,5 | +1,5 |
-| **Soma** | **18,5** | | **23,5** | **+5,0** |
+| **Soma** | **18,5** | | **24,5** | **+6,0** |
 
-**A diferença inteira está em dois lugares, e os dois têm explicação.**
+**A diferença está em três lugares, e os três têm explicação.**
 
 **Quatro horas no motor.** A stack orça 4 h para "motor + gerador" e fecha o bloco com "E1 passa em 9 de 10". Essa estimativa é anterior a duas coisas que vieram depois: o sorteio de turnos em pares virou a espinha da evidência forte, trazendo inferência por permutação com intervalo por bisseção e intenção de tratar, e o critério "9 em 10" foi aposentado por circular, substituído por cobertura, falso positivo e viés sobre mil restaurantes, mais três cenários adversos. O que a stack chama de "motor + gerador" hoje são três blocos com dezoito testes de número escrito à mão. **Quatro horas não cobrem isso, e esta spec não tem como baixar essa conta sem tirar o que dá a nota de Profundidade.**
 
 **Uma hora e meia no MCP.** Decidido em 05/12, depois que a tabela da stack foi escrita. Não é divergência de estimativa, é item que ainda não existia lá.
+
+**Meia hora no onboarding.** A tira de prontidão (§6.3), decidida em 05/12 junto com o seletor dos três restaurantes nomeados. Também não é divergência de estimativa: é item que não existia quando a tabela da stack foi escrita.
 
 Os outros quatro blocos batem dentro de meia hora, que é o passo de granularidade desta spec.
 
@@ -1131,10 +1239,10 @@ Os outros quatro blocos batem dentro de meia hora, que é o passo de granularida
 | | Horas |
 |---|---|
 | Orçamento | 23,0 |
-| Trabalho, com o motor na estimativa realista e com o MCP | 23,5 |
-| Folga | **−0,5** |
+| Trabalho, com o motor na estimativa realista, com o MCP, com a tela das três métricas e com a prontidão | 24,5 |
+| Folga | **−1,5** |
 
-**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: a primeira hora e meia de problema já está gasta antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a tira do garçom, a cartela estática e o E5 automático (cerca de 1 h juntos). Cortando o extra e o MCP, o trabalho volta a 22,0 h e a folga a 1,0 h, que é a margem com que esta spec foi escrita.
+**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: a primeira hora e meia de problema já está gasta antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a tira do garçom, a cartela estática e o E5 automático (cerca de 1 h juntos). Cortando o extra e o MCP, o trabalho volta a 22,5 h e a folga a 0,5 h.
 
 **O que não entra na ordem de corte, em nenhuma hipótese:** o motor com nível de evidência, o sorteio em pares, a trava de números, o catálogo fechado, o texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública.
 

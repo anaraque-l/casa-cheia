@@ -49,10 +49,10 @@ A tela sempre diz qual degrau vale. A regra que guia: a prova mais forte aparece
 | Dado pessoal | Precisa identificar o cliente para acompanhar a volta | Só contagens agregadas |
 | Função nova do iFood | Precisa de um mecanismo de convite que hoje não existe | Usa o check-in e o benefício que já existem |
 | Quem fica sem algo | Alguns clientes ficam sem o convite | Ninguém perde benefício: só a divulgação varia |
-| O que mede | O efeito do convite | O efeito de **divulgar no salão**, que é o problema do briefing: só 20% divulgam |
+| O que mede | O efeito do convite | O efeito de **divulgar no salão**, que é o problema de partida: só 20% divulgam |
 | Para o iFood | Um número por restaurante | O mesmo protocolo em muitos restaurantes dá a prova de que divulgar rende. É o argumento para levar os 20% a mais |
 
-### 1.5 Limites, para a tela e para o slide
+### 1.5 Limites, para a tela e para a apresentação
 
 - **Vazamento entre turnos.** Quem viu o display na terça e volta na quarta, com o kit desligado, faz check-in no turno de controle. Isso **diminui** o efeito medido, então o erro é conservador: o produto subestima, não inventa ganho.
 - **O dono pode não cumprir.** No fim do turno, um toque: "o display ficou na mesa?". A análise conta pelo sorteio (intenção de tratar) e mostra a taxa de cumprimento.
@@ -63,7 +63,7 @@ A tela sempre diz qual degrau vale. A regra que guia: a prova mais forte aparece
 
 - **E1b.** Com efeito plantado na A4, o estimador em pares recupera o efeito dentro do intervalo.
 - **E1c, calibragem.** Com efeito **zero** plantado, em centenas de simulações, o intervalo exclui o zero em cerca de 5% das vezes, como prometido. Esse teste mostra que o número da tela não é otimista. Ele roda local, sem API e sem custo.
-- **Poder.** O mesmo gerador responde quantos pares um restaurante típico precisa para ver um efeito de tamanho X. Esse número vai para a tela e para o slide.
+- **Poder.** O mesmo gerador responde quantos pares um restaurante típico precisa para ver um efeito de tamanho X. Esse número vai para a tela e para a apresentação.
 
 ---
 
@@ -110,9 +110,9 @@ Os dois cobrem delivery, cardápio, preço e reputação. Nenhum cobre o salão,
 
 **A tese da integração, então, é precisa e não é "mais um chat".** O Toqan é o hospedeiro; o Casa Cheia é a capacidade que falta nele. O dono continua perguntando onde já pergunta, e o agente que ele já tem passa a conseguir responder "valeu a pena o Comer Fora na terça?" com um número que o motor calculou, com o nível de evidência colado. Não pedimos ao iFood que adote outro assistente: oferecemos a medição que o assistente dele ainda não faz, subindo de "antes vs depois" para um desenho sorteado.
 
-E a integração com PDV do salão que o Toqan já anunciou é a nossa maior fricção resolvida de graça: hoje o dono digita a contagem; quando aquela ponte existir, a contagem chega sozinha. Isso é o próximo passo do slide, e não depende de nós.
+E a integração com PDV do salão que o Toqan já anunciou é a nossa maior fricção resolvida de graça: hoje o dono digita a contagem; quando aquela ponte existir, a contagem chega sozinha. Isso é o próximo passo da apresentação, e não depende de nós.
 
-**Decidido em 05/12/2026: o MCP entra, com três ferramentas.** A proposta original tinha quatro; `sortear_turnos` saiu, e sai justamente pelo motivo que mantém a frase do slide de pé.
+**Decidido em 05/12/2026: o MCP entra, com três ferramentas.** A proposta original tinha quatro; `sortear_turnos` saiu, e sai justamente pelo motivo que mantém a frase da apresentação de pé.
 
 | Ferramenta | O que devolve | Por que é uma das três |
 |---|---|---|
@@ -122,7 +122,7 @@ E a integração com PDV do salão que o Toqan já anunciou é a nossa maior fri
 
 **Por que `sortear_turnos` ficou fora.** É a única das quatro que não é leitura. Um sorteio que não persiste não serve para nada, e um que persiste atribui braço de experimento a turnos reais, ou seja, escreve. Mantê-la obrigaria a trocar "só leitura" por "quase só leitura", e essa é a frase que sustenta a seção inteira. O sorteio continua no app, onde o dono o vê e o confirma; o agente hospedeiro pode ler o calendário sorteado pela `ler_resultado`, mas não pode provocar um sorteio novo.
 
-As três juntas dão a frase do slide: **qualquer agente pode perguntar; nenhum pode inventar o número e nenhum pode mexer no restaurante.**
+As três juntas dão a frase da apresentação: **qualquer agente pode perguntar; nenhum pode inventar o número e nenhum pode mexer no restaurante.**
 
 - **Só leitura e só agregados.** Não há ferramenta que mude o restaurante nem que devolva dado de cliente. A privacidade é garantida pela forma, como no resto do produto.
 - **A trava vale para qualquer agente.** A ferramenta devolve o número junto com a lista de números permitidos. Assim, um assistente de fora, como o Claude Desktop numa demo, responde "meu display rende?" com a mesma conta da tela.
@@ -139,11 +139,11 @@ As três juntas dão a frase do slide: **qualquer agente pode perguntar; nenhum 
 
 O `mcp-handler` não traz Redis nem em `dependencies` nem em `optionalDependencies`: o transporte HTTP sem sessão não precisa de armazenamento externo, então **cabe no Hobby sem serviço a mais**. O que continua não confirmado é só o comportamento sob o limite de tempo de função da Vercel em chamada longa, e isso o nosso caso não exerce, porque as três ferramentas leem do banco e não chamam modelo. Se ainda assim travar, o servidor roda local via stdio só para a demo, e o resto não muda.
 
-**A diferença para um MCP que age em nome do dono:** este não age. Ele responde com prova. Isso cabe na frase do slide: "qualquer agente pode perguntar; nenhum pode inventar o número".
+**A diferença para um MCP que age em nome do dono:** este não age. Ele responde com prova. Isso cabe na frase da apresentação: "qualquer agente pode perguntar; nenhum pode inventar o número".
 
 ### 3.2 Na construção
 
-Conferido no npm em 05/12/2026, e o resultado contraria a ideia original de listar MCPs de construção no slide.
+Conferido no npm em 05/12/2026, e o resultado contraria a ideia original de listar MCPs de construção na apresentação.
 
 | Candidato | Versão e data | Veredito |
 |---|---|---|
@@ -153,9 +153,9 @@ Conferido no npm em 05/12/2026, e o resultado contraria a ideia original de list
 | `@modelcontextprotocol/server-filesystem` | 2.4.2, 05/12/2026 | Vivo, e **redundante por construção**: o agente já lê e escreve arquivo |
 | `@neondatabase/mcp-server-neon` | 0.6.5, mas parado desde 02/03/2026 | Nove meses sem publicação. O Drizzle mais um script de migration cobrem o mesmo, sem dependência parada |
 
-**Conclusão: nenhum MCP de construção entra.** Não por preguiça, e isso é o que vai no slide: as três coisas que um MCP de construção daria aqui (arquivo, terminal e navegador) o Claude Code já traz, e o único que acrescentaria algo de verdade, o do Postgres, está arquivado e sem garantia de segurança. Instalar um servidor MCP arquivado para parecer moderno no slide seria exatamente o tipo de decisão que o resto deste documento recusa.
+**Conclusão: nenhum MCP de construção entra.** Não por preguiça, e isso é o que vai na apresentação: as três coisas que um MCP de construção daria aqui (arquivo, terminal e navegador) o Claude Code já traz, e o único que acrescentaria algo de verdade, o do Postgres, está arquivado e sem garantia de segurança. Instalar um servidor MCP arquivado para parecer moderno na apresentação seria exatamente o tipo de decisão que o resto deste documento recusa.
 
-O slide ganha com isso, porque o item "ferramentas que escolhi e por quê" passa a ter uma escolha com motivo medido, em vez de uma lista. E a seção de riscos ganha um exemplo concreto: dependência de MCP de terceiro é superfície de ataque, e esta checagem é o que separa um pacote vivo de um abandonado com o mesmo nome bonito.
+A apresentação ganha com isso, porque o item "ferramentas que escolhi e por quê" passa a ter uma escolha com motivo medido, em vez de uma lista. E a seção de riscos ganha um exemplo concreto: dependência de MCP de terceiro é superfície de ataque, e esta checagem é o que separa um pacote vivo de um abandonado com o mesmo nome bonito.
 
 ---
 
@@ -179,7 +179,7 @@ A pergunta comum é "quem lê melhor?". A do Casa Cheia é outra: **quanto dado 
   - **dado pessoal que chegou ao servidor**, contado pelo filtro da seção 7.1 da stack;
   - custo;
   - tempo.
-- **Resultado esperado, a confirmar:** A é o mais privado e o menos preciso, B o contrário, e C fica no meio. O produto escolhe pelo dado, e a escolha vira uma linha do slide de riscos.
+- **Resultado esperado, a confirmar:** A é o mais privado e o menos preciso, B o contrário, e C fica no meio. O produto escolhe pelo dado, e a escolha vira uma linha da apresentação, na parte de riscos.
 
 ### 4.3 Versão mínima, se o tempo apertar
 
@@ -195,9 +195,9 @@ Não cabe tudo. A folga do plano na stack é de cerca de 2,5 horas.
 |---|---|---|---|
 | Sorteio em pares + E1b + E1c | ≈ 2 h | **1, entra** | É o diferencial central e é barato: TypeScript puro, só teste local |
 | Cartão de ação | ≈ 1 h | **2, entra** | É formato de saída e template; o motor já tem os números |
-| Visão contra OCR, versão mínima | ≈ 2 h | 3 | Dá uma linha forte no slide de riscos |
+| Visão contra OCR, versão mínima | ≈ 2 h | 3 | Dá uma linha forte na parte de riscos da apresentação |
 | Servidor MCP de leitura | ≈ 1,5 h | 4 | Bom na demo, mas é o primeiro a sair |
-| Híbrido com tarja no navegador | ≈ 3 h | Fora | Fica como próximo passo no slide |
+| Híbrido com tarja no navegador | ≈ 3 h | Fora | Fica como próximo passo na apresentação |
 
 Para pagar as peças 1 e 2: **cortar a foto do cardápio**, o primeiro item da ordem de corte da stack. O ticket e o CMV são digitados, e a A2 usa os pratos do cadastro. Se der tempo, entram a 3 e a 4 nessa ordem.
 

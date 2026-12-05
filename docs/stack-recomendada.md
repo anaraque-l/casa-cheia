@@ -21,7 +21,7 @@ Pesquisa feita em 05/12/2026 para o escopo em `escopo-mvp-casa-cheia.md`. Toda f
 |---|---|---|---|
 | Linguagem | **TypeScript** em tudo: tela, API, motor, gerador e avaliação | Uma linguagem e um deploy. O motor é importado pela rota da API, pelo teste e pelo script de avaliação, então a conta da tela é a mesma conta do eval. Ver a seção 1.1 | — |
 | Framework web | **Next.js (App Router)**, com rotas de API no próprio projeto | É o que o Claude Code mais gera e com menos erro. Tela e back-end no mesmo repositório | — |
-| Deploy | **Vercel, plano Hobby** | Deploy por `git push`, URL pública na hora e um preview por branch, útil se a banca pedir mudança ao vivo. Função de até 300 s, o que cobre o laço do agente com folga | Grátis. Função: 300 s de padrão e de máximo, 2 GB, corpo de requisição de até **4,5 MB**. Por mês: 1 milhão de invocações, 4 h de CPU ativa (esperar o LLM não conta como CPU), 100 GB de transferência e 100 deploys por dia. Estourar o limite pausa o recurso por até 30 dias. O Hobby é **só para uso pessoal e não comercial**, e um case de processo seletivo se encaixa nisso. Se o Hobby pede cartão: **não confirmado**, a página não diz. [Limites][v-lim] · [Hobby][v-hobby] · [Termos][v-terms] |
+| Deploy | **Vercel, plano Hobby** | Deploy por `git push`, URL pública na hora e um preview por branch, útil se pedirem mudança ao vivo numa demonstração. Função de até 300 s, o que cobre o laço do agente com folga | Grátis. Função: 300 s de padrão e de máximo, 2 GB, corpo de requisição de até **4,5 MB**. Por mês: 1 milhão de invocações, 4 h de CPU ativa (esperar o LLM não conta como CPU), 100 GB de transferência e 100 deploys por dia. Estourar o limite pausa o recurso por até 30 dias. O Hobby é **só para uso pessoal e não comercial**, e um protótipo pessoal de demonstração se encaixa nisso. Se o Hobby pede cartão: **não confirmado**, a página não diz. [Limites][v-lim] · [Hobby][v-hobby] · [Termos][v-terms] |
 | Cold start | Fluid compute, ligado por padrão em projeto novo | Pré-aquece funções em produção e guarda bytecode em cache. A Vercel não publica o tempo do cold start: **não confirmado** | [Fluid compute][v-fluid] |
 | Banco | **Neon Postgres**, instalado pelo Marketplace da Vercel, com **Drizzle ORM** e o driver serverless da Neon | Postgres de verdade, sem Docker. O teste local usa PGlite, como explica a seção 4.3. O driver por HTTP funciona bem em função serverless. Drizzle dá schema tipado e migration por script | Grátis, **sem cartão**. 1 GB por projeto, 100 CU-horas por projeto por mês, até 100 projetos. Suspende após 5 min parado e acorda "em algumas centenas de milissegundos". [Preços Neon][neon] · [Marketplace][neon-mkt]. Se a integração injeta a variável `DATABASE_URL` sozinha: **não confirmado** na página; conferir no painel |
 | LLM do agente | **Claude Sonnet 5.5** (`claude-sonnet-5-5`) pelo SDK `@anthropic-ai/sdk`, com o *tool runner* e as ferramentas definidas com Zod | Bom em uso de ferramentas e mais rápido que o Opus na demo ao vivo. Custa a metade do Opus 5.5. O modelo fica numa variável de ambiente, para trocar sem deploy de código | **Sem plano grátis.** Compra mínima de crédito: US$ 5. US$ 2 por milhão de tokens de entrada e US$ 10 por milhão de saída; leitura de cache a US$ 0,10. Na faixa Start: 4.000 requisições por minuto. [Preços][a-price] · [Limites][a-rate] |
@@ -79,8 +79,8 @@ O `#EA1D2C`, que circula como "vermelho do iFood", não aparece nesse CSS. O tok
 |---|---|
 | Cor de marca, escala de raio, escala de tipo e cores de estado, como variáveis CSS com prefixo próprio, `--cc-*`, e um comentário dizendo de onde vieram | Logo, símbolo ou o lettering "iFood" |
 | Um substituto livre para a fonte, como Inter ou Nunito Sans, sob licença SIL OFL. É escolha de estilo; não afirmo que se parece com a iFood RC | Os arquivos da fonte iFood RC, baixados do site deles ou de site de fonte |
-| "Comer Fora" no texto, como contexto do case | Ilustrações, ícones ou fotos tirados do app ou do site |
-| Rodapé fixo: *"Protótipo de case do processo seletivo GenAI 2027 do iFood. Não é produto do iFood. Dados sintéticos."* | Qualquer tela que imite o app a ponto de parecer oficial |
+| "Comer Fora" no texto, como contexto do produto | Ilustrações, ícones ou fotos tirados do app ou do site |
+| Rodapé fixo: *"Protótipo. Não é produto do iFood. Dados sintéticos."* | Qualquer tela que imite o app a ponto de parecer oficial |
 
 **Consequência no escopo.** O §13 diz hoje "Sem logo nem identidade visual do iFood". Com esta proposta, passaria a dizer: "Usa tokens públicos de cor e forma do site de parceiros do iFood; sem logo, sem a fonte da marca e com aviso de protótipo." A decisão é da Ana.
 
@@ -92,8 +92,8 @@ O `#EA1D2C`, que circula como "vermelho do iFood", não aparece nesse CSS. O tok
 |---|---|---|---|
 | Deploy | **Railway, plano Free**: US$ 5 de crédito por mês, sem cartão, 1 projeto, 3 serviços, 1 vCPU e 0,5 GB. Postgres em um clique. [Fonte][railway] | Se a Vercel recusar algo ou o projeto virar servidor Node contínuo | O serviço dorme depois de 5 a 10 min sem tráfego de saída e acorda na próxima requisição; o tempo de acordar não é publicado |
 | Deploy, descartado | **Netlify**: 300 créditos, função síncrona de no máximo **60 s**, sem ajuste, e corpo de 6 MB, que cai para cerca de 4,5 MB com imagem em base64. [Fonte][netlify-fn] · [Preços][netlify-price] | Não recomendo. O laço do agente com 3 ou 4 chamadas de ferramenta pode passar de 60 s | — |
-| Deploy, descartado | **Render Free**: dorme após 15 min e leva "cerca de um minuto" para acordar; o Postgres grátis expira em 30 dias. [Fonte][render] | Não recomendo: 1 minuto de tela parada na frente da banca | — |
-| Banco | **Supabase Free**: 500 MB, 2 projetos ativos, 1 GB de arquivos. [Fonte][supabase] | Se quiser painel de tabelas e autenticação prontos | **Pausa o projeto após 7 dias sem atividade.** Se a sessão com a banca for mais de uma semana depois da entrega, o link quebra. Exigência de cartão: **não confirmada** na página |
+| Deploy, descartado | **Render Free**: dorme após 15 min e leva "cerca de um minuto" para acordar; o Postgres grátis expira em 30 dias. [Fonte][render] | Não recomendo: 1 minuto de tela parada na frente de quem abre o link | — |
+| Banco | **Supabase Free**: 500 MB, 2 projetos ativos, 1 GB de arquivos. [Fonte][supabase] | Se quiser painel de tabelas e autenticação prontos | **Pausa o projeto após 7 dias sem atividade.** Se alguém abrir o link mais de uma semana depois, ele quebra. Exigência de cartão: **não confirmada** na página |
 | Banco | **Turso** (SQLite): 5 GB, 100 bancos, 500 milhões de linhas lidas por mês, sem cartão. [Fonte][turso] | Se o Postgres der problema de conexão | O Drizzle suporta os dois; muda o driver e o dialeto. Se o banco ocioso tem cold start: **não confirmado** |
 | LLM | **Claude Opus 5.5** (`claude-opus-5-5`): US$ 4 de entrada e US$ 20 de saída por milhão | Se o eval mostrar que o Sonnet erra a escolha de alavanca ou a redação | Só a variável de ambiente. Custa cerca de 2x por execução |
 | LLM barato | **Claude Haiku 5.5** (`claude-haiku-5-5`): US$ 0,10 de entrada e US$ 0,50 de saída por milhão, até 100 mil tokens de prompt | Para rodar o eval muitas vezes durante o desenvolvimento | Qualidade de uso de ferramenta a medir no próprio eval |
@@ -195,15 +195,15 @@ Suposições:
 |---|---|---|---|
 | 1 recomendação | ≈ US$ 0,10 | ≈ US$ 0,19 | ≈ US$ 0,005 |
 | 1 foto lida | ≈ US$ 0,013 | ≈ US$ 0,025 | ≈ US$ 0,0006 |
-| **Sessão com a banca:** 10 recomendações + 5 fotos | **≈ US$ 1,10** | ≈ US$ 2,05 | ≈ US$ 0,05 |
+| **Sessão de demonstração:** 10 recomendações + 5 fotos | **≈ US$ 1,10** | ≈ US$ 2,05 | ≈ US$ 0,05 |
 | 1 rodada de eval: 10 restaurantes + 5 injeções + 3 fotos ≈ 18 chamadas | ≈ US$ 1,90 | ≈ US$ 3,60 | ≈ US$ 0,10 |
 | Desenvolvimento: ≈ 15 rodadas de eval + 150 testes manuais | ≈ US$ 45 | ≈ US$ 85 | ≈ US$ 2,50 |
 
 O cache dos tokens de sistema e de ferramentas, com `cache_control`, derruba a parte repetida da entrada para US$ 0,10 por milhão no Sonnet 5.5. As contas acima não descontam o cache, então são o teto.
 
-**Sugestão.** Comprar **US$ 15**: US$ 10 para desenvolver e avaliar, e US$ 5 de uso pela banca e por quem abrir o link depois. É dólar, não real: o cartão internacional cobra no câmbio do dia, mais o IOF. Desenvolver e rodar o eval no **Haiku 5.5**, e rodar o eval final nos três modelos, Haiku, Sonnet e Opus. O modelo da demo sai desse resultado, e isso vira uma linha do slide: "escolhi o modelo pelo eval, não pelo nome".
+**Sugestão.** Comprar **US$ 15**: US$ 10 para desenvolver e avaliar, e US$ 5 de uso de quem abrir o link depois. É dólar, não real: o cartão internacional cobra no câmbio do dia, mais o IOF. Desenvolver e rodar o eval no **Haiku 5.5**, e rodar o eval final nos três modelos, Haiku, Sonnet e Opus. O modelo da demo sai desse resultado, e isso vira uma linha da apresentação: "escolhi o modelo pelo eval, não pelo nome".
 
-Conta, com o Haiku no desenvolvimento: desenvolvimento ≈ US$ 2,50, eval final nos três modelos ≈ US$ 5,60, sessão com a banca ≈ US$ 1,10. Total ≈ US$ 9. A sugestão anterior, de US$ 25, supunha desenvolver no Sonnet.
+Conta, com o Haiku no desenvolvimento: desenvolvimento ≈ US$ 2,50, eval final nos três modelos ≈ US$ 5,60, sessão de demonstração ≈ US$ 1,10. Total ≈ US$ 9. A sugestão anterior, de US$ 25, supunha desenvolver no Sonnet.
 
 ### 5.1.1 Cobra fixo ou cobra a mais?
 
@@ -224,11 +224,11 @@ Não de um jeito que mude a decisão. Os três cobram igual: pré-pago, mínimo 
 
 **Por que ficar no Claude:**
 - **Preço.** O Haiku 5.5 é o mais barato da tabela e custa igual ao `gpt-6-luna`. O Sonnet custa igual ao `gpt-6.2-sol`. A diferença de custo entre provedores, no tamanho deste projeto, é de poucos dólares.
-- **Camada grátis do Gemini.** É o único jeito de gastar zero, mas tem dois problemas. Mandar foto de caixa para um serviço que usa o conteúdo para treinar contradiz a história de LGPD do slide. E um limite de requisição desconhecido pode responder 429 na frente da banca.
+- **Camada grátis do Gemini.** É o único jeito de gastar zero, mas tem dois problemas. Mandar foto de caixa para um serviço que usa o conteúdo para treinar contradiz a história de LGPD da apresentação. E um limite de requisição desconhecido pode responder 429 na frente de quem abre o link.
 - **Ferramentas.** O Claude Code escreve o código do SDK da Anthropic com menos erro, porque tem a documentação dele à mão nesta máquina.
 - **Uma chave.** Um provedor para agente e visão é uma política de dados e um limite de gasto para explicar.
 
-O Gemini só vence se não for possível pôr nenhum crédito. Nesse caso, ele é a alternativa do §3, com fotos sintéticas e o aviso no slide.
+O Gemini só vence se não for possível pôr nenhum crédito. Nesse caso, ele é a alternativa do §3, com fotos sintéticas e o aviso na apresentação.
 
 ### 5.1.3 Com o Haiku fica funcional? Quanto uso cabe?
 
@@ -247,9 +247,9 @@ O Gemini só vence se não for possível pôr nenhum crédito. Nesse caso, ele �
 
 ### 5.1.4 A decisão: Haiku em produção, Sonnet só na avaliação
 
-Decidida em 05/12/2026, depois de saber que a sessão com a banca cai na semana seguinte à entrega, sem data marcada ainda.
+Decidida em 05/12/2026, depois de saber que a sessão de demonstração cai na semana seguinte ao congelamento, sem data marcada ainda.
 
-**O que a data aberta muda.** O link fica no ar por tempo indeterminado e não é tocado depois de 07/12. O custo deixa de ser um evento e vira uma taxa por dia. Nessa conta a foto nunca foi o problema; o problema é o modelo que atende o link:
+**O que a data aberta muda.** O link fica no ar por tempo indeterminado e não é tocado depois do congelamento. O custo deixa de ser um evento e vira uma taxa por dia. Nessa conta a foto nunca foi o problema; o problema é o modelo que atende o link:
 
 | Uso do link | Haiku 5.5 | Sonnet 5.5 |
 |---|---|---|
@@ -257,30 +257,30 @@ Decidida em 05/12/2026, depois de saber que a sessão com a banca cai na semana 
 | 10 casos novos por dia, por 30 dias | US$ 1,43 | US$ 28,50 |
 | No teto de 150 chamadas por dia | US$ 0,71 por dia | US$ 14,25 por dia |
 
-Trinta dias de link aberto em Sonnet custam mais do que todo o desenvolvimento. Em Haiku, custam menos do que uma rodada de eval. **O Haiku atende a produção. O Sonnet aparece só na avaliação final.** Se o eval mostrar que o Haiku não segura a trava ou o catálogo, a decisão é revista **antes** do deploy, não depois, porque depois do dia 7 não há depois.
+Trinta dias de link aberto em Sonnet custam mais do que todo o desenvolvimento. Em Haiku, custam menos do que uma rodada de eval. **O Haiku atende a produção. O Sonnet aparece só na avaliação final.** Se o eval mostrar que o Haiku não segura a trava ou o catálogo, a decisão é revista **antes** do deploy, não depois, porque depois do congelamento não há depois.
 
 **Crédito.** US$ 15 pré-pagos, recarga automática desligada, limite de gasto do workspace em US$ 7. Com a recarga desligada, o pior caso é o crédito acabar, e o app continua de pé (5.1.3). A compra é da Ana; o agente não põe cartão em lugar nenhum.
 
-**A avaliação final roda contra o link no ar, não contra esta máquina.** O teste local prova o código; o link prova a entrega. Só no deploy aparecem a variável de ambiente que faltou, o tempo da função na Vercel, o Postgres acordando frio depois de dias sem tráfego, o corpo de 4,5 MB e o limite por IP visto de fora. O `npm run avaliar` aponta para a URL pública, e é o resultado dessa rodada que vai para o slide.
+**A avaliação final roda contra o link no ar, não contra esta máquina.** O teste local prova o código; o link prova a entrega. Só no deploy aparecem a variável de ambiente que faltou, o tempo da função na Vercel, o Postgres acordando frio depois de dias sem tráfego, o corpo de 4,5 MB e o limite por IP visto de fora. O `npm run avaliar` aponta para a URL pública, e é o resultado dessa rodada que vai para a apresentação.
 
-**O dia 7 é o congelamento.** Depois dele nada é tocado, então tudo que protege o link tem de estar ligado antes: limite do workspace, teto diário, limite por IP, as recomendações dos 10 restaurantes pré-calculadas e gravadas no banco, e o texto de reserva testado de verdade. O último teste antes de enviar é esse: desligar a chave de propósito e conferir que o fluxo inteiro ainda roda do começo ao fim.
+**O dia do congelamento.** Depois dele nada é tocado, então tudo que protege o link tem de estar ligado antes: limite do workspace, teto diário, limite por IP, as recomendações dos 10 restaurantes pré-calculadas e gravadas no banco, e o texto de reserva testado de verdade. O último teste antes de enviar é esse: desligar a chave de propósito e conferir que o fluxo inteiro ainda roda do começo ao fim.
 
 ### 5.2 Como proteger a chave e o crédito
 
 | Camada | O que fazer |
 |---|---|
 | Chave | Só em variável de ambiente do servidor. Nunca com prefixo `NEXT_PUBLIC_`, nunca no repositório. O `.env*` vai no `.gitignore` desde o primeiro commit. O navegador só fala com `/api/*` |
-| Workspace | Chave criada num workspace próprio, com **limite de gasto mensal**, por exemplo US$ 7, abaixo do crédito, para sempre sobrar saldo para a sessão com a banca. Ao bater o limite, a API devolve **400**, com a mensagem "You have reached your specified workspace API usage limits". O teto da faixa Start é US$ 500 por mês. [Fonte][a-rate] |
+| Workspace | Chave criada num workspace próprio, com **limite de gasto mensal**, por exemplo US$ 7, abaixo do crédito, para sempre sobrar saldo para a sessão de demonstração. Ao bater o limite, a API devolve **400**, com a mensagem "You have reached your specified workspace API usage limits". O teto da faixa Start é US$ 500 por mês. [Fonte][a-rate] |
 | App | Limite por IP, guardado como hash na tabela `uso_api` (por exemplo, 10 recomendações por dia), mais um **teto global diário**, por exemplo 150 chamadas. Ao passar do teto, o app mostra a recomendação de reserva com o aviso "modo demonstração" |
 | Requisição | `max_tokens` baixo, por exemplo 4.000; no máximo 5 voltas de ferramenta; esforço `low` ou `medium`. A foto é reduzida no navegador para ≤ 2.000 px e ≤ 1,5 MB antes de subir, por causa do corpo de 4,5 MB da Vercel |
-| Erro | Tratar 400 de limite, 429 e falha de rede com a mesma saída: o texto de reserva, montado pelo motor. A banca sempre vê o fluxo do começo ao fim |
+| Erro | Tratar 400 de limite, 429 e falha de rede com a mesma saída: o texto de reserva, montado pelo motor. Quem abre o link sempre vê o fluxo do começo ao fim |
 | Foto sem crédito | Se a visão falhar, o mesmo formulário aceita os totais digitados. A leitura da foto é atalho, não passagem obrigatória |
 | Recusa do modelo | Ligar `fallbacks: "default"`, com o beta `server-side-fallback-2026-07-01`, para o pedido recusado cair num modelo reserva. E checar `stop_reason` antes de ler a resposta |
 | API do Sonnet 5.5 | `tool_choice` forçado (`any` ou `tool`) devolve 400. Usar `auto` com `strict: true` nas ferramentas e pedir a ferramenta no prompt |
 
 ---
 
-## 6. Plano de construção até segunda, 07/12
+## 6. Plano de construção até o congelamento, na segunda
 
 Hoje é sábado, 05/12, à tarde. São cerca de 23 horas úteis, com uma pessoa e o Claude Code. A ordem põe primeiro o que é avaliado e o que não pode quebrar.
 
@@ -291,7 +291,7 @@ Hoje é sábado, 05/12, à tarde. São cerca de 23 horas úteis, com uma pessoa 
 | 3. Banco + telas de leitura | Dom, manhã | 4 | Schema, seed, Perfil → Resultado, nível básico e completo, nível de evidência | Os 10 restaurantes sintéticos navegáveis na URL |
 | 4. Agente + trava + catálogo | Dom, tarde | 4 | 4 ferramentas, schema com enum A1 a A6, trava, texto de reserva, limites de uso | A recomendação aparece na URL; a trava barra um número plantado à mão |
 | 5. Entrada + material + eval | Dom, noite | 2 | Grade do dia e arquivo de números; cartaz com QR e frase do garçom; `avaliar.ts` com E2 a E6 | `npm run avaliar` verde e um mês de contagem entrando pelos dois caminhos |
-| 6. Endurecer e congelar | Seg, manhã | 3 | Limite por IP, teto diário, limite do workspace, recomendações pré-calculadas, **avaliação final contra a URL pública**, congelar o deploy com uma tag, slide | Fluxo completo numa aba anônima, duas vezes seguidas, e de novo com a chave desligada de propósito |
+| 6. Endurecer e congelar | Seg, manhã | 3 | Limite por IP, teto diário, limite do workspace, recomendações pré-calculadas, **avaliação final contra a URL pública**, congelar o deploy com uma tag, apresentação | Fluxo completo numa aba anônima, duas vezes seguidas, e de novo com a chave desligada de propósito |
 | Folga | — | ≈ 6,5 | Imprevistos, e a margem que o corte das fotos devolveu | — |
 
 **O que cortar se atrasar**, nesta ordem. O primeiro item é o mais barato de perder:
@@ -300,7 +300,7 @@ Hoje é sábado, 05/12, à tarde. São cerca de 23 horas úteis, com uma pessoa 
 2. Lembrete do fim da isenção, o passo 6. Vira um parágrafo fixo no resultado.
 3. Prévia de como o cliente vê a cartela.
 4. Ciclo semanal com histórico. Fica uma entrada de semana, sobre os dados sintéticos.
-5. E5 e E6 automáticos. Viram casos rodados à mão e mostrados no slide.
+5. E5 e E6 automáticos. Viram casos rodados à mão e mostrados na apresentação.
 
 **Não se corta:** motor com nível de evidência, trava de números, catálogo fechado, texto de reserva, limite de gasto e URL pública funcionando sem a Ana.
 
@@ -313,9 +313,9 @@ Hoje é sábado, 05/12, à tarde. São cerca de 23 horas úteis, com uma pessoa 
 | **Chave exposta** | Chave no bundle do navegador ou no git; alguém gasta o crédito | Chave só no servidor e num workspace com limite de gasto próprio. `.gitignore` antes do primeiro commit. Antes de entregar, `git grep sk-ant` no histórico. Se vazar, revogar no Console e trocar a variável na Vercel |
 | **Cold start na demo** | A primeira tela demora | A Vercel pré-aquece as funções em produção, e o Neon acorda em centenas de ms. Abrir a URL 5 min antes. Por isso Render e Supabase pausado ficaram fora |
 | **Limite de crédito** | O limite estoura no meio da demo, ou a URL pública é usada depois da entrega | Teto diário no app, limite no workspace e texto de reserva quando a API responde 400 ou 429. Antes da sessão, olhar o gasto no Console. Saldo de crédito sobrando para a sessão |
-| **LGPD na foto de caixa** | A banca sobe uma foto real com nome, CPF ou telefone | A imagem vive só na memória da função, nunca vai para Blob nem banco. O prompt de visão pede só os totais numéricos. Antes de gravar, um filtro determinístico recusa campo com padrão de CPF, telefone ou nome. A tela pede "só a página de totais" e oferece **fotos de exemplo sintéticas**. O E6 prova o filtro. Não usar LLM em camada grátis que treina com o conteúdo. A política de retenção de dados da API da Anthropic não foi conferida aqui: **conferir antes do slide** |
+| **LGPD na foto de caixa** | Alguém sobe uma foto real com nome, CPF ou telefone | A imagem vive só na memória da função, nunca vai para Blob nem banco. O prompt de visão pede só os totais numéricos. Antes de gravar, um filtro determinístico recusa campo com padrão de CPF, telefone ou nome. A tela pede "só a página de totais" e oferece **fotos de exemplo sintéticas**. O E6 prova o filtro. Não usar LLM em camada grátis que treina com o conteúdo. A política de retenção de dados da API da Anthropic não foi conferida aqui: **conferir antes da apresentação** |
 | **Quebra no deploy** | Um push de segunda de manhã quebra a URL | Cada mudança passa por um preview antes de produção. `npm run build` e `npm run avaliar` antes de promover. Tag `demo-07-12` no último deploy bom, e a Vercel permite voltar a produção para um deploy anterior. Se isso está no Hobby: **não confirmado**. Nada vai para produção nas 2 horas antes da sessão |
-| **Mudança ao vivo pedida pela banca** | Alterar algo na frente deles e quebrar | Fazer numa branch, mostrar a URL do preview e não tocar em produção |
+| **Mudança ao vivo pedida na hora** | Alterar algo na frente de quem pediu e quebrar | Fazer numa branch, mostrar a URL do preview e não tocar em produção |
 | **Laço do agente lento** | 3 ou 4 voltas de ferramenta somam 20 a 40 s | Estado de carregamento com as etapas ("calculando margem", "simulando"). Pré-calcular e guardar a recomendação dos 10 restaurantes sintéticos; ao vivo, rodar só um caso novo |
 
 ### 7.1 Arquitetura para testar a anonimização
@@ -343,11 +343,11 @@ check-ins ──► [6] supressão de grupo pequeno ─────────�
 
 **O que só o eval com o modelo real prova** (`npm run avaliar`): que a visão, diante de uma foto sintética com nome e CPF falsos, devolve só os totais. As fotos de teste ficam em `evals/casos/`, feitas à mão com dados inventados. Nunca usar foto de comprovante real, nem do próprio caixa.
 
-**Limite honesto para o slide:** nome próprio em texto livre não se pega por regex com segurança. Por isso a defesa principal é o schema só numérico (barreira 2) e o prompt montado só do motor (barreira 7), e não o filtro de padrões.
+**Limite honesto para a apresentação:** nome próprio em texto livre não se pega por regex com segurança. Por isso a defesa principal é o schema só numérico (barreira 2) e o prompt montado só do motor (barreira 7), e não o filtro de padrões.
 
 ---
 
-## 8. Uma frase por escolha, para o slide "APIs e ferramentas"
+## 8. Uma frase por escolha, para a apresentação, em "APIs e ferramentas"
 
 - **Next.js + TypeScript:** uma linguagem do formulário ao motor, então a conta que a tela mostra é a mesma que o eval testa.
 - **Vercel Hobby:** deploy a cada push, um preview por mudança e 300 s por função, o que cabe no laço do agente.
@@ -357,34 +357,10 @@ check-ins ──► [6] supressão de grupo pequeno ─────────�
 - **Catálogo como enum no schema:** o modelo não consegue recomendar fora das 6 alavancas.
 - **Servidor MCP com três ferramentas de leitura:** o número sai do produto sem sair do controle. Qualquer agente pergunta; nenhum inventa o número nem mexe no restaurante.
 - **Nenhum MCP de construção:** o oficial do Postgres está arquivado e sem garantia de segurança; os demais são redundantes com as ferramentas que o agente já tem. É escolha medida, não lista que faltou.
-- **Tokens públicos do iFood, sem logo:** parece da casa, mas é protótipo de case.
+- **Tokens públicos do iFood, sem logo:** parece da casa, mas é protótipo, não produto.
 - **Gerador com seed + `npm run avaliar`:** o efeito plantado é conhecido, então dá para provar que o motor o recupera.
 
-**Revogado em 05/12/2026, não use no slide:** a linha "Visão do Claude: a foto vira 2 números" saiu com o corte das fotos (§13 do escopo), e a linha de Sonnet em produção saiu com a §5.1.4. A tabela de riscos da §7 também ainda traz a linha "LGPD na foto de caixa", que perdeu objeto pelo mesmo corte.
-
----
-
-## 9. O que outros candidatos publicaram
-
-Busca no GitHub por "comer fora" em 05/12/2026. Li só os arquivos de dependência e a raiz de cada repositório. Não li o código nem abri os sites.
-
-| Repositório | Interface e back-end | LLM | Banco | Deploy | O que chama atenção |
-|---|---|---|---|---|---|
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | Next.js + TS | Gemini (`@google/genai`) | Supabase | Vercel | Vitest, QR, gráficos |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | Next.js + TS | Claude (`@anthropic-ai/sdk`) | Supabase | Vercel | Pasta `evals/` |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | Next.js + TS | Vercel AI SDK + OpenRouter | Postgres + Drizzle | Docker; destino não identificado | **Mesmo tema do salão.** Langfuse para rastrear o LLM, OCR local com `tesseract.js`, Playwright com teste de acessibilidade |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | Vite + React | OpenRouter | Não identificado | Cloudflare Workers | Playwright e Husky |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | Python, Streamlit | Gemini (`google-genai`) | Postgres/Supabase | Não identificado | LangSmith para rastrear o LLM |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | FastAPI + React | Claude (`anthropic`) | Postgres | Render Free (API) + Vercel | Limite de requisição com `slowapi` |
-
-**O que isso diz sobre a stack recomendada:**
-- Next.js + TS + Vercel é o caminho da maioria. Não diferencia, mas também não arrisca.
-- Ninguém dos seis usa Neon. Supabase aparece em três.
-- Dois rastreiam as chamadas do LLM (Langfuse e LangSmith). A Casa Cheia mede pelo eval. Rastreamento seria um extra, não está no escopo.
-- Sem foto no MVP, a comparação entre mandar a imagem ao LLM e usar OCR local perdeu objeto. Fica para Escalabilidade, junto com a anonimização no aparelho.
-- O `repositorio-de-terceiro` está no Render Free, que dorme após 15 minutos e leva cerca de um minuto para acordar, como mostra a seção 3.
-
----
+**Revogado em 05/12/2026, não use na apresentação:** a linha "Visão do Claude: a foto vira 2 números" saiu com o corte das fotos (§13 do escopo), e a linha de Sonnet em produção saiu com a §5.1.4. A tabela de riscos da §7 também ainda traz a linha "LGPD na foto de caixa", que perdeu objeto pelo mesmo corte.
 
 ## 10. Fontes, todas acessadas em 05/12/2026
 

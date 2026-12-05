@@ -2,11 +2,11 @@
 
 Escrito em 05/12/2026, depois que o bloco 0 da spec entrou no repositório. Aqui está **só o que não é código**: as contas, os créditos, as chaves e as variáveis que precisam existir para os blocos seguintes rodarem. Nenhum item desta lista o Claude Code faz por você — todos pedem cartão, confirmação por e-mail ou um clique seu num painel.
 
-**O tempo total é de cerca de 50 minutos de trabalho seu**, mais a espera dos deploys. O gasto real é **um só: US$ 15 de crédito na Anthropic.** Todo o resto roda em plano gratuito.
+**O tempo total é de cerca de 50 minutos de trabalho seu**, mais a espera dos deploys. O gasto real é **um só: US$ 9,50 de crédito na Anthropic, já comprados em 05/12.** Todo o resto roda em plano gratuito.
 
 Três coisas antes da lista:
 
-- **O repositório pode ser privado, e eu faria privado.** A Vercel no plano Hobby publica repositório privado sem custo, e a banca avalia pela URL da demo, não pelo repo. Se o case pedir o código, dá para adicionar os avaliadores como colaboradores, ou abrir o repositório só no dia da sessão. Se você estagia em outro lugar, privado é o caminho de menor atrito.
+- **O repositório pode ser privado, e eu faria privado.** A Vercel no plano Hobby publica repositório privado sem custo, e quem abre a demo chega pela URL, não pelo repo. Se alguém precisar do código, dá para adicionar a pessoa como colaboradora, ou abrir o repositório só no dia da sessão. Se você estagia em outro lugar, privado é o caminho de menor atrito.
 - **O e-mail dos commits fica visível em cada commit.** O repositório local já está configurado com `123raquelana321@gmail.com`. Se preferir que ele não apareça, troque antes do primeiro push: pegue o endereço `@users.noreply.github.com` em GitHub → Settings → Emails e rode `git config user.email "SEU-ID+usuario@users.noreply.github.com"` dentro da pasta.
 - **Nada aqui depende do Lovable, e o Lovable não depende de nada aqui.** Os dois caminhos são paralelos de verdade. Veja a última seção.
 
@@ -16,13 +16,13 @@ Três coisas antes da lista:
 
 A ordem importa: cada item usa o que o anterior produziu. Os itens 1 e 2 produzem a chave; o 3 e o 4 produzem a URL; o 5 produz o banco; o 6 junta tudo.
 
-### 1. Conta na Anthropic e crédito de US$ 15
+### 1. Conta na Anthropic e crédito de US$ 9,50 — feito em 05/12
 
 | | |
 |---|---|
 | **O que é** | A conta de API, que é **separada** da assinatura do Claude que roda o Claude Code. A assinatura não inclui crédito de API |
 | **Onde** | `console.anthropic.com` → Billing |
-| **Custo** | **US$ 15**, pré-pagos. Mais o câmbio do dia e o IOF do cartão internacional. É o único gasto do projeto |
+| **Custo** | **US$ 9,50**, pré-pagos. Mais o câmbio do dia e o IOF do cartão internacional. É o único gasto do projeto |
 | **Tempo** | 10 minutos, contando a confirmação do cartão |
 | **Bloqueia** | Blocos 6, 8 e 10. Sem crédito não há agente, não há eval e não há rodada contra a URL pública |
 
@@ -31,7 +31,9 @@ A ordem importa: cada item usa o que o anterior produziu. Os itens 1 e 2 produze
 - **Desligue a recarga automática** (*auto-reload*). Com ela desligada, o pior caso é o crédito acabar e o app cair no texto de reserva, que é um caminho testado. Com ela ligada, o pior caso é uma cobrança que ninguém viu chegar. Se a Anthropic liga a recarga por padrão: não confirmado pela `stack-recomendada.md` (§5.1.1). Confira na tela e desligue se estiver ligada.
 - **Confira o multiplicador de preço entre Haiku e Sonnet** na página de preços, antes de rodar o eval final. É esse número, não o total, que decide se a rodada de avaliação custa US$ 8 ou US$ 20 (§5 da spec).
 
-Por que US$ 15, e não menos: desenvolvimento ≈ US$ 2,50, eval final nos dois modelos ≈ US$ 5,60, sessão com a banca ≈ US$ 1,10, mais as dez leituras pré-calculadas no Sonnet ≈ US$ 2. Sobra folga para o link ficar no ar por semanas — no Haiku, 30 dias a 10 casos novos por dia custam US$ 1,43.
+**Comprado em 05/12/2026: US$ 9,50.** A conta que cabe nesse valor, e a ordem em que ela gasta: desenvolver no Haiku ≈ US$ 2,50, eval final em Haiku e Sonnet ≈ US$ 2,00, dez leituras pré-calculadas ≈ US$ 2,00. Sobram ≈ US$ 3 para o link no ar — no Haiku, 30 dias a 10 casos novos por dia custam US$ 1,43, então dá meses.
+
+**O Opus ficou de fora do eval, de propósito.** Uma rodada nele custa ≈ US$ 3,60, mais do que o desenvolvimento inteiro, e não muda o argumento: Haiku contra Sonnet já prova "escolhi o modelo pelo eval, não pelo nome". Ele só faria falta se os dois falhassem na trava ou no catálogo — e, se isso acontecer, dá para recarregar US$ 5 naquele momento. A decisão vem **depois** de ver o resultado dos dois primeiros.
 
 ---
 
@@ -48,7 +50,7 @@ Por que US$ 15, e não menos: desenvolvimento ≈ US$ 2,50, eval final nos dois 
 Na ordem:
 
 1. Crie o workspace com o nome `casa-cheia-demo`. O nome está escrito na spec (§6.1) e na lista de testes; manter igual evita a conversa "qual workspace era mesmo".
-2. **Ponha o limite de gasto mensal do workspace em US$ 7**, abaixo dos US$ 15 de crédito. Isso garante que sempre sobre saldo para a sessão com a banca, mesmo que alguém abuse do link antes. Ao bater o limite, a API devolve **400** com a mensagem `You have reached your specified workspace API usage limits` — e o app trata 400 como qualquer outro erro: cai no texto de reserva, sem erro na tela.
+2. **Ponha o limite de gasto mensal do workspace em US$ 9**, abaixo dos US$ 9,50 de crédito. O limite é mensal e reinicia a cada mês, então ele protege os dois lados: segura dezembro, que é o mês caro (desenvolvimento, eval e demonstração somam ≈ US$ 6,50), e impede que alguém abusando do link drene o saldo depois. Ao bater o limite, a API devolve **400** com a mensagem `You have reached your specified workspace API usage limits` — e o app trata 400 como qualquer outro erro: cai no texto de reserva, sem erro na tela.
 3. **Crie a chave dentro desse workspace**, não na conta inteira. Chave criada fora do workspace ignora o limite.
 4. Guarde a chave onde você guarda senha. Ela não vai para o repositório em nenhuma hipótese: `.env*` está no `.gitignore` desde o primeiro commit, e a chave nunca leva o prefixo `NEXT_PUBLIC_`.
 
@@ -76,7 +78,7 @@ git remote add origin https://github.com/SEU-USUARIO/casa-cheia.git
 git push -u origin bloco-0-esqueleto
 ```
 
-Se preferir que a branch principal seja a `main`, mescle a `bloco-0-esqueleto` nela antes de ligar a Vercel — a Vercel trata a branch principal como produção e as outras como *preview*, e é a URL de produção que vai para o slide.
+Se preferir que a branch principal seja a `main`, mescle a `bloco-0-esqueleto` nela antes de ligar a Vercel — a Vercel trata a branch principal como produção e as outras como *preview*, e é a URL de produção que vai para a apresentação.
 
 ---
 
@@ -160,17 +162,17 @@ As três primeiras dá para fazer hoje. As duas últimas são do dia 7.
 
 ---
 
-## As três decisões que travam blocos, e que só você pode tomar
+## As três decisões que travavam blocos — resolvidas em 05/12
 
-Não são contas, mas estão nesta lista porque **são a única coisa fora do código que impede a construção de continuar**. A §9 da spec registra cada uma com o parágrafo de cada lado. Quem for construir não resolve por conta própria.
+**Esta seção era uma lista de pendências e virou um registro.** As três foram decididas no mesmo dia em que esta lista foi escrita, algumas horas depois. Ficam aqui para que ninguém as reabra: a §9 da spec tem a decisão escrita, com o parágrafo de cada lado e o motivo.
 
-| Decisão | O que está em jogo | Custo de cada lado | Trava |
-|---|---|---|---|
-| **§9.2 — cinco tabelas ou seis** | A spec usa cinco tabelas de domínio; o escopo lista dez. Campo por campo quase não muda, mas um campo some de verdade: `baixado`, o único lugar onde o produto saberia se o dono baixou o cartaz | Spec vence: 0 h, e perde-se medir o download. Escopo vence só nesse campo: 0,5 h, uma coluna `cartaz_baixado_em` em `restaurante` | **O schema, antes do bloco 4.** É o mais barato de decidir agora e o mais caro de deixar para depois: mexer em schema depois do bloco 4 é migração |
-| **§9.3 — a tela das três métricas do produto** | O escopo diz "o produto tem uma tela" que mostra retenção no 5º mês, check-ins por QR e margem incremental. A spec não tem bloco para ela | Sem tela: 0 h, e a pergunta "como você mede o seu próprio produto" é respondida por quem fala. Com tela: 0,5 h, mostrando as duas que o banco tem e a terceira como lacuna declarada | **Bloco 4.** Decide também se sobra folga |
-| **§9.4 — quanto de folga existe** | A stack conta 6,5 h de folga; a spec conta zero. As duas dizem "23 horas úteis" | Conciliar custa cerca de 30 minutos de planilha, e é o que decide o que vai ficar de fora | **Antes de começar qualquer bloco** |
+| Decisão | Como ficou |
+|---|---|
+| **§9.2 — cinco tabelas ou seis** | **A spec vence: cinco tabelas, e o `baixado` não é recuperado.** Não foi economia de meia hora. Saber se o dono baixou o cartaz mede abertura de arquivo, que é uso de software — exatamente o que a §12 do escopo lista debaixo de "o que não é métrica" |
+| **§9.3 — a tela das três métricas** | **O escopo vence: a tela entra no bloco 4**, meia hora. Mostra as duas que o banco tem, calculadas sobre os 10 restaurantes sintéticos, e a terceira como lacuna declarada, sem dígito nenhum na linha |
+| **§9.4 — quanto de folga existe** | **Conciliada: a folga é negativa, de 1,5 h.** A folga de 6,5 h da stack não existia — aquela tabela contou duas vezes as horas que o corte da foto devolveu. A ordem de corte está decidida e começa valendo no primeiro atraso: primeiro a leitura de arquivo, depois o bloco 11, o MCP |
 
-A §9.3 tem uma vantagem que vale dizer em voz alta: ela responde com uma tela uma pergunta que a banca provavelmente vai fazer, inclusive a parte que o produto não sabe. Meia hora para transformar uma resposta oral numa tela é a melhor relação do documento inteiro.
+**Nada na spec segue em aberto.** Se aparecer uma divergência nova entre documentos, ela é defeito de redação, não decisão de produto esperando dona.
 
 ---
 
@@ -184,15 +186,16 @@ A §9.3 tem uma vantagem que vale dizer em voz alta: ela responde com uma tela u
 2. Enquanto isso, faça os itens 1 a 4 desta lista: Anthropic, workspace, GitHub, Vercel. São 30 minutos e matam o risco de deploy.
 3. Volte ao Lovable, veja o que saiu, peça os ajustes.
 4. Faça os itens 5, 6 e 7: Neon, variáveis, conferência no `README`.
-5. Responda as três decisões da §9 — ou pelo menos a §9.2, que é a que trava o schema.
+
+Não há passo 5: as três decisões da §9 já estão tomadas, e a seção acima só registra como ficaram.
 
 **O que precisa existir antes do bloco 4, sem exceção:**
 
 | Precisa existir | Por quê |
 |---|---|
 | `DATABASE_URL` da Neon, item 5 | O bloco 4 cria migrations e semeia os 10 restaurantes. Sem banco não há bloco 4 |
-| A decisão da §9.2 | O bloco 4 escreve o schema. Decidir depois é migração |
-| A decisão da §9.3 | Define se a tela das três métricas entra no bloco 4, e se a folga cai pela metade |
 | A URL da Vercel abrindo, item 4 | O critério de aceitação do bloco 4 é "os 10 restaurantes navegáveis **na URL**", não no localhost |
+
+As duas decisões que apareciam aqui, §9.2 e §9.3, saíram da lista: estão tomadas. O bloco 4 já sabe que escreve cinco tabelas e que a tela das três métricas entra nele.
 
 **O que não precisa esperar o bloco 4:** o front do Lovable. Ele pode estar pronto, desacoplado de dados e com os tipos exportados, antes de existir uma linha de banco. É exatamente para isso que o `prompt-lovable-front.md` exige contrato de dados explícito — o acoplamento vira importar tipos e trocar o mock pela chamada, não reescrever componente.

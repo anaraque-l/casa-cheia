@@ -1,6 +1,6 @@
 # iFood Comer Fora — Pesquisa de Product Discovery (Discover + Define)
 
-**Case:** AI Builder · GenAI 2027 · iFood
+**Contexto:** produto digital para restaurantes parceiros do iFood com salão.
 **Data da pesquisa:** 05/12/2026
 **Escopo desta versão:** fases **Discover** e **Define** do Double Diamond, completas. As seções 9 a 19 ficam em aberto e só serão escritas depois da escolha do problema (ver §9).
 
@@ -14,7 +14,7 @@ Cada afirmação importante leva uma etiqueta que diz o tipo de evidência:
 |---|---|
 | **[FATO]** | Está numa fonte identificada (artigo, matéria, documento oficial). A fonte vem junto. |
 | **[FATO-IFOOD]** | É um número ou afirmação da própria empresa, repetido pela imprensa. É fato que o iFood disse isso, não que é verdade auditada. |
-| **[FICTÍCIO]** | Número do briefing do case. Serve para entender o desafio. **Não é dado real.** |
+| **[FICTÍCIO]** | Número da premissa fictícia de partida. Serve para entender o desafio. **Não é dado real.** |
 | **[OBS-ANA]** | Observação sua no app. Vale para a sua sessão, num endereço e num dia. Não vale para todos os usuários. |
 | **[INFERÊNCIA]** | Conclusão minha a partir de fatos. Pode estar errada. |
 | **[HIPÓTESE]** | Afirmação que precisa de teste antes de virar base de decisão. |
@@ -34,7 +34,7 @@ Evidência **brasileira** vem marcada com 🇧🇷. Evidência de outro país ve
 2. **Avaliações presenciais existem no desenho do produto.** As matérias de lançamento descrevem avaliação depois do check-in e página do restaurante com avaliações e imagens [FATO]. Você não achou avaliações. A hipótese mais provável é falta de volume (cold start) ou exibição limitada, não ausência da função. [HIPÓTESE]
 3. **Busca conversacional por ocasião já é do Google.** Em 01/12/2026 o Google lançou reserva de mesa no Modo IA no Brasil. O usuário descreve gastronomia, bairro, horário e número de pessoas, e os parceiros são TagMe e GetIn [FATO]. A GetIn é do próprio iFood. Um "chat para escolher restaurante" não diferencia o iFood. O que o Google não tem é o **benefício**, o **histórico de delivery** e a **fidelidade** do iFood. [INFERÊNCIA]
 4. **O iFood já anunciou que vai sugerir campanhas ao restaurante** (atrair cliente novo, recuperar quem parou, migrar do delivery para o salão) [FATO-IFOOD]. Desde 09/2026, o restaurante também tem de graça o **Toqan**, que responde perguntas sobre o negócio, e o **iFood IA**, que sugere cardápio, preço e combos (§2.2). Nenhum dos dois cita o Comer Fora, e o próprio iFood orienta o parceiro a medir por "antes vs depois". Um "copiloto de campanhas" sem diferencial claro repete o que já existe.
-5. **O risco de negócio central é a incrementalidade, não a adoção.** Desconto que paga a visita de quem viria de qualquer jeito destrói margem e não cria valor. Há evidência fora do Brasil de que ofertas de desconto atraem cliente menos fiel e pior avaliador [FATO, EUA]. É a pergunta que um avaliador de negócio vai fazer.
+5. **O risco de negócio central é a incrementalidade, não a adoção.** Desconto que paga a visita de quem viria de qualquer jeito destrói margem e não cria valor. Há evidência fora do Brasil de que ofertas de desconto atraem cliente menos fiel e pior avaliador [FATO, EUA]. É a pergunta que quem olha o negócio vai fazer.
 
 **Recomendação de público principal (Define):** o **restaurante independente que já é parceiro do iFood e tem salão**, com o problema: *não sabe desenhar e ajustar um benefício que traga visita nova em horário ocioso sem queimar margem, nem ler se funcionou*. O consumidor entra como beneficiário secundário, porque o benefício bem desenhado é o que ele vê no app. A alternativa mais forte, voltada ao consumidor, é a **descoberta orientada a ocasião e tempo** ("agora" contra "planeje"). A justificativa e o que mudaria esta escolha estão na §9.
 
@@ -44,7 +44,7 @@ Evidência **brasileira** vem marcada com 🇧🇷. Evidência de outro país ve
 - (b) Converse com 3 a 5 donos de restaurante sobre como decidem promoção e se olham o Portal do Parceiro.
 - (c) Grave com data a tela do app em dia útil e em fim de semana, em 2 ou 3 endereços.
 
-> ⚠️ **Prazo.** O e-mail pede entrega até **07/12**. Hoje é 05/12/2026. Se o prazo vale para este ano, sobram cerca de dois dias para Develop, Deliver e construção. A Define precisa fechar hoje. As validações do item anterior cabem numa manhã.
+> ⚠️ **Prazo.** O congelamento é **07/12**. Hoje é 05/12/2026. Sobram cerca de dois dias para Develop, Deliver e construção. A Define precisa fechar hoje. As validações do item anterior cabem numa manhã.
 
 ---
 
@@ -141,11 +141,11 @@ Evidência **brasileira** vem marcada com 🇧🇷. Evidência de outro país ve
 
   Se o motor é ecossistema e dado, a métrica de negócio que importa para o iFood é a **retenção e expansão do restaurante na plataforma**, não o desconto concedido.
 
-### 2.4 Conferência dos números do briefing
+### 2.4 Conferência dos números de partida
 
-O briefing marca todos os números como fictícios. A tabela mostra o que existe publicamente.
+A premissa de partida marca todos os números como fictícios. A tabela mostra o que existe publicamente.
 
-| Briefing [FICTÍCIO] | Número público | Situação |
+| Premissa de partida [FICTÍCIO] | Número público | Situação |
 |---|---|---|
 | 65 mi usuários do iFood | "mais de 65 milhões de clientes" (Forbes Brasil 16/09/2026; 55content 17/09/2026) [FATO-IFOOD] | Coincide com o público |
 | 400 mil restaurantes parceiros | "500 mil estabelecimentos" no total (Forbes 16/09/2026); "380 mil bares e restaurantes" (Bloomberg Línea 02/06/2025) [FATO-IFOOD] | Ordem de grandeza compatível |
@@ -156,7 +156,7 @@ O briefing marca todos os números como fictícios. A tabela mostra o que existe
 | +15% de faturamento no totem; 50% compartilharam telefone | Nenhum número público | [LACUNA] |
 | "Giftback" e "CRM" na etapa de Retorno | Não aparecem nas matérias lidas. Cashback e selos aparecem. | [LACUNA] |
 
-**Leitura do briefing como sinal do avaliador** [INFERÊNCIA]. Os números são fictícios, mas a escolha deles diz o que o iFood quer discutir:
+**Leitura dos números de partida como sinal** [INFERÊNCIA]. Os números são fictícios, mas a escolha deles diz o que o iFood quer discutir:
 
 - "Só 20% divulgam no salão" e "75% só delivery" apontam a **ativação do lado da oferta** como gargalo.
 - "2,5 → 5 mi" aponta **crescimento de usuários ativos**.
@@ -186,7 +186,7 @@ O briefing marca todos os números como fictícios. A tabela mostra o que existe
   - Vinheta é escolha declarada, não comportamento observado.
   - Parte dos cenários veio de LLM.
   - O link do ScienceDirect que você mandou deu 403. O artigo foi confirmado pela página da Emerald. Pelo identificador, deve ser o mesmo.
-- **Uso no case:** é a melhor evidência brasileira para a sua intuição de que **ocasião e dia da semana mudam o critério**. Ela sustenta o critério, não o tamanho do efeito.
+- **Uso neste trabalho:** é a melhor evidência brasileira para a sua intuição de que **ocasião e dia da semana mudam o critério**. Ela sustenta o critério, não o tamanho do efeito.
 
 **Atributos em Belo Horizonte** 🇧🇷. Azevedo, Moura, Souki. *Escolhendo um restaurante: atributos importantes e suas respectivas dimensões consideradas no processo de decisão do consumidor.* **Revista Turismo em Análise**, v. 28, n. 2, p. 224–244, 2017. DOI: [10.11606/issn.1984-4867.v28i2p224-244](https://doi.org/10.11606/issn.1984-4867.v28i2p224-244).
 
@@ -214,7 +214,7 @@ O briefing marca todos os números como fictícios. A tabela mostra o que existe
   - **Relevância:** o desenho é causal, não correlacional.
 - **Avaliação muda receita** (EUA). Luca, M. *Reviews, Reputation, and Revenue: The Case of Yelp.com.* Harvard Business School Working Paper 12-016, 2011 ([RePEc](https://econpapers.repec.org/RePEc:hbs:wpaper:12-016)).
   - **Uma estrela a mais está associada a 5% a 9% de receita**, só em restaurantes **independentes**, não em redes. [FATO]
-  - **Relevância para o case:** o efeito aparece no independente, que é o público típico do Comer Fora.
+  - **Relevância para este trabalho:** o efeito aparece no independente, que é o público típico do Comer Fora.
 - **Desconto e reputação** (EUA). Byers, Mitzenmacher, Zervas. *Daily Deals: Prediction, Social Diffusion, and Reputational Ramifications.* arXiv, 07/09/2011. DOI: [10.48550/arXiv.1109.1530](https://doi.org/10.48550/arXiv.1109.1530).
   - Avaliadores que mencionam oferta de Groupon ou LivingSocial dão notas **em média 10% mais baixas** que os demais. [FATO]
   - **Relevância:** sustenta o **risco de desconto atrair público menos satisfeito**. É correlação: o estudo não separa se é o perfil do caçador de desconto ou a experiência pior no dia da oferta.
@@ -226,7 +226,7 @@ O briefing marca todos os números como fictícios. A tabela mostra o que existe
 
 ### 3.4 Tempo gasto para decidir
 
-**[LACUNA]** Não achei estudo com metodologia identificável que meça quanto tempo o brasileiro leva para escolher onde comer. Os números que circulam ("X minutos por dia decidindo o que comer") vêm de pesquisas de marketing sem método publicado e não devem ir para o slide. Se o tempo de decisão for central na sua solução, **meça você**: teste de usabilidade com tarefa cronometrada (§8.3).
+**[LACUNA]** Não achei estudo com metodologia identificável que meça quanto tempo o brasileiro leva para escolher onde comer. Os números que circulam ("X minutos por dia decidindo o que comer") vêm de pesquisas de marketing sem método publicado e não devem ir para a apresentação. Se o tempo de decisão for central na sua solução, **meça você**: teste de usabilidade com tarefa cronometrada (§8.3).
 
 ### 3.5 Localização, companhia, orçamento e disponibilidade
 
@@ -434,14 +434,14 @@ A agência entrou na tabela por causa de um vídeo patrocinado (#publi) no Insta
 O iFood tem **outros sinais possíveis** no salão, e a primeira versão desta frase ignorava isso:
 - Reserva: mostra intenção, não comparecimento.
 - Maquinona e iFood Pago no pagamento.
-- Totem: o briefing fala em telefone compartilhado [FICTÍCIO].
+- Totem: a premissa de partida fala em telefone compartilhado [FICTÍCIO].
 - PDVs comprados: Saipos, Opdv, 3S Checkout (Bloomberg Línea, 02/06/2025) [FATO].
 
 Não há fonte pública dizendo se esses sinais são cruzados com o usuário do app [LACUNA]. O ponto que fica de pé: **para o restaurante, a métrica do Comer Fora cobre só uma fração das visitas, e ninguém diz qual fração.**
 
 **Métrica proposta:** cobertura de identificação = visitas identificadas (check-in) ÷ visitas totais (comandas ou cupons no PDV), por restaurante e por horário.
 
-**Como validar no case:**
+**Como validar neste trabalho:**
 - No app: uma reserva sem check-in dá selo ou benefício?
 - Com 3 donos: "você sabe quantos clientes do salão vieram pelo iFood?"
 - No salão: há QR code ou aviso do Comer Fora?
@@ -460,10 +460,10 @@ Ordem do que tem mais suporte para o que tem menos:
    - Margem apertada [FATO 🇧🇷 Abrasel]. Desconto pode atrair cliente pior [FATO, EUA].
    - O iFood anunciou "sugestões", sem detalhe [FATO-IFOOD].
    - A dor do dono não foi medida [LACUNA].
-3. **Ativação do lado da oferta** (divulgação no salão, equipe, configuração). O briefing sinaliza isso com números fictícios [FICTÍCIO]. Sem dado público.
+3. **Ativação do lado da oferta** (divulgação no salão, equipe, configuração). A premissa de partida sinaliza isso com números fictícios [FICTÍCIO]. Sem dado público.
 4. **Prova social presencial fraca** (cold start de avaliações). Avaliação tem efeito causal na demanda [FATO, EUA]. Há [OBS-ANA] de ausência. O volume real é desconhecido.
 5. **Progresso de fidelidade pouco visível.** Base teórica e experimental forte [FATO, EUA 2006]. Contexto diferente: ticket alto e baixa frequência.
-6. **Descoberta da funcionalidade** (menu lateral). É a observação mais óbvia e a menos interessante para um case de IA. Resolve-se com posicionamento de interface e teste A/B, sem IA. O iFood já tem time de growth fazendo isso. [INFERÊNCIA]
+6. **Descoberta da funcionalidade** (menu lateral). É a observação mais óbvia e a menos interessante para um produto de IA. Resolve-se com posicionamento de interface e teste A/B, sem IA. O iFood já tem time de growth fazendo isso. [INFERÊNCIA]
 
 ---
 
@@ -505,7 +505,7 @@ Ordem do que tem mais suporte para o que tem menos:
 | Dor | Restaurante aderiu mas não divulga no salão nem treina a equipe, então o cliente não faz check-in |
 | Momento | Adesão e operação |
 | Impacto | Menos visitas identificadas; dado de salão incompleto |
-| Evidências | Só número fictício do briefing (20%) |
+| Evidências | Só número fictício de partida (20%) |
 | O que não sabemos | Taxa real; causas (material, tempo, desconfiança) |
 | Como validar | Visitar ou ligar para 5 restaurantes do Comer Fora e observar se há sinalização; entrevista |
 
@@ -526,7 +526,7 @@ Ordem do que tem mais suporte para o que tem menos:
 | Quem enfrenta? | Consumidor recorrente e restaurante com selos |
 | Evidências | Efeito de proximidade da meta e progresso dado [FATO, EUA 2006, café e lava-jato]; [OBS-ANA] |
 | O que não sabemos | Quantos restaurantes usam selos; se a cartela já mostra progresso |
-| Como validar | Auditoria do app; teste A/B em produção (fora do alcance do case) |
+| Como validar | Auditoria do app; teste A/B em produção (fora do alcance deste trabalho) |
 
 #### P6. Descoberta da funcionalidade
 
@@ -583,17 +583,17 @@ Custo baixo; cabem em meio dia.
 
 **Critério de mudança de direção:** se nas entrevistas 3 de 5 donos disserem que não precisam disso ou que já têm no Portal, P2 cai e P1 sobe.
 
-### 8.4 Classificação dos dados para o case
+### 8.4 Classificação dos dados deste trabalho
 
 | Tipo | Exemplos | Uso permitido |
 |---|---|---|
 | **Público** | Matérias, artigos, regras públicas do produto, sua auditoria do app | Base do diagnóstico, com citação |
-| **Fictício do briefing** | 2,5 → 5 mi; 20% divulgam; +500 mil reservas | Só para enquadrar o desafio e dar ordem de grandeza na apresentação, sempre rotulado |
+| **Fictício de partida** | 2,5 → 5 mi; 20% divulgam; +500 mil reservas | Só para enquadrar o desafio e dar ordem de grandeza na apresentação, sempre rotulado |
 | **Sintético** | Restaurantes, horários, visitas e benefícios gerados por você | Demonstrar que a solução funciona. **Não prova comportamento real.** |
 | **Hipotético** | "Benefício na terça traz X% de visitas novas" | Parâmetros de simulação, explícitos e ajustáveis |
-| **Interno real do iFood** | Qualquer dado de usuário ou restaurante real | **Proibido** (regra do briefing) |
+| **Interno real do iFood** | Qualquer dado de usuário ou restaurante real | **Proibido** (regra de partida) |
 | **Pessoal de terceiros** | Nomes e telefones de clientes, avaliações com nome | **Proibido** |
-| **Entrevista com dono** | Respostas de 3 a 5 donos sobre como decidem promoção | Permitido como pesquisa, com consentimento. Citar sem nome da pessoa nem da casa ("dono de restaurante em Recife"). Não colocar no banco do produto. Apagar os áudios depois do case. |
+| **Entrevista com dono** | Respostas de 3 a 5 donos sobre como decidem promoção | Permitido como pesquisa, com consentimento. Citar sem nome da pessoa nem da casa ("dono de restaurante em Recife"). Não colocar no banco do produto. Apagar os áudios depois do trabalho. |
 
 ---
 
@@ -649,16 +649,16 @@ Custo baixo; cabem em meio dia.
 **Por quê:**
 
 1. **O problema é anterior ao do consumidor.** Num marketplace de dois lados, benefício irrelevante na vitrine é sintoma de benefício mal desenhado na origem. Resolver no restaurante melhora o que o consumidor vê.
-2. **É a métrica de negócio do iFood.** O Comer Fora não ganha dinheiro com reserva [FATO-IFOOD]. Ganha se o restaurante **fica** e se o **ecossistema** cresce. Restaurante que vê resultado em semanas é a alavanca. O briefing aponta a ativação da oferta como gargalo [FICTÍCIO].
+2. **É a métrica de negócio do iFood.** O Comer Fora não ganha dinheiro com reserva [FATO-IFOOD]. Ganha se o restaurante **fica** e se o **ecossistema** cresce. Restaurante que vê resultado em semanas é a alavanca. A premissa de partida aponta a ativação da oferta como gargalo [FICTÍCIO].
 3. **É onde a IA tem função insubstituível e controlável.** Explicação de desempenho e redação de campanha sobre números calculados por regra.
-4. **Responde ao risco que o avaliador vai levantar:** incrementalidade e margem.
+4. **Responde ao risco que quem olha o negócio vai levantar:** incrementalidade e margem.
 
 **Contrapontos honestos:**
 
 - **A dor do dono não está medida** [LACUNA]. Sem 3 a 5 conversas, a escolha é aposta informada.
 - **O iFood já anunciou "sugestões de campanha"** [FATO-IFOOD]. O diferencial precisa ser explícito: **simulação de custo e margem antes de publicar, e leitura de incrementalidade com comparação por horário depois**. Não é "a IA sugere uma campanha".
-- **Demonstração.** Os avaliadores são usuários do app, e uma tela de consumidor emociona mais. Mitigação: a jornada do restaurante termina mostrando **como o benefício aparece para o consumidor**, com o "vale terça, reserve agora".
-- **Dados.** Tudo será sintético. O case demonstra o funcionamento, não prova o efeito. Isso precisa estar escrito na tela e no slide.
+- **Demonstração.** Quem assiste à demonstração é usuário do app, e uma tela de consumidor emociona mais. Mitigação: a jornada do restaurante termina mostrando **como o benefício aparece para o consumidor**, com o "vale terça, reserve agora".
+- **Dados.** Tudo será sintético. O produto demonstra o funcionamento, não prova o efeito. Isso precisa estar escrito na tela e na apresentação.
 
 **O que mudaria esta escolha:** a validação 1 mostra que a ordenação já respeita a validade (P1 enfraquece); a validação 3 mostra que donos não querem ou já têm a ferramenta (P2 enfraquece, P1 vira principal). Nesse caso, o caminho é P1 com **planejamento por tempo**: "vale agora" separado de "planeje para terça", com reserva no dia em que vale, que é o espaço que o Google não cobre por não ter benefício.
 
@@ -668,7 +668,7 @@ Pergunta: um assistente do consumidor com gamificação, filtros e sugestão por
 
 | Componente do assistente do consumidor | Evidência | Leitura |
 |---|---|---|
-| Assistente de IA que entende preferências pelo histórico | O iFood já tem o **Ailo**, desde 10/2025: assistente generativo no app e no WhatsApp, "com base no histórico de consumo". Piloto com mais de 70 mil pessoas; "48% mais chances de uma busca se transformar em carrinho" [FATO-IFOOD, ref. 60]. Desde 01/12/2026, o Modo IA do Google reserva mesa por conversa no Brasil (ref. 29) | Já existe dos dois lados. A banca tende a perguntar por que não estender o Ailo [INFERÊNCIA] |
+| Assistente de IA que entende preferências pelo histórico | O iFood já tem o **Ailo**, desde 10/2025: assistente generativo no app e no WhatsApp, "com base no histórico de consumo". Piloto com mais de 70 mil pessoas; "48% mais chances de uma busca se transformar em carrinho" [FATO-IFOOD, ref. 60]. Desde 01/12/2026, o Modo IA do Google reserva mesa por conversa no Brasil (ref. 29) | Já existe dos dois lados. É natural perguntar por que não estender o Ailo [INFERÊNCIA] |
 | Sugestão por clima | Chuva média a forte reduziu as visitas a restaurantes em 7,4% em média, e chuva leve em 1,6%. Dados de 2018 de Nova York, Atlanta e Chicago, num painel de visitas da Foursquare [FATO, EUA, empresa, ref. 61] | O efeito existe, mas é moderado e dos EUA; no Brasil não há dado [LACUNA]. Serve de sinal, não de diferencial |
 | Gamificação | Revisão de estudos empíricos: efeitos positivos, mas "greatly dependent on the context" e nos usuários [FATO, ref. 62]. Cartela de selos tem base causal (refs. 9 e 10) e **já existe no Comer Fora** (ref. 57). Não achei experimento revisado por pares de sequência ou medalha em visita a restaurante; os números que circulam são de fornecedores, sem grupo de controle [LACUNA] | O que tem evidência já está no produto. O resto não tem prova |
 | Filtros específicos | Meta-análise com 50 experimentos e 5.036 pessoas: o efeito médio de ter muitas opções é "virtually zero", com muita variação entre estudos [FATO, ref. 63, só o resumo]. A ocasião muda o critério de escolha 🇧🇷 (§3.1) | Filtro por ocasião tem base; mais filtros, por si, não tem evidência de ajudar |

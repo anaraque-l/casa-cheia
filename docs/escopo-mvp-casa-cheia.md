@@ -72,7 +72,7 @@ O motor calcula:
 
 ## 5. LGPD e dados pessoais
 
-- **O MVP não usa dado pessoal real.** Restaurantes, clientes e check-ins são sintéticos, como manda o briefing.
+- **O MVP não usa dado pessoal real.** Restaurantes, clientes e check-ins são sintéticos, como manda a premissa de partida.
 - **O que o dono informa é dado do negócio**, não dado de pessoa: total de clientes, ticket médio, CMV. Dado pessoal é o que se relaciona a pessoa natural identificada ou identificável (Lei 13.709/2018, art. 5º, I).
 - **Nenhuma imagem entra no produto.** Não há upload de foto em lugar nenhum do MVP: nem do cardápio, nem do fechamento do caixa (§3). O produto só recebe número digitado, arquivo de números e os agregados que ele mesmo gera.
 - **Check-in é dado pessoal do consumidor, e o controlador é o iFood.** O Comer Fora já mostra ao restaurante o perfil de cada cliente, com frequência, preferências e histórico, e permite CRM 1:1 (ref. 57). O Casa Cheia não precisa disso: usa **só contagens agregadas** e não mostra grupo pequeno o bastante para identificar alguém. O tamanho mínimo do grupo é decisão a validar com o jurídico do iFood [LACUNA].
@@ -131,11 +131,13 @@ O agente só recomenda o que está aqui. A coluna "depende de" separa o que conf
 | Alavanca dentro do catálogo, explicação e redação | Agente LLM com as ferramentas `calcular_margem`, `simular_cenario`, `ler_resultado` e `gerar_material` | Transforma número em decisão em português simples |
 | **Trava de números** | Verificador determinístico | Todo número no texto do LLM tem de existir na saída do motor; se não existir, o texto é barrado |
 
-**Depois do corte das fotos, a IA não lê imagem em lugar nenhum.** O briefing pede "IA onde faz sentido" e avisa que uma conversa com IA, sozinha, não é um produto. O aviso é contra o chat solto, não a favor de visão computacional. O que a IA faz aqui é o que ela faz bem e o motor não faz: escolher, entre seis alavancas, qual cabe neste restaurante nesta semana, diante de um resultado que pode ser positivo, negativo ou inconclusivo; e transformar intervalo de confiança, canibalização e margem incremental em três frases que um dono de restaurante lê entre um almoço e um jantar. Tirar a foto não tira IA do produto: tira o único lugar em que ela estava num caminho crítico sem precisar estar.
+**Depois do corte das fotos, a IA não lê imagem em lugar nenhum.** A premissa de partida pede "IA onde faz sentido" e avisa que uma conversa com IA, sozinha, não é um produto. O aviso é contra o chat solto, não a favor de visão computacional. O que a IA faz aqui é o que ela faz bem e o motor não faz: escolher, entre seis alavancas, qual cabe neste restaurante nesta semana, diante de um resultado que pode ser positivo, negativo ou inconclusivo; e transformar intervalo de confiança, canibalização e margem incremental em três frases que um dono de restaurante lê entre um almoço e um jantar. Tirar a foto não tira IA do produto: tira o único lugar em que ela estava num caminho crítico sem precisar estar.
 
 O que fica mais fraco, e precisa ser dito na sessão sem rodeio: não há demonstração visual de multimodalidade. A defesa é que multimodalidade aqui custaria a frase da §5, e a frase da §5 vale mais, porque é ela que permite ao produto existir perto de dado de consumidor sem pedir nenhum.
 
 ## 9. Modelo de dados
+
+> **Superado em 05/12/2026, depois do congelamento.** A fonte do schema é a §2 da `spec-implementacao-casa-cheia.md`, que tem cinco tabelas de domínio mais uma operacional, não as dez abaixo. `prato` e `turno` viraram coluna `jsonb` de `restaurante`; `campanha` virou colunas de `sorteio_turno`; `checkin_agregado` entrou em `contagem_diaria` por uma coluna de escopo; `material` sumiu, porque virou imagem estática e página renderizada. Campo por campo quase nada se perdeu: todos continuam existindo, em outra tabela. A única perda é o `baixado` de `material`, e ela foi aceita de propósito — saber se o dono baixou o cartaz mede abertura de arquivo, que é uso de software, exatamente o que a §12 abaixo lista debaixo de "o que não é métrica". O antecedente que vale é o check-in por QR, e ele existe em `contagem_diaria`. A lista abaixo fica como registro do raciocínio, e ninguém a confere contra o schema.
 
 - `restaurante`: bairro, cozinha, lugares (opcional), início no Comer Fora, meses de isenção, dias de validade do benefício, **unidade de contagem** (comanda ou pessoa), **fator pessoas por comanda** e a origem do fator (informado pelo dono ou padrão da categoria)
 - `prato`: preço, CMV em %, origem do CMV
@@ -182,7 +184,7 @@ O produto tem uma tela que mostra essas três, para que a conversa sobre o Casa 
 
 **Qualquer leitura por foto.** A do cardápio, cortada em 05/12/2026 para caber o sorteio de turnos: o ticket e o CMV são digitados uma vez, e a A2 usa os pratos do cadastro. A do fechamento do caixa, cortada em 05/12/2026 pela §5: ela era o único caminho por onde dado pessoal podia chegar ao modelo, e com ela fora a promessa de privacidade deixa de depender de um extrator. As duas voltam em Escalabilidade, com anonimização no próprio aparelho antes do envio. Também fora: gamificação como produto; chat aberto; app do consumidor além da prévia da cartela; agência de marketing; integração com o caixa; cálculo feito pelo LLM; lista ou perfil individual de cliente.
 
-## 14. Limites que aparecem na tela e no slide
+## 14. Limites que aparecem na tela e na apresentação
 
 - **Evidência.** Só a divulgação no salão é medida por sorteio. As alavancas de dia do 2 por 1 usam a comparação entre dias, mais fraca que um experimento, e o antes e depois é mais fraco ainda. A tela sempre mostra qual nível está valendo.
 - **Sorteio.** Depende de o dono guardar o display nos turnos desligados. A tela mostra a taxa de cumprimento, e o vazamento entre turnos faz o efeito parecer menor, não maior.
@@ -192,8 +194,8 @@ O produto tem uma tela que mostra essas três, para que a conversa sobre o Casa 
 - **Isenção de 3 meses.** Vem do blog oficial de parceiros, de 26/11/2026, que remete às "condições atualizadas no Portal do Parceiro". A regra pode mudar.
 - **Dados sintéticos.** Provam o método, não o efeito no mundo real.
 - **A dor do dono não foi validada com donos.** O diagnóstico vem de fontes públicas e da observação do app, sem conversa nem survey com dono de restaurante. As hipóteses estão escritas, e o que cada uma precisaria para ser testada também, mas nenhuma foi testada. Foi para Escalabilidade em 05/12 (§5.1 da `revisao-gargalos-escopo.md`), porque não cabe antes da entrega e porque survey às pressas vale menos que a lacuna declarada.
-- **Identidade visual.** Sem logo nem identidade visual do iFood; "Comer Fora" aparece só como contexto do case.
-- **O desafio escolhido.** O briefing dá duas opções: construir uma solução que alavanque o Comer Fora, ou trazer um projeto próprio. O Casa Cheia é a primeira. O slide descreve o desafio com as nossas palavras e não cita número de opção.
+- **Identidade visual.** Sem logo nem identidade visual do iFood; "Comer Fora" aparece só como contexto do produto.
+- **O desafio escolhido.** A premissa de partida dá duas opções: construir uma solução que alavanque o Comer Fora, ou trazer um projeto próprio. O Casa Cheia é a primeira. A apresentação descreve o desafio com as nossas palavras e não cita número de opção.
 
 ## 15. Em aberto
 

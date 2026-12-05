@@ -1,6 +1,6 @@
 # Revisão de gargalos do escopo do Casa Cheia
 
-Revisão feita em 05/12/2026, sábado, com o olhar de um gestor técnico do iFood que vai julgar o case. A régua é o briefing (`briefing-case-ifood.txt`). As fontes públicas foram abertas de novo nesta revisão, em 05/12/2026. Não mudei nenhum outro arquivo.
+Revisão feita em 05/12/2026, sábado, com o olhar de um gestor técnico do iFood. A régua é a premissa fictícia de partida. As fontes públicas foram abertas de novo nesta revisão, em 05/12/2026. Não mudei nenhum outro arquivo.
 
 **Atualização no mesmo dia, depois da conversa com a Ana.** Entraram estas decisões:
 - a stack está definida em `stack-recomendada.md`;
@@ -20,8 +20,8 @@ As seções 3, 4, 5, 6 e 8 já trazem essas decisões.
 **Média: 7,6 de 10.** A nota antiga era 6,6. Diagnóstico 7,5, Solução funcionando 7, Profundidade 8,5, Visão de negócio 7,5, Domínio 7,5. A régua é o escopo como a Ana decidiu, construído até segunda. Decisão tomada não conta como coisa construída, e fato sem fonte continua com o rótulo que tem.
 
 - **O que subiu.** Stack definida, entrada flexível, a métrica do produto, a simulação de 1.000 restaurantes, o texto de reserva e a foto fora do caminho principal.
-- **O que segura.** Nenhum dono ouvido. O dia do benefício continua sem fonte. A regra ainda não escolhe a alavanca. O `stack-recomendada.md` ainda contradiz quatro decisões. E o case do Mateus cobre a mesma persona com um desenho de medição mais forte.
-- **Dos 12 gargalos:** 4 resolvidos, 4 parciais e 4 abertos. Detalhe, notas por critério, comparação com os outros seis cases e os 3 riscos para segunda estão na §8.
+- **O que segura.** Nenhum dono ouvido. O dia do benefício continua sem fonte. A regra ainda não escolhe a alavanca. O `stack-recomendada.md` ainda contradiz quatro decisões.
+- **Dos 12 gargalos:** 4 resolvidos, 4 parciais e 4 abertos. Detalhe, notas por critério e os 3 riscos para segunda estão na §8.
 
 ---
 
@@ -39,7 +39,7 @@ As seções 3, 4, 5, 6 e 8 já trazem essas decisões.
 
 - **Base.** Li os quatro arquivos inteiros. Depois abri as fontes públicas que sustentam as decisões do escopo. Toda fonte vai com link, data de publicação e data de acesso (05/12/2026).
 - **Etiquetas.** Uso as do documento de pesquisa: [FATO], [FATO-IFOOD], [INFERÊNCIA], [HIPÓTESE] e [LACUNA]. [FATO-IFOOD] quer dizer que a empresa afirmou aquilo em material próprio ou em entrevista. Não quer dizer que o dado foi auditado.
-- **Números do briefing.** São fictícios, e o próprio briefing marca as páginas 3, 4 e 7 como "Dados fictícios". Aqui eles aparecem só como sinal do que a banca quer discutir, sempre com a marca [FICTÍCIO].
+- **Números de partida.** São fictícios, e a própria premissa de partida marca as páginas 3, 4 e 7 como "Dados fictícios". Aqui eles aparecem só como sinal do que importa discutir, sempre com a marca [FICTÍCIO].
 - **Exemplos de cálculo.** Os números de poder estatístico do Gargalo 3 usam parâmetros hipotéticos escolhidos para ilustrar. Não representam restaurante real.
 
 ---
@@ -66,8 +66,8 @@ A fonte principal é o blog oficial de parceiros, *iFood pra Comer Fora: como at
 | F12 | CEO: o Comer Fora não existe para gerar receita | "Não é um negócio para que a gente ganhe dinheiro, vamos receber apenas uma mensalidade." Diego Barreto, InfoMoney/Agência O Globo, 16/09/2026: <https://www.infomoney.com.br/business/ifood-lanca-servico-de-entrega-para-lojas-fora-do-app-em-parceria-com-nuvemshop/> | **Confirma** [FATO-IFOOD]. A matéria não dá o valor da mensalidade |
 | F13 | A pausa programada fecha a loja de delivery, é recomendada em feriados e não cita o Comer Fora | Publicada em 13/04/2022 e atualizada em 07/07/2025: <https://blog-parceiros.ifood.com.br/pausa-programada/>. A loja fica "fechada no aplicativo". Recomenda a pausa para "Natal, ano novo e Páscoa". Não aparece Comer Fora, salão nem benefício | **Confirma** [FATO-IFOOD] |
 | F14 | Toqan gratuito, piloto com mais de 3.800 restaurantes, integração com PDV do salão prevista | GiroNews, 17/09/2026: <https://gironews.com/food-service/ifood-lanca-toqan-ia-para-gestao-de-restaurantes/>. Piloto com "mais de 3.800 restaurantes"; ligação com sistemas de ponto de venda "nos próximos meses"; não cita o Comer Fora | **Confirma** [FATO-IFOOD]. **A integração com PDV encurta a janela do Casa Cheia (Gargalo 4)** |
-| F15 | O iFood orienta o parceiro a medir por "antes vs depois" (ref. 58 da pesquisa) | A URL da ref. 58 e duas variações dão **404**. A Canaltech, de 17/09/2026, confirma que o Toqan permite "comparar o desempenho entre períodos" e olhar o "mês anterior": <https://canaltech.com.br/apps/ifood-lanca-ia-que-ajuda-restaurantes-a-vender-mais-e-envia-relatorios-pelo-whatsapp> | **Confirma em parte.** A ferramenta compara períodos [FATO-IFOOD]. A frase de que o iFood "orienta" medir assim **não pôde ser conferida** [LACUNA]. No slide, cite a Canaltech, não a ref. 58 |
-| F16 | "71% dos parceiros usam IA, só 11% em análise" (ref. 58) | Fonte em 404 | **Não verificável.** Fica fora do slide |
+| F15 | O iFood orienta o parceiro a medir por "antes vs depois" (ref. 58 da pesquisa) | A URL da ref. 58 e duas variações dão **404**. A Canaltech, de 17/09/2026, confirma que o Toqan permite "comparar o desempenho entre períodos" e olhar o "mês anterior": <https://canaltech.com.br/apps/ifood-lanca-ia-que-ajuda-restaurantes-a-vender-mais-e-envia-relatorios-pelo-whatsapp> | **Confirma em parte.** A ferramenta compara períodos [FATO-IFOOD]. A frase de que o iFood "orienta" medir assim **não pôde ser conferida** [LACUNA]. Na apresentação, cite a Canaltech, não a ref. 58 |
+| F16 | "71% dos parceiros usam IA, só 11% em análise" (ref. 58) | Fonte em 404 | **Não verificável.** Fica fora da apresentação |
 | F17 | O iFood "pode sugerir campanhas" (55content, 17/09/2026) | A frase da pesquisa não é literal. O texto diz que o iFood "poderá sugerir ações de marketing", com campanhas para novos clientes, recuperação e migração entre delivery e salão: <https://55content.com.br/noticia/ifood-amplia-programa-pra-comer-fora-para-mais-de-50-cidades/> | **Confirma no sentido.** Corrigir a citação na pesquisa (§2.2) para não pôr aspas em paráfrase |
 | F18 | "Os dados ficam com o restaurante" | Central do Varejo: Juliana Yamada, VP de Novos Negócios, diz que "os dados de consumo ficam com o próprio restaurante". A página não mostra data: <https://centraldovarejo.com.br/ifood-investe-na-tagme-e-expande-o-comer-fora-para-mais-de-50-cidades/> | **Confirma** [FATO-IFOOD] |
 | F19 | Google lançou reserva conversacional no Modo IA, com TagMe e GetIn | GiroNews, 01/12/2026: <https://gironews.com/food-service/google-lanca-recurso-de-ia-para-reservas-de-mesas-em-restaurantes/> | **Confirma** [FATO] |
@@ -83,15 +83,15 @@ A fonte principal é o blog oficial de parceiros, *iFood pra Comer Fora: como at
 | H2 | A quantidade de selos entra no "programa de selos" [INFERÊNCIA] | Alavanca A3 | O blog diz "você define o programa de selos e a recompensa" e não fala de quantidade | **Não tratada.** A3 precisa do aviso "conferir no Portal", como A1 |
 | H3 | O check-in é o único registro digital da visita e só acontece com benefício [INFERÊNCIA, §6.3 da pesquisa] | Os dois níveis de leitura e a necessidade de o dono informar o total | O blog confirma que não há integração com o sistema do restaurante. Como a cartela fica sempre ligada (F5), **todo check-in dá algum benefício**, ao menos um selo | **Confirma em parte.** Ajuste de redação: o check-in acontece sempre que o cliente quer o selo, e não só no dia do 2 por 1 |
 | H4 | O fim da isenção, no 4º mês, é quando o dono decide se fica [INFERÊNCIA] | Passo 6, o lembrete | A fonte confirma a isenção de 3 meses (F1). O comportamento de decisão do dono **não é tratado** por nenhuma fonte | **Plausível, não confirmado.** Serve de narrativa, não de métrica |
-| H5 | Usuário secundário: o consultor dos 30 dias de onboarding [HIPÓTESE] | §1 do escopo | A própria pesquisa diz que a página de parceiros (ref. 52) trata de delivery e não fala do Comer Fora. Não reabri a página nesta revisão | **Não tratada para o Comer Fora.** Tire do slide ou mantenha como hipótese |
+| H5 | Usuário secundário: o consultor dos 30 dias de onboarding [HIPÓTESE] | §1 do escopo | A própria pesquisa diz que a página de parceiros (ref. 52) trata de delivery e não fala do Comer Fora. Não reabri a página nesta revisão | **Não tratada para o Comer Fora.** Tire da apresentação ou mantenha como hipótese |
 | H6 | Toqan e iFood IA não cobrem o salão nem a prova de efeito [INFERÊNCIA] | Diferencial do produto | Nenhum dos dois cita o Comer Fora (GiroNews e Canaltech, 17/09/2026). **Mas** o Toqan prevê ligação com PDV "nos próximos meses" (F14) | **Confirma hoje, com prazo de validade curto.** Ver Gargalo 4 |
 | H7 | "O Comer Fora mostra resultado sem método de comparação" | Proposta de valor | Confirma (F10) | **Confirma** |
-| H8 | Feriados nacionais de calendário público bastam para limpar semanas atípicas | §4 do escopo | Não é afirmação de fonte. Feriado municipal, jogo e evento de bairro ficam de fora | **Limitação de método.** Declare no slide |
+| H8 | Feriados nacionais de calendário público bastam para limpar semanas atípicas | §4 do escopo | Não é afirmação de fonte. Feriado municipal, jogo e evento de bairro ficam de fora | **Limitação de método.** Declare na apresentação |
 | H9 | "CMV padrão da categoria" na leitura básica | §3 do escopo | Nenhuma fonte nos quatro arquivos dá CMV por categoria de cozinha | **[LACUNA].** Mostre como parâmetro editável e rotulado, nunca como dado |
 
 ---
 
-## 3. Gargalos do case, do mais grave ao menos grave
+## 3. Gargalos do produto, do mais grave ao menos grave
 
 ### Gargalo 1. O risco é a ordem de construção
 
@@ -117,8 +117,8 @@ A fonte principal é o blog oficial de parceiros, *iFood pra Comer Fora: como at
 | Folga para deploy e defeitos | 3 |
 | **Total** | **cerca de 33** |
 
-- **Tempo disponível.** Cerca de 40 horas de relógio até segunda de manhã. O horário-limite da entrega na segunda não está no briefing [LACUNA].
-- **Por que derruba a nota.** "Solução funcionando: o fluxo roda do começo ao fim, sem depender de você" (briefing, p. 8). Um fluxo pela metade perde mais nota do que qualquer funcionalidade a menos.
+- **Tempo disponível.** Cerca de 40 horas de relógio até segunda de manhã. O horário-limite da segunda não está definido [LACUNA].
+- **Por que derruba a nota.** "Solução funcionando: o fluxo roda do começo ao fim, sem depender de você" (premissa de partida, p. 8). Um fluxo pela metade perde mais nota do que qualquer funcionalidade a menos.
 - **Saída.** Construir na ordem da §4. Deixar a trava de números e a simulação, as peças em que um erro bobo custa mais, para um horário descansado, ou rodar a avaliação automática de novo depois. Segunda de manhã fica travada, sem código novo.
 
 ### Gargalo 2. A comparação entre dias depende de um fato que nenhuma fonte confirma
@@ -130,7 +130,7 @@ A fonte principal é o blog oficial de parceiros, *iFood pra Comer Fora: como at
   - O Toqan já compara períodos de graça (F15). O diferencial da §9.5 da pesquisa, "leitura de incrementalidade com comparação por horário", fica sem base.
 - **Mesmo se o fato for verdadeiro,** a cartela fica ligada todos os dias (F5). O "dia sem benefício" nunca existe para a cartela: é só um dia sem 2 por 1. O motor mede o efeito do 2 por 1 com a cartela ao fundo, e a tela precisa dizer isso [INFERÊNCIA].
 - **Atualização: a observação da Ana.** No app, a Ana viu benefícios "de segunda a quinta" em alguns restaurantes e "todos os dias" em outros [OBS-ANA]. Isso mostra variação **entre** restaurantes. Ainda não mostra que **o restaurante escolhe** os dias do 2 por 1 no Portal. O benefício de segunda a quinta pode ser "desconto na conta" ou "cashback", tipos que a imprensa lista (Diário do Rio, 12/11/2026) e o blog oficial não cita.
-- **Como transformar a observação em evidência, em 10 minutos.** Tirar um print do app em que o **mesmo card** mostre "2 por 1" e a validade "seg a qui". Se aparecer, H1 passa de [INFERÊNCIA] para [OBS-ANA] com print datado. O print vai para o slide sem nome nem marca do restaurante. Se só aparecer em "desconto" ou "cashback", a escolha de dias é de outro benefício, e o 2 por 1 continua sem prova.
+- **Como transformar a observação em evidência, em 10 minutos.** Tirar um print do app em que o **mesmo card** mostre "2 por 1" e a validade "seg a qui". Se aparecer, H1 passa de [INFERÊNCIA] para [OBS-ANA] com print datado. O print vai para a apresentação sem nome nem marca do restaurante. Se só aparecer em "desconto" ou "cashback", a escolha de dias é de outro benefício, e o 2 por 1 continua sem prova.
 - **O que o método precisa.** A diferença em diferenças precisa de **variação**: dias com benefício e dias sem. Ela não precisa que o dono possa escolher. Um restaurante com o benefício de segunda a quinta já tem o grupo de comparação na sexta, no sábado e no domingo, mesmo que os dias tenham vindo do iFood. Para um restaurante com "todos os dias", o dia não serve de comparação e a leitura cai para "fraca".
 - **Versão conservadora, que custa cerca de 1 hora.**
   - Cada alavanca do catálogo ganha o campo `base: confirmado | inferido`. Ficam `confirmado`: A2 (recompensa), A4 (material de salão) e A6 (não mexer). Ficam `inferido`: A1 e A5 (dias do 2 por 1) e A3 (quantidade de selos).
@@ -163,7 +163,7 @@ A fonte principal é o blog oficial de parceiros, *iFood pra Comer Fora: como at
   - Duas formas de entrada: digitar numa grade de dias ou **importar um CSV** exportado do sistema do caixa, lido por código determinístico, sem LLM.
   - Histórico de antes da adesão, de 4 a 8 semanas, é **opcional** e rotulado. Quem não tem fica com a leitura básica e com a medição dos ajustes da Parte 2.
   - Lacunas não quebram nada: o motor usa só os intervalos completos e mostra na tela quantos dias entraram.
-  - Isso não fere o briefing. O briefing pede "dados públicos ou de exemplo criados por você" e "nada de dados reais" (p. 7). No MVP, toda entrada é sintética, e a demo usa os restaurantes gerados.
+  - Isso não fere a premissa de partida. Ela pede "dados públicos ou de exemplo criados por você" e "nada de dados reais" (p. 7). No MVP, toda entrada é sintética, e a demo usa os restaurantes gerados.
 
 Por que usar todos os dias ajuda, com os mesmos parâmetros **hipotéticos** de antes (σ = 10, dias independentes, 80% de poder a 5%):
 
@@ -186,18 +186,18 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
   - Medir três coisas: (a) a cobertura do intervalo; (b) a taxa de falso positivo nos restaurantes de efeito nulo; (c) o viés com transbordo entre dias e com regressão à média.
   - Simular também o **viés de quem escolhe o que informa**: o dono que só manda as semanas boas. É o risco novo da entrada flexível, e a simulação mostra o tamanho dele.
   - Mostrar na tela "com o ruído da sua casa, só conseguimos ver efeitos acima de X clientes por dia".
-  - No slide, dizer que a resposta causal forte vem de **experimento entre restaurantes**, que só o iFood pode fazer (Gargalo 6).
+  - Na apresentação, dizer que a resposta causal forte vem de **experimento entre restaurantes**, que só o iFood pode fazer (Gargalo 6).
 
 ### Gargalo 4. A leitura básica repete o que o iFood já mostra, e o diferencial depende do esforço do dono
 
 - **O que o escopo chama de leitura básica** são primeiras visitas, retornos pela cartela e quem já pedia delivery. O blog oficial já entrega isso ao restaurante: "Veja quantos clientes novos vieram, quantos voltaram" e "quem frequenta o salão e pede no delivery" (F9 e F10). O que o nível básico soma é só o custo estimado com um CMV de categoria que não tem fonte (H9).
 - **O diferencial real**, os clientes a mais e a margem incremental, só existe no nível completo. O nível completo depende de o dono mandar números toda semana. Nenhum dono confirmou que topa (§14 do escopo, conversa não feita).
-- **O Toqan vai ganhar o PDV do salão** "nos próximos meses" (F14). Com o total de clientes vindo do PDV, o principal atrito do Casa Cheia some, mas a banca vai perguntar "por que isto não é uma pergunta ao Toqan?".
+- **O Toqan vai ganhar o PDV do salão** "nos próximos meses" (F14). Com o total de clientes vindo do PDV, o principal atrito do Casa Cheia some, mas vão perguntar "por que isto não é uma pergunta ao Toqan?".
 - **Saída.**
   - Não posicionar o Casa Cheia como produto separado. Posicionar como **módulo do Comer Fora dentro do Portal, com a lógica pronta para ligar no PDV quando o Toqan ligar**.
   - O diferencial a defender não é "conversa sobre dados". São três coisas: método com efeito mínimo detectável, catálogo de ações que cabem nas regras do benefício e material de salão.
-  - Na leitura básica, mostrar algo que o Portal não mostra: **a parcela de check-ins por QR contra check-ins pelo app**, que mede se o salão divulga (A4). Isso liga direto ao número do briefing de que só 20% divulgam no salão [FICTÍCIO].
-- **Atualização: pode dizer que integra com a IA que o iFood já tem?** Pode, como **proposta**. Não fere nenhuma regra do briefing, que proíbe dado interno e dado pessoal (p. 7), e não proíbe propor integração. O que fere a regra desta revisão é afirmar uma funcionalidade que não existe. Duas frases, uma de cada lado:
+  - Na leitura básica, mostrar algo que o Portal não mostra: **a parcela de check-ins por QR contra check-ins pelo app**, que mede se o salão divulga (A4). Isso liga direto ao número de partida de que só 20% divulgam no salão [FICTÍCIO].
+- **Atualização: pode dizer que integra com a IA que o iFood já tem?** Pode, como **proposta**. Não fere nenhuma regra de partida, que proíbe dado interno e dado pessoal (p. 7), e não proíbe propor integração. O que fere a regra desta revisão é afirmar uma funcionalidade que não existe. Duas frases, uma de cada lado:
   - **Segura:** "Numa versão de produção, o Casa Cheia leria o total de clientes do PDV pela ligação que o iFood anunciou para o Toqan (GiroNews, 17/09/2026), e a explicação poderia chegar pelo mesmo canal do Toqan. Hoje essa ligação não existe, e o MVP não depende dela."
   - **A evitar:** "O Casa Cheia usa os dados do Toqan" ou "o iFood IA já mede o salão". Nenhuma fonte diz isso (H6).
   - Bem dita, a integração **ajuda**: responde "por que isto não é uma pergunta ao Toqan?" com "porque o Toqan não tem o método nem o catálogo de ações do salão. Ele seria a porta de entrada".
@@ -219,8 +219,8 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
   - **Saída de reserva determinística:** se o LLM falhar ou a trava barrar duas vezes, aparece um texto de modelo com os números do motor e o aviso "explicação simplificada".
   - Mostrar isso na demo vale ponto de Domínio.
 - **Atualização: isso já está em `stack-recomendada.md`** (§5.2 e §7). Há limite por IP guardado como hash, teto global diário, limite de gasto no workspace da Anthropic e texto de reserva quando a API devolve 400 ou 429. As recomendações dos 10 restaurantes sintéticos ficam pré-calculadas.
-- **Limite que não atrapalha o uso.** Quem bate no limite não vê erro: vê a mesma tela, com o texto de reserva e o aviso "modo demonstração". Os números continuam do motor, e o fluxo segue até o fim. Com isso, o teto pode ser apertado sem custo para a banca. Antes da sessão, conferir o gasto no Console e, se preciso, liberar o IP da apresentação.
-- **Repositório fechado com deploy.** O briefing pede "Solução em um link, funcionando, para qualquer pessoa abrir e usar" (p. 6). Não pede código aberto. O link público com o repositório privado atende. Para o critério de Domínio, vale levar o repositório aberto no computador, para mostrar o código se a banca pedir.
+- **Limite que não atrapalha o uso.** Quem bate no limite não vê erro: vê a mesma tela, com o texto de reserva e o aviso "modo demonstração". Os números continuam do motor, e o fluxo segue até o fim. Com isso, o teto pode ser apertado sem custo para quem usa. Antes da sessão, conferir o gasto no Console e, se preciso, liberar o IP da apresentação.
+- **Repositório fechado com deploy.** A premissa de partida pede "Solução em um link, funcionando, para qualquer pessoa abrir e usar" (p. 6). Não pede código aberto. O link público com o repositório privado atende. Para o critério de Domínio, vale levar o repositório aberto no computador, para mostrar o código se pedirem.
 
 ### Gargalo 6. Falta a métrica que prova que o produto funcionou
 
@@ -243,22 +243,18 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
   2. Mandaria o total de clientes de dois dias por semana?
   3. O seu benefício no iFood pode valer só em alguns dias? Se o dono for parceiro, isso também resolve o Gargalo 2.
 
-  Custo: cerca de 3 horas com o deslocamento. Uma frase real de dono no slide vale mais que três referências dos EUA. Registre sem nome da pessoa nem da casa, como manda a §8.4 da pesquisa.
+  Custo: cerca de 3 horas com o deslocamento. Uma frase real de dono na apresentação vale mais que três referências dos EUA. Registre sem nome da pessoa nem da casa, como manda a §8.4 da pesquisa.
 
 ### Gargalo 8. A leitura por foto contradiz a promessa de que o LLM não recebe dado pessoal
 
 - **A contradição.** O escopo promete "O LLM nunca recebe dado pessoal" (§5 do escopo) e testa que nome e CPF "não passam" (E6). Mas a extração por foto **envia a imagem inteira ao modelo de visão**, que é um LLM de terceiro. O filtro só age depois. Se o cupom do fechamento tiver CPF na nota, o dado já saiu [INFERÊNCIA].
-- **Por que pesa.** A banca vai ler isso como risco mal tratado, e "riscos" é um dos três pontos obrigatórios do slide (p. 6).
-- **Atualização: o problema é a frase, não a lei.** Na primeira versão, esta revisão mandava cortar a foto. Revendo com `stack-recomendada.md`, a foto não é ilegal nem proibida pelo briefing:
+- **Por que pesa.** Isso se lê como risco mal tratado, e "riscos" é um dos três pontos obrigatórios da apresentação (p. 6).
+- **Atualização: o problema é a frase, não a lei.** Na primeira versão, esta revisão mandava cortar a foto. Revendo com `stack-recomendada.md`, a foto não é ilegal nem proibida pela premissa de partida:
   - no MVP, toda foto é sintética, feita à mão com dados inventados (`evals/casos/`);
   - a stack põe sete barreiras testáveis no caminho (§7.1 de `stack-recomendada.md`): a imagem não fica guardada, o schema da visão só aceita números, um filtro recusa padrão de CPF, telefone e e-mail, o dono confirma, o banco só tem agregado, grupo pequeno é suprimido e o prompt do agente não leva dado pessoal.
 
-  O que continua falso é a frase "o LLM nunca recebe dado pessoal", porque a imagem inteira chega ao modelo de visão. A frase correta para o slide: "A foto vai ao modelo de visão, não fica guardada e só os totais numéricos voltam. O agente que recomenda nunca recebe dado pessoal." Antes de escrever "não fica guardada" do lado do provedor, conferir a política de retenção da API da Anthropic [LACUNA: não conferida nesta revisão].
+  O que continua falso é a frase "o LLM nunca recebe dado pessoal", porque a imagem inteira chega ao modelo de visão. A frase correta para a apresentação: "A foto vai ao modelo de visão, não fica guardada e só os totais numéricos voltam. O agente que recomenda nunca recebe dado pessoal." Antes de escrever "não fica guardada" do lado do provedor, conferir a política de retenção da API da Anthropic [LACUNA: não conferida nesta revisão].
 - **Qual foto.** A foto do **cardápio** não serve ao Casa Cheia: dá nome e preço, e o motor precisa de total de clientes e de CMV. Preço de venda não é custo. A foto que serve é a do **fechamento de caixa**, justamente a que pode trazer CPF na nota.
-- **Como dois candidatos trataram a foto.** A Ana pediu para olhar dois repositórios públicos, que parecem ser do mesmo processo. Li o código em 05/12/2026, sem executar nada:
-  - **[terceiro/repositorio](https://github.com/terceiro/repositorio)**, último commit em 23/11/2026. A foto é do **cardápio**, e não do caixa. A imagem é reduzida no navegador, vai a um modelo de visão pelo OpenRouter, vive só na memória e é descartada (`app/api/parceiro/cardapio/extrair/route.ts`). O pedido ao OpenRouter leva `data_collection: "deny"` (`src/modules/ia/openrouter-gateway.ts`). A revisão dele achou que o rastreamento do Langfuse enviava a imagem por padrão e corrigiu com máscara e com o envio de mídia desligado (`docs/fatias/S0/revisao/revisao.md`, achado 1). O texto lido na imagem é tratado como dado, e a saída passa por um filtro de PII. O dado pessoal real que ele recebe é o e-mail de login, guardado como HMAC e criptografado, com "Apagar meus dados" e o risco declarado numa página "Como funciona". **Correção:** a §9 de `stack-recomendada.md` diz que ele lê a foto com OCR local, sem LLM. No código, o OCR com Tesseract é só a linha de base da avaliação (decisão D128), e o produto usa o modelo de visão.
-  - **[terceiro/repositorio](https://github.com/terceiro/repositorio)**, último commit em 03/12/2026. Também é foto do **cardápio**, lida pelo Gemini (`cardapio.py`). O dono revisa numa tabela antes de salvar, e o código barra texto que parece instrução. A parte de LGPD trata do telefone do cliente, mascarado antes de ir ao rastreamento (`observabilidade.py`). Não achei gravação da imagem no código lido.
-  - **O que isso diz ao Casa Cheia.** Os dois escolheram a foto sem dado pessoal. O Casa Cheia precisa da foto com risco, e por isso as barreiras da stack valem mais do que nos dois casos. A ideia que vale levar, sem copiar, é a do Mateus: **medir quanto a IA acrescenta** comparando a visão com uma linha de base sem LLM.
 - **Saída.**
   - **Decisão da Ana:** o caminho principal da entrada é **digitar ou importar CSV** (Gargalo 3). A foto do **cardápio** vira extra atrás de um botão. A foto do **fechamento** vai para Escalabilidade, com anonimização no celular.
   - Com isso, a frase "o LLM nunca recebe dado pessoal" volta a valer no MVP, desde que o extra use cardápios sintéticos. Um cardápio impresso não traz dado de cliente.
@@ -268,7 +264,7 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
 
 ### Gargalo 9. O LLM escolhe a alavanca onde uma regra escolheria melhor
 
-- **A regra do briefing.** "IA onde faz sentido" (p. 7). A regra desta revisão: não usar IA generativa onde a regra determinística é melhor.
+- **A regra de partida.** "IA onde faz sentido" (p. 7). A regra desta revisão: não usar IA generativa onde a regra determinística é melhor.
 - **O problema.** O catálogo tem 6 alavancas, e a escolha delas pode ser escrita como regra:
 
 | Situação da leitura | Alavanca |
@@ -279,7 +275,7 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
 | CMV da recompensa alto | A2 |
 | Poucos check-ins por QR | A4 |
 
-  Deixar o LLM escolher abre um risco (recomendação errada) sem ganho que a regra não dê. A banca vai perguntar "por que LLM aqui?".
+  Deixar o LLM escolher abre um risco (recomendação errada) sem ganho que a regra não dê. Vão perguntar "por que LLM aqui?".
 - **Saída.**
   - A regra devolve as alavancas elegíveis, com o motivo.
   - O LLM faz o que só ele faz bem:
@@ -302,7 +298,7 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
 - **Saída mais forte e mais barata.**
   - Gerar o texto com **marcadores**, como `{clientes_a_mais}`, em saída estruturada. O código troca o marcador pelo número formatado.
   - A trava fica como segunda camada: rejeita qualquer dígito fora de marcador que não esteja numa lista de constantes permitidas.
-  - Assim a garantia vem da construção e não de expressão regular, e isso se explica em uma frase na banca.
+  - Assim a garantia vem da construção e não de expressão regular, e isso se explica em uma frase.
 
 ### Gargalo 11. A unidade de medida não está definida
 
@@ -314,13 +310,13 @@ Conta da segunda linha: σ² × (1/16 + 1/32 + 1/12 + 1/24) ≈ 21,9; erro-padr�
   "Canibalização: check-ins com benefício que não viraram clientes a mais" (§4) mistura check-in com cliente.
 - **Saída.** Fixar "comanda" ou "pessoa" no perfil, converter o check-in com um parâmetro de pessoas por mesa e mostrar a unidade na tela. Custo: 30 minutos.
 
-### Gargalo 12. O slide do processo não tem material para "prompts"
+### Gargalo 12. A apresentação da construção não tem material para "prompts"
 
-- **O critério.** O briefing pede "como você construiu e evoluiu os prompts e como conversou com a IA" (p. 6). O escopo não prevê nenhum registro disso.
+- **O critério.** A premissa de partida pede "como você construiu e evoluiu os prompts e como conversou com a IA" (p. 6). O escopo não prevê nenhum registro disso.
 - **Saída.**
   - Guardar os prompts em arquivos versionados (v1, v2, v3).
   - Rodar a avaliação E2 a E5 a cada versão e guardar o placar.
-  - O slide mostra a tabela "versão × falhas da trava × fora do catálogo × afirmou ganho sem evidência".
+  - A apresentação mostra a tabela "versão × falhas da trava × fora do catálogo × afirmou ganho sem evidência".
 
   É a forma mais convincente de responder "prompts" com dado. Custo: quase zero, se começar agora.
 
@@ -340,7 +336,7 @@ O resto depende só da ordem. Cada fase termina com um critério verificável no
 | 2. Ponta a ponta mínimo | Sábado à noite e domingo de manhã | Gerador e motor com testes, com unidade fixa (Gargalo 11), dia como condição e campo `base` (Gargalo 2). Regra de alavanca. LLM com marcadores, trava e texto de reserva. Entrada por grade de dias e por CSV (Gargalo 3). Tela de resultado. Material de salão com texto e QR | Alguém que não é a Ana vai do começo ao fim no link, sem ajuda |
 | 3. Acréscimos baratos | Domingo à tarde | Simulação de 1.000 restaurantes e efeito mínimo detectável na tela. Métrica do produto e tela "como medimos". Botão "avançar uma semana". Prompts versionados com placar. Limite de uso | `npm run avaliar` verde e o placar das versões guardado |
 | 4. Extras opcionais | Domingo à noite, só com as fases 1 a 3 verdes | Foto do cardápio atrás de um botão, com cardápios sintéticos. Prévia da cartela. Lembrete da isenção como fluxo | Cada extra tem um interruptor. Desligado, o fluxo da fase 2 continua igual |
-| 5. Segunda de manhã travada | Segunda de manhã | Sem código novo. Teste do link em aba anônima e no celular, slide, ensaio cronometrado de 8 minutos e das 10 perguntas da §6 | Fluxo completo duas vezes seguidas, e a tag do último deploy bom |
+| 5. Segunda de manhã travada | Segunda de manhã | Sem código novo. Teste do link em aba anônima e no celular, apresentação, ensaio cronometrado de 8 minutos e das 10 perguntas da §6 | Fluxo completo duas vezes seguidas, e a tag do último deploy bom |
 
 Fora das fases de código, no domingo depois do almoço: as três conversas com donos (Gargalo 7) e o print do card com "2 por 1" e validade (Gargalo 2).
 
@@ -350,13 +346,13 @@ A ordem difere do plano da §6 de `stack-recomendada.md`. Lá, a foto do fechame
 
 | Simplificação | Economia | Efeito na nota |
 |---|---|---|
-| Prévia da cartela → uma imagem estática no material, ou nada | 1,5 h | Neutro. A banca não procura isso |
+| Prévia da cartela → uma imagem estática no material, ou nada | 1,5 h | Neutro. Ninguém procura isso |
 | Lembrete da isenção como fluxo → um cartão "faltam N semanas de isenção" na tela de resultado | 1 h | Neutro |
 | Nove tabelas → cinco: restaurante, contagem diária, leitura, recomendação e material | 1 h | Neutro. Os dados continuam guardados |
 | Leitura básica e completa em telas separadas → uma tela só, com o nível como estado | 1 h | Neutro |
 | Importar CSV → só a grade de dias | 1 h | Pequeno. A entrada continua flexível |
 
-**O que nunca sai.** O motor, o gerador, a trava com marcadores, a avaliação automática com a simulação de 1.000 restaurantes, a frase do garçom e o texto do cartaz, os dados guardados, o texto de reserva do LLM, o limite de uso e o slide.
+**O que nunca sai.** O motor, o gerador, a trava com marcadores, a avaliação automática com a simulação de 1.000 restaurantes, a frase do garçom e o texto do cartaz, os dados guardados, o texto de reserva do LLM, o limite de uso e a apresentação.
 
 ---
 
@@ -364,7 +360,7 @@ A ordem difere do plano da §6 de `stack-recomendada.md`. Lá, a foto do fechame
 
 ### 5.1 O que fica para Escalabilidade
 
-São os itens de 3 a 4 dias ou mais, ou que dependem do iFood. No slide, entram como "próximos passos", sem prometer data.
+São os itens de 3 a 4 dias ou mais, ou que dependem do iFood. Na apresentação, entram como "próximos passos", sem prometer data.
 
 | Item | Por que fica para depois | O que precisa | Gargalo |
 |---|---|---|---|
@@ -385,19 +381,19 @@ São os itens de 3 a 4 dias ou mais, ou que dependem do iFood. No slide, entram 
 | B3 | Pouco poder estatístico por restaurante | Todos os dias do período já reduzem o efeito mínimo de cerca de 24 para 13 clientes por dia (exemplo hipotético, Gargalo 3); o resto vai para Escalabilidade (§5.1) | Dias a semanas | Não |
 | B4 | Leitura por foto sem vazar dado pessoal | **Resolvido em 05/12 por corte: não há foto nenhuma no MVP**, nem do cardápio nem do fechamento. O Gargalo 8 fecha, e a frase "o LLM nunca recebe dado pessoal" passa a ser estrutural em vez de política. Em produção, anonimização no aparelho antes do envio (§5.1) | 1 a 2 dias a versão de produção | Não, e deixou de ser risco |
 | B5 | CMV por categoria sem fonte (H9) | Achar fonte setorial com método ou pedir o CMV ao dono na adesão; até lá, parâmetro editável e rotulado | 1 a 2 h de pesquisa | Não |
-| B6 | Dor do dono validada em escala | **Foi para Escalabilidade (§5.1) em 05/12: não cabe antes de 07/12.** Até lá, a lacuna é declarada na tela e no slide, com a hipótese escrita e o que cada uma precisaria para ser testada. Depois: survey com critério de refutação, 3 a 5 conversas e card sorting dos indicadores (§4 da validação) | 3 h as conversas; 1 semana o conjunto | Não, mas é a maior perda no Diagnóstico |
+| B6 | Dor do dono validada em escala | **Foi para Escalabilidade (§5.1) em 05/12: não cabe antes de 07/12.** Até lá, a lacuna é declarada na tela e na apresentação, com a hipótese escrita e o que cada uma precisaria para ser testada. Depois: survey com critério de refutação, 3 a 5 conversas e card sorting dos indicadores (§4 da validação) | 3 h as conversas; 1 semana o conjunto | Não, mas é a maior perda no Diagnóstico |
 | B7 | Divergência entre os tipos de benefício (blog de 26/11 contra imprensa de 12 e 13/11) | Conferir no app e no Portal; se o desconto na conta existir, entra no catálogo | 1 h | Não |
 | B8 | Feriados municipais e eventos fora do calendário | Campo "semana atípica" marcado pelo dono; calendário municipal por cidade | 2 h | Não |
 | B9 | Tamanho mínimo do grupo agregado (LGPD) | Decisão do jurídico do iFood; no MVP, um limite conservador e declarado (por exemplo, não mostrar grupo menor que 5) | Fora do controle da Ana | Não |
 | B10 | Regressão à média e transbordo entre dias | Pôr os dois na simulação; alerta quando o início da campanha segue uma semana atípica | 2 h | Não |
 | B11 | Unidade comanda × pessoa (Gargalo 11) | Parâmetro no perfil | 30 min | **Sim, no motor:** sem unidade fixa, a conta da margem fica errada |
 | B12 | Satisfação da equipe com o cliente do benefício (E2 da validação) | Pergunta curta ao dono depois de cada ciclo | 1 h | Não |
-| B13 | Usuário secundário (consultor) sem base (H5) | Tirar do slide ou validar com o iFood | 0 h | Não |
-| B14 | Citações não literais na pesquisa (F17) e ref. 58 em 404 (F15, F16) | Corrigir as aspas; trocar a ref. 58 pela Canaltech; tirar 71% e 11% | 20 min | Não, mas um avaliador que abra a fonte vai notar |
+| B13 | Usuário secundário (consultor) sem base (H5) | Tirar da apresentação ou validar com o iFood | 0 h | Não |
+| B14 | Citações não literais na pesquisa (F17) e ref. 58 em 404 (F15, F16) | Corrigir as aspas; trocar a ref. 58 pela Canaltech; tirar 71% e 11% | 20 min | Não, mas quem abrir a fonte vai notar |
 
 ---
 
-## 6. Simulação da banca: as 10 perguntas mais duras
+## 6. Simulação: as 10 perguntas mais duras
 
 | # | Pergunta provável | O escopo atual responde? | Resposta que falta |
 |---|---|---|---|
@@ -428,14 +424,14 @@ São todas falas de executivos do iFood à imprensa [FATO-IFOOD]. Não achei pá
 
 | O que a fonte diz | Quem e onde | Como o Casa Cheia fica nessa régua |
 |---|---|---|
-| A cultura se chama "Jeito iFood de Trabalhar". Os valores são "a inovação, o resultado, o all together e o empreendedorismo", com "sonhar grande" e "conflitos produtivos" entre os comportamentos | Raphael Bozza, VP de Pessoas. Bloomberg Línea, 26/09/2025: <https://www.bloomberglinea.com.br/negocios/no-molho-secreto-do-ifood-um-programa-que-prepara-liderancas-para-novos-projetos/> | **Resultado:** falta a métrica do produto (Gargalo 6). **Conflitos produtivos:** a banca vai questionar o método, e ganha quem defende com dado (Gargalo 3) |
-| A cultura é "inegociável"; o Manifesto de IA, de abril de 2025, diz que o tema "é da empresa inteira"; a avaliação de desempenho considera IA | Bozza, Startups, 30/09/2026: <https://startups.com.br/negocios/por-dentro-do-ifood-como-cultura-e-pessoas-sustentam-o-crescimento/> | O uso de IA na construção conta. Mostre no slide como a IA ajudou a construir e como você a verificou |
+| A cultura se chama "Jeito iFood de Trabalhar". Os valores são "a inovação, o resultado, o all together e o empreendedorismo", com "sonhar grande" e "conflitos produtivos" entre os comportamentos | Raphael Bozza, VP de Pessoas. Bloomberg Línea, 26/09/2025: <https://www.bloomberglinea.com.br/negocios/no-molho-secreto-do-ifood-um-programa-que-prepara-liderancas-para-novos-projetos/> | **Resultado:** falta a métrica do produto (Gargalo 6). **Conflitos produtivos:** vão questionar o método, e ganha quem defende com dado (Gargalo 3) |
+| A cultura é "inegociável"; o Manifesto de IA, de abril de 2025, diz que o tema "é da empresa inteira"; a avaliação de desempenho considera IA | Bozza, Startups, 30/09/2026: <https://startups.com.br/negocios/por-dentro-do-ifood-como-cultura-e-pessoas-sustentam-o-crescimento/> | O uso de IA na construção conta. Mostre na apresentação como a IA ajudou a construir e como você a verificou |
 | "A gente primeiro pergunta qual é o problema. Depois decide qual ferramenta usar." E também: não adianta o melhor modelo se não resolve "um problema real" ou não "gera impacto para o negócio". O "Jeito iFood de Fazer Produto" cita decisões orientadas por dados, foco em resultado de negócio, proximidade com o usuário e desenvolvimento incremental | Pablo Silva, head de Produto. TI Inside, 03/06/2026: <https://tiinside.com.br/03/06/2026/o-que-acontece-quando-agentes-de-ia-passam-a-participar-das-decisoes-de-produto/> | **Problema antes da ferramenta:** o escopo começa pelo problema, o que é bom. **Proximidade com o usuário:** falta (Gargalo 7). **Incremental:** a ordem de construção da §4, com extras atrás de interruptor, combina com essa régua |
 | A adoção de IA é "resguardada com um guia com princípios e diretrizes" | Thiago Cardoso, diretor sênior de IA. Meio & Mensagem, 27/05/2026: <https://www.meioemensagem.com.br/proxxima/como-o-ifood-adota-ia-de-forma-sistemica> | O conteúdo do guia não é público [LACUNA]. Não cite princípios que não estão escritos |
 | A meta com IA é ter "primeiros bons resultados, não necessariamente massivos" | Diego Barreto, CEO. Bloomberg Línea, 28/10/2025: <https://www.bloomberglinea.com.br/negocios/no-ifood-uso-de-ia-tem-impacto-crescente-sobre-o-resultado-operacional-diz-ceo/> | Combina com a honestidade do "inconclusivo, faltam N semanas" |
-| Os dados que o restaurante põe no Toqan ficam criptografados e "não são utilizados atualmente para treinar modelos de terceiros" | Canaltech, 17/09/2026 (F15) | É o padrão de cuidado com dado que o iFood já comunica. O slide de riscos do Casa Cheia deve ter o mesmo cuidado (Gargalo 8) |
+| Os dados que o restaurante põe no Toqan ficam criptografados e "não são utilizados atualmente para treinar modelos de terceiros" | Canaltech, 17/09/2026 (F15) | É o padrão de cuidado com dado que o iFood já comunica. A parte de riscos da apresentação do Casa Cheia deve ter o mesmo cuidado (Gargalo 8) |
 
-Uma busca por publicações do blog de tecnologia do iFood sobre experimentação e inferência causal não trouxe texto oficial. Vagas no Greenhouse citam "plataforma de experimentação" e "inferência causal" como competências [FATO-IFOOD, anúncio de vaga]. **Leitura** [INFERÊNCIA]: a banca técnica tem gente que conhece desenho de experimento. A resposta à pergunta 3 da §6 precisa estar pronta.
+Uma busca por publicações do blog de tecnologia do iFood sobre experimentação e inferência causal não trouxe texto oficial. Vagas no Greenhouse citam "plataforma de experimentação" e "inferência causal" como competências [FATO-IFOOD, anúncio de vaga]. **Leitura** [INFERÊNCIA]: quem olha a parte técnica costuma conhecer desenho de experimento. A resposta à pergunta 3 da §6 precisa estar pronta.
 
 ---
 
@@ -453,7 +449,7 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 | # | Gargalo | Situação | Motivo |
 |---|---|---|---|
 | 1 | Ordem de construção | **Parcial** | A stack e as horas estão decididas. Nada foi construído ainda, e a §6 de `stack-recomendada.md` ainda planeja 23 horas úteis com a foto do fechamento no bloco 5. A ordem da §4 desta revisão não foi adotada lá |
-| 2 | Dia do benefício sem fonte | **Parcial** | O dia virou condição, e cada alavanca tem `base: confirmado \| inferido`. O fato continua [OBS-ANA] e [INFERÊNCIA]. O case do Mateus afirma "benefício por dia e turno" a partir de prints do app, com chips "Todos os dias" e "Dia e Noite". É uma observação que converge com a da Ana, não uma fonte oficial |
+| 2 | Dia do benefício sem fonte | **Parcial** | O dia virou condição, e cada alavanca tem `base: confirmado \| inferido`. O fato continua [OBS-ANA] e [INFERÊNCIA]. |
 | 3 | Poder, "antes" e avaliação circular | **Parcial** | Entrada flexível, histórico opcional, "antes" coletado, simulação de 1.000 restaurantes e efeito mínimo na tela estão decididos, e isso resolve a circularidade. O poder por restaurante continua baixo. A entrada flexível traz um risco novo, o dono que só informa as semanas boas, e só a simulação mede o tamanho dele |
 | 4 | A leitura básica repete o Portal, e o Toqan ameaça | **Parcial** | Toqan e PDV foram para Escalabilidade, e a migração entre canais virou métrica. A leitura básica ainda repete o Portal, porque a parcela de check-ins por QR contra pelo app não foi decidida. O diferencial ainda depende de o dono informar números |
 | 5 | O link pode quebrar sem a autora | **Resolvido**, como decisão | Limite de uso no LLM, cache, explicações pré-geradas para os 10 restaurantes e texto de reserva. A stack já desenha tudo. Falta construir, e a volta para um deploy anterior no plano Hobby está **não confirmada** |
@@ -463,7 +459,7 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 | 9 | O LLM escolhe a alavanca | **Aberto** | Não foi decidido. A §1.2 da stack ainda põe a escolha no agente, com um enum de A1 a A6 |
 | 10 | Trava por expressão regular | **Aberto, com o dano contido** | A §1.2 da stack mantém a trava por expressão regular, com tolerância. O alarme falso vira texto de reserva, e não número errado. Mas constante legítima e número por extenso continuam brechas, e os marcadores não foram decididos |
 | 11 | Unidade de medida | **Resolvido**, como decisão | A unidade virou parâmetro rotulado |
-| 12 | Sem material para "prompts" no slide | **Aberto** | O registro de versões com placar não foi decidido |
+| 12 | Sem material para "prompts" na apresentação | **Aberto** | O registro de versões com placar não foi decidido |
 
 **Placar:** 4 resolvidos, 4 parciais e 4 abertos. Os quatro abertos custam juntos cerca de 5 horas: 3 das conversas, 1 da regra, 1 dos marcadores e quase nada do registro de prompts.
 
@@ -474,11 +470,11 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 - **O que sustenta.**
   - A persona, o JTBD e a dor do setor, que já sustentavam o 7.
   - A métrica do produto está decidida: retenção no 5º mês, check-ins por QR como antecedente e migração entre canais.
-  - O ângulo "a mensalidade vale para a minha casa?", ligado à isenção de 3 meses (F1) e à fala do CEO (F12). Nenhum dos outros seis cases usa esse ângulo, pelo que li (§8.4).
+  - O ângulo "a mensalidade vale para a minha casa?", ligado à isenção de 3 meses (F1) e à fala do CEO (F12).
 - **O que ainda segura.**
-  - Nenhum dono foi ouvido (Gargalo 7). Um dos seis cases, o BoraComerFora, traz um teste com 45 sessões. O Casa Cheia chega com zero conversas.
+  - Nenhum dono foi ouvido (Gargalo 7). O Casa Cheia chega com zero conversas.
   - O dia do benefício segue sem fonte (H1). A decisão do dono no 4º mês segue como inferência (H4).
-  - A persona não é exclusiva: outros dois cases miram o dono com salão, e um deles abre com o mesmo número dos 20% [FICTÍCIO].
+  - A persona não é exclusiva.
 - **A mudança que mais sobe a nota.** Três conversas com donos no domingo, com a pergunta sobre os dias do benefício. Ela fecha o Gargalo 7 e pode fechar o 2.
 
 #### Solução funcionando: 7 (antes, 5)
@@ -504,7 +500,7 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 - **O que ainda segura.**
   - O agente ainda escolhe a alavanca (Gargalo 9).
   - A trava ainda é por expressão regular (Gargalo 10).
-  - O desenho de medição é mais fraco que o sorteio por cliente do case do Mateus (§8.4). A defesa existe, mas precisa estar pronta.
+  - O desenho de medição é mais fraco que um sorteio por cliente. A defesa existe, mas precisa estar pronta.
 - **A mudança que mais sobe a nota.** A regra escolhe a alavanca, e o LLM explica e traduz o "e se". O texto sai com marcadores, e o código põe os números.
 
 #### Visão de negócio: 7,5 (antes, 6)
@@ -517,8 +513,7 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 - **O que ainda segura.**
   - Não há conta de sensibilidade em número, porque não foi decidida.
   - A série de delivery é sintética e não prova migração, só mostra como seria medida.
-  - O "provar o retorno ao dono" também está no case do Mateus.
-- **A mudança que mais sobe a nota.** Um slide "o que o iFood ganha", com a retenção no 5º mês e uma conta de sensibilidade sobre os números fictícios do briefing, rotulados como fictícios.
+- **A mudança que mais sobe a nota.** Um trecho da apresentação "o que o iFood ganha", com a retenção no 5º mês e uma conta de sensibilidade sobre os números fictícios de partida, rotulados como fictícios.
 
 #### Domínio da sua solução: 7,5 (antes, 7)
 
@@ -526,7 +521,7 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
   - CMV e unidade como parâmetros rotulados, e o modelo trocado por variável de ambiente.
   - Cada decisão cabe numa frase, e o campo `base` explica o que é confirmado e o que é inferido.
 - **O que ainda segura.**
-  - O `stack-recomendada.md` descreve outra coisa: a foto do fechamento como caminho principal, o Sonnet como escolha já feita e o slide de APIs com "a foto vira 2 números". Apresentar a partir dele mostra contradição à banca.
+  - O `stack-recomendada.md` descreve outra coisa: a foto do fechamento como caminho principal, o Sonnet como escolha já feita e a apresentação de APIs com "a foto vira 2 números". Apresentar a partir dele mostra contradição.
   - Não foram decididos o arquivo de configuração para mudanças ao vivo, o ensaio dessas mudanças nem o registro de versões de prompt (Gargalo 12).
 - **A mudança que mais sobe a nota.** Começar hoje o registro de versões de prompt com o placar da avaliação. Ensaiar três mudanças ao vivo: isenção de 3 para 2 meses, CMV e unidade.
 
@@ -535,35 +530,8 @@ As decisões usadas são oito: a stack do `stack-recomendada.md`; as cerca de 40
 ### 8.3 Os 3 riscos que mais podem derrubar a nota na segunda
 
 1. **O fluxo não fechar ponta a ponta porque a construção seguiu o plano da stack.** A §6 da stack põe a foto do fechamento no domingo à noite e corta o item errado. Derruba Solução e Domínio. Sinal de alarme: domingo ao meio-dia sem o fluxo inteiro na URL. Defesa: a ordem da §4 e os extras atrás de botão.
-2. **"Por que não sortear clientes?"** O sorteio por cliente é o desenho do case do Mateus e é o que um avaliador com experiência em experimento pensa primeiro. Sem resposta pronta, derruba Profundidade e Domínio. A resposta: o Casa Cheia mede um benefício que o iFood mostra a todos, então sortear cliente exigiria mexer no produto do iFood. A prova causal forte é o experimento entre restaurantes, que é do iFood. A simulação mostra o que a diferença em diferenças consegue ver.
+2. **"Por que não sortear clientes?"** O sorteio por cliente é o que quem tem experiência em experimento pensa primeiro. Sem resposta pronta, derruba Profundidade e Domínio. A resposta: o Casa Cheia mede um benefício que o iFood mostra a todos, então sortear cliente exigiria mexer no produto do iFood. A prova causal forte é o experimento entre restaurantes, que é do iFood. A simulação mostra o que a diferença em diferenças consegue ver.
 3. **"Quantos donos você ouviu?" seguida de "onde está escrito que o dono escolhe os dias?"** Com zero conversas e a premissa sem fonte, as perguntas 6 e 1 da §6 em sequência derrubam Diagnóstico e Domínio. Defesa: as três conversas e o print do card com "2 por 1" e a validade.
-
-### 8.4 Os outros seis cases públicos
-
-A sessão de stack achou seis repositórios do mesmo case (§9 de `stack-recomendada.md`). Li em 05/12/2026 o README e a descrição de cada um. Em dois deles, li também parte do código. Não executei nada nem abri os sites.
-
-| Repositório | Último commit | Para quem e o quê | Sobreposição com o Casa Cheia |
-|---|---|---|---|
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 23/11/2026 | Dono com salão. O cliente faz check-in e ganha um convite para voltar num horário vazio. Kit montado a partir da foto do cardápio, plano semanal e assistente. 1 em cada 10 clientes fica sem convite, e o painel compara os dois grupos, com intervalo de 95% e quatro estados, entre eles "ainda não dá para afirmar" | **Alta.** Mesma persona, o mesmo número dos 20% [FICTÍCIO], kit com QR e cartão do garçom, margem incremental com intervalo, contraste com o Toqan e números por referência no texto da IA |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 27/11/2026 | Restaurante. Diagnóstico de horários de pouco movimento, campanha com teto de margem e kit com QR e roteiro de 15 segundos para a equipe. Mede acessos e resgates de cupom | **Média.** Persona e kit. Pelo README, não mede efeito contra uma comparação |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 03/12/2026 | Cliente e restaurante. Agente que recomenda restaurante, fila, reserva e totem. Painel do restaurante com copiloto e foto do cardápio | **Baixa** |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 28/11/2026 | Sem README. Pela estrutura do código, um concierge para o cliente, reserva, divisão da comanda e uma área do parceiro com métricas | **Baixa.** Li só a estrutura de pastas |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 30/11/2026 | Jovem que quer sair. Feed de experiências e convite pelo WhatsApp. Teste com 45 sessões em 30/11 | **Nenhuma** no produto. Sobe a régua de "como medir", porque trouxe uso medido |
-| [terceiro/repositorio](https://github.com/terceiro/repositorio) | 22/11/2026 | Grupo de amigos decidindo onde comer. "O algoritmo decide e a IA explica" | **Nenhuma** no produto. O princípio de a regra decidir e a IA explicar é o mesmo, então não diferencia |
-
-**Onde o Casa Cheia se diferencia.**
-1. **Mede o benefício que o Comer Fora já tem**, o 2 por 1 e a cartela, contra a mensalidade, para a decisão de ficar depois da isenção. O case do Mateus cria uma mecânica nova, o convite, e mede essa mecânica.
-2. **Não pede dado do cliente.** Usa o total que o restaurante já tem. O case do Mateus recebe o e-mail real de quem testa e declara isso como risco aceito.
-3. **Calibra o método.** Efeito mínimo detectável e simulação de 1.000 restaurantes, com transbordo e regressão à média. No README do Mateus vi o intervalo e o estado "amostra insuficiente". Não vi efeito mínimo nem simulação de cobertura, mas não li a especificação inteira.
-4. **Catálogo restrito às regras públicas do benefício**, com a base confirmada ou inferida de cada ação.
-5. **Métrica para o iFood ligada ao modelo de receita**: retenção no 5º mês, quando a mensalidade já é paga.
-
-**Onde perde.** No desenho causal. O sorteio por cliente é mais forte que a diferença em diferenças entre dias com total informado pelo dono. A resposta está no risco 2 da §8.3.
-
-**Quanto pesa.**
-- **No Diagnóstico:** a persona e a dor não são exclusivas. O que destaca é o ângulo da mensalidade. Se o slide abrir com "só 20% divulgam no salão", igual ao do Mateus, perde de 0,5 a 1 ponto. Aberto pela pergunta "o Comer Fora vale os R$ 99 para a minha casa?", o 7,5 se mantém.
-- **Na Visão de negócio:** a retenção no 5º mês é o que separa o Casa Cheia do case do Mateus. Sem ela no slide, os dois parecem a mesma ideia.
-- **Duas coisas que não sei.** Primeiro, se a mesma banca vai ver esses cases: o do Mateus foi publicado em 22 e 23/11 e pode ser de outra turma [LACUNA]. Segundo, o Mateus, a Julia e a Catarina citam "opção 2" e "opção 3" do case, como "faça o dono do restaurante entrar, divulgar no salão e ter mais retorno com isso". O PDF de 10 páginas não tem opções numeradas, e é o mesmo PDF da Ana e o que está no repositório do Fernando. Pode existir outro material, de uma sessão ou de uma versão anterior [LACUNA]. Vale a Ana conferir se recebeu algo além do PDF.
 
 ### 8.5 Pontos do `stack-recomendada.md` que contrariam as decisões
 
@@ -576,11 +544,10 @@ Não mexi no arquivo. Cabe à Ana decidir o que muda.
 | §6, "O que cortar", item 1 | Corta a foto do cardápio e mantém a do fechamento | O contrário: o cardápio é o extra, e o fechamento sai (decisão 3) |
 | §6, "O que cortar", item 4 | "Ciclo semanal com histórico" como corte | O histórico opcional faz parte da entrada flexível (decisão 5) |
 | §7, risco "LGPD na foto de caixa", e §7.1 | O diagrama começa pela foto do fechamento, como caminho principal | A entrada principal é digitar ou importar CSV (decisão 3) |
-| §1, tabela, e §8, frase do slide | Sonnet 5.5 para o agente e a visão, "escolhido pelo eval"; "a foto vira 2 números" | O desenvolvimento é no Haiku, e o modelo da demo sai do eval (a própria §5.1 diz isso). A frase afirma o resultado antes de o eval rodar. E a foto de 2 números saiu do MVP |
+| §1, tabela, e §8, frase da apresentação | Sonnet 5.5 para o agente e a visão, "escolhido pelo eval"; "a foto vira 2 números" | O desenvolvimento é no Haiku, e o modelo da demo sai do eval (a própria §5.1 diz isso). A frase afirma o resultado antes de o eval rodar. E a foto de 2 números saiu do MVP |
 | §5.1, §5.1.3 e §5.2 | Custo com 5 fotos por sessão; "a foto vira campo digitado"; "Foto sem crédito" | A foto do fechamento saiu. As contas e as linhas sobre foto mudam |
 | §4.3, linha E1 | "O motor recupera o efeito plantado em 9 de 10" | É a avaliação circular do Gargalo 3. Falta a linha da simulação de 1.000 restaurantes (decisão 8) |
 | §1.2 | O agente escolhe a alavanca; trava por expressão regular | Não contraria decisão, mas mantém abertos os Gargalos 9 e 10 |
-| §9 | O case do Mateus "lê foto com OCR local, sem mandar a imagem para o LLM" | No código, o OCR é só a linha de base da avaliação, e o produto manda a imagem a um modelo de visão (Gargalo 8) |
 
 **Continuam sem confirmação:**
 - PGlite com Drizzle (§4.3);
@@ -609,7 +576,7 @@ Primeira versão desta revisão: média **6,6**, com Solução funcionando 5. De
   - A métrica de sucesso do produto não está escrita (Gargalo 6).
   - A premissa dos dias configuráveis não tem fonte (Gargalo 2).
   - Quase toda a evidência de indicador é dos EUA e de cupom pré-pago (§1 da validação).
-- **A mudança que mais sobe a nota.** Três conversas com donos no domingo, com uma frase real no slide.
+- **A mudança que mais sobe a nota.** Três conversas com donos no domingo, com uma frase real na apresentação.
 
 ### 8B.2 Solução funcionando: 6, era 5 na primeira versão (com as mudanças, 8,5)
 
@@ -630,7 +597,7 @@ Primeira versão desta revisão: média **6,6**, com Solução funcionando 5. De
   - Avaliação automática a cada mudança de prompt.
   - Teste de injeção de prompt.
 
-  É a peça mais forte do case.
+  É a peça mais forte do produto.
 - **O que tira do 10.**
   - A avaliação E1 é circular (Gargalo 3).
   - A trava por expressão regular é frágil (Gargalo 10).
@@ -647,8 +614,8 @@ Primeira versão desta revisão: média **6,6**, com Solução funcionando 5. De
 - **O que tira do 10.**
   - Não diz que resultado o produto gera **para o iFood** em número, nem como o iFood mediria (Gargalo 6).
   - O posicionamento diante do Toqan com PDV está fraco (Gargalo 4).
-  - Não usa o sinal mais forte do briefing, só 20% divulgam no salão [FICTÍCIO], como métrica central.
-- **A mudança que mais sobe a nota.** Uma tela e um slide com a métrica principal (retenção no 5º mês), a métrica antecedente (check-ins por QR) e o experimento entre restaurantes. Pode haver uma conta de sensibilidade com os números fictícios do briefing, rotulados: 400 mil restaurantes, dos quais 25% com salão [FICTÍCIO]. Por exemplo: "cada ponto de retenção a mais em N restaurantes significa…".
+  - Não usa o sinal mais forte da premissa de partida, só 20% divulgam no salão [FICTÍCIO], como métrica central.
+- **A mudança que mais sobe a nota.** Uma tela e um trecho da apresentação com a métrica principal (retenção no 5º mês), a métrica antecedente (check-ins por QR) e o experimento entre restaurantes. Pode haver uma conta de sensibilidade com os números fictícios de partida, rotulados: 400 mil restaurantes, dos quais 25% com salão [FICTÍCIO]. Por exemplo: "cada ponto de retenção a mais em N restaurantes significa…".
 
 ### 8B.5 Domínio da sua solução: 7 (com as mudanças, 8,5)
 
@@ -670,7 +637,7 @@ Primeira versão desta revisão: média **6,6**, com Solução funcionando 5. De
 | Expectativa | Situação no escopo atual | O que falta |
 |---|---|---|
 | **Funciona de verdade.** "Interface, lógica e dados guardados. Alguém consegue usar do começo ao fim." | **Em parte.** Interface, lógica e modelo de dados estão desenhados, mas nove peças sem ordem ameaçam o "começo ao fim" (Gargalo 1), e o escopo não prevê saída de reserva (Gargalo 5), que a stack já prevê | Fases da §4, com extras atrás de interruptor; texto de reserva e limite de uso; botão "avançar uma semana"; teste em aba anônima |
-| **IA onde faz sentido.** "No produto, na construção ou nos dois. Uma conversa com IA, sozinha, não é um produto." | **Atende, com ressalva.** O cálculo é determinístico e o LLM explica, o que está certo. A ressalva é que o LLM escolhe a alavanca (Gargalo 9) e a leitura por foto contradiz a promessa sobre dado pessoal (Gargalo 8). O uso de IA na construção não aparece no escopo | Regra escolhe a alavanca; LLM explica, adapta o material e responde o "e se"; slide com a IA na construção e o placar de avaliação por versão de prompt (Gargalo 12) |
+| **IA onde faz sentido.** "No produto, na construção ou nos dois. Uma conversa com IA, sozinha, não é um produto." | **Atende, com ressalva.** O cálculo é determinístico e o LLM explica, o que está certo. A ressalva é que o LLM escolhe a alavanca (Gargalo 9) e a leitura por foto contradiz a promessa sobre dado pessoal (Gargalo 8). O uso de IA na construção não aparece no escopo | Regra escolhe a alavanca; LLM explica, adapta o material e responde o "e se"; apresentação com a IA na construção e o placar de avaliação por versão de prompt (Gargalo 12) |
 | **Para quem e como medir.** "Deixe claro quem usa e qual número mostra que funcionou." | **Em parte.** "Para quem" está claro. "Qual número" existe para o efeito do benefício no restaurante, mas não para o produto (Gargalo 6) | Retenção no 5º mês, check-ins por QR como métrica antecedente, migração entre delivery e salão como métrica de negócio, com delivery sintético no MVP, e o experimento entre restaurantes |
 
 ---
@@ -695,8 +662,6 @@ Todas acessadas em 05/12/2026.
 14. TI Inside, 03/06/2026. *O que acontece quando agentes de IA passam a participar das decisões de produto.* <https://tiinside.com.br/03/06/2026/o-que-acontece-quando-agentes-de-ia-passam-a-participar-das-decisoes-de-produto/>
 15. Meio & Mensagem, 27/05/2026. *Como o iFood adota IA de forma sistêmica.* <https://www.meioemensagem.com.br/proxxima/como-o-ifood-adota-ia-de-forma-sistemica>
 16. Bloomberg Línea, 28/10/2025. *No iFood, uso de IA tem impacto crescente sobre o resultado operacional, diz CEO.* <https://www.bloomberglinea.com.br/negocios/no-ifood-uso-de-ia-tem-impacto-crescente-sobre-o-resultado-operacional-diz-ceo/>
-17. Repositório *repositorio-de-terceiro*, último commit em 23/11/2026. Código lido em 05/12/2026, sem executar: <https://github.com/terceiro/repositorio>
-18. Repositório *repositorio-de-terceiro*, último commit em 03/12/2026. Código lido em 05/12/2026, sem executar: <https://github.com/terceiro/repositorio>
 
 **Páginas que falharam.**
 

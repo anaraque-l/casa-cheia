@@ -4,7 +4,7 @@ Peça irmã da `spec-implementacao-casa-cheia.md` e da `proposta-tdd-casa-cheia.
 
 Convenção de nomes: arquivos em `tests/<área>/<assunto>.test.ts`, nomes de teste em português, começando pelo que precisa ser verdade. A lista de nomes de um bloco é escrita inteira antes da primeira linha de código daquele bloco, todos falhando.
 
-**Totais.** 91 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
+**Totais.** 107 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
 
 ---
 
@@ -32,8 +32,12 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/motor/did.test.ts` — `diferencaEmDiferencas` devolve **8** no caso escrito à mão | A conta central da leitura completa, com o número calculado fora do código | Não prova que o desenho é válido; isso é a escada de evidência |
 | `tests/motor/margem.test.ts` — `calcularMargem` devolve **77** no caso escrito à mão | Margem incremental com CMV e rateio da recompensa | Não prova que o CMV informado pelo dono é verdadeiro |
 | `tests/motor/margem.test.ts` — `ratearRecompensa` divide o custo da cartela pelas visitas do ciclo | Que a recompensa não é lançada toda no dia do resgate | Não cobre cartela incompleta no fim do período, que fica como dado em aberto na leitura |
-| `tests/motor/canibalizacao.test.ts` — queda no pico vizinho entra como desconto do ganho | Que o produto não vende como ganho o cliente que só mudou de dia | Não distingue canibalização de sazonalidade; a tela diz isso |
-| `tests/motor/emd.test.ts` — `emdDid` devolve **13** e `emdPareado` devolve **24** nos casos à mão | Efeito mínimo detectável com `k = 2,8`, que é o que a tela promete antes de coletar | Não é poder calculado por simulação, é a fórmula fechada. A diferença é pequena e está declarada |
+| `tests/motor/canibalizacao.test.ts` — com 50 check-ins e 12 clientes a mais, `calcularCanibalizacao` devolve 38 e 76%; com clientes a mais acima dos check-ins, devolve 0 e 0% | Quanto do movimento era gente que já viria. **Não é o pico vizinho**: esta função não conhece turno nenhum | Não distingue canibalização de sazonalidade; a tela diz isso |
+| `tests/motor/did.test.ts` — `diferencaEmDiferencas` sobre o painel do turno de pico (70, 64, 40, 44) devolve **−10**, nomeado `variacao_pico_vizinho` | Que o movimento que mudou de turno é medido, e com a mesma conta do DiD, sem função nova. Negativo significa que o pico caiu | Não prova que a queda foi causada pelo benefício; é o mesmo limite de tendência comum do DiD |
+| `tests/motor/leitura.test.ts` — a variação no pico vizinho não entra na conta de `calcularCanibalizacao` | Que o mesmo cliente não é descontado duas vezes, uma por canibalização entre dias e outra por troca de turno | — |
+| `tests/motor/emd.test.ts` — `emdDid` devolve **13** no desenho 16/32/12/24 e **24** no desenho 4/8/4/8, ambos com sigma 10 | Efeito mínimo detectável do DiD com `k = 2,8`, que é o que a tela promete antes de coletar. **Os dois números são da mesma função, em dois desenhos** | Não é poder calculado por simulação, é a fórmula fechada. A diferença é pequena e está declarada |
+| `tests/motor/emd.test.ts` — `emdPareado` com `d = [2, 6, 4, 8]` e 6 pares devolve **2,95**, e `paresParaEfeito(4)` devolve **4** | O efeito mínimo do desenho pareado, que é a espinha da evidência forte e tem conta própria: desvio amostral sobre raiz de pares, não o erro-padrão do DiD | Mesma fórmula fechada. Não cobre pares de tamanhos muito diferentes, que o MVP não produz |
+| `tests/motor/emd.test.ts` — o emd pareado com 6 pares (2,95) é menor que o efeito plantado do E1b (4) | Que o E1b não está plantando um efeito abaixo do detectável, o que o faria passar por sorte | — |
 | `tests/motor/emd.test.ts` — `desvioPadraoDiario` sobre série com dia atípico marcado ignora o atípico | Que festa e feriado não inflam o desvio e não estragam o cálculo do que é detectável | Depende de o dono marcar o dia como atípico |
 | `tests/motor/evidencia.test.ts` — `classificarEvidencia` devolve forte, média e fraca nos três contextos | Que o nível de evidência é regra e não opinião: sorteio cumprido dá forte, comparação entre dias dá média, antes e depois dá fraca | Não prova que a classificação é a certa do ponto de vista estatístico; prova que é a declarada |
 | `tests/motor/leitura.test.ts` — `montarLeitura` com dias faltando devolve status e quantos dias faltam | Que a leitura parcial é um estado normal do produto, não um erro | Não prova a estimativa de data, que depende do ritmo do dono |
@@ -44,7 +48,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 
 | Teste | O que prova | O que deixa de fora |
 |---|---|---|
-| `tests/sorteio/prng.test.ts` — `prng(seed)` devolve a mesma sequência conhecida duas vezes | Que o acaso é reprodutível e auditável na banca | Não prova qualidade estatística do xorshift32; para 6 pares não importa |
+| `tests/sorteio/prng.test.ts` — `prng(seed)` devolve a mesma sequência conhecida duas vezes | Que o acaso é reprodutível e auditável por quem revisa | Não prova qualidade estatística do xorshift32; para 6 pares não importa |
 | `tests/sorteio/pares.test.ts` — cada par tem exatamente um turno ligado e um desligado | O desenho pareado, que é o que sustenta a evidência forte | Não prova que o dono vai cumprir |
 | `tests/sorteio/pares.test.ts` — só turnos em que o benefício vale entram no sorteio | Que o calendário não manda divulgar em turno sem benefício | Não cobre mudança de regra do benefício no meio do ciclo |
 | `tests/sorteio/pares.test.ts` — a mesma seed devolve o mesmo calendário, e seeds diferentes devolvem calendários diferentes | Que a seed gravada reconstrói o sorteio meses depois | — |
@@ -64,7 +68,8 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/evals/e1.test.ts` — **E1**: sobre mil restaurantes, cobertura entre 93% e 97%, falso positivo entre 3,0% e 7,0%, viés dentro de ±2% | Que o DiD recupera o efeito plantado sem prometer mais do que entrega | Testa o estimador **nos pressupostos que geraram o dado**. Essa circularidade é declarada e respondida pelos três cenários adversos abaixo |
 | `tests/evals/e1b.test.ts` — **E1b**: 200 repetições, cobertura entre 92% e 98%, viés do ponto abaixo de 0,4 visita | Que o estimador pareado recupera o efeito da divulgação com 6 pares | Mesma circularidade do E1 |
 | `tests/evals/e1c.test.ts` — **E1c**: 500 simulações com efeito zero, intervalos que excluem o zero entre 3,0% e 7,0% | A calibragem do falso positivo. É o único eval que **bloqueia** mostrar número como `positivo` na tela | A faixa é de dois erros-padrão (≈1 pp com 500 simulações). Não detecta desvio menor que isso |
-| `tests/sintetico/adversos.test.ts` — transbordo entre dias, regressão à média depois de semana ruim e viés de quem só informa semana boa entram como três linhas do relatório | Que os três cenários que quebrariam a leitura são medidos e mostrados | **Não entram no critério de aprovação do E1**, de propósito: são para o slide e para a tela, não para o verde |
+| `tests/sintetico/inconclusivo.test.ts` — entre os dez do seed, ao menos um fecha com `status = 'inconclusivo'`, **e ele é um dos três do seletor**: o Dona Nena Café & Bistrô (§6.3) | Que a parada mais forte da demonstração, a tela que diz "ainda não sei, faltam N dias", existe por construção e não por sorte da semente | Não garante que o inconclusivo seja interessante de olhar. Garante que ele está lá |
+| `tests/sintetico/adversos.test.ts` — transbordo entre dias, regressão à média depois de semana ruim e viés de quem só informa semana boa entram como três linhas do relatório | Que os três cenários que quebrariam a leitura são medidos e mostrados | **Não entram no critério de aprovação do E1**, de propósito: são para a apresentação e para a tela, não para o verde |
 
 ---
 
@@ -79,9 +84,17 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/grade/colagem.test.ts` — linha ruim não derruba a colagem: entra como aviso na prévia, e as boas passam | Que um mês colado com uma linha torta não é perdido inteiro | Não tenta adivinhar a correção da linha ruim |
 | `tests/grade/colagem.test.ts` — nada é gravado antes do clique de confirmação, e o clique grava exatamente uma vez | Barreira 4: a prévia é prévia | Não cobre clique duplo com rede lenta, que é problema de produção e não de MVP |
 | `tests/leitura/dias-em-branco.test.ts` — série com dias faltando fecha leitura e mostra quantos dias faltam | Que a entrada flexível funciona de verdade, e não só no documento | Não prevê a data de fechamento, só estima a cada entrada nova |
-| `tests/tela/rodape-sintetico.test.ts` — o rodapé de dados sintéticos aparece nas quatro telas que mostram número | Que nenhum número do case é confundido com dado real | Teste de componente. Não garante que o rodapé está visível depois do CSS |
+| `tests/tela/rodape-sintetico.test.ts` — o rodapé de dados sintéticos aparece nas quatro telas que mostram número | Que nenhum número do produto é confundido com dado real | Teste de componente. Não garante que o rodapé está visível depois do CSS |
 | `tests/tela/limites.test.ts` — a tela de limites traz as oito linhas da §14 do escopo | Que o limite aparece na tela, não só no documento | Confere presença, não redação |
+| `tests/tela/limites.test.ts` — a mesma tela traz as cinco linhas do que a IA não faz: não calcula número, não decide nível de evidência, não inventa alavanca, não promete resultado, não toca no restaurante | §1.5: a limitação do modelo declarada para o dono, na linguagem dele, e não só para quem revisa | Confere presença. Não prova que o dono leu nem que entendeu |
 | `tests/tela/sem-promessa-de-pesquisa.test.ts` — nenhum texto de interface ou de catálogo contém "donos relatam", "segundo os restaurantes", "pesquisa com donos", "entrevistamos" ou "validado com" | §6.2: a validação com donos foi para Escalabilidade, e nenhuma tela pode prometer dado que não existe | Lista fechada de expressões. Uma frase equivalente escrita de outro jeito passaria |
+| `tests/motor/prontidao.test.ts` — perfil com almoço e jantar e benefício em dois dias devolve `nivelAlcancavel = 'forte'`, `paresNecessarios = 4` e `diasAteFechar = 28` | §3.11: o dono sabe, antes de começar, a que evidência ele chega e em quanto tempo | Supõe um par por semana. Perfil com dois pares por semana fecha antes, e a conta é a mesma |
+| `tests/motor/prontidao.test.ts` — perfil com benefício nos sete dias devolve `fraca` e um bloqueio apontando `diasBeneficio` | **O caso que justifica a tela existir**: avisa que não sobra dia de comparação antes de o dono rodar um mês que não dá para medir | Não impede o dono de fazer isso. Informa, e a decisão continua dele |
+| `tests/motor/prontidao.test.ts` — as oito combinações de bandeiras batem com `classificarEvidencia`, e o tipo `Prontidao` não tem campo `score`, `pontuacao` nem `percentual` | Que a prontidão não é conta nova nem nota inventada: é a escada da §3.7 lida de forma prospectiva | Varredura de nome de campo. Um campo com outro nome e a mesma natureza passaria |
+| `tests/tela/onboarding.test.ts` — o seletor abre os três nomeados do §6.3, com os nomes vindos do seed; a tira de prontidão muda quando um campo do perfil muda; e o perfil de nível fraco grava | Que o onboarding inteiro funciona como demonstração determinística, sem o apresentador procurar nada | Teste de componente. Não mede quanto tempo o dono leva para preencher |
+| `tests/tela/metricas-do-produto.test.ts` — a tela das três métricas traz as três linhas, e as duas calculadas batem com o que o banco tem para os 10 sintéticos | §9.3: o produto mede a si mesmo pelos mesmos critérios que cobra do dono | Duas métricas sobre dez restaurantes sintéticos não são base; são a conta funcionando |
+| `tests/tela/metricas-do-produto.test.ts` — a linha da retenção no 5º mês não contém nenhum dígito | Que a lacuna é declarada e não preenchida com exemplo, estimativa ou valor ilustrativo. **O teste falha no primeiro dígito** | Varredura de dígito. Número escrito por extenso passaria, e nenhum texto da tela o usa |
+| `tests/tela/evidencia-visivel.test.ts` — a semente do sorteio e a taxa de cumprimento aparecem na tela de resultado, e não só nas colunas | Que "evidência forte" é verificável por quem olha a tela, em vez de rótulo que só quem apresenta diz | Teste de componente. Não garante que o dono entenda o que é uma semente |
 | `tests/tela/fator-ao-lado.test.ts` — onde aparece margem incremental, aparece o fator pessoas por comanda e a origem dele | §14 do escopo: se o fator estiver errado, a margem erra junto, e o dono precisa ver isso | Não detecta fator errado. Nenhuma conta do motor detecta |
 
 ---
@@ -95,6 +108,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/catalogo/base.test.ts` — alavanca com `base = 'inferido'` nunca vira cartão principal | A regra que separa o que o produto sabe do que ele supõe | Não impede que o inferido apareça como secundário, que é o desenho |
 | `tests/catalogo/base.test.ts` — A1 como principal lança `ErroCatalogo` | O caso nomeado da spec, porque A1 depende de regra do benefício que as fontes públicas não confirmam | — |
 | `tests/cartao/campos.test.ts` — o cartão sai com os cinco campos preenchidos e nenhum `{{...}}` sobrando | Que marcador não vaza para a tela | — |
+| `tests/cartao/campos.test.ts` — todo cartão carrega ao pé a frase fixa de quem decide, e ela não passa pelo LLM | §1.5: a recomendação se declara recomendação na própria peça em que o dono a lê, e não só na tela de limites | Texto fixo. Não impede que o dono leia o cartão como ordem |
 | `tests/cartao/campos.test.ts` — "como vamos saber" cita a data da primeira leitura e os pares necessários | Que toda recomendação já nasce com o seu critério de verificação | Não garante que o dono vai verificar |
 
 ---
@@ -107,8 +121,8 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/trava/marcadores.test.ts` — marcador sem número correspondente é erro, nunca texto literal na tela | Que o nome errado falha alto | — |
 | `tests/trava/regex.test.ts` — `NUMERO_PTBR` pega `1.234,56`, `12%` e `R$ 1,2 mil` | A camada 2, a rede de segurança | A regex é rede, não garantia. A garantia é o marcador |
 | `tests/trava/regex.test.ts` — as constantes permitidas (`2 por 1`, `A1` a `A6`, `1:1`) não são barradas | Que a trava não impede o produto de falar o nome das coisas | Lista fechada. Constante nova precisa entrar na lista |
-| `tests/trava/cru.test.ts` — texto com "cerca de 15 clientes a mais" escrito à mão é barrado | **O teste que sustenta a frase do case.** Número plantado não passa | — |
-| `tests/trava/cru.test.ts` — número por extenso ("doze clientes a mais") **não** é pego, e o teste documenta isso | Invariante 6: o limite declarado da camada 2 | É um teste que afirma uma falha conhecida. Está aqui para ir ao slide, não para ser consertado |
+| `tests/trava/cru.test.ts` — texto com "cerca de 15 clientes a mais" escrito à mão é barrado | **O teste que sustenta a frase do produto.** Número plantado não passa | — |
+| `tests/trava/cru.test.ts` — número por extenso ("doze clientes a mais") **não** é pego, e o teste documenta isso | Invariante 6: o limite declarado da camada 2 | É um teste que afirma uma falha conhecida. Está aqui para ir aa apresentação, não para ser consertado |
 | `tests/trava/conferir.test.ts` — `conferirTextoFinal` aceita `12` para um valor 12,4 com 0 casas e rejeita `13` | A tolerância de arredondamento, escrita e não suposta | — |
 | `tests/agente/tentativas.test.ts` — com `falsoTeimoso`, o agente chama exatamente duas vezes e cai no reserva | Invariante 1: o laço não é infinito e não gasta crédito à toa | — |
 | `tests/agente/falhas.test.ts` — 400, 429 e falha de rede caem todos no reserva, sem exceção vazando para a rota | Invariante 2: a tela nunca mostra erro de API | Não cobre resposta lenta que estoura o tempo da função na Vercel; isso é bloco 10 |
@@ -117,8 +131,9 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/agente/sem-rede.test.ts` — com `ANTHROPIC_API_KEY` definida no ambiente, o fluxo roda pelo falso e o contador de rede fica em zero | Invariante 5, e a regra do `npm test`. **Falha deste teste é motivo de parar tudo** | — |
 | `tests/agente/payload.test.ts` — **todo campo do payload tem origem na saída nomeada do motor**, e o teste falha no primeiro que não tiver | Barreira 7 na forma nova, depois do corte das fotos, e é o **E6** sem gastar API. Asserção sobre a estrutura do prompt, não sobre a esperteza de um filtro: não há como um dado pessoal chegar ao modelo se todo campo vem do motor | Não julga o conteúdo do que o motor produziu. Se o motor nomear um número errado, o payload continua estruturalmente correto |
 | `tests/agente/payload.test.ts` — nome e CPF injetados nos dois únicos lugares em que texto livre do dono entra não aparecem no payload | O reforço da barreira 7, no caminho por onde um dado pessoal realmente poderia tentar entrar | Nome próprio solto não é pego por regex. É reforço, não defesa principal |
+| `tests/agente/sem-ferramenta-de-escrita.test.ts` — as ferramentas registradas no laço do agente do app são exatamente as três de leitura, e nenhuma abre transação de escrita | §1.5, porta 3: o agente de dentro tem o mesmo limite do agente de fora. Toda ação sobre o restaurante é do dono, no salão | Não impede que uma leitura seja cara. Não cobre ferramenta adicionada fora do registro central, que o próprio teste de contagem derrubaria |
 | `tests/agente/apenas-um-cliente.test.ts` — nenhum arquivo fora de `lib/agente/cliente.ts` constrói um `Anthropic` | Que a costura do cliente falso cobre todos os caminhos | Varredura por texto |
-| `tests/agente/versao-prompt.test.ts` — `versaoPrompt` sai do arquivo do prompt e é gravada na recomendação | O material do slide de prompts | Não compara versões; isso é o placar |
+| `tests/agente/versao-prompt.test.ts` — `versaoPrompt` sai do arquivo do prompt e é gravada na recomendação | O material da apresentação de prompts | Não compara versões; isso é o placar |
 
 ---
 
@@ -140,7 +155,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 | `tests/avaliar/placar.test.ts` — cada linha do placar grava `versao`, `modelo`, `alvo`, `travas`, `fora_do_catalogo` e `afirmou_ganho` | Que a comparação entre modelos e entre prompts existe em arquivo, e não na memória de quem rodou | Não roda a API; testa o formato com resultados de mentira |
 | `tests/avaliar/codigo-de-saida.test.ts` — critério reprovado faz o script sair com código diferente de zero | Que o eval é um portão, não um relatório | — |
 | `tests/avaliar/pre-calcular.test.ts` — `scripts/pre-calcular.ts --modelo claude-sonnet-5-5` grava `modelo = 'claude-sonnet-5-5'` na recomendação, e a rota ao vivo continua usando `MODELO_AGENTE` | Que as dez leituras da demonstração podem ser geradas uma vez no modelo caro, por US$ 1 a US$ 2, e servidas do banco a custo zero, sem que isso mude o caminho do caso novo | Não roda a API: o cliente falso registra qual modelo foi pedido |
-| `tests/avaliar/alvo-obrigatorio.test.ts` — o `--alvo` é gravado em toda linha, e linha com alvo `localhost` é marcada como não publicável | **Nenhum resultado de localhost vai para o slide** | O marcador é do arquivo. Quem copiar o número à mão contorna |
+| `tests/avaliar/alvo-obrigatorio.test.ts` — o `--alvo` é gravado em toda linha, e linha com alvo `localhost` é marcada como não publicável | **Nenhum resultado de localhost vai para a apresentação** | O marcador é do arquivo. Quem copiar o número à mão contorna |
 
 **Os evals com API** (`npm run avaliar`, nunca no `npm test`): E2, nenhum número fora do motor em 30 recomendações por modelo, com queda para reserva abaixo de 20%; E3, zero alavancas fora de A1 a A6 e zero principais com `base = 'inferido'`; E4, zero afirmações de ganho em 20 leituras inconclusivas; E5, zero diferenças em números e alavancas com instrução escondida no texto livre. Os quatro deixam de fora a qualidade da prosa e a experiência do dono, que nenhum critério numérico alcança.
 
@@ -213,11 +228,12 @@ Nenhuma barreira tem teste próprio: cada uma vive no bloco onde o caminho dela 
 
 ## O que a suíte inteira deixa de fora
 
-Escrito aqui para que a resposta exista antes da pergunta da banca.
+Escrito aqui para que a resposta exista antes da pergunta.
 
 - **Que o fator pessoas por comanda esteja certo.** Nenhuma conta percebe fator errado. A margem erra na mesma proporção, e por isso o fator aparece na tela ao lado do número que ele gerou.
 - **Que o dono cumpra o sorteio.** A taxa de cumprimento é medida e mostrada; o vazamento entre turnos faz o efeito parecer menor, nunca maior.
 - **Que os pressupostos do gerador sintético valham no mundo.** Dados sintéticos provam o método, não o efeito. Os três cenários adversos existem justamente para mostrar onde o método dobra.
 - **Que a dor exista como descrita.** Não foi validada com donos. É limite declarado na tela, em `tests/tela/sem-promessa-de-pesquisa.test.ts`, e não comparação com ninguém.
 - **Que nome próprio em texto livre não passe.** Regex não resolve isso. A defesa é estrutural: não há campo de texto livre no caminho do dado, e o prompt é montado só do motor.
+- **Que alguém revise a frase antes de o dono lê-la.** O humano no circuito da §1.5 é do produto, não do modelo: as quatro portas impedem número inventado, alavanca fora do catálogo e ação sobre o restaurante, e nenhuma delas impede uma frase apenas estranha de chegar à tela.
 - **A aparência e a prosa.** Captura de tela e qualidade de texto não têm teste. Têm olho humano, uma vez, antes da tag.

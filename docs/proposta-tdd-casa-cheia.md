@@ -10,9 +10,9 @@ Nada aqui é código. A implementação começa depois que a Ana ler as três pe
 
 Dois motivos específicos, que valem mais que o argumento geral.
 
-**O primeiro é que o produto inteiro é uma promessa sobre números.** A frase que sustenta o case é "nenhum número do texto vem de fora do motor". Essa frase não se demonstra lendo o código, se demonstra com um teste que planta um número inventado e exige que ele seja barrado. Se o teste nascer depois do código, ele vai ser escrito olhando para o que o código faz, e vai passar. Teste que recalcula do jeito que o código calcula passa sempre e não prova nada (`stack-recomendada.md`, §4.3).
+**O primeiro é que o produto inteiro é uma promessa sobre números.** A frase que sustenta o produto é "nenhum número do texto vem de fora do motor". Essa frase não se demonstra lendo o código, se demonstra com um teste que planta um número inventado e exige que ele seja barrado. Se o teste nascer depois do código, ele vai ser escrito olhando para o que o código faz, e vai passar. Teste que recalcula do jeito que o código calcula passa sempre e não prova nada (`stack-recomendada.md`, §4.3).
 
-**O segundo é o congelamento do dia 7.** Depois da tag, ninguém conserta nada. O que protege o link numa semana em que ninguém olha não é o cuidado de quem escreveu, é a suíte que roda antes da tag. Por isso o bloco 9 da spec é inteiro de teste, e por isso o último comando antes de enviar é o fluxo com a chave desligada de propósito.
+**O segundo é o congelamento.** Depois da tag, ninguém conserta nada. O que protege o link numa semana em que ninguém olha não é o cuidado de quem escreveu, é a suíte que roda antes da tag. Por isso o bloco 9 da spec é inteiro de teste, e por isso o último comando antes de enviar é o fluxo com a chave desligada de propósito.
 
 Há um terceiro motivo, menor e honesto: são 23 horas úteis. TDD aqui não é para achar bugs no futuro, é para não perder meia hora depurando à mão uma conta estatística que um teste de três linhas fecharia na hora.
 
@@ -55,7 +55,7 @@ O laço é sempre o mesmo gesto — escrever o teste que falha, fazer passar, li
 
 **Duas costuras merecem nome próprio, porque são decisões de arquitetura e não de teste:**
 
-- **O acaso é parâmetro.** `sortearPares` recebe a seed; `prng` é xorshift32 escrito à mão, sem dependência. Nenhuma função do motor chama `Math.random()`. Isso é o que torna o sorteio auditável na banca: a mesma seed devolve o mesmo calendário, e a seed fica gravada na linha do sorteio.
+- **O acaso é parâmetro.** `sortearPares` recebe a seed; `prng` é xorshift32 escrito à mão, sem dependência. Nenhuma função do motor chama `Math.random()`. Isso é o que torna o sorteio auditável para quem revisa o trabalho: a mesma seed devolve o mesmo calendário, e a seed fica gravada na linha do sorteio.
 - **O relógio é parâmetro.** Toda função que depende de "hoje" recebe a data como argumento. Sem isso, o teste do teto diário precisaria esperar a meia-noite, e o teste de "faltam N semanas de isenção" seria diferente a cada dia de execução.
 
 ---
@@ -77,7 +77,7 @@ O laço é sempre o mesmo gesto — escrever o teste que falha, fazer passar, li
 | Nome | O que devolve | Para que serve |
 |---|---|---|
 | `falsoFeliz` | Resposta válida, com marcadores `{{nome}}` corretos | O caminho normal, e a base dos testes de montagem do cartão |
-| `falsoComNumeroCru` | Texto com "cerca de 15 clientes a mais" escrito à mão, sem marcador | O vermelho da trava. É o teste que sustenta a frase do case |
+| `falsoComNumeroCru` | Texto com "cerca de 15 clientes a mais" escrito à mão, sem marcador | O vermelho da trava. É o teste que sustenta a frase do produto |
 | `falsoComMarcadorInexistente` | `{{clientes_a_mais_inventado}}` | Prova que marcador sem número correspondente é erro, não texto literal na tela |
 | `falsoForaDoCatalogo` | Alavanca `A9` | Prova que o Zod enum barra antes de qualquer tela |
 | `falsoQueFalha(400 \| 429 \| rede)` | Erro | Prova que os três caem no reserva, sem exceção vazando para a rota |
@@ -103,7 +103,7 @@ Esta é a regra que mais fácil se quebra sem querer, então ela é imposta por 
 |---|---|---|---|
 | `npm test` | Não, e há teste provando | Não | A cada salvamento, em `--watch`, e antes de todo commit |
 | `npm run avaliar -- --alvo http://localhost:3000` | Sim | Sim | Ao fim dos blocos 6 e 8, à mão |
-| `npm run avaliar -- --alvo https://...` | Sim | Sim | Bloco 10, e é a rodada que vai para o slide |
+| `npm run avaliar -- --alvo https://...` | Sim | Sim | Bloco 10, e é a rodada que vai para a apresentação |
 | `npm run avaliar -- --alvo https://... --sem-chave` | Sim | Com chave inválida, de propósito | O último comando antes da tag `demo-07-12` |
 
 **Por que isso importa além da higiene.** Sem a regra, a suíte fica lenta, intermitente e cara ao mesmo tempo, e as três coisas levam ao mesmo lugar: alguém para de rodar os testes. Com a regra, o `npm test` inteiro fecha em poucos segundos, o que é a condição para que o laço vermelho-verde seja usado de verdade numa construção de dois dias.
@@ -116,5 +116,5 @@ Dito aqui para que ninguém procure depois:
 
 - **Aparência.** Nenhum teste de captura de tela. O cartaz que imprime em uma página é conferido à mão, uma vez, e o critério está no bloco 7 da spec.
 - **Qualidade da prosa do agente.** Não é teste, é eval. E4 e E5 cobrem o que pode ser medido; o resto é leitura humana.
-- **Comportamento da Vercel e da Neon.** Tempo de função, corpo de 4,5 MB, banco acordando frio: só aparecem contra o deploy, no bloco 10. Nenhum resultado de localhost vai para o slide.
+- **Comportamento da Vercel e da Neon.** Tempo de função, corpo de 4,5 MB, banco acordando frio: só aparecem contra o deploy, no bloco 10. Nenhum resultado de localhost vai para a apresentação.
 - **Cobertura como meta.** Não há número de cobertura a perseguir. O critério de cada bloco é a lista nomeada de testes de `testes-automatizados-casa-cheia.md`, verde.

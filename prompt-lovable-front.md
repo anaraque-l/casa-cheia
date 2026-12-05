@@ -16,7 +16,7 @@ Construa o front de um produto web chamado **Casa Cheia**. Ele é um copiloto pa
 
 Quem usa é o dono, ou o gerente, quase sempre no celular, quase sempre entre uma coisa e outra no salão. Ele não é analista: pesquisa com pequenos negócios mostra que a barreira não é falta de dado, é dificuldade de entender o dado e a ferramenta, e mais da metade das casas não usa sistema de metas. Então a interface não pode ter jargão, não pode ter sigla técnica e não pode pedir que ele monte a conta de cabeça.
 
-Este é um case técnico com **dados sintéticos**. Não há restaurante real, não há cliente real e não há número real em lugar nenhum.
+Este é um protótipo técnico com **dados sintéticos**. Não há restaurante real, não há cliente real e não há número real em lugar nenhum.
 
 ---
 
@@ -387,7 +387,7 @@ Ela traz **oito linhas**, em linguagem de dono, cada uma com um título curto e 
 
 Sem exceção, e isto não é preferência de estilo:
 
-- **Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood.** O programa aparece apenas como contexto escrito do case. Construa uma identidade neutra e própria. Em particular, **não use vermelho como cor de marca** — ele é lido como a marca e, além disso, é a pior escolha para uma interface que precisa distinguir "ruim" de "forte".
+- **Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood.** O nome "Comer Fora" aparece apenas como contexto escrito. Construa uma identidade neutra e própria. Em particular, **não use vermelho como cor de marca** — ele é lido como a marca e, além disso, é a pior escolha para uma interface que precisa distinguir "ruim" de "forte".
 - **Nenhum texto que prometa pesquisa com donos.** Estão banidas da interface inteira, inclusive de rótulo, tooltip e texto de apoio, as expressões: *donos relatam*, *segundo os restaurantes*, *pesquisa com donos*, *entrevistamos*, *validado com*. O produto não falou com nenhum dono, e a tela não pode insinuar que falou.
 - **Nenhum número nos mocks fora da tabela da seção 5.** Nada de preencher a tela com valores bonitos inventados. Se precisar de um número que não está lá, deixe o campo visivelmente vazio e me diga qual faltou.
 - **Nenhuma chamada de rede dentro de componente.**
