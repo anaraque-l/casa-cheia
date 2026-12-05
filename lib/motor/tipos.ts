@@ -54,6 +54,7 @@ export type NumeroNomeado = {
 
 export type UnidadeDeNumero =
   | 'pessoa' | 'comanda' | 'BRL' | 'pp' | 'semana' | 'par' | 'dia' | 'contagem'
+  | 'probabilidade'
 
 /**
  * Regra de nome, da Invariante 6 da §3.9: **campo de retorno e chave do
@@ -76,6 +77,10 @@ export const NOMES_DE_NUMERO = [
   'custo_recompensa',
   'custo_rateado_por_visita',
   'efeito_minimo_detectavel',
+  'efeito_intervalo_baixo',
+  'efeito_intervalo_alto',
+  'p_do_efeito',
+  'piso_do_p',
   'pares_necessarios',
   'pares_faltantes',
   'taxa_cumprimento',

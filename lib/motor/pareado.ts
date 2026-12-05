@@ -262,13 +262,64 @@ export function intervaloPorPermutacao(
     exato,
     repeticoes,
     seed,
-    numeros: {}
-    // Nenhum número nomeado sai daqui: `p`, `pMinimo` e os extremos do
-    // intervalo não têm nome em NOMES_DE_NUMERO, e a lista é contrato com a
-    // tela e com os templates. Enquanto o nome não existir, a tela não pode
-    // escrever esses números — a trava da §4.4 confere nomes, e número sem
-    // nome é exatamente o que ela existe para barrar.
+    numeros: nomearPermutacao(p, pMinimo, intervalo)
   }
+}
+
+/**
+ * Os quatro números da permutação, da Invariante 11 da §3.4.
+ *
+ * **`p_do_efeito` nunca sai sem `piso_do_p`**, e por isso os dois são emitidos
+ * juntos aqui e não em pontos separados: um p de 0,0625 parece quase
+ * significante para quem não sabe que o piso daquele desenho era exatamente
+ * 0,0625. Quem apaga um apaga o outro.
+ *
+ * **Extremo infinito não ganha nome**, de propósito. Abaixo de 6 diferenças a
+ * bisseção devolve ±Infinity, e um nome é a licença que o template precisa para
+ * imprimir o valor: nomear um infinito seria autorizar a tela a escrever "de
+ * -∞ a +∞". A §3.10 já põe essa leitura em `inconclusivo`, que é a frase certa.
+ * Ausente, não zero — a mesma regra da Invariante 3 da §3.10.
+ */
+function nomearPermutacao(
+  p: number,
+  pMinimo: number,
+  intervalo: Intervalo
+): Record<string, NumeroNomeado> {
+  const numeros: Record<string, NumeroNomeado> = {
+    p_do_efeito: nomear(
+      'p_do_efeito',
+      p,
+      'probabilidade',
+      3,
+      'chance de ver uma diferença destas sem efeito nenhum'
+    ),
+    piso_do_p: nomear(
+      'piso_do_p',
+      pMinimo,
+      'probabilidade',
+      3,
+      'menor p que este número de pares consegue produzir'
+    )
+  }
+
+  if (Number.isFinite(intervalo.baixo) && Number.isFinite(intervalo.alto)) {
+    numeros.efeito_intervalo_baixo = nomear(
+      'efeito_intervalo_baixo',
+      intervalo.baixo,
+      'pessoa',
+      1,
+      'piso do efeito por turno'
+    )
+    numeros.efeito_intervalo_alto = nomear(
+      'efeito_intervalo_alto',
+      intervalo.alto,
+      'pessoa',
+      1,
+      'teto do efeito por turno'
+    )
+  }
+
+  return numeros
 }
 
 /**

@@ -70,6 +70,14 @@ export function nomear(
       `nome fora da forma do marcador da §4.4: ${JSON.stringify(nome)}`
     )
   }
+  // Um p ou um piso de p e numero puro entre 0 e 1, sem sufixo nenhum. Nao usa
+  // 'pp' de proposito: 0,0625 nao e 6,25 pontos percentuais de coisa alguma, e
+  // quem lesse assim leria um p quase significante como um efeito de 6 pontos.
+  if (unidade === 'probabilidade' && !(valor >= 0 && valor <= 1)) {
+    throw new ErroNumero(
+      `probabilidade fora de 0..1 em ${nome}: ${JSON.stringify(valor)}`
+    )
+  }
   const corpo = formatarPtBr(valor, casas)
   // Em pt-BR o sinal vem antes do simbolo: -R$ 76,00, nunca R$ -76,00. Importa
   // porque a margem incremental negativa aparece na tela (Inv. 5 da 3.9), e um

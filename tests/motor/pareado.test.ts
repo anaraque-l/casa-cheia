@@ -1,22 +1,10 @@
-// tests/motor/pareado.test.ts — as sete invariantes da §3.4 da spec
+// tests/motor/pareado.test.ts — as invariantes da §3.4 da spec
 //
-// ----------------------------------------------------------------------------
-// DIVERGÊNCIA DECLARADA, para quem for ler a §3.4 ao lado deste arquivo
-// ----------------------------------------------------------------------------
-// A Invariante 7 diz que com menos de 6 diferenças a função devolve intervalo
-// infinito **e `p = 1`**. As Invariantes 5 e 6 pedem, para n = 5 e n = 4, um
-// `p` exato: 0,375 e 0,125. As três não cabem juntas.
+// A Invariante 11 fechou em a9cd98b o que antes era divergência declarada aqui:
+// o `p` é sempre o verdadeiro, e o intervalo infinito é **consequência** da
+// aritmética, não guarda. Abaixo de 6 diferenças o piso do p passa de 0,05,
+// nenhum tau é rejeitado, e a bisseção sai sozinha para os dois infinitos.
 //
-// Implementado: o `p` verdadeiro sempre, e o intervalo infinito **derivado**.
-// A razão é que o intervalo infinito não precisa de guarda nenhuma — abaixo de
-// 6 diferenças o piso do p é maior que 0,05, logo nenhum tau é rejeitado e a
-// bisseção sai sozinha para os dois infinitos. E `p = 1` diria ao dono "não
-// houve efeito", que é a mensagem errada: o que houve é que o desenho não tinha
-// como responder, e quem diz isso é o `pMinimo` ao lado.
-//
-// Se a spec quiser mesmo o `p = 1`, é uma linha. Está anotado, não escondido.
-// ----------------------------------------------------------------------------
-
 import { describe, it, expect } from 'vitest'
 import {
   estimarCarryover,
@@ -26,6 +14,7 @@ import {
   MINIMO_DE_DIFERENCAS
 } from '../../lib/motor/pareado'
 import type { ParFechado } from '../../lib/motor/pareado'
+import { NOMES_DE_NUMERO } from '../../lib/motor/tipos'
 
 const opcoes = { seed: 7, confianca: 0.95 }
 
@@ -205,12 +194,18 @@ describe('§3.4, Inv. 1 a 4: reprodutibilidade, simetria, escala e ponto', () =>
   })
 })
 
-describe('§3.4: nenhum número nomeado sai daqui', () => {
-  it('p, pMinimo e os extremos não têm nome em NOMES_DE_NUMERO', () => {
-    // enquanto o nome não existir, a tela não pode escrever esses números —
-    // a trava da §4.4 confere nomes, e número sem nome é o que ela barra
+describe('§3.4: o que sai nomeado daqui', () => {
+  it('os quatro nomes da Invariante 11 saem, e nada além deles', () => {
+    // Esta asserção já disse o contrário: antes da Inv. 11 (a9cd98b) nenhum
+    // número saía daqui, porque nenhum tinha nome. Agora quatro têm, e o teste
+    // vira o guarda do limite — nome fora da lista continua sendo o defeito.
     const r = intervaloPorPermutacao(SEIS_FORTES, opcoes)
-    expect(r.numeros).toEqual({})
+    expect(Object.keys(r.numeros).sort()).toEqual([
+      'efeito_intervalo_alto',
+      'efeito_intervalo_baixo',
+      'p_do_efeito',
+      'piso_do_p'
+    ])
   })
 
   it('entrada vazia ou não finita lança em vez de devolver NaN', () => {
@@ -301,5 +296,54 @@ describe('§3.4: o arrasto é guarda-corpo, não teste', () => {
   it('lista vazia ou efeito não finito lança', () => {
     expect(() => estimarCarryover([], 4)).toThrow(ErroPareado)
     expect(() => estimarCarryover(pares(true, 5, 4), NaN)).toThrow(ErroPareado)
+  })
+})
+
+describe('§3.4, Inv. 11: a fronteira das 6 diferenças, e os quatro nomes', () => {
+  it('cinco diferenças iguais dão intervalo infinito dos dois lados', () => {
+    const r = intervaloPorPermutacao([5, 5, 5, 5, 5], opcoes)
+    expect(r.intervalo.baixo).toBe(-Infinity)
+    expect(r.intervalo.alto).toBe(Infinity)
+    // piso de 2^(1-5) = 0,0625, acima de 0,05: nenhum tau é rejeitado
+    expect(r.pMinimo).toBeCloseTo(0.0625, 10)
+    expect(r.p).toBeGreaterThan(0.05)
+  })
+
+  it('seis diferenças iguais dão intervalo finito que exclui o zero', () => {
+    const r = intervaloPorPermutacao([5, 5, 5, 5, 5, 5], opcoes)
+    expect(Number.isFinite(r.intervalo.baixo)).toBe(true)
+    expect(Number.isFinite(r.intervalo.alto)).toBe(true)
+    // piso de 2^(1-6) = 0,03125, abaixo de 0,05: a janela existe
+    expect(r.pMinimo).toBeCloseTo(0.03125, 10)
+    expect(r.intervalo.baixo).toBeGreaterThan(0)
+  })
+
+  it('o p e o piso saem sempre, e saem sempre juntos', () => {
+    for (const d of [[5, 5, 5, 5, 5], [5, 5, 5, 5, 5, 5], [2, -1, 3, 0, 1]]) {
+      const n = intervaloPorPermutacao(d, opcoes).numeros
+      expect(n.p_do_efeito).toBeDefined()
+      expect(n.piso_do_p).toBeDefined()
+      expect(n.p_do_efeito.unidade).toBe('probabilidade')
+      expect(n.piso_do_p.unidade).toBe('probabilidade')
+      expect(n.p_do_efeito.casas).toBe(3)
+    }
+  })
+
+  it('extremo infinito não ganha nome, porque nome é licença para imprimir', () => {
+    const curto = intervaloPorPermutacao([5, 5, 5, 5, 5], opcoes).numeros
+    expect(curto.efeito_intervalo_baixo).toBeUndefined()
+    expect(curto.efeito_intervalo_alto).toBeUndefined()
+
+    const longo = intervaloPorPermutacao([5, 5, 5, 5, 5, 5], opcoes).numeros
+    expect(longo.efeito_intervalo_baixo).toBeDefined()
+    expect(longo.efeito_intervalo_alto.unidade).toBe('pessoa')
+    expect(longo.efeito_intervalo_alto.casas).toBe(1)
+  })
+
+  it('todo nome emitido aqui existe em NOMES_DE_NUMERO', () => {
+    const n = intervaloPorPermutacao([5, 5, 5, 5, 5, 5], opcoes).numeros
+    for (const chave of Object.keys(n)) {
+      expect(NOMES_DE_NUMERO).toContain(chave)
+    }
   })
 })
