@@ -43,6 +43,7 @@ Onde esta spec decide algo que os documentos não decidem, a frase começa com *
 - **Nove tabelas.** Viram cinco de domínio, mais uma operacional (§2).
 - **Telas separadas para básico e completo.** Uma tela só, com o nível como estado.
 - **Cartela de QR gerada no servidor.** Vira imagem estática no material.
+- **Prévia da cartela na tela de material: em revisão, decisão da Ana, 05/12.** A observação é que a cartela já é online no Comer Fora, então uma prévia dela redesenha superfície do iFood sem servir à medição. Se sair, não muda nada do motor nem do sorteio; é bloco 7, e o parágrafo do material na §4.3 continua valendo inteiro, porque o que sustenta a evidência é a tira, não a cartela.
 - **Prévia animada da cartela, lembrete do fim da isenção como fluxo, chat aberto, integração com o caixa, cálculo feito pelo LLM, lista ou perfil individual de cliente.** Como no §13 do escopo. O fim da isenção aparece como um cartão "faltam N semanas de isenção" na tela de resultado.
 
 ### 1.3 O que esta spec não decide
@@ -915,6 +916,10 @@ Os cinco campos saem de template por alavanca, com marcadores trocados pelo cód
 - **Como vamos saber:** "Primeiras visitas nos turnos ligados contra os desligados. Primeira leitura em {{data_primeira_leitura}}, depois de {{pares_necessarios}} pares."
 - **Pronto quando:** "O dono confirma, no fim de cada turno, se o display ficou na mesa."
 
+**O material de salão não é peça de marketing, e dizer isso evita o erro mais fácil desta tela.** O iFood já tem a cartela, o QR e a comunicação do Comer Fora. Se o Casa Cheia desenhasse material promocional, estaria redesenhando superfície que já existe, e melhor feita. **O material existe por um motivo que só este produto tem: o display vai para a mesa nos turnos sorteados e fica guardado nos outros.** A tira do garçom é o protocolo do experimento na mão de quem serve, e o cartaz é o lembrete dele. É daí que vem o cumprimento, é o cumprimento que a §3.5 mede como `taxa_cumprimento`, e é a taxa de cumprimento que sustenta a evidência forte. Sem a tira, o sorteio continua existindo no banco e deixa de existir no salão.
+
+**O QR é do Comer Fora, não do Casa Cheia.** O produto gera a moldura em volta do QR que o iFood já fornece, nunca o QR. Qualquer coisa que pareça o Casa Cheia emitindo identificador de cliente está fora, e isso é a barreira 4 da §5 dita em papel.
+
 - **Invariante 1, o LLM escreve um campo só.** `montarCartao` recebe a frase e preenche os outros quatro campos sem consultar o modelo. O teste chama a função com uma frase fixa e confere os quatro campos contra o texto esperado, escrito à mão.
 - **Invariante 2, todo marcador resolve.** Nenhum `{{...}}` sobra no cartão pronto. O teste varre os cinco campos com a regex de marcador e exige zero ocorrências.
 - **Invariante 3, `numerosCitados` são nomes.** O teste confere que todo item de `numerosCitados` é chave de `l.numeros`, e que nenhum item é um número.
@@ -1090,7 +1095,8 @@ Doze blocos, 25,0 horas, contra um orçamento de 23. **A conta não fecha por 2,
 
 1. **O extra do arquivo** (0,5 h, §9.1), que já estava fora da conta.
 2. **O bloco 11, o MCP** (1,5 h). Desligá-lo é a variável `MCP_LIGADO`, não um deploy. Cortando 1 e 2, o trabalho volta a 23,0 h e a folga a **zero**: os dois cortes já decididos não compram mais nenhuma margem, só devolvem a conta ao orçamento. O terceiro item da ordem passa a ser o primeiro que de fato sobra.
-3. A tira do garçom, a cartela estática e o E5 automático, que vira casos rodados à mão e mostrados na apresentação. Cerca de 1 h juntos.
+3. **A cartela estática** (cerca de 0,25 h) e **o E5 automático**, que vira casos rodados à mão e mostrados na apresentação (cerca de 0,5 h). A cartela vai primeiro porque é a que menos serve à medição: ela reproduz superfície que o Comer Fora já tem.
+4. **A tira do garçom** (cerca de 0,25 h), e só depois de tudo acima. **Ela estava no pacote do item 3 e foi separada de propósito**, porque cortá-la não é corte cosmético: a tira é o que põe o turno sorteado na mão de quem serve. Cortá-la não invalida o desenho, já que a intenção de tratar da §3.5 aguenta descumprimento e a `taxa_cumprimento` mostra o estrago — mas derruba o cumprimento de forma previsível, e cumprimento baixo alarga o intervalo até a leitura virar inconclusiva. **Cortar a tira é trocar meia hora de trabalho por risco na única coisa que o produto promete medir.**
 
 **Nunca saem:** motor com nível de evidência, sorteio em pares, trava, catálogo fechado, texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública. **Nada do bloco 9 entra na ordem de corte**, porque é ele que mantém o link de pé nas semanas em que ninguém olha.
 
@@ -1341,7 +1347,7 @@ Os outros quatro blocos batem dentro de meia hora, que é o passo de granularida
 | Trabalho, com o motor na estimativa realista, com o MCP, com a tela das três métricas, com a prontidão e com o guarda-corpo de arrasto | 25,0 |
 | Folga | **−2,0** |
 
-**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: as duas primeiras horas de problema já estão gastas antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a tira do garçom, a cartela estática e o E5 automático (cerca de 1 h juntos). Cortando o extra e o MCP, o trabalho volta a 23,0 h e a folga a **zero**, não a 0,5 h: esses dois cortes agora só devolvem a conta ao orçamento, e a primeira margem real vem do terceiro item.
+**O que isso obriga, e é a parte que importa.** A ordem de corte do §6 deixa de ser plano de emergência e passa a ser decisão já tomada: as duas primeiras horas de problema já estão gastas antes de começar. Em ordem, e sem discutir de novo no meio da madrugada de domingo: o extra do arquivo (0,5 h, e já estava fora da conta), o bloco 11 do MCP (1,5 h, e desligá-lo é uma variável de ambiente), depois a cartela estática e o E5 automático (cerca de 0,75 h juntos) e, **por último e separada deles, a tira do garçom** (0,25 h), pelo motivo que a §6 explica: cortar a tira é o único item da lista que mexe no cumprimento, e cumprimento é o que sustenta a evidência forte. Cortando o extra e o MCP, o trabalho volta a 23,0 h e a folga a **zero**, não a 0,5 h: esses dois cortes agora só devolvem a conta ao orçamento, e a primeira margem real vem do terceiro item.
 
 **O que não entra na ordem de corte, em nenhuma hipótese:** o motor com nível de evidência, o sorteio em pares, a trava de números, o catálogo fechado, o texto de reserva, o bloco 9 inteiro e a avaliação final contra a URL pública.
 

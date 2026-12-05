@@ -4,7 +4,7 @@ Peça irmã da `spec-implementacao-casa-cheia.md` e da `proposta-tdd-casa-cheia.
 
 Convenção de nomes: arquivos em `tests/<área>/<assunto>.test.ts`, nomes de teste em português, começando pelo que precisa ser verdade. A lista de nomes de um bloco é escrita inteira antes da primeira linha de código daquele bloco, todos falhando.
 
-**Totais.** 127 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
+**Totais.** 128 testes no `npm test`, contando os quatro da tabela de barreiras que não aparecem na lista por bloco; três deles são os evals E1, E1b e E1c, que rodam sem API. Fora do `npm test`: os evals E2 a E5, em duas rodadas de modelo contra a URL pública, a rodada com a chave desligada de propósito, e três conferências manuais registradas no `README`.
 
 ---
 
@@ -164,6 +164,7 @@ Conferência manual, no `README`: deploy vazio abre em aba anônima; limite de g
 |---|---|---|
 | `tests/material/cartaz.test.ts` — o cartaz traz o QR e a frase do garçom, e o QR aponta para a URL do restaurante | Que o material leva ao check-in, que é o antecedente da §12 do escopo | Não lê o QR renderizado; confere o valor codificado |
 | `tests/material/tira.test.ts` — a tira lista exatamente os turnos `ligado` do calendário sorteado, nem um a mais | Que o garçom recebe o sorteio, e não uma lista genérica. Vazamento entre turnos começa aqui | Não garante que o garçom siga |
+| `tests/material/qr.test.ts` — o material nunca gera QR: ele emoldura o valor recebido, e o teste falha se achar geração de código no caminho do material | O QR é do Comer Fora. Qualquer coisa que pareça o Casa Cheia emitindo identificador de cliente é a barreira 4 da §5 furada em papel | Confere o caminho do material, não o resto do app |
 | `tests/material/cartela.test.ts` — a cartela é imagem estática e nenhuma rota a gera no servidor | O corte aprovado no pacote de simplificação | — |
 | `tests/material/impressao.test.ts` — o cartaz tem a regra `@media print` e nenhuma quebra de página dentro dele | Que imprime em uma página | Não renderiza impressão de verdade. A conferência visual fica no `README` |
 
