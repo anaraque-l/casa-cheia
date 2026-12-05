@@ -1,9 +1,30 @@
 # Prompt para o Lovable — levar o front do verde genérico ao padrão Casa Cheia
 
-> **Como usar:** cole este arquivo inteiro no Lovable, de uma vez, sem editar nada.
-> Ele é autocontido: todo valor que você precisa está aqui dentro, nenhum arquivo
-> externo precisa ser aberto. Se alguma instrução daqui brigar com o que já existe
-> no projeto, **esta ganha** — exceto nos três casos listados na última seção.
+> **Este arquivo virou a especificação da migração, e não texto para colar.**
+>
+> Ele nasceu como prompt para o Lovable. Em 05/12/2026 a decisão mudou: o front não
+> é melhorado lá dentro — ele migra para este repositório já com o padrão visual
+> aplicado. O que você lê abaixo continua valendo palavra por palavra, mas como
+> *especificação do que foi feito aqui*, não como instrução a colar em outro lugar.
+>
+> O que a migração mediu e usou deste arquivo:
+>
+> - O conjunto de tokens do passo 1 virou `estilos/tokens.css`. A medição mostrou que
+>   ele é **superconjunto estrito** dos 45 nomes `--cc-*` que a folha vinda do Lovable
+>   usa: zero faltando. Por isso o padrão inteiro entrou sem reescrever componente.
+> - A ponte do passo 2 está em `app/globals.css`, com as duas correções que o passo
+>   descreve (`--color-destructive` e `--color-input`).
+> - Trocar o token **não bastou**. Na página viva, o número de destaque saiu em
+>   vermelho de marca sobre fundo tingido de marca — o par que este arquivo mede em
+>   4,01 e reprova em AA. A causa não era o token: eram as regras da folha, que
+>   apontavam dado para token de marca. Nove regras foram corrigidas para restaurar
+>   a partição marca × dado do passo 5.
+> - Os passos 6, 7 e 8 (painel do agente, tira de prontidão e humano no laço)
+>   descrevem tela que ainda não existe no repositório. Continuam sendo o que falta
+>   construir, e é aqui que estão escritos.
+>
+> A seção "O que não mudar" e a lista de verificação do fim continuam sendo o
+> critério de pronto.
 
 ---
 
@@ -15,7 +36,7 @@ iFood, de nome interno Pomodoro. Não é tema novo inventado: quase todo valor a
 foi lido do sistema deles. Onde um valor foi alterado, o comentário diz o original e
 o motivo, e o motivo é sempre o mesmo — contraste medido que reprovava em WCAG AA.
 
-São sete passos. Faça na ordem; o passo 2 depende do 1.
+São oito passos. Faça na ordem; o passo 2 depende do 1.
 
 ---
 

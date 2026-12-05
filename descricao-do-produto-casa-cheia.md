@@ -171,3 +171,102 @@ O que foi medido, e aplicado aqui:
 Essas três ausências são a diferença entre falar **como** o Comer Fora e
 prometer **o que** o Comer Fora promete. A forma é emprestada; as afirmações
 são todas do Casa Cheia.
+
+---
+
+## Para o iFood, e não mais para o salão
+
+> **O registro muda aqui.** Tudo acima fala com o dono do restaurante. Esta última
+> seção fala com o iFood, porque responde a uma pergunta que o dono não faz e o
+> avaliador faz na primeira rodada.
+
+### A pergunta
+
+O briefing declara a métrica dele: **2,5 milhões de usuários ativos do Comer Fora
+hoje, 5 milhões até 2028**. O Casa Cheia mede incrementalidade para o restaurante.
+São coisas vizinhas, não a mesma coisa. Então: como medir incrementalidade para o
+restaurante move o número de usuários do iFood?
+
+### A resposta está no próprio briefing
+
+O briefing traz outro número, e ele é o gargalo: **só 20% dos restaurantes ativos
+divulgam o Comer Fora no salão**. Oitenta por cento do canal mais barato que o
+benefício tem — o cliente que já está sentado na mesa — está desligado.
+
+A pergunta seguinte é por que está desligado, e a resposta é econômica, não
+preguiça: divulgar no salão custa atenção da equipe e carrega um medo específico,
+o de dar desconto a quem pagaria o preço cheio de qualquer jeito. Ninguém divulga
+o que não consegue provar que paga. **Canibalização é exatamente o medo, e é
+exatamente o número que o Casa Cheia subtrai antes de mostrar o resultado.**
+
+Daí a cadeia, cada elo com o que o sustenta:
+
+| Elo | O que o sustenta |
+|---|---|
+| O restaurante vê prova de que o benefício traz gente **nova**, já descontada a canibalização | É o produto inteiro descrito acima |
+| Vendo prova, ele passa a divulgar no salão | É o motivo pelo qual os 80% não divulgam hoje |
+| Divulgar no salão converte quem já está na sala | O teste de totem do próprio iFood deu **+15% de receita** |
+| Mais salões divulgando, mais gente descobre o Comer Fora na mesa | O cliente sentado é aquisição sem mídia paga |
+| Mais usuários ativos do Comer Fora | É a métrica dos 2,5 → 5 milhões |
+
+O ponto que fecha: **2,5 → 5 milhões é dobrar.** O briefing não descreve nenhum
+outro reservatório desse tamanho. Os 80% de salões desligados são o único pool
+que ele próprio aponta — e o que os mantém desligados é falta de prova. O Casa
+Cheia não é vizinho da métrica do iFood. Ele destrava o canal de onde a métrica
+tem que sair.
+
+### Quanto vale, e o que falta para fechar a conta
+
+A honestidade manda dizer o que não dá para calcular aqui. O briefing dá o
+**percentual** (20% divulgam) mas não a **base** (quantos restaurantes estão
+ativos no Comer Fora). Sem a base, o absoluto não é derivável, e inventá-lo
+contradiria o produto. O que dá para fazer é deixar a conta montada com o número
+que o iFood tem e eu não:
+
+```
+restaurantes ativos no Comer Fora         = B   (iFood tem; não é público)
+divulgam no salão hoje                    = 0,20 × B
+não divulgam                              = 0,80 × B   ← o alvo
+```
+
+Três ganhos distintos saem daí, e vale separá-los porque têm tamanhos diferentes:
+
+**1. Aquisição de usuário, que é a métrica declarada.** Cada salão que liga a
+divulgação expõe o Comer Fora a toda a casa cheia daquela noite. É o único canal
+em que o custo marginal de alcançar mais um cliente é aproximadamente zero — o
+cliente já está lá, já sentou, já vai pagar a conta.
+
+**2. Retenção de restaurante, que é a cadeia da Ana.** Restaurante que consegue
+provar que o benefício funciona não cancela. E o churn de parceiro é caro duas
+vezes: perde-se o restaurante *e* o estoque de oferta que ele representava para
+o usuário do app. Prova de incrementalidade é a razão mais defensável que existe
+para ficar, porque é a única que sobrevive à pergunta "mas isso não teria
+acontecido de qualquer jeito?".
+
+**3. Defesa de preço.** Hoje a resposta do restaurante à mensalidade é uma
+intuição. Com o Casa Cheia, é um número com nível de evidência ao lado. Isso
+muda a conversa de renovação de "você acha que vale?" para "você mediu e deu
+tanto" — e esse é o terreno em que o iFood quer estar.
+
+Os três se somam, mas o primeiro é o que o avaliador pediu, e é o que o briefing
+mede.
+
+### O modelo de cobrança que a cadeia sugere
+
+Se o produto existe para destravar divulgação no salão, cobrar por ele na entrada
+trabalha contra o próprio objetivo. O desenho que fecha:
+
+- **Grátis pelos mesmos 3 meses** que o Comer Fora já dá ao restaurante novo. O
+  restaurante conhece o benefício e a prova dele ao mesmo tempo, e chega ao fim
+  do período com uma medição na mão em vez de uma intuição. É quando a decisão
+  de renovar acontece, e é quando ter o número importa.
+- **Depois, dentro do plano.** Não é produto à parte: é a razão pela qual o plano
+  se defende.
+- **Personalização pesada como adicional.** Os níveis que puxam LLM por
+  restaurante têm custo que cresce com o uso. Esses viram adicional, em vez de
+  empurrar o preço base para cima de quem não usa. O catálogo de alavancas é
+  fechado em seis e o modelo escreve só a frase de abertura do cartão —
+  justamente para que o custo por rodada seja pequeno e previsível.
+
+O custo real por rodada ainda precisa ser medido antes de isso virar proposta;
+está pedido a quem tem o motor na mão.

@@ -12,5 +12,9 @@ import { EstruturaAplicativo } from './EstruturaAplicativo'
  * caminho do roteador e so esta casca, que e o unico pedaco cliente do layout.
  */
 export function Casca({ children }: { children: ReactNode }) {
-  return <EstruturaAplicativo caminho={usePathname()}>{children}</EstruturaAplicativo>
+  const caminho = usePathname()
+  // A tela de boas-vindas e a unica sem menu lateral e cabecalho: o menu
+  // ofereceria os mesmos destinos que as portas, e a escolha perderia o sentido.
+  if (caminho === '/') return <>{children}</>
+  return <EstruturaAplicativo caminho={caminho}>{children}</EstruturaAplicativo>
 }

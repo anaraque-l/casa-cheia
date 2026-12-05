@@ -81,3 +81,159 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
 @media (max-width: 760px) { .menu-lateral {position:static;width:100%;padding:var(--cc-espaco-4);border-right:0;border-bottom:var(--cc-borda-fina) solid var(--cc-cor-borda)} .menu-lateral>.marca {margin-bottom:var(--cc-espaco-4)} .menu-rotulo,.menu-final {display:none} .menu-links {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cc-espaco-1)} .menu-link {flex-direction:column;gap:var(--cc-espaco-1);padding:var(--cc-espaco-2) var(--cc-espaco-1);font-size:var(--cc-tamanho-pequeno);text-align:center} .menu-link[aria-current=page]::after {display:none} .aplicativo {margin-left:0} .cabecalho {height:auto;padding:var(--cc-espaco-3) var(--cc-espaco-5)} .cabecalho-conta>span:not(.avatar) {display:none} .conteudo {padding:var(--cc-espaco-6) var(--cc-espaco-5)} .pagina-topo {align-items:flex-start;flex-direction:column;gap:var(--cc-espaco-4)} h1 {font-size:var(--cc-tamanho-titulo)} .resposta {grid-template-columns:1fr;gap:var(--cc-espaco-6);padding:var(--cc-espaco-6) 0} .resposta-conclusao h2 {font-size:var(--cc-tamanho-subtitulo)} .resposta .numero-evidencia {padding:var(--cc-espaco-5)} .numeros-apoio {grid-template-columns:1fr;gap:var(--cc-espaco-4)} .numeros-apoio .cartao {padding:var(--cc-espaco-5)} .checkins {grid-template-columns:1fr;gap:var(--cc-espaco-5)} .checkins-grupos {gap:var(--cc-espaco-3)} .acoes {grid-template-columns:1fr} .campos-lado,.material-grade {grid-template-columns:1fr} .isencao {align-items:flex-start;flex-direction:column;padding:var(--cc-espaco-5)} .ocupacao-linha {align-items:flex-start;flex-direction:column} .tabela th,.tabela td {padding:var(--cc-espaco-2)} .seletor-turnos .botao {padding:var(--cc-espaco-2) var(--cc-espaco-1)} .grade-adicionar {grid-template-columns:1fr 1fr} .grade-adicionar .botao {grid-column:1/-1} .material-objeto {padding:var(--cc-espaco-5)} .cabecalho-caminho>span:first-child {display:none} .somente-mobile {display:block} }
 @media (prefers-reduced-motion: reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}
 @media print { @page {size:A4 portrait;margin:15mm} .menu-lateral,.cabecalho,.rodape,.rodape-sinteticos,.nao-imprimir,.material-instrucoes,.material-secao,.pagina-topo {display:none!important} .aplicativo {margin:0} body {background:var(--cc-cor-superficie)} .conteudo {padding:0;max-width:none} .material-grade {display:block} .material-objeto {background:transparent;padding:0;min-height:0} .display-mesa {max-width:none;width:100%;padding:var(--cc-espaco-16);box-shadow:none;border:0;break-inside:avoid} .display-mesa h2 {font-size:var(--cc-tamanho-numero-apoio)} .qr-demo {width:calc(var(--cc-espaco-16)*3);height:calc(var(--cc-espaco-16)*3)} }
+
+/* ---------------------------------------------------------------------------
+   A porta de entrada (/)
+
+   Unica tela sem chassi. Tudo aqui e marca, nao dado: nao ha numero nesta tela,
+   entao o vermelho da marca pode pintar a acao principal sem violar a particao.
+   O foco usa afastamento porque o anel encostado no botao primario mede 1,29:1.
+   --------------------------------------------------------------------------- */
+
+.portal {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--cc-espaco-10) var(--cc-margem-pagina);
+  background: var(--cc-cor-fundo);
+}
+
+.portal-dentro {
+  width: 100%;
+  max-width: var(--cc-largura-conteudo);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-espaco-6);
+}
+
+.portal-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--cc-espaco-3);
+  font-weight: var(--cc-peso-forte);
+  color: var(--cc-cor-texto);
+  margin: 0;
+}
+
+.portal-chamada {
+  font-family: var(--cc-fonte-titulo);
+  font-size: var(--cc-tamanho-titulo);
+  line-height: var(--cc-linha-titulo);
+  letter-spacing: var(--cc-tracking-tight);
+  font-weight: var(--cc-peso-forte);
+  color: var(--cc-cor-texto);
+  max-width: 20ch;
+  margin: 0;
+}
+
+.portal-apoio {
+  font-size: var(--cc-tamanho-subtitulo);
+  line-height: var(--cc-linha-corpo);
+  color: var(--cc-cor-texto-secundario);
+  max-width: 58ch;
+  margin: 0;
+}
+
+.portal-apoio strong {
+  color: var(--cc-cor-texto);
+  font-weight: var(--cc-peso-forte);
+}
+
+.portal-portas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--cc-espaco-4);
+  margin-top: var(--cc-espaco-4);
+}
+
+.porta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-espaco-2);
+  min-height: var(--cc-alvo-toque);
+  padding: var(--cc-espaco-5);
+  border: var(--cc-borda-fina) solid var(--cc-cor-borda);
+  border-radius: var(--cc-raio-cartao);
+  background: var(--cc-cor-superficie);
+  color: var(--cc-cor-texto);
+  text-decoration: none;
+  position: relative;
+  isolation: isolate;
+  transition: box-shadow var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
+}
+
+/* Camada translucida em vez de trocar o hex, que e a tecnica do iFood. */
+.porta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: transparent;
+  transition: background var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
+}
+
+.porta:hover::after { background: var(--cc-camada-hover); }
+.porta:active::after { background: var(--cc-camada-pressed); }
+.porta:hover { box-shadow: var(--cc-sombra-cartao); }
+
+.porta:focus-visible {
+  outline: var(--cc-borda-foco) solid var(--cc-cor-foco);
+  outline-offset: var(--cc-foco-afastamento);
+}
+
+.porta--principal {
+  background: var(--cc-cor-acento);
+  border-color: var(--cc-cor-acento);
+  color: #fff;
+}
+
+.porta--principal:hover::after { background: var(--cc-camada-hover-clara); }
+.porta--principal:active::after { background: var(--cc-camada-pressed-clara); }
+
+.porta-icone {
+  display: inline-flex;
+  width: var(--cc-espaco-9);
+  height: var(--cc-espaco-9);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--cc-raio-circulo);
+  background: var(--cc-cor-superficie-inset);
+  color: var(--cc-cor-texto);
+}
+
+.porta--principal .porta-icone {
+  background: var(--cc-camada-hover-clara);
+  color: #fff;
+}
+
+.porta-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cc-espaco-2);
+  font-weight: var(--cc-peso-forte);
+  font-size: var(--cc-tamanho-subtitulo);
+}
+
+.porta-seta {
+  flex: none;
+  transition: transform var(--cc-tempo-rapido) var(--cc-aceleracao-ambas);
+}
+
+.porta:hover .porta-seta { transform: translateX(var(--cc-espaco-micro)); }
+
+.porta-texto {
+  font-size: var(--cc-tamanho-apoio);
+  line-height: var(--cc-linha-corpo);
+  color: var(--cc-cor-texto-secundario);
+}
+
+/* Sem opacidade: .92 mistura o vermelho no branco e derruba o contraste de
+   4,58 para 4,00, que reprova em AA. Medido na pagina em 05/12/2026. */
+.porta--principal .porta-texto { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .porta, .porta::after, .porta-seta { transition: none; }
+  .porta:hover .porta-seta { transform: none; }
+}
