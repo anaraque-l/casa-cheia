@@ -4,8 +4,8 @@ import { montarLeituraDaCasa } from '../../logica/leitura-da-casa'
 import { perfilInicial } from '../../mocks/perfil'
 
 // §3.10, Inv. 5, e §3.11, Inv. 4 e 4b: o que falta se diz em dias de contagem,
-// e os dias saem dos pares que o desenho exige, divididos pelos turnos que o
-// perfil declara com o benefício. Os números abaixo estão escritos à mão.
+// e os dias são 14 × teto(8 ÷ turnos), com turno = dia e refeição (§3.3).
+// Os números abaixo estão escritos à mão.
 
 const dias: DiaContagem[] = [{ data: '2026-11-02', total: '84', unidade: 'comanda' }]
 
@@ -18,25 +18,27 @@ function leitura(beneficio: string[], contagens: DiaContagem[] = dias) {
 }
 
 describe('leitura da casa: quantos dias de contagem faltam', () => {
-  it('almoço e jantar com benefício: dois pares por semana, 8 pares, 28 dias', () => {
+  it('almoço e jantar em dois dias: quatro turnos, dois pares cada, 28 dias', () => {
     const r = leitura(['Terça · Almoço', 'Terça · Jantar', 'Quarta · Almoço', 'Quarta · Jantar'])
     expect(r.leitura.diasFaltantes).toBe(28)
     expect(r.apresentacao.lacuna).toContain('faltam pelo menos 28 dias de contagem')
   })
 
-  it('só o jantar: um par por semana, 56 dias', () => {
-    const r = leitura(['Terça · Jantar', 'Quarta · Jantar'])
-    expect(r.leitura.diasFaltantes).toBe(56)
+  it('só o jantar em dois dias: dois turnos, 56 dias', () => {
+    expect(leitura(['Terça · Jantar', 'Quarta · Jantar']).leitura.diasFaltantes).toBe(56)
   })
 
-  it('três turnos: a semana incompleta conta inteira, 21 dias', () => {
-    const r = leitura(['Sábado · Café da manhã', 'Sábado · Almoço', 'Sábado · Jantar'])
-    expect(r.leitura.diasFaltantes).toBe(21)
+  it('jantar em três dias: teto(8 ÷ 3) = 3 pares por turno, 42 dias, não 37', () => {
+    expect(leitura(['Segunda · Jantar', 'Terça · Jantar', 'Quarta · Jantar']).leitura.diasFaltantes).toBe(42)
   })
 
-  it('o mesmo turno em vários dias continua sendo um par por semana', () => {
-    const r = leitura(['Segunda · Jantar', 'Terça · Jantar', 'Quarta · Jantar'])
-    expect(r.leitura.diasFaltantes).toBe(56)
+  it('jantar em um dia só: oito pares no mesmo turno, 112 dias', () => {
+    expect(leitura(['Sexta · Jantar']).leitura.diasFaltantes).toBe(112)
+  })
+
+  it('almoço e jantar em três dias: seis turnos, teto(8 ÷ 6) = 2, 28 dias', () => {
+    const r = leitura(['Segunda · Almoço', 'Segunda · Jantar', 'Terça · Almoço', 'Terça · Jantar', 'Quarta · Almoço', 'Quarta · Jantar'])
+    expect(r.leitura.diasFaltantes).toBe(28)
   })
 
   it('sem turno com benefício não há sorteio, e a frase pede o turno, não um prazo', () => {
@@ -49,7 +51,7 @@ describe('leitura da casa: quantos dias de contagem faltam', () => {
   it('benefício nos sete dias não bloqueia o prazo: o sorteio é do display, não do benefício', () => {
     const semana = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
     const r = leitura(semana.map(dia => `${dia} · Jantar`))
-    expect(r.leitura.diasFaltantes).toBe(56)
+    expect(r.leitura.diasFaltantes).toBe(28)
     expect(r.apresentacao.lacuna).not.toMatch(/sem o benefício|desliga|pausa/i)
   })
 
@@ -61,6 +63,6 @@ describe('leitura da casa: quantos dias de contagem faltam', () => {
   it('sem dia contado, a frase continua mandando para a grade', () => {
     const r = leitura(['Terça · Jantar'], [])
     expect(r.apresentacao.lacuna).toContain('Nenhum dia contado ainda')
-    expect(r.leitura.diasFaltantes).toBe(56)
+    expect(r.leitura.diasFaltantes).toBe(112)
   })
 })
