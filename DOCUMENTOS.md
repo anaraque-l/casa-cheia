@@ -1,6 +1,6 @@
 # Pesquisa e decisões do Casa Cheia
 
-Índice dos documentos de pesquisa e de decisão, todos na raiz do repositório,
+Índice dos documentos de pesquisa e de decisão, todos na pasta `docs/`,
 escritos em 05/12/2026. Eles guardam o porquê de cada escolha; o material de
 construção é o `README.md`, o `COMECE-AQUI.md` e o `prompt-lovable-front.md`.
 
@@ -15,15 +15,15 @@ uma. Quem escrever depois mantém a etiqueta.
 
 | Documento | A pergunta que ele responde |
 |---|---|
-| [`pesquisa-comer-fora-discover-define.md`](pesquisa-comer-fora-discover-define.md) | Para quem é e qual é o problema. Discover e Define completos, com as fontes públicas, o que cada uma sustenta e o que ficou sem fonte |
-| [`validacao-3B3-indicadores.md`](validacao-3B3-indicadores.md) | Quais indicadores servem para dizer se um benefício de salão funcionou. Testa uma hipótese específica da pesquisa, a 3B.3 |
-| [`escopo-mvp-casa-cheia.md`](escopo-mvp-casa-cheia.md) | O que entra e o que fica de fora do MVP, e por quê. Congelado em 05/12 |
-| [`revisao-gargalos-escopo.md`](revisao-gargalos-escopo.md) | O que pode dar errado. Doze gargalos do mais grave ao menos grave, cada um com o custo de tratar e o custo de ignorar |
-| [`stack-recomendada.md`](stack-recomendada.md) | Com quais ferramentas se constrói, quanto custa e como a chave e o crédito ficam protegidos |
-| [`proposta-controle-acoes-mcp-visao.md`](proposta-controle-acoes-mcp-visao.md) | Como medir sem grupo de controle de verdade, o que o produto manda o dono fazer, e por que o MCP entra com três ferramentas de leitura |
-| [`spec-implementacao-casa-cheia.md`](spec-implementacao-casa-cheia.md) | Como construir. Doze blocos, schema, assinaturas, invariantes. Manda na construção |
-| [`proposta-tdd-casa-cheia.md`](proposta-tdd-casa-cheia.md) | Por que o teste vem antes e como o laço vermelho-verde roda, bloco a bloco |
-| [`testes-automatizados-casa-cheia.md`](testes-automatizados-casa-cheia.md) | Cada teste que precisa existir, com nome de arquivo, o que prova e **o que deixa de fora** |
+| [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) | Para quem é e qual é o problema. Discover e Define completos, com as fontes públicas, o que cada uma sustenta e o que ficou sem fonte |
+| [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) | Quais indicadores servem para dizer se um benefício de salão funcionou. Testa uma hipótese específica da pesquisa, a 3B.3 |
+| [`docs/escopo-mvp-casa-cheia.md`](docs/escopo-mvp-casa-cheia.md) | O que entra e o que fica de fora do MVP, e por quê. Congelado em 05/12 |
+| [`docs/revisao-gargalos-escopo.md`](docs/revisao-gargalos-escopo.md) | O que pode dar errado. Doze gargalos do mais grave ao menos grave, cada um com o custo de tratar e o custo de ignorar |
+| [`docs/stack-recomendada.md`](docs/stack-recomendada.md) | Com quais ferramentas se constrói, quanto custa e como a chave e o crédito ficam protegidos |
+| [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) | Como medir sem grupo de controle de verdade, o que o produto manda o dono fazer, e por que o MCP entra com três ferramentas de leitura |
+| [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) | Como construir. Doze blocos, schema, assinaturas, invariantes. Manda na construção |
+| [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) | Por que o teste vem antes e como o laço vermelho-verde roda, bloco a bloco |
+| [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) | Cada teste que precisa existir, com nome de arquivo, o que prova e **o que deixa de fora** |
 
 ## Em que ordem ler
 

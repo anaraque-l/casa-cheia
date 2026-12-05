@@ -28,7 +28,7 @@ A ordem importa: cada item usa o que o anterior produziu. Os itens 1 e 2 produze
 
 **Duas coisas para fazer nesta tela, e a segunda é a que protege o seu cartão:**
 
-- **Desligue a recarga automática** (*auto-reload*). Com ela desligada, o pior caso é o crédito acabar e o app cair no texto de reserva, que é um caminho testado. Com ela ligada, o pior caso é uma cobrança que ninguém viu chegar. Se a Anthropic liga a recarga por padrão: não confirmado pela `stack-recomendada.md` (§5.1.1). Confira na tela e desligue se estiver ligada.
+- **Desligue a recarga automática** (*auto-reload*). Com ela desligada, o pior caso é o crédito acabar e o app cair no texto de reserva, que é um caminho testado. Com ela ligada, o pior caso é uma cobrança que ninguém viu chegar. Se a Anthropic liga a recarga por padrão: não confirmado pela `docs/stack-recomendada.md` (§5.1.1). Confira na tela e desligue se estiver ligada.
 - **Confira o multiplicador de preço entre Haiku e Sonnet** na página de preços, antes de rodar o eval final. É esse número, não o total, que decide se a rodada de avaliação custa US$ 8 ou US$ 20 (§5 da spec).
 
 **Comprado em 05/12/2026: US$ 9,50.** A conta que cabe nesse valor, e a ordem em que ela gasta: desenvolver no Haiku ≈ US$ 2,50, eval final em Haiku e Sonnet ≈ US$ 2,00, dez leituras pré-calculadas ≈ US$ 2,00. Sobram ≈ US$ 3 para o link no ar — no Haiku, 30 dias a 10 casos novos por dia custam US$ 1,43, então dá meses.
