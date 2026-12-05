@@ -5,6 +5,7 @@ CREATE TYPE "public"."cumprido" AS ENUM('sim', 'nao', 'sem_resposta');--> statem
 CREATE TYPE "public"."escopo_contagem" AS ENUM('dia', 'turno');--> statement-breakpoint
 CREATE TYPE "public"."nivel_evidencia" AS ENUM('forte', 'media', 'fraca');--> statement-breakpoint
 CREATE TYPE "public"."fonte_texto" AS ENUM('modelo', 'reserva');--> statement-breakpoint
+CREATE TYPE "public"."formato_servico" AS ENUM('por_quilo', 'a_la_carte', 'lanchonete_bar');--> statement-breakpoint
 CREATE TYPE "public"."nivel_leitura" AS ENUM('basico', 'completo');--> statement-breakpoint
 CREATE TYPE "public"."origem_contagem" AS ENUM('grade', 'arquivo', 'sintetico');--> statement-breakpoint
 CREATE TYPE "public"."origem_fator" AS ENUM('dono', 'padrao_categoria');--> statement-breakpoint
@@ -91,6 +92,7 @@ CREATE TABLE "restaurante" (
 	"nome" text NOT NULL,
 	"bairro" text NOT NULL,
 	"cozinha" text NOT NULL,
+	"formato_servico" "formato_servico",
 	"lugares" integer,
 	"inicio_comer_fora" date NOT NULL,
 	"meses_isencao" integer DEFAULT 3 NOT NULL,

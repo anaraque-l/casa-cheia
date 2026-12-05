@@ -35,6 +35,19 @@ export const alavancaEnum    = pgEnum('alavanca', ['A1', 'A2', 'A3', 'A4', 'A5',
 export const baseEnum        = pgEnum('base_alavanca', ['confirmado', 'inferido'])
 export const fonteTextoEnum  = pgEnum('fonte_texto', ['modelo', 'reserva'])
 
+/**
+ * Formato de serviço — **não** é o mesmo que `cozinha`, e a diferença não é
+ * cosmética.
+ *
+ * O CMV padrão por categoria (§2.1 do escopo, `origem_fator =
+ * 'padrao_categoria'`) só tem base publicada quando estratificado por formato
+ * de serviço. Não existe benchmark brasileiro aberto por tipo de culinária.
+ * Sem esta coluna, o padrão teria de ser escolhido por `cozinha`, que é
+ * exatamente o número errado que ninguém confere. Ver `lib/motor/padroes.ts`.
+ */
+export const formatoServicoEnum = pgEnum('formato_servico',
+  ['por_quilo', 'a_la_carte', 'lanchonete_bar'])
+
 // ---------------------------------------------------------------------------
 // Tipos dos jsonb
 // ---------------------------------------------------------------------------
@@ -70,7 +83,17 @@ export type BeneficioCfg = {
   pratoRecompensaId: string | null  // id dentro de `restaurante.pratos`; null = recompensa fora do cardápio
   metaCartela: number               // visitas para fechar a cartela
   seloInicial: number               // selos dados na adesão
-  limiteCanibalizacao: number       // 0..1, teto aceitável
+  /**
+   * 0..1, teto aceitável de canibalização.
+   *
+   * **É juízo de negócio, e precisa ser dito assim na tela.** Não existe
+   * limiar publicado: as faixas que circulam (15–30%, "10–20% aceitável")
+   * aparecem só em blogs comerciais, tratam de canibalização entre lojas e
+   * não de promoção, e um dos próprios fornecedores admite que nenhum estudo
+   * revisado por pares as estabelece. Quem escolher este número defende pela
+   * economia do restaurante, nunca por referência de mercado.
+   */
+  limiteCanibalizacao: number
   custoDoisPorUmPorVisita: number   // R$ por primeira visita com benefício
 }
 
@@ -84,6 +107,7 @@ export const restaurante = pgTable('restaurante', {
   nome: text('nome').notNull(),                      // sintético
   bairro: text('bairro').notNull(),
   cozinha: text('cozinha').notNull(),
+  formatoServico: formatoServicoEnum('formato_servico'),  // nulo = sem CMV padrão; o dono informa
   lugares: integer('lugares'),                       // opcional, §10 do escopo
   inicioComerFora: date('inicio_comer_fora').notNull(),
   mesesIsencao: integer('meses_isencao').notNull().default(3),
