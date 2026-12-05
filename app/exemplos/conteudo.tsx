@@ -38,6 +38,7 @@ export function Conteudo() {
         apresentacao={apresentacoes[estado]}
         acoes={acoes}
         estado={estado}
+        modo="demonstracao"
       />
       {estado === 'parcial' && (
         <section className="secao">
@@ -48,6 +49,7 @@ export function Conteudo() {
             unidadePadrao={perfilInicial.unidade}
             lacuna={apresentacoes.parcial.lacuna}
             confirmado={confirmado}
+            modo="demonstracao"
           />
         </section>
       )}

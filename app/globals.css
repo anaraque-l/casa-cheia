@@ -83,6 +83,48 @@ h1,h2,h3,p { margin: var(--cc-espaco-0); } h1,h2,h3 { font-family: var(--cc-font
 @media print { @page {size:A4 portrait;margin:15mm} .menu-lateral,.cabecalho,.rodape,.rodape-sinteticos,.nao-imprimir,.material-instrucoes,.material-secao,.pagina-topo {display:none!important} .aplicativo {margin:0} body {background:var(--cc-cor-superficie)} .conteudo {padding:0;max-width:none} .material-grade {display:block} .material-objeto {background:transparent;padding:0;min-height:0} .display-mesa {max-width:none;width:100%;padding:var(--cc-espaco-16);box-shadow:none;border:0;break-inside:avoid} .display-mesa h2 {font-size:var(--cc-tamanho-numero-apoio)} .qr-demo {width:calc(var(--cc-espaco-16)*3);height:calc(var(--cc-espaco-16)*3)} }
 
 /* ---------------------------------------------------------------------------
+   Aviso de casa de demonstracao
+
+   As tres portas entram no MESMO aplicativo, com a mesma barra lateral. Isso
+   esta certo: nao sao tres produtos, sao tres entradas em um so. O que estava
+   errado era a tela chamar de "sua" a leitura de um restaurante de exemplo.
+   O aviso corrige a voz onde a pessoa olha, e fica legivel sem hover.
+
+   Cor: marca ou neutro, nunca token de dado. Um aviso em azul ou ameixa leria
+   como nivel de evidencia, que e exatamente a confusao que a particao da paleta
+   existe para evitar. O texto e tinta (#151515) sobre o rosa de marca (#ffebef);
+   o icone e o link usam --cc-cor-acento-forte (#a30023), porque o #eb0033 sobre
+   #ffebef da 4,01 e reprova em AA como texto. Sem opacity em texto, nunca.
+   --------------------------------------------------------------------------- */
+
+.aviso-demonstracao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-espaco-3);
+  margin-bottom: var(--cc-espaco-6);
+  padding: var(--cc-espaco-4) var(--cc-espaco-5);
+  border-left: var(--cc-espaco-1) solid var(--cc-cor-acento);
+  border-radius: var(--cc-raio-controle);
+  background: var(--cc-cor-acento-suave);
+  color: var(--cc-cor-texto);
+  font-size: var(--cc-tamanho-apoio);
+}
+
+.aviso-demonstracao > svg { color: var(--cc-cor-acento-forte); }
+.aviso-demonstracao p { flex: 1 1 20rem; line-height: 1.45; }
+.aviso-demonstracao strong { font-weight: var(--cc-peso-forte); }
+.aviso-demonstracao .botao--texto { color: var(--cc-cor-acento-forte); }
+
+/* O hover padrao do botao de texto pinta o fundo de --cc-cor-acento-suave, que
+   aqui ja e o fundo do aviso: o botao sumiria. Sublinhado em vez de fundo. */
+.aviso-demonstracao .botao--texto:hover {
+  background: transparent;
+  color: var(--cc-cor-acento-forte);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
    A porta de entrada (/)
 
    O vermelho e CAMPO, nao detalhe: o iFood usa a marca como superficie inteira,

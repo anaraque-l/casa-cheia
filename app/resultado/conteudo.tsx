@@ -3,10 +3,27 @@
 import { useState } from 'react'
 import { TelaResultado } from '@/componentes/telas/TelaResultado'
 import { Botao } from '@/componentes/base'
-import { resultadoInicial, resultadoBasico } from '@/mocks/leituras'
+import { useCasa } from '@/estado/casa'
+import { declaracaoDaCasa, montarLeituraDaCasa } from '@/logica/leitura-da-casa'
+import { acoes, resultadoInicial, resultadoBasico } from '@/mocks/leituras'
 
 export function Conteudo() {
+  const casa = useCasa()
   const [basico, setBasico] = useState(false)
+
+  // Perfil confirmado: a leitura e dela, montada do que ela declarou.
+  if (casa.modo === 'pessoa') {
+    return (
+      <TelaResultado
+        {...montarLeituraDaCasa(casa.perfil, casa.dias, acoes)}
+        modo="pessoa"
+        declaracao={declaracaoDaCasa(casa.perfil, casa.dias)}
+      />
+    )
+  }
+
+  // Sem perfil: a casa de demonstracao. O alternador existe so aqui, porque e o
+  // que troca entre as duas leituras prontas do exemplo.
   return (
     <>
       <div className="linha-entre nao-imprimir">
@@ -20,7 +37,7 @@ export function Conteudo() {
           </Botao>
         </div>
       </div>
-      <TelaResultado {...(basico ? resultadoBasico : resultadoInicial)} />
+      <TelaResultado {...(basico ? resultadoBasico : resultadoInicial)} modo="demonstracao" />
     </>
   )
 }

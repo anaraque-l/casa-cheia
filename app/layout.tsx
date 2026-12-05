@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { Casca } from '@/componentes/telas/EstruturaAplicativo/Casca'
+import { ProvedorDaCasa } from '@/estado/casa'
 import './globals.css'
 
 /**
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body>
-        <Casca>{children}</Casca>
+        <ProvedorDaCasa>
+          <Casca>{children}</Casca>
+        </ProvedorDaCasa>
       </body>
     </html>
   )

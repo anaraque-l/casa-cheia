@@ -1,21 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { TelaPerfil } from '@/componentes/telas/TelaPerfil'
-import { perfilInicial } from '@/mocks/perfil'
+import { useCasa } from '@/estado/casa'
 
 export function Conteudo() {
-  const [perfil, setPerfil] = useState(perfilInicial)
-  const [confirmado, setConfirmado] = useState(false)
+  const casa = useCasa()
+  const router = useRouter()
   return (
     <TelaPerfil
-      perfil={perfil}
-      aoMudar={valor => {
-        setPerfil(valor)
-        setConfirmado(false)
+      perfil={casa.perfil}
+      aoMudar={casa.definirPerfil}
+      // Confirmar o perfil troca o modo da leitura e leva a pessoa ate ela. Sem
+      // esse passo o caminho principal terminava aqui, sem saida.
+      aoConfirmar={() => {
+        casa.confirmarPerfil()
+        router.push('/resultado')
       }}
-      aoConfirmar={() => setConfirmado(true)}
-      confirmado={confirmado}
+      confirmado={casa.perfilConfirmado}
     />
   )
 }
