@@ -119,9 +119,9 @@ export const K_EFEITO_MINIMO = 2.8
  * — o que precisa ser dito ao lado do número, não escondido.
  */
 export const K_T_POR_PARES: Readonly<Record<number, number>> = {
-  4: 4.16,
-  6: 3.49,
-  8: 3.26
+  4: 4.161,
+  6: 3.490,
+  8: 3.261
 }
 
 /**
