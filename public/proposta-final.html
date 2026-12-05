@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposta final | Casa Cheia</title>
+<style>
+:root{
+  --vermelho:#ea1d2c;        /* decorativo e texto grande */
+  --vermelho-forte:#dc1430;  /* botão e texto de acento: 5:1 sobre branco */
+  --vermelho-texto:#c8102e;
+  --rosa:#e5246b;
+  --vinho:#8e1b2c;
+  --laranja:#f5a03a; --amarelo:#f9c046;
+  --creme:#f7f4ef; --papel:#fff;
+  --tinta:#1f1f1f; --tinta2:#595959;
+  --linha:#efa3ae; --linha-neutra:#e6e1da;
+  --verde:#1b6e3e; --verde-suave:#e6f4ec;
+  --foco:#0069a3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--tinta);font-family:ui-rounded,"Nunito","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;line-height:1.5}
+:focus-visible{outline:3px solid var(--foco);outline-offset:3px}
+h1,h2,h3{margin:0;letter-spacing:-.01em;line-height:1.15}
+h2{font-size:24px}
+h3{font-size:18px}
+p{margin:0}
+.envelope{max-width:1200px;margin:0 auto;padding:0 20px}
+.aviso{background:#fff;border-bottom:1.5px dashed var(--linha);font-size:14px;padding:10px 20px;text-align:center}
+.rotulo{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);margin:44px 0 12px}
+.rotulo b{color:var(--vermelho-texto)}
+.sub{color:var(--tinta2);font-size:15px;max-width:62ch}
+
+/* cabeçalho do produto, como o "Pra comer fora" de referência */
+.cabeca{background:#fff;display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--linha-neutra);flex-wrap:wrap}
+.cabeca .marca{font-weight:800;font-size:20px;color:var(--vermelho-texto)}
+.cabeca .onde{font-size:15px;font-weight:600}
+.cabeca .simulado{margin-left:auto}
+.abas{display:flex;gap:4px;list-style:none;margin:0;padding:0 16px;background:#fff;overflow-x:auto;border-bottom:1px solid var(--linha-neutra)}
+.abas a{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;text-decoration:none;color:var(--tinta2);font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.abas a[aria-current]{color:var(--tinta);border-bottom-color:var(--vermelho)}
+.tela{border-radius:22px;overflow:hidden;background:var(--creme);border:1px solid var(--linha-neutra);box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.tela-corpo{padding:28px 24px;display:flex;flex-direction:column;gap:22px}
+
+/* herói em gradiente vermelho → rosa */
+.heroi{background:linear-gradient(100deg,#e31b2e 0%,#e31b2e 38%,#d81b60 100%);color:#fff;padding:44px 40px;position:relative;overflow:hidden}
+.heroi h1{font-size:44px;font-weight:800;max-width:15ch}
+.heroi p{font-size:19px;font-weight:600;margin-top:14px;max-width:40ch}
+.heroi .bilhete{position:absolute;width:120px;height:70px;border-radius:10px;right:60px;top:48px;background:var(--amarelo);transform:rotate(-14deg)}
+.heroi .bilhete.b2{background:var(--laranja);right:150px;top:120px;transform:rotate(10deg)}
+.heroi .bilhete.b3{background:var(--vinho);right:40px;top:150px;transform:rotate(24deg);opacity:.85}
+.heroi .bilhete::after{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:4px dashed rgba(255,255,255,.75)}
+.heroi .acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;position:relative}
+
+/* passos 1 2 3, número grande com colchete */
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;list-style:none;margin:0;padding:0}
+.passos li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.passos .n{font-size:60px;font-weight:800;color:var(--rosa);line-height:1;padding-right:10px;border-right:2px solid var(--linha);border-radius:0 14px 14px 0}
+.passos p{font-size:17px;color:var(--tinta2)}
+.passos b{color:var(--tinta)}
+
+/* cartão com moldura tracejada deslocada */
+.moldura{position:relative;padding:0 9px 11px 0;display:flex}
+.moldura::before{content:"";position:absolute;inset:11px 0 0 9px;border:1.5px dashed var(--linha);border-radius:20px}
+.cartao{position:relative;flex:1;background:#fff;border:1.5px solid var(--linha);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grade3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid var(--vermelho-forte)}
+.btn-cheio{background:var(--vermelho-forte);color:#fff}
+.btn-cheio:hover{background:#c0102a}
+.btn-vazio{background:#fff;color:var(--vermelho-texto)}
+.btn-vazio:hover{background:#fff1f3}
+.btn-leve{background:transparent;border-color:var(--linha-neutra);color:var(--tinta)}
+.heroi .btn-cheio{background:#fff;color:var(--vermelho-texto);border-color:#fff}
+.heroi .btn-vazio{background:transparent;color:#fff;border-color:#fff}
+.linha-botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+
+.etiqueta{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;width:max-content}
+.et-verde{background:var(--verde-suave);color:var(--verde)}
+.et-rosa{background:#fde8ee;color:var(--vermelho-texto)}
+.et-cinza{background:#f1eee9;color:var(--tinta2)}
+.simulado{font-size:12.5px;font-weight:700;border:1.5px dashed #8a8a8a;border-radius:8px;padding:2px 8px;color:#4a4a4a;background:#fff}
+.slot{border:1.5px dashed #8a8a8a;border-radius:8px;padding:0 8px;font-size:13px;color:var(--tinta2);display:inline-block;background:#fff}
+.ia{font-size:12.5px;color:var(--tinta2);display:flex;gap:6px;align-items:center}
+.ia::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rosa)}
+.numero{font-size:34px;font-weight:800;color:var(--vermelho-texto);font-feature-settings:"tnum" 1}
+details{border-top:1px dashed var(--linha);padding-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--vermelho-texto);min-height:32px;display:flex;align-items:center}
+details p,details li{font-size:14px;color:var(--tinta2)}
+details ul{margin:6px 0 0;padding-left:18px}
+
+/* cartela: onde as cartelas param */
+.selos{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;align-items:end;height:170px;margin-top:6px}
+.selo{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:13px}
+.selo .barra{width:100%;background:#f6c6cf;border-radius:8px 8px 3px 3px}
+.selo.destaque .barra{background:var(--vermelho)}
+.selo b{font-size:13px}
+.cartela-vis{display:flex;gap:6px;flex-wrap:wrap}
+.cartela-vis span{width:30px;height:30px;border-radius:50%;border:2px dashed var(--linha);display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.cartela-vis span.dado{background:var(--rosa);border:2px solid var(--rosa)}
+
+/* horários */
+table.mapa{border-collapse:separate;border-spacing:6px;width:100%}
+.mapa th{font-size:13px;color:var(--tinta2);font-weight:700}
+.mapa td{text-align:center;border-radius:10px;height:46px;font-weight:800;font-feature-settings:"tnum" 1}
+.mapa td.vazio{outline:3px solid var(--vinho);outline-offset:-3px}
+
+/* cupom no estilo do app */
+.cupom{background:var(--vermelho);color:#fff;border-radius:18px;overflow:hidden;max-width:360px}
+.cupom-topo{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 6px}
+.cupom-topo .tipo{font-size:12px;opacity:.95;text-align:right}
+.cupom-topo .valor{font-size:30px;font-weight:800;line-height:1}
+.cupom-meio{display:flex;gap:12px;align-items:center;padding:6px 18px 16px}
+.cupom-meio .logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--vermelho-texto);display:grid;place-items:center;font-weight:800}
+.cupom-meio b{display:block;font-size:16px}
+.cupom-meio small{font-size:12.5px}
+.cupom-pe{background:#b0154a;font-size:12.5px;text-align:center;padding:8px}
+.dias{display:flex;gap:6px;flex-wrap:wrap}
+.dias button{font:inherit;min-width:52px;min-height:52px;border-radius:12px;border:1.5px solid var(--linha-neutra);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;color:var(--tinta2)}
+.dias button .m{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#8a8a8a}
+.dias button[aria-pressed="true"]{border-color:var(--verde)}
+.dias button[aria-pressed="true"] .m{background:var(--verde);color:#fff}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.campo input,.campo select{font:inherit;font-weight:500;font-size:16px;min-height:46px;border:1.5px solid #8a8a8a;border-radius:10px;padding:0 12px;background:#fff}
+.campo small{font-weight:500;color:var(--tinta2)}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.conta{background:var(--creme);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.conta strong{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--vermelho-forte)}
+
+/* kit */
+.display{width:260px;aspect-ratio:3/4;border-radius:16px;background:linear-gradient(160deg,#e31b2e,#d81b60);color:#fff;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative}
+.display h4{margin:0;font-size:24px;line-height:1.1}
+.display .qr{margin-top:auto;width:96px;height:96px;background:#fff;border-radius:10px;display:grid;place-items:center;color:var(--tinta2);font-size:11px;text-align:center;padding:6px}
+
+/* escada de evidência */
+.escada{display:flex;gap:8px;flex-wrap:wrap}
+.degrau{border:1.5px solid var(--linha-neutra);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--tinta2);background:#fff}
+.degrau[aria-current]{border-color:var(--vermelho-forte);color:var(--vermelho-texto)}
+
+/* decisão */
+table.comp{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}
+.comp th,.comp td{border-bottom:1px solid var(--linha-neutra);padding:10px;text-align:left;vertical-align:top}
+.comp thead th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2)}
+.riscos{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.riscos li{background:#fff;border-left:4px solid var(--vinho);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.riscos b{display:block}
+.fontes{font-size:13px;color:var(--tinta2);columns:2;column-gap:28px;padding-left:18px}
+.fontes li{break-inside:avoid;margin-bottom:6px}
+.fontes a{color:var(--vermelho-texto)}
+.rodape{text-align:center;font-size:13px;color:var(--tinta2);padding:40px 20px 60px}
+
+@media (max-width:60rem){
+  .grade2,.grade3,.passos,.campos{grid-template-columns:1fr}
+  .heroi{padding:32px 22px}.heroi h1{font-size:34px}.heroi .bilhete{display:none}
+  .passos .n{font-size:46px}
+  .fontes{columns:1}
+  .tela-corpo{padding:20px 14px}
+  .selos{height:140px;gap:4px}
+}
+</style>
+</head>
+<body>
+<p class="aviso" role="note"><b>Proposta de tela, não é o produto no ar.</b> Restaurante e contagens são sintéticos. Efeito medido só aparece como <span class="slot">vem do motor</span>: a proposta não inventa resultado.</p>
+
+<div class="envelope">
+
+<!-- ============================================================ -->
+<p class="rotulo"><b>1</b> · a entrada, dentro do Comer Fora</p>
+<div class="tela">
+  <div class="cabeca"><span class="marca">Casa Cheia</span><span class="onde">no seu Comer Fora</span><span class="simulado">Acesso simulado neste case</span></div>
+  <div class="heroi">
+    <span class="bilhete" aria-hidden="true"></span><span class="bilhete b2" aria-hidden="true"></span><span class="bilhete b3" aria-hidden="true"></span>
+    <h1>Toda segunda, três ações pra encher o salão</h1>
+    <p>A IA lê o seu Comer Fora, acha onde a casa perde gente e prepara o cupom, a cartela e o material. Você aprova.</p>
+    <div class="acoes"><a class="btn btn-cheio" href="#entrar">Entrar</a><a class="btn btn-vazio" href="#decisao">Por que confiar</a></div>
+  </div>
+  <div class="tela-corpo">
+    <ol class="passos">
+      <li><span class="n">1</span><p><b>Permita a leitura</b> do seu Comer Fora. Só números somados, nunca o cliente.</p></li>
+      <li><span class="n">2</span><p><b>Toda segunda</b>, receba três ações prontas, com custo e motivo.</p></li>
+      <li><span class="n">3</span><p><b>Aprove, ajuste ou recuse.</b> Na outra semana, o Casa Cheia mostra o que mudou.</p></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="entrar"><b>2</b> · entrar: sua casa ou uma casa de exemplo</p>
+<div class="tela">
+  <div class="cabeca"><span class="marca">Casa Cheia</span><span class="onde">Entrar</span><span class="simulado">Login simulado neste case</span></div>
+  <div class="tela-corpo">
+    <div class="grade2">
+      <div class="moldura"><section class="cartao" aria-labelledby="e1">
+        <h3 id="e1">Entrar com a conta do Portal do Parceiro</h3>
+        <p class="sub">No produto, você já está no portal. Neste case, o login é simulado e seus dados ficam guardados.</p>
+        <label class="campo">E-mail<input type="email" autocomplete="email" placeholder="voce@suacasa.com.br"></label>
+        <div class="linha-botoes"><button class="btn btn-cheio" type="button">Entrar</button></div>
+        <details><summary>Primeira vez? Cadastre a casa em 1 minuto</summary>
+          <div class="campos" style="margin-top:8px">
+            <label class="campo">Nome da casa<input type="text" autocomplete="organization"></label>
+            <label class="campo">Cidade<input type="text" autocomplete="address-level2"></label>
+            <label class="campo">Ticket médio (R$)<input type="number" inputmode="decimal"></label>
+            <label class="campo">Margem do prato (%)<input type="number" inputmode="decimal"></label>
+          </div>
+          <p>Cartela, benefícios e check-ins vêm do seu Comer Fora quando você permite. Neste case, são gerados e a tela avisa.</p>
+          <div class="linha-botoes" style="margin-top:8px"><button class="btn btn-cheio" type="button">Permitir e cadastrar</button></div>
+        </details>
+      </section></div>
+      <div class="moldura"><section class="cartao" aria-labelledby="e2">
+        <h3 id="e2">Ou entre numa casa de exemplo</h3>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+          <li class="conta"><strong>Cantina do Bairro</strong><span>6 semanas de Comer Fora. Cartela parada no 1º selo e jantar vazio no meio da semana.</span><a class="btn btn-vazio" href="#semana" style="width:max-content">Entrar nesta casa</a></li>
+          <li class="conta"><strong>Café da Praça</strong><span>Primeira semana. Ainda sem histórico: o Casa Cheia ajuda a configurar e diz quando vai saber o resto.</span><a class="btn btn-vazio" href="#semana1" style="width:max-content">Entrar nesta casa</a></li>
+          <li class="conta"><strong>Bistrô da Vila</strong><span>3 meses, sem cartela e com cashback de 10%. Já tem resultado medido com grupo de controle.</span><a class="btn btn-vazio" href="#resultados" style="width:max-content">Entrar nesta casa</a></li>
+        </ul>
+      </section></div>
+    </div>
+    <div class="moldura" id="semana1"><section class="cartao" aria-labelledby="e3">
+      <span class="etiqueta et-rosa">Café da Praça · semana 1</span>
+      <h3 id="e3">Na primeira semana, o Casa Cheia não inventa diagnóstico</h3>
+      <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Já dá pra fazer:</b> configurar a cartela e o primeiro benefício, com custo e faixa, e imprimir a peça do kit.</li>
+        <li><b>Ainda não sei:</b> onde as cartelas param e quais turnos estão vazios. A primeira leitura sai em <span class="slot">vem do motor</span>.</li>
+      </ul>
+    </section></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="semana"><b>3</b> · sua semana: o que a casa vê na segunda</p>
+<div class="tela">
+  <div class="cabeca"><span class="marca">Casa Cheia</span><span class="onde">Cantina do Bairro · semana de 07/12</span><span class="simulado">Dados sintéticos</span></div>
+  <ul class="abas" aria-label="Seções do Casa Cheia">
+    <li><a href="#semana" aria-current="page">Sua semana</a></li><li><a href="#cartela">Cartela</a></li><li><a href="#horarios">Horários</a></li><li><a href="#cupom">Cupons</a></li><li><a href="#kit">Kit</a></li><li><a href="#resultados">Resultados</a></li><li><a href="#travas">Travas</a></li>
+  </ul>
+  <div class="tela-corpo">
+    <div>
+      <h2>Três ações pra esta semana</h2>
+      <p class="sub">Nada sai sem o seu ok. Cupom e mensagem você manda pelo próprio Comer Fora.</p>
+    </div>
+    <div class="grade3">
+      <div class="moldura"><section class="cartao" aria-labelledby="a1">
+        <span class="etiqueta et-rosa">Cartela</span>
+        <h3 id="a1">41% das cartelas pararam no 1º selo</h3>
+        <p>Sua cartela pede 6 selos. Passe pra 8 com 2 de boas-vindas: o cliente continua precisando de 6 visitas.</p>
+        <span class="ia">Texto da IA · números conferidos pelo motor</span>
+        <details><summary>Por que estou vendo isso</summary><p>61 de 148 cartelas ativas têm 1 selo. Num estudo de campo, a cartela de 12 com 2 selos dados foi completada em 12,7 dias, contra 15,6 dias na de 10 sem bônus, com as mesmas 10 compras (Kivetz, Urminsky e Zheng, 2006). Outra saída: baixar pra 5 selos.</p></details>
+        <div class="linha-botoes"><button class="btn btn-cheio" type="button">Vou fazer</button><button class="btn btn-leve" type="button">Agora não</button></div>
+      </section></div>
+      <div class="moldura"><section class="cartao" aria-labelledby="a2">
+        <span class="etiqueta et-rosa">Horário vazio</span>
+        <h3 id="a2">Terça e quarta no jantar são seus turnos mais fracos</h3>
+        <p>Cupom de R$ 15 só nesses dias, pedido mínimo de R$ 60, pra quem veio uma vez e não voltou.</p>
+        <span class="ia">Texto da IA · números conferidos pelo motor</span>
+        <details><summary>Por que estou vendo isso</summary><p>6 e 8 check-ins no jantar, contra 33 e 44 na sexta e no sábado, na média de 4 semanas. Check-in conta só quem usou o Comer Fora, não a casa toda.</p></details>
+        <div class="linha-botoes"><a class="btn btn-cheio" href="#cupom">Ajustar e aprovar</a><button class="btn btn-leve" type="button">Agora não</button></div>
+      </section></div>
+      <div class="moldura"><section class="cartao" aria-labelledby="a3">
+        <span class="etiqueta et-rosa">Salão</span>
+        <h3 id="a3">Display novo pra terça e quarta</h3>
+        <p>Peça de mesa com o cupom da semana e o QR oficial do seu kit, mais uma frase pra equipe lembrar do selo.</p>
+        <span class="ia">Texto da IA · você revisa antes de imprimir</span>
+        <details><summary>Por que estou vendo isso</summary><p>Pelo QR da mesa, o Comer Fora destaca a cartela. A peça leva o cliente até ela no turno que você quer encher.</p></details>
+        <div class="linha-botoes"><a class="btn btn-cheio" href="#kit">Ver a peça</a><button class="btn btn-leve" type="button">Agora não</button></div>
+      </section></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="cartela"><b>4</b> · cartela: onde o cliente para</p>
+<div class="tela"><div class="tela-corpo">
+  <div class="grade2">
+    <div class="moldura"><section class="cartao" aria-labelledby="c1">
+      <h3 id="c1">Cartelas ativas por número de selos</h3>
+      <p class="sub">148 cartelas · cartela de 6 selos, prêmio: sobremesa, vence em 60 dias</p>
+      <div class="selos" style="grid-template-columns:repeat(5,1fr)" role="img" aria-label="Cartelas por selos: 1 selo 61, 2 selos 38, 3 selos 22, 4 selos 15, 5 selos 12">
+        <div class="selo destaque"><b>61</b><span class="barra" style="height:100%"></span>1</div>
+        <div class="selo"><b>38</b><span class="barra" style="height:62%"></span>2</div>
+        <div class="selo"><b>22</b><span class="barra" style="height:36%"></span>3</div>
+        <div class="selo"><b>15</b><span class="barra" style="height:25%"></span>4</div>
+        <div class="selo"><b>12</b><span class="barra" style="height:20%"></span>5</div>
+      </div>
+      <div class="conta" style="margin-top:6px">
+        <span><strong>12 clientes estão a 1 selo do prêmio.</strong> Ação possível: lembrete pelo Comer Fora antes de a cartela vencer.</span>
+        <small class="sub">Perto do prêmio o cliente já acelera sozinho (Kivetz, 2006). O lembrete só evita que a cartela vença.</small>
+      </div>
+    </section></div>
+    <div class="moldura"><section class="cartao" aria-labelledby="c2">
+      <h3 id="c2">O que o motor mede, toda semana</h3>
+      <div class="grade2" style="gap:14px">
+        <div><span class="numero">41%</span><p class="sub">no 1º selo (61 de 148)</p></div>
+        <div><span class="numero">26%</span><p class="sub">dos novos voltaram em 30 dias (29 de 112)</p></div>
+        <div><span class="slot">vem do motor</span><p class="sub">dias até a 2ª visita</p></div>
+        <div><span class="slot">vem do motor</span><p class="sub">cartelas que vencem sem prêmio</p></div>
+      </div>
+      <p style="font-weight:700">Proposta A: 8 selos, 2 de boas-vindas (as mesmas 6 visitas)</p>
+      <div class="cartela-vis" aria-label="Cartela de 8 com 2 selos já marcados"><span class="dado">✓</span><span class="dado">✓</span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p style="font-weight:700">Proposta B: baixar pra 5 selos</p>
+      <div class="cartela-vis" aria-label="Cartela de 5 selos"><span></span><span></span><span></span><span></span><span></span></div>
+      <details><summary>De onde vem a sugestão</summary><ul>
+        <li>O cliente acelera perto do prêmio e desacelera logo depois do resgate (Kivetz, 2006).</li>
+        <li>Cartela que já começa com selo é completada mais rápido (Kivetz, 2006; Nunes e Drèze, 2006).</li>
+        <li>Esses estudos são de café e lava-rápido. Eles dão a direção; o tamanho do efeito na sua casa, o Casa Cheia mede depois da troca.</li>
+      </ul></details>
+    </section></div>
+  </div>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="horarios"><b>5</b> · horários: onde sobra mesa</p>
+<div class="tela"><div class="tela-corpo">
+  <div><h2>Check-ins do Comer Fora por turno</h2><p class="sub">Média das últimas 4 semanas. Contorno escuro: os três turnos mais fracos.</p></div>
+  <div class="moldura"><section class="cartao" style="overflow-x:auto">
+    <table class="mapa">
+      <caption class="sub" style="text-align:left;caption-side:bottom;padding-top:6px">Mostra quem usou o Comer Fora, não a ocupação da casa. Se quiser, digite os couverts e o mapa passa a mostrar os dois.</caption>
+      <thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Turno</span></th><th scope="col">Seg</th><th scope="col">Ter</th><th scope="col">Qua</th><th scope="col">Qui</th><th scope="col">Sex</th><th scope="col">Sáb</th><th scope="col">Dom</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Almoço</th><td style="background:#f8d3da">18</td><td style="background:#fadde3">15</td><td style="background:#f8d3da">17</td><td style="background:#f6c9d2">19</td><td style="background:#f0a7b6">26</td><td style="background:#e46b85;color:#fff">38</td><td style="background:#de5878;color:#fff">41</td></tr>
+        <tr><th scope="row">Jantar</th><td class="vazio" style="background:#fdeef1">9</td><td class="vazio" style="background:#fff">6</td><td class="vazio" style="background:#fef3f5">8</td><td style="background:#fadde3">14</td><td style="background:#e8798f;color:#fff">33</td><td style="background:#d9416a;color:#fff">44</td><td style="background:#f3b7c3">21</td></tr>
+      </tbody>
+    </table>
+  </section></div>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="cupom"><b>6</b> · cupom: você ajusta e vê o custo na hora</p>
+<div class="tela"><div class="tela-corpo">
+  <div><h2>Cupom de volta, terça e quarta no jantar</h2><p class="sub">A IA sugere; você muda o que quiser. A conta é do motor, não da IA.</p></div>
+  <div class="grade2">
+    <div class="moldura"><section class="cartao" aria-labelledby="ed">
+      <h3 id="ed">Monte o benefício</h3>
+      <div class="campos">
+        <label class="campo">Tipo
+          <select id="tipo"><option value="desconto">Desconto em R$</option><option value="cashback">Cashback em %</option><option value="doce">Doce grátis</option><option value="entrada">Entrada grátis</option><option value="bebida">Bebida grátis</option><option value="leve2">Leve 2, pague 1</option></select></label>
+        <label class="campo"><span id="rotulo-valor">Valor do desconto (R$)</span><input id="valor" type="number" inputmode="decimal" min="1" value="15"></label>
+        <label class="campo">Pedido mínimo (R$)<input id="minimo" type="number" inputmode="decimal" min="0" value="60"></label>
+        <label class="campo">Teto de resgates na semana<input id="teto" type="number" inputmode="numeric" min="1" value="30"></label>
+        <label class="campo">Período
+          <select id="periodo"><option value="noite">Noite</option><option value="dia">Dia</option><option value="todo">Dia e noite</option></select></label>
+        <label class="campo">Vale por (dias)<input id="validade" type="number" inputmode="numeric" min="1" value="28"></label>
+      </div>
+      <p style="font-weight:700;font-size:14px">Dias pra usar</p>
+      <div class="dias" id="dias" role="group" aria-label="Dias pra usar">
+        <button type="button" aria-pressed="false"><span class="m">×</span>Seg</button>
+        <button type="button" aria-pressed="true"><span class="m">✓</span>Ter</button>
+        <button type="button" aria-pressed="true"><span class="m">✓</span>Qua</button>
+        <button type="button" aria-pressed="false"><span class="m">×</span>Qui</button>
+        <button type="button" aria-pressed="false"><span class="m">×</span>Sex</button>
+        <button type="button" aria-pressed="false"><span class="m">×</span>Sáb</button>
+        <button type="button" aria-pressed="false"><span class="m">×</span>Dom</button>
+      </div>
+      <p style="font-weight:700;font-size:14px;margin-top:4px">Da sua casa <span class="et-cinza etiqueta">você digita uma vez</span></p>
+      <div class="campos">
+        <label class="campo">Ticket médio (R$)<input id="ticket" type="number" inputmode="decimal" min="1" value="70"></label>
+        <label class="campo">Margem do prato (%)<input id="margem" type="number" inputmode="decimal" min="1" max="100" value="30"></label>
+      </div>
+    </section></div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="cupom" aria-live="polite">
+        <div class="cupom-topo"><span style="font-weight:800">Casa Cheia</span><span class="tipo"><span id="p-tipo">Desconto de</span><br><span class="valor" id="p-valor">R$ 15</span></span></div>
+        <div class="cupom-meio"><span class="logo" aria-hidden="true">CB</span><span><b>Cantina do Bairro</b><small id="p-regra">Noite nos dias indicados · Mín. R$ 60 · 28 dias</small></span></div>
+        <div class="cupom-pe" id="p-dias">Pra comer fora · Ter e Qua</div>
+      </div>
+      <div class="conta" aria-live="polite">
+        <span>Cada resgate custa <strong id="r-custo">R$ 15</strong>. No teto, a semana custa <strong id="r-teto">R$ 450</strong>.</span>
+        <span id="r-equilibrio">Se paga quando 8 de cada 10 resgates forem de quem não viria.</span>
+        <label class="campo" style="margin-top:6px">Cenário: de cada 10 resgates, quantos são visita nova? <b id="r-f-v">5</b>
+          <input id="cenario" type="range" min="0" max="10" value="5"></label>
+        <span>Nesse cenário, no teto: <strong id="r-cenario">R$ −135</strong> na semana.</span>
+        <span>Faixa possível no teto: de <strong id="r-pior">R$ −450</strong> (nenhum resgate é visita nova) a <strong id="r-melhor">R$ 180</strong> (todos são).</span>
+        <small class="sub">A faixa e o cenário são conta, não previsão. O valor final aparece em Resultados, medido pelo grupo de controle. A conta supõe que o restaurante paga o benefício.</small>
+      </div>
+      <div class="moldura"><section class="cartao">
+        <h3>Grupo de controle</h3>
+        <p>1 em cada 5 pessoas da lista não recebe o cupom. O sorteio roda no Comer Fora: você nunca vê quem ficou de fora, e o 2 por 1 e a cartela continuam valendo pra todo mundo.</p>
+        <p class="sub">Lista desta semana: 83 pessoas. Com lista pequena, o resultado pode levar mais de uma semana; o Casa Cheia avisa quando fechar.</p>
+        <div class="linha-botoes"><button class="btn btn-cheio" type="button">Aprovar e abrir no Comer Fora</button></div>
+      </section></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="kit"><b>7</b> · kit da semana: a peça sai da ação, não do zero</p>
+<div class="tela"><div class="tela-corpo">
+  <div class="grade2">
+    <div class="display" role="img" aria-label="Display de mesa: terça e quarta à noite, R$ 15 de volta; ganhe 2 selos na primeira visita; QR oficial do kit">
+      <span style="font-weight:800;font-size:13px;opacity:.95">Cantina do Bairro</span>
+      <h4>Terça e quarta à noite tem R$ 15 de volta</h4>
+      <p style="font-size:14px">Primeira vez aqui? Sua cartela já começa com 2 selos.</p>
+      <span class="qr">QR oficial do seu kit</span>
+    </div>
+    <div class="moldura"><section class="cartao">
+      <h3>O que vai na peça</h3>
+      <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px">
+        <li>O texto vem das ações que você aprovou. Prato e foto, do seu cardápio.</li>
+        <li>O QR é sempre o oficial do kit do Comer Fora. O Casa Cheia não cria QR.</li>
+        <li>Frase pra equipe: <b>"Já fez o check-in? Hoje vale selo."</b></li>
+      </ul>
+      <p class="sub">Imprime no formato do display de mesa do kit, ou você pede a peça pelo portal.</p>
+      <div class="linha-botoes"><button class="btn btn-cheio" type="button">Baixar PDF</button><button class="btn btn-leve" type="button">Editar texto</button></div>
+    </section></div>
+  </div>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="resultados"><b>8</b> · resultados: o que deu certo na sua casa</p>
+<div class="tela"><div class="tela-corpo">
+  <div><h2>Ações das últimas semanas</h2><p class="sub">Aqui aparece o valor final: quanto a ação deu em reais, medido, com a margem de erro. O ranking usa só o que foi medido.</p></div>
+  <div class="escada" aria-label="Escada de evidência"><span class="degrau" aria-current="true">Forte: sorteio de clientes ou de turnos</span><span class="degrau">Média: antes e depois com comparação</span><span class="degrau">Fraca: só antes e depois</span></div>
+  <div class="moldura"><section class="cartao" style="overflow-x:auto">
+    <table class="comp">
+      <thead><tr><th scope="col">Ação</th><th scope="col">Visitas a mais por 10 resgates</th><th scope="col">Resultado em reais, com margem</th><th scope="col">Evidência</th></tr></thead>
+      <tbody>
+        <tr><td>Cashback de 10% (Bistrô da Vila)</td><td><span class="slot">vem do motor</span></td><td><span class="slot">vem do motor</span></td><td><span class="etiqueta et-verde">Forte</span></td></tr>
+        <tr><td>Cupom R$ 15, ter e qua no jantar</td><td><span class="slot">vem do motor</span></td><td><span class="slot">vem do motor</span></td><td><span class="etiqueta et-verde">Forte</span></td></tr>
+        <tr><td>Cartela de 8 com 2 de boas-vindas</td><td><span class="slot">vem do motor</span></td><td><span class="slot">vem do motor</span></td><td><span class="etiqueta et-cinza">Fraca</span></td></tr>
+        <tr><td>Display novo na terça</td><td><span class="slot">vem do motor</span></td><td><span class="slot">vem do motor</span></td><td><span class="etiqueta et-verde">Forte, com sorteio de turnos</span></td></tr>
+      </tbody>
+    </table>
+  </section></div>
+  <p class="sub">Toda semana a IA lê esta tabela e repete o que funcionou, troca o que não funcionou e diz quando ainda não dá pra saber.</p>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="travas"><b>9</b> · travas: o que a IA faz sozinha, e o que nunca faz</p>
+<div class="tela"><div class="tela-corpo">
+  <div><h2>Quanto mais dinheiro a ação mexe, mais o dono decide</h2><p class="sub">A IA lê e escreve. Quem gasta, envia ou muda a cartela é você.</p></div>
+  <div class="moldura"><section class="cartao" style="overflow-x:auto">
+    <table class="comp">
+      <thead><tr><th scope="col">O que acontece</th><th scope="col">Quem decide</th></tr></thead>
+      <tbody>
+        <tr><td>Ler as métricas e escrever o diagnóstico da semana</td><td><span class="etiqueta et-verde">A IA, sozinha</span></td></tr>
+        <tr><td>Rascunhar a peça do kit</td><td><span class="etiqueta et-verde">A IA rascunha</span> você revisa antes de imprimir</td></tr>
+        <tr><td>Cupom, cashback ou cortesia: gasta dinheiro</td><td><span class="etiqueta et-rosa">Sempre você</span> com custo e faixa na tela</td></tr>
+        <tr><td>Mudar a cartela: mexe com quem já tem selo</td><td><span class="etiqueta et-rosa">Sempre você</span> com aviso de quantas cartelas ativas mudam</td></tr>
+        <tr><td>Mandar mensagem ao cliente</td><td><span class="etiqueta et-rosa">Sempre você</span> e sai pelo Comer Fora, nunca pelo Casa Cheia</td></tr>
+      </tbody>
+    </table>
+  </section></div>
+  <div class="grade2">
+    <div class="moldura"><section class="cartao">
+      <h3>Contenção de dano</h3>
+      <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Teto de gasto.</b> Todo benefício nasce com teto de resgates na semana; a IA não sugere sem ele.</li>
+        <li><b>Benefício caro pede segunda confirmação.</b> Acima do limite que você define em % do ticket.</li>
+        <li><b>Abaixo do equilíbrio duas semanas seguidas</b>, com evidência média ou forte: a IA para de repetir a ação e pergunta se você quer pausar.</li>
+        <li><b>Dado curto não vira conselho.</b> Sem base suficiente, a resposta é "ainda não sei", com a data em que vai saber.</li>
+        <li><b>Número que não bate com o motor não aparece.</b> O texto é bloqueado e a tela mostra só a tabela do motor.</li>
+        <li><b>A IA nunca recebe dado pessoal.</b> Só números somados.</li>
+      </ul>
+    </section></div>
+    <div class="moldura"><section class="cartao">
+      <h3>Transparência</h3>
+      <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px">
+        <li><b>Por que estou vendo isso</b> em toda ação: o número, o período e a fonte.</li>
+        <li><b>Quanto dá pra confiar</b>, na escada de evidência, sempre ao lado do resultado.</li>
+        <li><b>Histórico</b> do que a IA escreveu, do que você aprovou e do que aconteceu depois.</li>
+        <li><b>Desfazer</b> volta a cartela e encerra o cupom no Comer Fora.</li>
+        <li><b>A IA não pesquisa na internet na hora.</b> Ela cita uma base de evidências revisada pela equipe, com fonte. A prova que conta é a da sua casa.</li>
+      </ul>
+    </section></div>
+  </div>
+</div></div>
+
+<!-- ============================================================ -->
+<p class="rotulo" id="decisao"><b>10</b> · decisão: por que esta proposta, e o que ela ainda não resolve</p>
+<div class="tela"><div class="tela-corpo">
+  <h2>A antiga e a nova, lado a lado</h2>
+  <div style="overflow-x:auto"><table class="comp">
+    <thead><tr><th scope="col">Critério</th><th scope="col">Antiga: sorteio de turnos</th><th scope="col">Nova: semana do Comer Fora</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Uso depois de 30 dias</th><td>Acaba quando o teste fecha</td><td>Toda segunda tem ação nova</td></tr>
+      <tr><th scope="row">Pergunta motriz</th><td>"Vale a pena?"</td><td>"O que fazer pra encher o salão?"</td></tr>
+      <tr><th scope="row">Efeito no Comer Fora</th><td>Pede tirar o display em metade dos turnos</td><td>Mais cupom, cartela e peça no salão</td></tr>
+      <tr><th scope="row">Trabalho do dono</th><td>Trocar display e contar turnos</td><td>Aprovar três ações</td></tr>
+      <tr><th scope="row">Papel da IA</th><td>Explica o resultado</td><td>Lê as métricas e prepara a ação, com travas</td></tr>
+      <tr><th scope="row">Força da prova</th><td>Forte, sobre o display</td><td>Forte no benefício com grupo de controle</td></tr>
+      <tr><th scope="row">Risco de entrega</th><td>Baixo: já está construída</td><td>Alto: dois dias pra construir</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-weight:700">Veredito: a nova é melhor pro case e pro iFood. A antiga fica como módulo opcional, pro dono que quiser testar o display.</p>
+
+  <div class="moldura"><section class="cartao">
+    <h3>O que o iFood ganha</h3>
+    <ul style="margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:6px">
+      <li>Mais restaurantes com peça no salão: hoje são 20% dos ativos, premissa do briefing.</li>
+      <li>Mais benefício oficial em uso: cupom, cartela e cashback rodam dentro do Comer Fora.</li>
+      <li>Somando as casas, o iFood aprende qual benefício se paga em qual tipo de restaurante e pode sugerir a configuração inicial a quem entra.</li>
+    </ul>
+  </section></div>
+
+  <h2 style="margin-top:10px">Riscos declarados</h2>
+  <ul class="riscos">
+    <li><b>Selo de boas-vindas pode não ser configurável.</b>O número de selos varia entre casas (vimos 5 e 6), então a casa escolhe. Dar selo na entrada, não achamos. A ação diz "se o seu Comer Fora permitir"; a proposta B não depende disso.</li>
+    <li><b>Mudar a cartela mexe com quem já tem selo.</b>Como o Comer Fora trata cartelas ativas numa troca não é público. A tela avisa quantas mudam antes de aprovar.</li>
+    <li><b>Quem paga o benefício não está claro.</b>A página do consumidor fala em "desconto do iFood". A conta usa o pior caso: o restaurante paga.</li>
+    <li><b>O grupo de controle depende do iFood.</b>Pra o dono não ver quem ficou de fora, o sorteio precisa rodar no Comer Fora. No case, é simulado.</li>
+    <li><b>Check-in não é ocupação.</b>O mapa conta só quem usou o Comer Fora. O dono pode digitar os couverts.</li>
+    <li><b>Evidência de fora é ponto de partida.</b>Os estudos de cartela são de café e lava-rápido. Eles dão a direção da sugestão; o tamanho do efeito vem da medição na própria casa.</li>
+    <li><b>IA errando.</b>Mitigado pelas travas da tela 9. O risco que sobra é o dono aprovar sem ler; por isso o custo e a faixa ficam ao lado do botão.</li>
+    <li><b>Lista pequena.</b>Restaurante com pouca gente pode levar semanas pra ter resultado. O motor diz isso em vez de mostrar número.</li>
+  </ul>
+
+  <h2 style="margin-top:10px">Fontes</h2>
+  <ol class="fontes">
+    <li>Comer Fora para restaurantes: regras, kit, painel e CRM 1:1. <a href="https://blog-parceiros.ifood.com.br/comer-fora/">Blog Parceiros iFood, 26/11/2026</a></li>
+    <li>Cupom com valor, mínimo e dias pra usar. <a href="https://www.ifood.com.br/comer-fora">ifood.com.br/comer-fora</a>, lida em 05/12/2026</li>
+    <li>Benefícios no app em 05/12/2026: cupom com filtro de dias e de dia ou noite, cartelas de 5 e 6 selos com regra e vencimento, cashback de 10%, doce, entrada e bebida grátis, "Ganhe cortesia", "Leve 2, pague 1"</li>
+    <li>Kivetz, Urminsky e Zheng (2006). The Goal-Gradient Hypothesis Resurrected. JMR 43(1). <a href="https://home.uchicago.edu/ourminsky/Goal-Gradient_Illusionary_Goal_Progress.pdf">PDF</a></li>
+    <li>Nunes e Drèze (2006). The Endowed Progress Effect. JCR 32(4). <a href="https://ideas.repec.org/a/oup/jconrs/v32y2006i4p504-512.html">resumo</a></li>
+    <li>Amershi et al. (2019). Guidelines for Human-AI Interaction. CHI. <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2019/01/Guidelines-for-Human-AI-Interaction-camera-ready.pdf">PDF</a></li>
+    <li>Google PAIR, People + AI Guidebook: <a href="https://pair.withgoogle.com/chapter/errors-failing/">erros e falha elegante</a></li>
+    <li>NIST AI 600-1, confabulação em IA generativa. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf">PDF</a></li>
+  </ol>
+</div></div>
+
+<p class="rodape">Case técnico. Não é produto oficial do iFood. Dados sintéticos.</p>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const real = (n) => (n < 0 ? "R$ −" : "R$ ") + Math.abs(Math.round(n)).toLocaleString("pt-BR");
+  const nomes = {
+    desconto: ["Desconto de", "Valor do desconto (R$)"],
+    cashback: ["Cashback de", "Cashback (% da conta)"],
+    doce: ["Doce grátis ·", "Custo do doce (R$)"],
+    entrada: ["Entrada grátis ·", "Custo da entrada (R$)"],
+    bebida: ["Bebida grátis ·", "Custo da bebida (R$)"],
+    leve2: ["Leve 2, pague 1 ·", "Custo do prato grátis (R$)"],
+  };
+  const periodos = { noite: "Noite", dia: "Dia", todo: "Dia e noite" };
+
+  function dias() {
+    return [...$("dias").querySelectorAll("button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.replace(/[✓×]/g, "").trim());
+  }
+
+  function conta() {
+    const tipo = $("tipo").value;
+    const valor = Math.max(0, +$("valor").value || 0);
+    const minimo = Math.max(0, +$("minimo").value || 0);
+    const teto = Math.max(0, +$("teto").value || 0);
+    const ticket = Math.max(+$("ticket").value || 0, minimo);
+    const custo = tipo === "cashback" ? (Math.min(valor, 100) / 100) * ticket : valor; // cashback: % do ticket
+    const margem = Math.min(100, Math.max(0, +$("margem").value || 0)) / 100;
+    const ganho = ticket * margem; // margem de uma visita que não aconteceria
+    const f = +$("cenario").value / 10;
+
+    $("p-tipo").textContent = nomes[tipo][0];
+    $("rotulo-valor").textContent = nomes[tipo][1];
+    $("p-valor").textContent = tipo === "cashback" ? Math.min(valor, 100) + "%" : real(valor);
+    $("p-regra").textContent = periodos[$("periodo").value] + " nos dias indicados · Mín. " + real(minimo) + " · " + (+$("validade").value || 0) + " dias";
+    const d = dias();
+    $("p-dias").textContent = "Pra comer fora · " + (d.length ? d.join(", ") : "escolha os dias");
+
+    $("r-custo").textContent = real(custo);
+    $("r-teto").textContent = real(custo * teto);
+    // lucro por resgate = f·ganho − custo  →  se paga quando f ≥ custo ÷ ganho
+    const fEq = ganho > 0 ? custo / ganho : Infinity;
+    $("r-equilibrio").textContent = fEq > 1
+      ? "Não se paga nem se todo resgate for visita nova. Baixe o valor ou suba o mínimo."
+      : "Se paga quando " + Math.ceil(fEq * 10) + " de cada 10 resgates forem de quem não viria.";
+    $("r-f-v").textContent = $("cenario").value;
+    $("r-cenario").textContent = real(teto * (f * ganho - custo));
+    $("r-pior").textContent = real(-teto * custo);
+    $("r-melhor").textContent = real(teto * (ganho - custo));
+  }
+
+  $("dias").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on); b.querySelector(".m").textContent = on ? "✓" : "×";
+    conta();
+  });
+  ["tipo", "valor", "minimo", "teto", "ticket", "margem", "cenario", "periodo", "validade"].forEach((id) => $(id).addEventListener("input", conta));
+  conta();
+})();
+</script>
+</body>
+</html>
