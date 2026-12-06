@@ -75,9 +75,11 @@ describe('cartela, lida do banco', () => {
     expect(r.aUmDoPremio).toBe(12)
   })
 
-  it('o Bistrô devolve a cartela de 8 com selo de boas-vindas', async () => {
+  it('o Bistrô devolve a cartela de 6, o padrão do Comer Fora, com selo de boas-vindas', async () => {
     const c = await lerCartelaDaCasa(db, await idDe('bistro-da-vila'), SEMANA_DO_SEED)
-    expect(c!.totalSelos).toBe(bistro.totalSelos)
+    expect(c!.totalSelos).toBe(6)
+    expect(c!.recompensa).toBe('entrada da casa')
+    expect(c!.validadeDias).toBe(90)
     expect(c!.selosBoasVindas).toBeGreaterThan(0)
     expect(c!.distribuicao).toEqual(bistro.distribuicao)
   })
@@ -129,7 +131,6 @@ describe('ações e resultados, lidos do banco', () => {
     for (const a of acoes) {
       expect(Array.isArray(a.fichasCitadas)).toBe(true)
       expect(Array.isArray(a.numerosCitados)).toBe(true)
-      expect(a.decisao).toBe('pendente')
     }
   })
 
@@ -140,6 +141,31 @@ describe('ações e resultados, lidos do banco', () => {
       expect(r[0].controle).toEqual(casa.controle)
       expect(estimarF(r[0].controle).f).toEqual(estimarF(casa.controle!).f)
     }
+  })
+
+  it('cada ação medida traz o benefício como componente, e a conta em reais fecha', async () => {
+    const [cupom] = await lerResultadosDaCasa(db, await idDe('cantina-do-bairro'))
+    expect(cupom.acao.frente).toBe('horario_vazio')
+    expect(cupom.beneficio).toMatchObject({
+      tipo: 'cupom', valor: 15, minimoPedido: 60, diasSemana: [2, 3], periodo: 'jantar',
+      tetoResgatesSemana: 30, custoUnitario: 15
+    })
+
+    const bistroLido = (await casaPorSlug(db, 'bistro-da-vila'))!
+    const [cashback] = await lerResultadosDaCasa(db, bistroLido.id)
+    expect(cashback.acao.frente).toBe('retorno')
+    expect(cashback.beneficio).toMatchObject({ tipo: 'cashback', valor: 10, custoUnitario: 9.5 })
+    // c ÷ g = 9,5 ÷ (95 × 0,28) = 0,357, o equilíbrio do teste do gerador
+    const g = bistroLido.ticketMedio! * bistroLido.margem!
+    expect(cashback.beneficio!.custoUnitario / g).toBeCloseTo(0.357, 3)
+  })
+
+  it('a ação medida é da semana em que o controle começou, e não aparece como proposta da semana', async () => {
+    const id = await idDe('bistro-da-vila')
+    const [medida] = await lerResultadosDaCasa(db, id)
+    expect(medida.acao.semanaIso).toBe('2026-W42') // oito semanas que terminam na W49
+    expect(medida.acao.decisao).toBe('aprovada')
+    expect(await lerAcoesDaSemana(db, id, SEMANA_DO_SEED)).toEqual([])
   })
 
   it('o Café, sem controle, não tem resultado a mostrar', async () => {

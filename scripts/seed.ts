@@ -117,25 +117,45 @@ async function semearCasa(db: ExecutorSql, casa: CasaSintetica): Promise<void> {
   await db.query(
     `insert into beneficio
        (restaurante_id, tipo, dias_semana, periodo, teto_resgates_semana,
-        total_selos, selos_boas_vindas, custo_unitario, ativo)
-     values ($1, 'cartela', '[0,1,2,3,4,5,6]'::jsonb, 'dia_todo', 40, $2, $3, 28, true)`,
-    [id, casa.totalSelos, casa.temSeloBoasVindas ? 2 : 0]
+        total_selos, selos_boas_vindas, custo_unitario, recompensa, validade_dias, ativo)
+     values ($1, 'cartela', '[0,1,2,3,4,5,6]'::jsonb, 'dia_todo', 40, $2, $3, 28, $4, $5, true)`,
+    [id, casa.totalSelos, casa.temSeloBoasVindas ? 2 : 0, casa.recompensa, casa.validadeDias]
   )
 
-  if (casa.controle) {
-    const acao = await db.query<{ id: string }>(
-      `insert into acao (restaurante_id, semana_iso, ordem, frente, autonomia,
-                         frase_abertura, fichas_citadas, numeros_citados, numeros,
-                         fonte_texto, versao_prompt)
-       values ($1, $2, 1, 'cartela', 'dono_decide',
-               'Tem gente a um selo do prêmio nesta semana.', '["F-CART-01"]'::jsonb,
-               '["cartela_a_um_do_premio"]'::jsonb, '{}'::jsonb, 'reserva', 'v1')
+  if (casa.controle && casa.beneficioMedido) {
+    // O benefício que a casa rodou, como componente: tipo, valor, mínimo,
+    // dias, teto e custo. A ação aponta para ele, e é dele que a tela de
+    // Resultados tira o c e o g.
+    const b = casa.beneficioMedido
+    const beneficio = await db.query<{ id: string }>(
+      `insert into beneficio
+         (restaurante_id, tipo, valor, minimo_pedido, dias_semana, periodo,
+          teto_resgates_semana, custo_unitario, ativo)
+       values ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, true)
        returning id`,
-      [id, SEMANA_DO_SEED]
+      [id, b.tipo, b.valor, b.minimoPedido, JSON.stringify(b.diasSemana), b.periodo,
+       b.tetoResgatesSemana, b.custoUnitario]
     )
-    // Uma linha por semana acumulada, como o grão de `resultado_controle`.
+
+    // A ação é da semana em que o controle começou, não da semana corrente:
+    // ela já rodou, e a tela "Sua semana" não pode mostrá-la como proposta nova.
     const c = casa.controle
     const k = c.semanasAcumuladas
+    const frase = b.frente === 'horario_vazio'
+      ? 'Cupom só nos dias fracos do jantar, com pedido mínimo, para quem veio uma vez e não voltou.'
+      : 'O benefício de retorno ligado na casa, medido contra o grupo que não recebeu.'
+    const ficha = b.frente === 'horario_vazio' ? 'F-HOR-01' : 'F-RET-01'
+    const acao = await db.query<{ id: string }>(
+      `insert into acao (restaurante_id, semana_iso, ordem, frente, autonomia, beneficio_id,
+                         frase_abertura, fichas_citadas, numeros_citados, numeros,
+                         fonte_texto, versao_prompt, decisao, decidida_em)
+       values ($1, $2, 1, $3, 'dono_decide', $4, $5, $6::jsonb, '[]'::jsonb, '{}'::jsonb,
+               'reserva', 'v1', 'aprovada', now())
+       returning id`,
+      [id, semanaAntes(SEMANA_DO_SEED, k - 1), b.frente, beneficio.rows[0].id, frase,
+       JSON.stringify([ficha])]
+    )
+    // Uma linha por semana acumulada, como o grão de `resultado_controle`.
     const [nT, vT, nC, vC, res] = [
       c.elegiveisTratados, c.visitasTratados, c.elegiveisControle, c.visitasControle, c.resgates
     ].map((total) => repartir(total, k))

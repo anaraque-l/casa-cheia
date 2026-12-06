@@ -44,6 +44,29 @@ function inteiro(r: () => number, minimo: number, maximo: number): number {
 // §5 — as três casas de exemplo
 // ---------------------------------------------------------------------------
 
+/** Cartela de 6 selos: o padrão do Comer Fora, e o que as três casas usam. */
+export const SELOS_PADRAO_IFOOD = 6
+
+/**
+ * O benefício que a casa rodou e que o grupo de controle mediu. Guardado como
+ * componente, e não como texto, porque é dele que saem o custo por resgate e o
+ * ganho por visita da tela de Resultados — e porque o benefício muda de uma
+ * casa para outra e, na mesma casa, de uma semana para outra.
+ */
+export type BeneficioMedido = {
+  frente: 'horario_vazio' | 'retorno'
+  tipo: 'cupom' | 'cashback'
+  /** R$ no cupom; percentual (10 é 10%) no cashback. */
+  valor: number
+  minimoPedido: number | null
+  /** 0 é domingo. */
+  diasSemana: number[]
+  periodo: 'almoco' | 'jantar' | 'dia_todo'
+  tetoResgatesSemana: number
+  /** O c da §4.4, em R$ por resgate. */
+  custoUnitario: number
+}
+
 export type CasaSintetica = {
   idPortal: string
   nome: string
@@ -53,6 +76,9 @@ export type CasaSintetica = {
   ticketPorPessoa: number
   totalSelos: number
   temSeloBoasVindas: boolean
+  /** O prêmio da cartela, em palavras do dono. */
+  recompensa: string
+  validadeDias: number
   distribuicao: Distribuicao
   mapa: Mapa
   /** Vazio na casa que ainda não tem o que medir. */
@@ -64,6 +90,8 @@ export type CasaSintetica = {
     resgates: number
     semanasAcumuladas: number
   } | null
+  /** O benefício medido pelo controle. Nulo junto com `controle`. */
+  beneficioMedido: BeneficioMedido | null
 }
 
 /** A distribuição da Cantina, alvo vindo da proposta: 61/38/22/15/12 = 148. */
@@ -113,8 +141,10 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
     semanasDeUso: 6,
     margem: 0.3,
     ticketPorPessoa: 70,
-    totalSelos: 6,
+    totalSelos: SELOS_PADRAO_IFOOD,
     temSeloBoasVindas: false,
+    recompensa: 'sobremesa',
+    validadeDias: 60,
     distribuicao: DISTRIBUICAO_CANTINA,
     mapa: mapaDe(ALMOCO_CANTINA, JANTAR_CANTINA, 6),
     controle: {
@@ -124,6 +154,17 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
       visitasControle: 0,
       resgates: inteiro(r, 60, 80),
       semanasAcumuladas: 2
+    },
+    // O cupom da proposta: R$ 15 com mínimo de R$ 60, terça e quarta no jantar.
+    beneficioMedido: {
+      frente: 'horario_vazio',
+      tipo: 'cupom',
+      valor: 15,
+      minimoPedido: 60,
+      diasSemana: [2, 3],
+      periodo: 'jantar',
+      tetoResgatesSemana: 30,
+      custoUnitario: 15
     }
   }
   // A Cantina tem efeito moderado plantado: 45% dos resgates são visita a mais.
@@ -142,8 +183,10 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
     semanasDeUso: 1,
     margem: 0.35,
     ticketPorPessoa: 32,
-    totalSelos: 6,
+    totalSelos: SELOS_PADRAO_IFOOD,
     temSeloBoasVindas: false,
+    recompensa: 'sobremesa',
+    validadeDias: 60,
     distribuicao: [
       { selos: 1, clientes: inteiro(r, 10, 18) },
       { selos: 2, clientes: inteiro(r, 3, 8) }
@@ -153,7 +196,8 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
       [3, 2, 2, 4, 7, 9, 5].map((c) => c + inteiro(r, -1, 1)),
       1
     ),
-    controle: null
+    controle: null,
+    beneficioMedido: null
   }
 
   // Três meses, cashback de 10%: resultado medido e comparação de benefícios.
@@ -164,16 +208,16 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
     semanasDeUso: 13,
     margem: 0.28,
     ticketPorPessoa: 95,
-    totalSelos: 8,
+    totalSelos: SELOS_PADRAO_IFOOD,
     temSeloBoasVindas: true,
+    recompensa: 'entrada da casa',
+    validadeDias: 90,
     distribuicao: [
       { selos: 1, clientes: inteiro(r, 70, 90) },
       { selos: 2, clientes: inteiro(r, 50, 65) },
       { selos: 3, clientes: inteiro(r, 35, 50) },
       { selos: 4, clientes: inteiro(r, 25, 35) },
-      { selos: 5, clientes: inteiro(r, 15, 25) },
-      { selos: 6, clientes: inteiro(r, 10, 18) },
-      { selos: 7, clientes: inteiro(r, 6, 12) }
+      { selos: 5, clientes: inteiro(r, 15, 25) }
     ],
     mapa: mapaDe([22, 19, 24, 28, 31, 44, 39], [17, 14, 16, 25, 41, 52, 33], 13),
     controle: {
@@ -183,6 +227,17 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
       visitasControle: 0,
       resgates: inteiro(r, 300, 380),
       semanasAcumuladas: 8
+    },
+    // Cashback de 10% sobre o ticket de R$ 95: c = R$ 9,50 por resgate.
+    beneficioMedido: {
+      frente: 'retorno',
+      tipo: 'cashback',
+      valor: 10,
+      minimoPedido: null,
+      diasSemana: [0, 1, 2, 3, 4, 5, 6],
+      periodo: 'dia_todo',
+      tetoResgatesSemana: 40,
+      custoUnitario: 9.5
     }
   }
   if (bistro.controle) {

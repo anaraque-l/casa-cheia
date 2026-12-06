@@ -120,6 +120,8 @@ export type CartelaLida = {
   totalSelos: number
   selosBoasVindas: number
   validadeDias: number | null
+  /** O prêmio, em palavras do dono. Nulo se a casa não disse. */
+  recompensa: string | null
   /** Da semana pedida. Vazia quando a casa ainda não tem cartela começada. */
   distribuicao: Distribuicao
   vencendoEm7Dias: number
@@ -135,8 +137,13 @@ export async function lerCartelaDaCasa(
   restauranteId: string,
   semanaIso: string
 ): Promise<CartelaLida | null> {
-  const b = await db.query<{ total_selos: number; selos_boas_vindas: number | null; validade_dias: number | null }>(
-    `select total_selos, selos_boas_vindas, validade_dias from beneficio
+  const b = await db.query<{
+    total_selos: number
+    selos_boas_vindas: number | null
+    validade_dias: number | null
+    recompensa: string | null
+  }>(
+    `select total_selos, selos_boas_vindas, validade_dias, recompensa from beneficio
       where restaurante_id = $1 and tipo = 'cartela' and ativo
       order by criado_em desc limit 1`,
     [restauranteId]
@@ -154,6 +161,7 @@ export async function lerCartelaDaCasa(
     totalSelos: cartela.total_selos,
     selosBoasVindas: cartela.selos_boas_vindas ?? 0,
     validadeDias: cartela.validade_dias,
+    recompensa: cartela.recompensa,
     distribuicao: d.rows.map((x) => ({ selos: x.selos, clientes: x.clientes })),
     vencendoEm7Dias: d.rows.reduce((s, x) => s + x.vencendo_em_7_dias, 0)
   }
@@ -208,6 +216,8 @@ export async function lerHorariosDaCasa(
 
 export type AcaoLida = {
   id: string
+  /** A semana em que a ação foi proposta. */
+  semanaIso: string
   ordem: number
   frente: 'cartela' | 'horario_vazio' | 'salao' | 'retorno'
   autonomia: 'ia_sozinha' | 'dono_decide'
@@ -220,10 +230,13 @@ export type AcaoLida = {
   versaoPrompt: string
   decisao: 'aprovada' | 'ajustada' | 'recusada' | 'pendente'
   beneficioProposto: unknown
+  /** O benefício que a ação ligou, quando ligou algum. */
+  beneficioId: string | null
 }
 
 type LinhaAcao = {
   id: string
+  semana_iso: string
   ordem: number
   frente: AcaoLida['frente']
   autonomia: AcaoLida['autonomia']
@@ -235,16 +248,19 @@ type LinhaAcao = {
   versao_prompt: string
   decisao: AcaoLida['decisao']
   beneficio_proposto: unknown
+  beneficio_id: string | null
 }
 
 const SELECT_ACAO = `
-  select id, ordem, frente, autonomia, frase_abertura, fichas_citadas, numeros_citados,
-         numeros, fonte_texto, versao_prompt, decisao, beneficio_proposto
+  select id, semana_iso, ordem, frente, autonomia, frase_abertura, fichas_citadas,
+         numeros_citados, numeros, fonte_texto, versao_prompt, decisao,
+         beneficio_proposto, beneficio_id
     from acao`
 
 function acaoDaLinha(l: LinhaAcao): AcaoLida {
   return {
     id: l.id,
+    semanaIso: l.semana_iso,
     ordem: l.ordem,
     frente: l.frente,
     autonomia: l.autonomia,
@@ -255,7 +271,8 @@ function acaoDaLinha(l: LinhaAcao): AcaoLida {
     fonteTexto: l.fonte_texto,
     versaoPrompt: l.versao_prompt,
     decisao: l.decisao,
-    beneficioProposto: l.beneficio_proposto
+    beneficioProposto: l.beneficio_proposto,
+    beneficioId: l.beneficio_id
   }
 }
 
@@ -276,17 +293,38 @@ export async function lerAcoesDaSemana(
 // Resultados — tela /casa/[id]/resultados, para `estimarF` e `valorFinal`
 // ---------------------------------------------------------------------------
 
+/**
+ * O benefício como componente, do jeito que a casa o configurou. É o que a
+ * tela monta em `EntradaBeneficio`, junto com o ticket e a margem da casa.
+ */
+export type BeneficioLido = {
+  id: string
+  tipo: 'cupom' | 'cashback' | 'cartela' | 'item_gratis' | 'cortesia' | 'leve2pague1'
+  /** R$, ou percentual no cashback (10 é 10%). */
+  valor: number | null
+  minimoPedido: number | null
+  /** 0 é domingo. */
+  diasSemana: number[]
+  periodo: 'almoco' | 'jantar' | 'dia_todo'
+  tetoResgatesSemana: number
+  /** O c da §4.4, em R$ por resgate. */
+  custoUnitario: number
+  ativo: boolean
+}
+
 export type ResultadoLido = {
   acao: AcaoLida
   /** A entrada de `estimarF`, somada nas semanas em que o controle acumulou. */
   controle: Required<EntradaControle>
+  /** O benefício medido. Nulo quando a ação não ligou benefício (o display, por exemplo). */
+  beneficio: BeneficioLido | null
 }
 
 /**
  * As ações da casa que já têm grupo de controle, com os dois grupos somados em
- * todas as semanas. A conversão em reais precisa ainda do `g` e do `c` do
- * benefício, que vêm da configuração da ação (`beneficioProposto`), não desta
- * tabela.
+ * todas as semanas e o benefício que a ação ligou. Com o benefício, o ticket e
+ * a margem da casa, a tela tem tudo o que `contaDoBeneficio` e `valorFinal`
+ * pedem.
  */
 export async function lerResultadosDaCasa(
   db: ExecutorLeitura,
@@ -302,9 +340,9 @@ export async function lerResultadosDaCasa(
       semanas: number
     }
   >(
-    `select a.id, a.ordem, a.frente, a.autonomia, a.frase_abertura, a.fichas_citadas,
-            a.numeros_citados, a.numeros, a.fonte_texto, a.versao_prompt, a.decisao,
-            a.beneficio_proposto,
+    `select a.id, a.semana_iso, a.ordem, a.frente, a.autonomia, a.frase_abertura,
+            a.fichas_citadas, a.numeros_citados, a.numeros, a.fonte_texto, a.versao_prompt,
+            a.decisao, a.beneficio_proposto, a.beneficio_id,
             sum(rc.elegiveis_tratados) as elegiveis_tratados,
             sum(rc.visitas_tratados)   as visitas_tratados,
             sum(rc.elegiveis_controle) as elegiveis_controle,
@@ -318,8 +356,43 @@ export async function lerResultadosDaCasa(
       order by a.semana_iso, a.ordem`,
     [restauranteId]
   )
+  const ids = r.rows.map((l) => l.beneficio_id).filter((x): x is string => x !== null)
+  const beneficios = new Map<string, BeneficioLido>()
+  if (ids.length > 0) {
+    const b = await db.query<{
+      id: string
+      tipo: BeneficioLido['tipo']
+      valor: unknown
+      minimo_pedido: unknown
+      dias_semana: number[]
+      periodo: BeneficioLido['periodo']
+      teto_resgates_semana: number
+      custo_unitario: unknown
+      ativo: boolean
+    }>(
+      `select id, tipo, valor, minimo_pedido, dias_semana, periodo, teto_resgates_semana,
+              custo_unitario, ativo
+         from beneficio where id = any($1::uuid[])`,
+      [ids]
+    )
+    for (const x of b.rows) {
+      beneficios.set(x.id, {
+        id: x.id,
+        tipo: x.tipo,
+        valor: numero(x.valor),
+        minimoPedido: numero(x.minimo_pedido),
+        diasSemana: x.dias_semana,
+        periodo: x.periodo,
+        tetoResgatesSemana: x.teto_resgates_semana,
+        custoUnitario: numero(x.custo_unitario) ?? 0,
+        ativo: x.ativo
+      })
+    }
+  }
+
   return r.rows.map((l) => ({
     acao: acaoDaLinha(l),
+    beneficio: l.beneficio_id ? beneficios.get(l.beneficio_id) ?? null : null,
     controle: {
       elegiveisTratados: numero(l.elegiveis_tratados) ?? 0,
       visitasTratados: numero(l.visitas_tratados) ?? 0,
