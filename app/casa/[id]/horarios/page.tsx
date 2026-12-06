@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { TelaDosHorarios } from '@/componentes/telas/TelaDosHorarios'
 import { CASAS_DE_EXEMPLO, casaPorId } from '@/mocks/casas'
-import { HORARIOS_POR_CASA } from '@/mocks/horarios'
+import { horariosDaCasa } from '@/lib/db/fonte'
 
 export function generateStaticParams() {
   return CASAS_DE_EXEMPLO.map((casa) => ({ id: casa.id }))
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const casa = casaPorId(id)
-  const horarios = HORARIOS_POR_CASA[id]
+  const horarios = await horariosDaCasa(id)
   if (!casa || !horarios) notFound()
   return <TelaDosHorarios casa={casa} horarios={horarios} />
 }

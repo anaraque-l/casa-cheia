@@ -14,7 +14,7 @@ import { VERSAO_MOTOR, VERSAO_PROMPT } from '../../lib/agente/config'
 import { hashDaEntrada } from '../../lib/agente/agente'
 import { REGRA_DO_MOTOR } from '../../lib/agente/regras'
 import { revogarPermissao } from '../../lib/db/permissao'
-import { casaPorSlug } from '../../lib/db/leitura'
+import { casaPorSlug, lerAcoesDaSemana } from '../../lib/db/leitura'
 import { lerDadosDaCasa, montarSemana } from '../../lib/agente/semana-da-casa'
 import { SEMANAS_ABAIXO_PARA_PARAR } from '../../lib/motor/semana'
 import { casasDeExemplo, HOJE } from './semana-de-exemplo'
@@ -168,6 +168,20 @@ describe('preCalcular', () => {
       const casa = (await casaPorSlug(db, l.slug))!
       const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, SEMANA_DO_SEED), HOJE)
       expect(hashDaEntrada(entrada)).toBe(l.hash_entrada)
+    }
+  })
+
+  it('a leitura devolve título, diagnóstico e proveniência do que foi gravado', async () => {
+    const casa = (await casaPorSlug(db, 'cantina-do-bairro'))!
+    const acoes = await lerAcoesDaSemana(db, casa.id, SEMANA_DO_SEED)
+    expect(acoes.length).toBeGreaterThan(0)
+    for (const a of acoes) {
+      expect(a.titulo).toEqual(expect.any(String))
+      expect(a.diagnostico).toEqual(expect.any(String))
+      expect(a.variante).toEqual(expect.any(String))
+      expect(a.versaoMotor).toBe(VERSAO_MOTOR)
+      expect(a.hashEntrada).toMatch(/^[0-9a-f]{64}$/)
+      expect(a.modelo).toBeNull() // texto reserva
     }
   })
 

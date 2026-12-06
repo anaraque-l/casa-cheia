@@ -17,7 +17,7 @@ describe('semente fixa', () => {
     expect(gerarCasas()).toEqual(gerarCasas())
   })
   it('semente diferente muda o que não é alvo', () => {
-    expect(gerarCasas(7)[1].distribuicao).not.toEqual(cafe.distribuicao)
+    expect(gerarCasas(7)[2].distribuicao).not.toEqual(bistro.distribuicao)
   })
   it('o sorteador não usa Math.random e fica em [0, 1)', () => {
     const r = sorteador(1)
@@ -69,6 +69,9 @@ describe('§5: a Cantina do Bairro', () => {
 })
 
 describe('§5: o Café da Praça, o arranque frio', () => {
+  it('a cartela ainda não tem distribuição: onde ela para é "ainda não sei"', () => {
+    expect(cafe.distribuicao).toEqual([])
+  })
   it('uma semana de mapa: faltam 2 e não há vazio para agir', () => {
     const h = lerHorarios(cafe.mapa, cafe.semanasDeUso)
     expect(h.numeros.horarios_semanas_faltantes.valor).toBe(2)

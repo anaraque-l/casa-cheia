@@ -249,6 +249,28 @@ const bistro: CasaDeExemplo = {
 
 export const CASAS_DE_EXEMPLO: readonly CasaDeExemplo[] = [cantina, cafe, bistro]
 
+/** O que a lista de casas da tela de entrada mostra de cada casa. */
+export type CasaNaEntrada = {
+  id: string
+  nome: string
+  /** O tempo de casa, nomeado. Nulo quando não há número para mostrar. */
+  estado: NumeroNomeado | null
+  /** As palavras depois do número: "semanas de Comer Fora". */
+  estadoTexto: string
+  resumo: string
+}
+
+/** A lista da entrada só com a fixture, para quando não há banco. */
+export function entradaDaFixture(): CasaNaEntrada[] {
+  return CASAS_DE_EXEMPLO.map((casa) => ({
+    id: casa.id,
+    nome: casa.nome,
+    estado: casa.numeros[CHAVE_DO_ESTADO[casa.id]] ?? null,
+    estadoTexto: casa.estado,
+    resumo: casa.resumo,
+  }))
+}
+
 export function casaPorId(id: string): CasaDeExemplo | undefined {
   return CASAS_DE_EXEMPLO.find((casa) => casa.id === id)
 }
