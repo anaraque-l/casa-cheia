@@ -163,6 +163,10 @@ export function conferirResposta(bruto: unknown, entrada: EntradaDoAgente): Conf
   const t = travar(resposta.diagnostico, dDiag)
   if (!t.ok) achados.push({ etapa: 'trava', ordem: null, detalhe: `diagnóstico: ${t.detalhe}` })
   else diagnostico = t.texto
+  const zeradosNoDiag = zerados(marcadoresDe(resposta.diagnostico), dDiag)
+  if (zeradosNoDiag.length > 0) {
+    achados.push({ etapa: 'trava', ordem: null, detalhe: `diagnóstico: ${MOTIVO_ZERO(zeradosNoDiag)}` })
+  }
   for (const v of vereditoSemDado(resposta.diagnostico, dDiag)) {
     achados.push({ etapa: 'trava', ordem: null, detalhe: `diagnóstico: veredito "${v}" sem o motor ter dado veredito` })
   }
@@ -176,6 +180,18 @@ export function conferirResposta(bruto: unknown, entrada: EntradaDoAgente): Conf
   if (achados.length > 0) return { ok: false, achados, descartados }
   return { ok: true, diagnostico, cartoes: prontos, descartados }
 }
+
+/**
+ * "Há 0 clientes com cartela começada" passa por todas as travas: o número é
+ * do motor e está certo. Mas para o dono é frase vazia. Marcador que vale zero
+ * não entra no texto; o que não há se diz em palavras.
+ */
+function zerados(marcadores: readonly string[], dicionario: Record<string, NumeroNomeado>): string[] {
+  return marcadores.filter((n) => dicionario[n]?.valor === 0)
+}
+
+const MOTIVO_ZERO = (nomes: readonly string[]) =>
+  `marcador que vale zero citado como número: ${nomes.join(', ')}. Diga em palavras o que ainda não há, sem o número.`
 
 function conferirCartao(
   c: RespostaAgente['cartoes'][number],
@@ -197,6 +213,8 @@ function conferirCartao(
   if (naoDeclarados.length > 0) achar('trava', `marcador usado e não declarado em numeros_citados: ${naoDeclarados.join(', ')}`)
   const fantasmas = c.numeros_citados.filter((n) => !(n in pedido.numeros))
   if (fantasmas.length > 0) achar('trava', `numeros_citados fora do dicionário do motor: ${fantasmas.join(', ')}`)
+  const zeradosNoCartao = zerados(usados, pedido.numeros)
+  if (zeradosNoCartao.length > 0) achar('trava', MOTIVO_ZERO(zeradosNoCartao))
 
   // As travas da §7.1 e da §7.2 que cabem no cartão (lib/agente/travas.ts).
   for (const m of travasDoCartao({
