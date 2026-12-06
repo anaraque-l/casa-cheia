@@ -335,6 +335,7 @@ export const beneficio = pgTable('beneficio', {
   totalSelos: integer('total_selos'),                                    // só cartela
   selosBoasVindas: integer('selos_boas_vindas').default(0),              // só cartela
   custoUnitario: numeric('custo_unitario', { precision: 10, scale: 2, mode: 'number' }).notNull(),
+  recompensa: text('recompensa'),                                        // só cartela: o prêmio, em palavras do dono
   ativo: boolean('ativo').notNull(),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
@@ -383,6 +384,9 @@ export const acao = pgTable('acao', {
   frente: frenteEnum('frente').notNull(),
   autonomia: autonomiaEnum('autonomia').notNull(),                       // do motor, nunca do LLM
   beneficioProposto: jsonb('beneficio_proposto').$type<BeneficioCfg>(),
+  // O benefício que a ação ligou. É dele que a tela de Resultados tira o c e o
+  // g; o benefício varia por casa e por semana, então mora como componente.
+  beneficioId: uuid('beneficio_id').references(() => beneficio.id, { onDelete: 'set null' }),
   fraseAbertura: text('frase_abertura').notNull(),
   fichasCitadas: jsonb('fichas_citadas').$type<string[]>().notNull(),
   numerosCitados: jsonb('numeros_citados').$type<string[]>().notNull(),  // nomes, não valores

@@ -40,10 +40,11 @@ describe('§5: a Cantina do Bairro', () => {
     const h = lerHorarios(cantina.mapa, cantina.semanasDeUso)
     expect(h.numeros.horarios_mediana_checkins.valor).toBe(18.5)
     expect(h.numeros.horarios_limite_vazio_checkins.valor).toBe(9.25)
+    // Segunda, terça e quarta no jantar: a grade da proposta começa na segunda.
     expect(h.vazios).toEqual([
-      { diaSemana: 0, periodo: 'jantar' },
       { diaSemana: 1, periodo: 'jantar' },
-      { diaSemana: 2, periodo: 'jantar' }
+      { diaSemana: 2, periodo: 'jantar' },
+      { diaSemana: 3, periodo: 'jantar' }
     ])
   })
   it('a semana completa: cartela, horário vazio e salão', () => {

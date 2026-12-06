@@ -294,7 +294,7 @@ export function lerHorarios(m: Mapa, semanas: number): {
 ```
 
 - **Regra do vazio.** Um horário é vazio quando a média de check-ins dele fica abaixo de metade da mediana dos horários da casa. A constante `LIMITE_VAZIO = 0.5` fica em `padroes.ts`, comentada como escolha de produto, sem fonte externa.
-- **Inv. 1, o caso da tela.** Almoço de domingo a sábado: 18, 15, 17, 19, 26, 38, 41. Jantar: 9, 6, 8, 14, 33, 44, 21. A mediana dos 14 é 18,5, e o limite é 9,25. Os vazios são domingo, segunda e terça no jantar (9, 6 e 8). O teste escreve a lista à mão.
+- **Inv. 1, o caso da tela.** Almoço de segunda a domingo, na ordem da grade de `public/proposta-final.html`: 18, 15, 17, 19, 26, 38, 41. Jantar: 9, 6, 8, 14, 33, 44, 21. A mediana dos 14 é 18,5, e o limite é 9,25. Os vazios são segunda, terça e quarta no jantar (9, 6 e 8). O teste escreve a lista à mão. O `diaSemana` do motor segue o JavaScript, com 0 no domingo.
 - **Inv. 2, poucas semanas não decidem.** Com menos de 3 semanas de mapa, `vazios` volta vazio e o número `horarios_semanas_faltantes` diz quantas faltam. A tela mostra "ainda não sei".
 - **Inv. 3, check-in não é ocupação.** O rótulo de todo número desta função diz "check-ins", nunca "mesas" ou "lotação". O teste varre os rótulos.
 
