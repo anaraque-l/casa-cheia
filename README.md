@@ -18,11 +18,11 @@ oficial do iFood.
 
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
-**Estado em 05/12/2026.** O motor, o banco e a camada de evidência do agente estão em pé e verdes:
-**386 testes em 26 arquivos**. O que ainda não está de pé é a junta entre o banco e as telas, e o laço
-do agente contra o modelo real. A tabela de [Estado da construção](#estado-da-construção) diz, bloco a
-bloco, o que está verde e o que não está. **Nada neste README descreve tela que já funciona** —
-descreve o produto que os dez blocos constroem até o congelamento de **07/12/2026**.
+**Estado em 06/12/2026.** As telas leem e gravam na Neon: aprovar, recusar, desfazer, recomeçar,
+cadastrar a própria casa e responder a avaliação. Toda gravação passa por um limite de uso.
+**651 testes em 47 arquivos**, sem rede e sem chave. Como o back end está montado, com as camadas e
+o diagrama das tabelas: [`docs/arquitetura.md`](docs/arquitetura.md). A tabela de
+[Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
 há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele não prova o efeito.
@@ -562,12 +562,22 @@ apaga em cascata o que a casa deu.
 **Next.js 16 (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** (13 tabelas) ·
 **Zod** nos contratos · **Tailwind 4** · **Vitest + PGlite** nos testes · **`tsx`** nos scripts.
 
+### Arquitetura
+
+O back end mora no mesmo projeto do front. As páginas leem o banco no servidor, e toda gravação entra
+por uma Server Action que confere a entrada de novo, passa pelo limite de uso e chama a regra em
+`lib/db/`. O motor (`lib/motor/`) faz toda conta; o agente (`lib/agente/`) só escreve texto, e roda
+antes, não quando alguém abre o link. O banco tem 13 tabelas, cinco migrations e regras no próprio
+Postgres, como "ação pendente não tem data de decisão" e "apagar a casa apaga tudo o que é dela".
+
+Camadas, diagrama das tabelas e o caminho de cada tela: [`docs/arquitetura.md`](docs/arquitetura.md).
+
 ### Como rodar
 
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 386 testes. Não toca a rede nem a chave
+npm test               # 651 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -599,14 +609,13 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N4 · Banco** | ✅ 13 tabelas, migration, seed, revogação, invariantes rodando no PGlite |
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
 | **N6 · Agente** | ✅ Esquema, trava de números, revisor, duas tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
-| **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
+| **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, recusar e desfazer gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
 | **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
-| **N9 · Proteger o link** | ◐ O texto é pré-calculado e o link não chama o modelo. **Falta** o limite nas escritas públicas |
+| **N9 · Proteger o link** | ✅ O texto é pré-calculado e o link não chama o modelo; toda escrita pública passa pelo limite de uso, com o IP cifrado |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
-**O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto
-escrito pelo modelo nas casas de exemplo (hoje é o texto reserva, que passa pelas mesmas travas) e a
-tag de congelamento.
+**O que falta:** gravar o ajuste do benefício (a regra existe e tem teste, a tela ainda não a chama),
+as avaliações contra a URL publicada e a tag de congelamento.
 
 ### A ordem de corte, decidida antes da madrugada
 
