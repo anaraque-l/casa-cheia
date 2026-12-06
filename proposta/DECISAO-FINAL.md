@@ -20,9 +20,24 @@ No produto real, o Casa Cheia mora dentro do Portal do Parceiro, e o dono já es
 case, o briefing pede que alguém use do começo ao fim, com dado guardado. Por isso a tela de
 boas-vindas já traz a entrada, em três partes:
 
-- **Login simulado** por e-mail, com a casa e as decisões guardadas no banco.
-- **Cadastro em 1 minuto:** nome, cidade, ticket e margem. Cartela, benefícios e check-ins viriam
-  do Comer Fora depois do "Permitir"; no case, são gerados, e a tela avisa.
+- **Entrar com o Portal do Parceiro,** não com e-mail. O Casa Cheia mora dentro do portal, então
+  o dono usa a conta que já tem, sem senha nova. No case, o botão é simulado e cria uma sessão com
+  um id de restaurante sintético. Nenhum dado pessoal é pedido, o que também cumpre a regra do
+  briefing ("nada de dados pessoais"). E-mail seria dado pessoal do dono, coletado sem
+  necessidade.
+- **Permitir, com escopo dito na tela** (LGPD, art. 6º: finalidade, necessidade e
+  transparência):
+  - **lê** só agregados da casa: check-ins por dia e turno, cartelas por número de selos,
+    resgates e custo;
+  - **nunca lê** nome, telefone ou histórico de cliente;
+  - **pra quê:** montar a semana;
+  - **revogar** apaga os dados da casa.
+
+  Agregado de verdade fica fora da LGPD (art. 12), desde que não dê para reidentificar. Por isso,
+  contagem menor que 5 aparece como "menos de 5"; o 5 é escolha de projeto, não norma. O grupo de
+  controle e a lista de clientes ficam no Comer Fora.
+- **Completar a casa em 1 minuto:** ticket e margem, que são dados do negócio. Nome, cidade,
+  cartela e benefícios viriam do Comer Fora; no case, são gerados, e a tela avisa.
 - **Três casas de exemplo,** cada uma num estado diferente:
   - **Cantina do Bairro:** 6 semanas de Comer Fora. A cartela parou no 1º selo e o jantar fica
     vazio no meio da semana. É o fluxo principal.

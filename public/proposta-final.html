@@ -186,18 +186,21 @@ table.comp{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}
     <div class="grade2">
       <div class="moldura"><section class="cartao" aria-labelledby="e1">
         <h3 id="e1">Entrar com a conta do Portal do Parceiro</h3>
-        <p class="sub">No produto, você já está no portal. Neste case, o login é simulado e seus dados ficam guardados.</p>
-        <label class="campo">E-mail<input type="email" autocomplete="email" placeholder="voce@suacasa.com.br"></label>
-        <div class="linha-botoes"><button class="btn btn-cheio" type="button">Entrar</button></div>
-        <details><summary>Primeira vez? Cadastre a casa em 1 minuto</summary>
+        <p class="sub">Sem e-mail nem senha novos: você usa a conta que já tem. Neste case, o login é simulado e nenhum dado pessoal é pedido.</p>
+        <div class="linha-botoes" style="margin-top:0"><button class="btn btn-cheio" type="button">Entrar com o Portal do Parceiro</button></div>
+        <div class="conta" aria-labelledby="perm">
+          <strong id="perm">Depois de entrar, você permite o que o Casa Cheia lê</strong>
+          <span><b>Lê:</b> check-ins por dia e turno, cartelas por número de selos, resgates e custo dos benefícios. Tudo somado.</span>
+          <span><b>Nunca lê:</b> nome, telefone ou histórico de cliente. Contagem menor que 5 aparece como "menos de 5".</span>
+          <span><b>Pra quê:</b> só pra montar a sua semana. Você revoga quando quiser, e os dados da casa são apagados.</span>
+          <div class="linha-botoes" style="margin-top:6px"><button class="btn btn-cheio" type="button">Permitir</button><button class="btn btn-leve" type="button">Agora não</button></div>
+        </div>
+        <details><summary>Primeira vez? Complete a casa em 1 minuto</summary>
           <div class="campos" style="margin-top:8px">
-            <label class="campo">Nome da casa<input type="text" autocomplete="organization"></label>
-            <label class="campo">Cidade<input type="text" autocomplete="address-level2"></label>
             <label class="campo">Ticket médio (R$)<input type="number" inputmode="decimal"></label>
             <label class="campo">Margem do prato (%)<input type="number" inputmode="decimal"></label>
           </div>
-          <p>Cartela, benefícios e check-ins vêm do seu Comer Fora quando você permite. Neste case, são gerados e a tela avisa.</p>
-          <div class="linha-botoes" style="margin-top:8px"><button class="btn btn-cheio" type="button">Permitir e cadastrar</button></div>
+          <p>Nome, cidade, cartela e benefícios já vêm do Comer Fora. Neste case, são gerados e a tela avisa.</p>
         </details>
       </section></div>
       <div class="moldura"><section class="cartao" aria-labelledby="e2">
