@@ -117,7 +117,13 @@ export const NOMES_DE_NUMERO = [
   'beneficio_pior_caso',
   'beneficio_melhor_caso',
   'beneficio_cenario_semana',
-  'beneficio_custo_maximo_semana'
+  'beneficio_custo_maximo_semana',
+  // §4.5, grupo de controle
+  'controle_visitas_a_mais',
+  'controle_f_baixo',
+  'controle_f_alto',
+  'controle_semanas_acumuladas',
+  'resultado_valor_final'
 ] as const
 
 export type NomeDeNumero = (typeof NOMES_DE_NUMERO)[number]
