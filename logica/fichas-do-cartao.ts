@@ -7,8 +7,24 @@
 // evidência citada fora do assunto — que é exatamente o que a §6.2 proíbe.
 
 import { fichasPara } from '../lib/agente/fichas'
-import type { Ficha } from '../lib/agente/fichas'
+import type { Ficha, TipoDeFicha } from '../lib/agente/fichas'
 import type { FichaNaTela, Frente } from '../contratos/semana'
+
+/**
+ * O `tipo` da ficha dito ao dono.
+ *
+ * O rótulo não repete o nome do campo de propósito: "premissa" e "critério"
+ * são palavras de quem construiu o produto, e o que o dono precisa saber é o
+ * quanto aquilo pesa. "Premissa do case" e "Estudo publicado" dizem isso; o
+ * mapa é exaustivo, então ficha de tipo novo quebra o build em vez de chegar
+ * à tela sem degrau.
+ */
+const DEGRAU_DA_FICHA: Readonly<Record<TipoDeFicha, string>> = {
+  estudo: 'Estudo publicado',
+  regra: 'Regra do Comer Fora',
+  criterio: 'Critério desta equipe',
+  premissa: 'Premissa do case',
+}
 
 export class ErroDeFicha extends Error {
   constructor(mensagem: string) {
@@ -37,6 +53,7 @@ export function fichasDoCartao(
     }
     return {
       id: achada.id,
+      degrau: DEGRAU_DA_FICHA[achada.tipo],
       afirmacao: achada.afirmacao,
       fonte: achada.fonte,
       limite: achada.limite,

@@ -93,6 +93,9 @@ export function CartaoDaAcao({
           <ul>
             {fichas.map((ficha) => (
               <li key={ficha.id}>
+                {/* O degrau vem antes da afirmação, e não como nota de rodapé:
+                    quem lê precisa saber o peso antes de ler o conteúdo. */}
+                <span className="cc-degrau">{ficha.degrau}</span>{' '}
                 <b>{ficha.id}:</b> {ficha.afirmacao}
                 <br />
                 <b>Fonte:</b> {ficha.fonte}

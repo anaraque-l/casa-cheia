@@ -21,6 +21,13 @@ export type Decisao = 'pendente' | 'aprovada' | 'ajustada' | 'recusada'
 /** Ficha de evidência, como a tela a mostra em "Por que estou vendo isso". */
 export type FichaNaTela = {
   id: string
+  /**
+   * O degrau da evidência, em palavras do dono: "Estudo publicado", "Regra do
+   * Comer Fora", "Critério desta equipe", "Premissa do case". Vem do `tipo` da
+   * ficha na base do agente, e existe porque premissa e estudo publicado não
+   * podem chegar ao dono parecendo a mesma coisa (§6.2).
+   */
+  degrau: string
   afirmacao: string
   fonte: string
   /** O que a ficha NÃO permite afirmar. Nunca vazio (spec §6.2). */
