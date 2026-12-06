@@ -8,15 +8,8 @@ import { contaDoBeneficio } from '@/lib/motor/beneficio'
 import { formatarPtBr } from '@/lib/motor/numeros'
 import type { TipoBeneficio } from '@/lib/motor/tipos'
 import type { CasaDeExemplo } from '@/contratos/semana'
-import {
-  DECISAO_INICIAL,
-  clicarAprovar,
-  clicarRecusar,
-  desfazer,
-  precisaDeSegundaConfirmacao,
-  rotuloDaDecisao,
-  type EstadoDaDecisao,
-} from '@/logica/decisao-da-acao'
+import { DecisaoDoAjuste, type AcaoDoAjuste } from '@/componentes/semana/DecisaoDoAjuste'
+import { precisaDeSegundaConfirmacao } from '@/logica/decisao-da-acao'
 
 const DIAS = [
   { indice: 1, curto: 'Seg', longo: 'segunda-feira' },
@@ -56,10 +49,13 @@ const TIPOS: readonly { valor: TipoBeneficio; rotulo: string; rotuloDoValor: str
 export function TelaDoBeneficio({
   casa,
   inicio = null,
+  acao = null,
 }: {
   casa: CasaDeExemplo
   /** Ticket e margem que a casa já informou. Sem eles, o editor abre com os próprios valores. */
   inicio?: { ticket: number; margemPct: number } | null
+  /** A ação da semana que trouxe o dono até aqui pelo "Ajustar". */
+  acao?: AcaoDoAjuste | null
 }) {
   const [tipo, setTipo] = useState<TipoBeneficio>('cupom')
   const [valor, setValor] = useState(15)
@@ -71,7 +67,6 @@ export function TelaDoBeneficio({
   const [ticket, setTicket] = useState(inicio?.ticket ?? 70)
   const [margem, setMargem] = useState(inicio?.margemPct ?? 30)
   const [cenarioEm10, setCenarioEm10] = useState(5)
-  const [decisao, setDecisao] = useState<EstadoDaDecisao>(DECISAO_INICIAL)
 
   const conta = useMemo(() => {
     try {
@@ -96,7 +91,6 @@ export function TelaDoBeneficio({
   const numeros = conta.ok ? conta.numeros : {}
   const custoPorResgate = numeros['beneficio_custo_por_resgate']?.valor ?? 0
   const exigeSegunda = precisaDeSegundaConfirmacao(custoPorResgate, ticket)
-  const decidida = decisao.decisao !== 'pendente'
   const tipoEscolhido = TIPOS.find((t) => t.valor === tipo) ?? TIPOS[0]
   const diasEscolhidos = DIAS.filter((d) => dias.includes(d.indice))
   const frase = (chave: string) => numeros[chave]?.formatado ?? '—'
@@ -332,45 +326,20 @@ export function TelaDoBeneficio({
                   O Casa Cheia não envia nada: ele mostra o que sairia e grava a sua decisão.
                   Quem envia é o Comer Fora.
                 </p>
-                {decisao.esperandoConfirmacao ? (
-                  <p className="cc-conta" role="alert">
-                    <span>
-                      Este benefício custa mais que a parte do ticket que você definiu como
-                      confortável. Clique em aprovar de novo para confirmar.
-                    </span>
-                  </p>
-                ) : null}
-                {decidida ? (
-                  <p className="cc-etiqueta cc-etiqueta--verde">{rotuloDaDecisao(decisao.decisao)}</p>
-                ) : null}
-                <div className="cc-linha-botoes">
-                  {decidida ? (
-                    <button
-                      className="cc-btn cc-btn--leve"
-                      type="button"
-                      onClick={() => setDecisao(desfazer())}
-                    >
-                      Desfazer
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        className="cc-btn cc-btn--cheio"
-                        type="button"
-                        onClick={() => setDecisao((d) => clicarAprovar(d, exigeSegunda))}
-                      >
-                        {decisao.esperandoConfirmacao ? 'Confirmar e aprovar' : 'Aprovar'}
-                      </button>
-                      <button
-                        className="cc-btn cc-btn--leve"
-                        type="button"
-                        onClick={() => setDecisao(clicarRecusar())}
-                      >
-                        Agora não
-                      </button>
-                    </>
-                  )}
-                </div>
+                <DecisaoDoAjuste
+                  casaId={casa.id}
+                  acao={acao}
+                  exigeSegunda={exigeSegunda}
+                  montarAjuste={() => ({
+                    tipo,
+                    valor,
+                    minimoPedido: minimo > 0 ? minimo : null,
+                    tetoResgatesSemana: Math.max(1, Math.round(teto)),
+                    validadeDias: Math.round(validade),
+                    periodo,
+                    diasSemana: dias,
+                  })}
+                />
               </section>
             </div>
           </div>

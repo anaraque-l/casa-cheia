@@ -123,7 +123,7 @@ export function CartaoDaAcao({
               {cartao.destinoDoAjuste ? (
                 <a
                   className="cc-btn cc-btn--vazio"
-                  href={`/casa/${casaId}/${cartao.destinoDoAjuste}`}
+                  href={`/casa/${casaId}/${cartao.destinoDoAjuste}?acao=${cartao.ordem}`}
                   onClick={aoAjustar}
                 >
                   Ajustar

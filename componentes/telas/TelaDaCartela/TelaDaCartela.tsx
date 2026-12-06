@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { DecisaoDoAjuste, type AcaoDoAjuste } from '@/componentes/semana/DecisaoDoAjuste'
 import { lerCartela, selosAposTroca, trocarCartela } from '@/lib/motor/cartela'
 import { formatarPtBr } from '@/lib/motor/numeros'
 import { TEXTO_DA_CONTAGEM_PEQUENA } from '@/lib/dados/protecao'
@@ -24,9 +25,12 @@ import type { CartelaDaCasa } from '@/mocks/cartelas'
 export function TelaDaCartela({
   casa,
   cartela,
+  acao = null,
 }: {
   casa: CasaDeExemplo
   cartela: CartelaDaCasa
+  /** A ação da semana que trouxe o dono até aqui pelo "Ajustar". */
+  acao?: AcaoDoAjuste | null
 }) {
   const [proposta, setProposta] = useState<'oito' | 'cinco'>('oito')
   const temDado = cartela.distribuicao.length > 0
@@ -211,6 +215,13 @@ export function TelaDaCartela({
                     Casa Cheia nunca propõe desligar um sem o outro.
                   </small>
                 </div>
+                <DecisaoDoAjuste
+                  casaId={casa.id}
+                  acao={acao}
+                  exigeSegunda={false}
+                  rotuloAprovar={`Aprovar a proposta ${proposta === 'oito' ? 'A' : 'B'}`}
+                  montarAjuste={() => ({ metaCartela: totalNovo, seloInicial: selosDeBoasVindas })}
+                />
               </section>
             </div>
           </div>
