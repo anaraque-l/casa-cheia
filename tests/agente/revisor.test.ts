@@ -17,6 +17,7 @@
 import { describe, expect, it } from 'vitest'
 import { FICHAS, type Ficha, fichasPara } from '../../lib/agente/fichas'
 import { MOTIVOS_DO_REVISOR, revisarFrase } from '../../lib/agente/revisor'
+import { nomear } from '../../lib/motor/numeros'
 
 function porId(id: string): Ficha {
   const f = FICHAS.find((x) => x.id === id)
@@ -74,11 +75,46 @@ describe('o revisor recusa magnitude sem medida', () => {
     })
   }
 
-  it('aceita magnitude quando ela vem de um marcador do motor', () => {
+  it('aceita magnitude quando ela vem de um marcador medido do motor', () => {
     const r = revisarFrase(
-      'A cartela trouxe {{clientes_a_mais}} clientes a mais na terça.',
-      ESTUDO
+      'A cartela trouxe {{controle_visitas_a_mais}} visitas a mais na terça.',
+      ESTUDO,
+      { controle_visitas_a_mais: nomear('controle_visitas_a_mais', 12, 'pessoa', 0, 'visitas a mais') }
     )
+    expect(r.aprovada).toBe(true)
+  })
+})
+
+describe('o revisor barra verbo de ganho com número que não foi medido', () => {
+  const estimado = { beneficio_pior_caso: nomear('beneficio_pior_caso', -120, 'BRL', 2, 'pior caso da semana') }
+  const contado = { cartela_a_um_do_premio: nomear('cartela_a_um_do_premio', 12, 'contagem', 0, 'clientes a um selo') }
+
+  it('estimativa com "trouxe" vira achado', () => {
+    const r = revisarFrase('O cupom trouxe {{beneficio_pior_caso}} para a casa.', ESTUDO, estimado)
+    expect(r.achados.map((a) => a.motivo)).toContain('ganho_sem_medida')
+  })
+
+  it('contagem da casa com "aumentou" vira achado: contar não é medir efeito', () => {
+    const r = revisarFrase('A cartela aumentou para {{cartela_a_um_do_premio}} os clientes perto do prêmio.', ESTUDO, contado)
+    expect(r.achados.map((a) => a.motivo)).toContain('ganho_sem_medida')
+  })
+
+  it('nome que ninguém classificou conta como premissa e também vira achado', () => {
+    const r = revisarFrase('A cartela trouxe {{clientes_a_mais}} clientes a mais.', ESTUDO)
+    expect(r.achados.map((a) => a.motivo)).toContain('ganho_sem_medida')
+  })
+
+  it('medida que atravessa o zero não sustenta ganho', () => {
+    const numeros = {
+      controle_visitas_a_mais: nomear('controle_visitas_a_mais', 3, 'pessoa', 0, 'visitas a mais'),
+      controle_f_baixo: nomear('controle_f_baixo', -2, 'pp', 0, 'piso do intervalo'),
+    }
+    const r = revisarFrase('O benefício trouxe {{controle_visitas_a_mais}} visitas.', ESTUDO, numeros)
+    expect(r.achados.map((a) => a.motivo)).toContain('ganho_sem_medida')
+  })
+
+  it('estimativa dita como possibilidade passa', () => {
+    const r = revisarFrase('No pior caso, o cupom custa {{beneficio_pior_caso}} na semana.', ESTUDO, estimado)
     expect(r.aprovada).toBe(true)
   })
 })

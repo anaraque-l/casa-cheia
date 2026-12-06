@@ -12,18 +12,24 @@
 //
 // O que a pessoa digitou errado volta como mensagem para a tela. Falha do
 // banco não é engolida: sobe como erro, e a tela diz que não deu.
+//
+// Criar a casa passa pelo limite de uso do link (`comLimiteDoLink`). Os dados
+// são conferidos antes, para que um nome errado não gaste uma tentativa.
 
 import { cookies } from 'next/headers'
 import { refresh } from 'next/cache'
 import { clienteNeon } from '@/lib/db/cliente'
-import { apagarCasaCriada, cadastrarCasa, ErroDeCadastro } from '@/lib/db/cadastro'
+import { apagarCasaCriada, cadastrarCasa, conferirCadastro, ErroDeCadastro } from '@/lib/db/cadastro'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
 import { COOKIE_MINHA_CASA, VALIDADE_DO_COOKIE_EM_SEGUNDOS } from '@/logica/casa-criada'
+import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
+import type { MotivoDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 
 export type RespostaDoCadastro =
   | { criou: true; slug: string }
   | { criou: false; motivo: 'sem_banco' }
   | { criou: false; motivo: 'invalido'; mensagem: string }
+  | { criou: false; motivo: MotivoDaBarreira }
 
 export async function cadastrarNoBanco(
   nome: string,
@@ -36,20 +42,19 @@ export async function cadastrarNoBanco(
     return { criou: false, motivo: 'invalido', mensagem: 'Marque que permite a leitura para continuar.' }
   }
   try {
+    const dados = conferirCadastro({ nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) })
     const db = clienteNeon()
     const loja = await cookies()
-    // Uma casa por navegador: quem cria de novo troca a anterior, e a
-    // anterior não fica esquecida no banco.
-    const anterior = loja.get(COOKIE_MINHA_CASA)?.value
-    if (anterior) await apagarCasaCriada(db, anterior)
-
-    const hoje = new Date().toISOString().slice(0, 10)
-    const slug = await cadastrarCasa(
-      db,
-      { nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) },
-      SEMANA_DAS_TELAS,
-      hoje
-    )
+    const p = await comLimiteDoLink('cadastro', async () => {
+      // Uma casa por navegador: quem cria de novo troca a anterior, e a
+      // anterior não fica esquecida no banco.
+      const anterior = loja.get(COOKIE_MINHA_CASA)?.value
+      if (anterior) await apagarCasaCriada(db, anterior)
+      const hoje = new Date().toISOString().slice(0, 10)
+      return cadastrarCasa(db, dados, SEMANA_DAS_TELAS, hoje)
+    })
+    if (!p.liberada) return { criou: false, motivo: p.motivo }
+    const slug = p.resultado
     loja.set(COOKIE_MINHA_CASA, slug, {
       httpOnly: true,
       sameSite: 'lax',

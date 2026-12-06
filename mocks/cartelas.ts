@@ -7,10 +7,11 @@
 // A tela não soma nem conta nada: quem lê esta distribuição é `lerCartela`, e
 // quem propõe a troca é `trocarCartela`, as duas do motor.
 
-import type { Distribuicao } from '@/lib/motor/cartela'
+import type { LinhaProtegida } from '@/lib/dados/protecao'
 
 export type CartelaDaCasa = {
-  distribuicao: Distribuicao
+  /** Faixa com `protegido` tem menos de 5 clientes e sai como "menos de 5". */
+  distribuicao: LinhaProtegida[]
   totalSelos: number
   recompensa: string
   venceEmDias: number

@@ -215,7 +215,16 @@ Esta é a separação mais importante do projeto, e ela é estrutural — não �
 | Eleger as frentes da semana | **Motor**, por regra (§3) |
 | A frase de abertura de cada cartão e o diagnóstico da semana | **LLM**, e passam pela trava e pelo revisor |
 | Os cinco campos do cartão | **Motor e template** |
-| O campo de autonomia | **Motor.** O LLM não alcança |
+| O campo de autonomia | **Motor e regra de código.** O LLM só pode pedir o dono, nunca dispensá-lo |
+
+### Quando a IA chama o dono
+
+A regra mora em [`lib/agente/humano.ts`](lib/agente/humano.ts) e só sobe o cartão para o dono, nunca
+desce. Três coisas sobem: **custa dinheiro** (o cartão traz conta de benefício), **evidência fraca**
+(fala de ganho com número que não foi medido, ou com medida que ainda atravessa o zero) e **ainda não
+sei** (o dado da semana não passou no contrato, ou o sorteio ainda não tem 30 elegíveis no controle).
+O modelo recebe o nível de confiança de cada número e pode marcar `pedir_dono`; qualquer outro valor é
+ignorado, e a trava reprova cartão que tente afrouxar a autonomia da frente.
 
 ### A trava de números
 
@@ -269,7 +278,7 @@ uma frente sem citar nenhuma ficha daquela frente.
 ### O revisor de saída
 
 Depois da trava, a frase passa por um segundo leitor, em
-[`lib/agente/revisor.ts`](lib/agente/revisor.ts), que procura quatro coisas:
+[`lib/agente/revisor.ts`](lib/agente/revisor.ts), que procura cinco coisas:
 
 | Motivo | O que ele pega |
 |---|---|
@@ -277,6 +286,7 @@ Depois da trava, a frase passa por um segundo leitor, em
 | `magnitude_sem_medida` | "dobra", "dispara", "muito mais" numa frase **sem nenhum número do motor** |
 | `premissa_como_fato` | "a maioria dos restaurantes…" apoiado numa ficha que é premissa do briefing |
 | `sem_lastro` | A frase só cita fichas de conduta ou premissa, nenhuma que sustente a frente |
+| `ganho_sem_medida` | "trouxe", "aumentou", "rendeu" ao lado de número que não é **medido** contra o grupo que não recebeu |
 
 O revisor também declara o que **não** faz, e isso é teste verde: ele não entende sentido, então
 extrapolação educada passa; e ele não confere número, porque isso é da trava.
@@ -508,6 +518,40 @@ Nenhuma imagem entra; o schema de entrada só aceita número, data e enum (`.str
 nomes de coluna; contagem abaixo de 5 aparece como **"menos de 5"**; e todo campo do prompt vem do
 motor ou das fichas — o cliente falso grava o payload e o teste falha com qualquer campo de outra
 origem. O limite de uso guarda **hash com sal, nunca o IP**.
+
+### Os dados: o tratamento da semana
+
+Todo dado faz o mesmo caminho, com nome e endereço em
+[`lib/dados/tratamento.ts`](lib/dados/tratamento.ts). O teste confere que cada arquivo existe.
+
+| Etapa | O que faz | Onde |
+|---|---|---|
+| 1. Extrair | Lê só agregados: contagem por dia e turno, cartelas por faixa de selos, grupos do sorteio | `lib/db/leitura.ts` |
+| 2. Validar | Contrato em Zod: inteiro, não negativo, faixa dentro da cartela, margem entre 0 e 1. Dado fora do contrato vira "ainda não sei", não cartão | `lib/dados/contrato.ts` |
+| 3. Calcular | O motor faz a conta e dá nome a cada número | `lib/motor/` |
+| 4. Anonimizar | Contagem de clientes de 1 a 4 sai como **"menos de 5"**, sem o valor exato, na tela e no prompt | `lib/dados/protecao.ts` |
+| 5. Declarar confiança | Cada número leva o nível: medido, contado, estimado ou premissa | `lib/dados/confianca.ts` |
+| 6. Decidir quem decide | Dinheiro, evidência fraca ou "ainda não sei" mandam o cartão para o dono | `lib/agente/humano.ts` |
+| 7. Escrever | O modelo escreve com marcadores; sem modelo, entra o texto reserva | `lib/agente/prompt.ts` |
+| 8. Travar | Esquema, trava de número, fichas e revisor | `lib/agente/` |
+| 9. Gravar | Cartão com versão do motor, versão do prompt e hash da entrada | `lib/agente/gravar.ts` |
+
+### Seus dados
+
+O que o Casa Cheia guarda de cada restaurante, e o que acontece com cada coisa.
+
+| Dado | Origem | Tratamento | Onde fica | Quem vê | Até quando | Como apagar |
+|---|---|---|---|---|---|---|
+| Check-ins por dia e turno | QR do Comer Fora | Só contagem, sem cliente | `contagem_diaria`, `checkin_turno` | O dono da casa | Enquanto a permissão estiver ativa | Revogar a permissão apaga em cascata |
+| Cartelas por faixa de selos | Cartela do Comer Fora | Contagem por faixa; faixa abaixo de 5 sai como "menos de 5" | `selos_distribuicao` | O dono da casa | Enquanto a permissão estiver ativa | Revogar a permissão |
+| Grupos do sorteio | Sorteio feito no Comer Fora | Só totais por grupo e semana | `resultado_controle` | O dono da casa | Enquanto a permissão estiver ativa | Revogar a permissão |
+| Ticket e margem | O dono informa | Validados pelo contrato; nunca vão ao modelo | `restaurante` | O dono da casa | Enquanto a conta existir | A revogação não apaga a linha da casa; no protótipo não há botão para isso |
+| Decisão sobre cada ação | O clique do dono | Gravada só com o clique | `acao` | O dono da casa | Enquanto a casa usar | Revogar a permissão |
+| Texto livre do dono | Campo de ajuste | Filtro recusa CPF, CNPJ, e-mail e telefone; o texto não é guardado | Lugar nenhum | Ninguém | Não fica | Não há o que apagar |
+| Uso do link público | Cada chamada | Hash do IP com sal, nunca o IP; uma linha por dia | `uso_api` | Só a operação | Sem limpeza automática no protótipo | Apagar as linhas antigas à mão |
+
+**Base legal:** a definir com o jurídico. No protótipo, o aceite é a tela de permissão, e revogar
+apaga em cascata o que a casa deu.
 
 ---
 

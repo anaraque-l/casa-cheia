@@ -24,6 +24,7 @@ import { lerHorarios } from '../motor/horarios'
 import { contaDoBeneficio } from '../motor/beneficio'
 import { estimarF, valorFinal } from '../motor/controle'
 import { SEMANAS_MINIMAS_DE_MAPA } from '../motor/padroes'
+import { protegerDistribuicao, protegerNumeros } from '../dados/protecao'
 import {
   lerAcoesDaSemana,
   type AcaoLida,
@@ -107,7 +108,8 @@ export async function cartelaParaTela(
   const c = await lerCartelaDaCasa(db, casa.id, semana)
   if (!c) return null
   return {
-    distribuicao: c.distribuicao,
+    // Faixa com menos de 5 clientes sai como "menos de 5" (lib/dados/protecao.ts).
+    distribuicao: protegerDistribuicao(c.distribuicao),
     totalSelos: c.totalSelos,
     recompensa: c.recompensa ?? 'o prêmio da cartela',
     venceEmDias: c.validadeDias ?? VALIDADE_PADRAO_DIAS
@@ -349,7 +351,7 @@ export function chamadaDaSemana(numeros: Record<string, NumeroNomeado>, recompen
   const vazios = numeros['horarios_vazios_contagem']
   if (perto && perto.valor > 0) {
     partes.push(
-      `${perto.formatado} clientes estão a uma visita de ${premio}. Peça ao garçom para lembrar da cartela na hora da conta: é essa visita que fecha o prêmio.`
+      `${perto.protegido ? 'Menos de 5' : perto.formatado} clientes estão a uma visita de ${premio}. Peça ao garçom para lembrar da cartela na hora da conta: é essa visita que fecha o prêmio.`
     )
   } else if (vazios && vazios.valor > 0) {
     partes.push(
@@ -511,17 +513,19 @@ export async function semanaParaTela(
     })
   }
 
-  const destaques = destaquesDaSemana(numeros)
+  // Etapa "anonimizar": tudo o que sai daqui para a tela já vai protegido.
+  const protegidos = protegerNumeros(numeros)
+  const destaques = destaquesDaSemana(protegidos)
   // O resumo da semana é a chamada para ação, escrita aqui. O diagnóstico do
   // modelo só entra quando não há chamada: solto, ele repetia número dos
   // cartões e falava de mediana com o dono.
-  const chamada = chamadaDaSemana(numeros, cartela?.recompensa ?? null)
+  const chamada = chamadaDaSemana(protegidos, cartela?.recompensa ?? null)
   return {
     diagnostico: chamada || diagnosticoParaODono(acoes[0]?.diagnostico ?? ''),
     cartoes: acoes.map(cartaoParaTela),
     destaques,
     aindaNaoSei,
-    numeros
+    numeros: protegidos
   }
 }
 
