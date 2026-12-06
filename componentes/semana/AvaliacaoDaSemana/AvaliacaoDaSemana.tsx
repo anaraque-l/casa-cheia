@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
+import { responderAvaliacao } from '../../../app/acoes-do-dono'
 import {
   OPCOES_DE_UTILIDADE,
   pedeDetalhe,
@@ -10,13 +11,15 @@ import {
 
 /**
  * "As sugestões da semana passada ajudaram?" Três respostas e, para quem não
- * achou útil, um campo opcional. Nada é gravado: a tela diz isso antes do
- * botão, para o dono não achar que mandou algo.
+ * achou útil, um campo opcional. A opção marcada é gravada no banco e a tela
+ * confirma; o texto do campo não sai da tela, e a tela diz isso antes do botão.
  */
 export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergunta: string }) {
   const [utilidade, setUtilidade] = useState<Utilidade | null>(null)
   const [detalhe, setDetalhe] = useState('')
   const [enviada, setEnviada] = useState(false)
+  const [salvo, setSalvo] = useState<boolean | null>(null)
+  const [pendente, iniciar] = useTransition()
   const nome = `utilidade-${casaId}`
 
   if (enviada && utilidade) {
@@ -26,7 +29,11 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
         <p role="status" className="cc-conta">
           {respostaAoDono(utilidade)}
         </p>
-        <p className="cc-sub">Neste case a resposta fica só nesta aba, e não é gravada.</p>
+        {salvo ? (
+          <p className="cc-etiqueta cc-etiqueta--verde">✓ Resposta salva</p>
+        ) : (
+          <p className="cc-sub">A resposta ficou só nesta aba: não deu para salvar agora.</p>
+        )}
       </div>
     )
   }
@@ -37,7 +44,12 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
       aria-labelledby="avaliacao"
       onSubmit={(e) => {
         e.preventDefault()
-        if (utilidade) setEnviada(true)
+        if (!utilidade) return
+        iniciar(async () => {
+          const r = await responderAvaliacao(casaId, utilidade).catch(() => ({ gravou: false }))
+          setSalvo(r.gravou)
+          setEnviada(true)
+        })
       }}
     >
       <h3 id="avaliacao">{pergunta}</h3>
@@ -70,10 +82,10 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
           <small>Não escreva nome nem telefone de cliente.</small>
         </label>
       ) : null}
-      <p className="cc-sub">Neste case a resposta fica só nesta aba, e não é gravada.</p>
+      <p className="cc-sub">Salvamos só a opção marcada. O texto do campo não é guardado.</p>
       <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-        <button className="cc-btn cc-btn--cheio" type="submit" disabled={!utilidade}>
-          Responder
+        <button className="cc-btn cc-btn--cheio" type="submit" disabled={!utilidade || pendente}>
+          {pendente ? 'Salvando…' : 'Responder'}
         </button>
       </div>
     </form>

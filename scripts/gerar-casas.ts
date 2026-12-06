@@ -70,7 +70,7 @@ export type BeneficioMedido = {
 export type CasaSintetica = {
   idPortal: string
   nome: string
-  estado: 'seis_semanas' | 'semana_1' | 'tres_meses'
+  estado: 'seis_semanas' | 'semana_1' | 'tres_meses' | 'sucesso'
   semanasDeUso: number
   margem: number
   ticketPorPessoa: number
@@ -80,6 +80,8 @@ export type CasaSintetica = {
   recompensa: string
   validadeDias: number
   distribuicao: Distribuicao
+  /** Clientes com selo vencendo em 7 dias, por número de selos. Ausente = nenhum. */
+  vencendoPorSelo?: Readonly<Record<number, number>>
   mapa: Mapa
   /** Vazio na casa que ainda não tem o que medir. */
   controle: {
@@ -255,7 +257,59 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
     c.visitasTratados = Math.round(c.elegiveisTratados * taxaBase + 0.12 * c.resgates)
   }
 
-  return [cantina, cafe, bistro]
+  // A casa em que tudo deu certo, para o case mostrar o laço fechado do lado
+  // bom. Números fixos, sem o sorteador: assim as outras três casas, já
+  // semeadas na Neon, não mudam. O efeito plantado é alto (70% dos resgates
+  // viram visita a mais) e o controle é grande, para o intervalo fechar bem
+  // acima do equilíbrio. Nenhum horário fica abaixo do limite de vazio.
+  const pizzaria: CasaSintetica = {
+    idPortal: 'portal-pizzaria-do-largo',
+    nome: 'Pizzaria do Largo',
+    estado: 'sucesso',
+    semanasDeUso: 16,
+    margem: 0.36,
+    ticketPorPessoa: 78,
+    totalSelos: SELOS_PADRAO_IFOOD,
+    temSeloBoasVindas: true,
+    recompensa: 'pizza broto',
+    validadeDias: 90,
+    distribuicao: [
+      { selos: 1, clientes: 96 },
+      { selos: 2, clientes: 84 },
+      { selos: 3, clientes: 71 },
+      { selos: 4, clientes: 58 },
+      { selos: 5, clientes: 34 }
+    ],
+    vencendoPorSelo: { 3: 9, 4: 11, 5: 7 },
+    mapa: mapaDe([24, 22, 23, 26, 32, 41, 38], [28, 25, 27, 34, 52, 61, 44], 16),
+    controle: {
+      elegiveisTratados: 1200,
+      visitasTratados: 0,
+      elegiveisControle: 600,
+      visitasControle: 0,
+      resgates: 420,
+      semanasAcumuladas: 8
+    },
+    // Cupom de R$ 10 com mínimo de R$ 60, de segunda a quinta no jantar.
+    beneficioMedido: {
+      frente: 'horario_vazio',
+      tipo: 'cupom',
+      valor: 10,
+      minimoPedido: 60,
+      diasSemana: [1, 2, 3, 4],
+      periodo: 'jantar',
+      tetoResgatesSemana: 60,
+      custoUnitario: 10
+    }
+  }
+  if (pizzaria.controle) {
+    const c = pizzaria.controle
+    const taxaBase = 0.4
+    c.visitasControle = Math.round(c.elegiveisControle * taxaBase)
+    c.visitasTratados = Math.round(c.elegiveisTratados * taxaBase + 0.7 * c.resgates)
+  }
+
+  return [cantina, cafe, bistro, pizzaria]
 }
 
 // ---------------------------------------------------------------------------

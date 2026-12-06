@@ -92,9 +92,9 @@ async function semearCasa(db: ExecutorSql, casa: CasaSintetica): Promise<void> {
 
   for (const linha of casa.distribuicao) {
     await db.query(
-      `insert into selos_distribuicao (restaurante_id, semana_iso, selos, clientes)
-       values ($1, $2, $3, $4)`,
-      [id, SEMANA_DO_SEED, linha.selos, linha.clientes]
+      `insert into selos_distribuicao (restaurante_id, semana_iso, selos, clientes, vencendo_em_7_dias)
+       values ($1, $2, $3, $4, $5)`,
+      [id, SEMANA_DO_SEED, linha.selos, linha.clientes, casa.vencendoPorSelo?.[linha.selos] ?? 0]
     )
   }
 
