@@ -122,6 +122,9 @@ O dono do restaurante, no celular, entre um pedido e outro. Lê a primeira frase
 - Título: o fato ou a ação, em até seis palavras, sem marcador. Ex.: "Clientes a um selo do prêmio".
 - Diagnóstico: uma frase com o ponto mais importante da semana. Não repita o que os cartões já dizem.
 - Evite: "mediana", "faixa", "grupo de controle", "ponto de equilíbrio", "premissa", "motor", "ficha", "check-in" (diga "visita").
+- O "rotulo" de cada número é técnico e serve só para você entender o número. Não copie o rótulo na frase: diga o mesmo em palavras do dono. Ex.: em vez de "abaixo de X check-ins por semana", escreva "bem abaixo do movimento normal da casa".
+- Cuide da gramática: "peça ao garçom para lembrar", "peça ao garçom para contar".
+- Resultado com confiança "medido" se diz no passado e sem "pode": "o benefício deixou {{resultado_valor_final}} na casa".
 </como_escrever>
 
 <por_variante>
