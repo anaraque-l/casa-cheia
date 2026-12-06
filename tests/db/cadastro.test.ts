@@ -75,11 +75,16 @@ describe('cadastrarCasa', () => {
     expect((await listarCasas(db)).length).toBe(antes)
   })
 
-  it('apagarCasasCriadas leva as casas novas e deixa as três de exemplo', async () => {
+  it('apagarCasasCriadas leva as casas novas e deixa as de exemplo', async () => {
+    const exemplos = (await listarCasas(db))
+      .map((c) => c.slug)
+      .filter((s) => !s.startsWith(PREFIXO_DA_CASA_CRIADA))
+      .sort()
     await cadastrarCasa(db, { nome: 'Outra Casa', ticket: 80, margemPct: 35 }, SEMANA, HOJE)
     expect(await apagarCasasCriadas(db)).toBe(2)
     const slugs = (await listarCasas(db)).map((c) => c.slug).sort()
-    expect(slugs).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro'])
+    expect(slugs).toEqual(exemplos)
+    expect(exemplos.length).toBeGreaterThanOrEqual(3)
     const acoes = await db.query<{ n: number }>(
       `select count(*)::int as n from acao a join restaurante r on r.id = a.restaurante_id
         where r.id_portal like 'portal-nova-%'`

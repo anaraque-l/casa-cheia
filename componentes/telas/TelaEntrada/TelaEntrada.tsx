@@ -340,7 +340,7 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
         <Moldura rotuladoPor="exemplos">
           <h3 id="exemplos">Ou entre numa casa de exemplo</h3>
           <p className="cc-sub">
-            Três casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
+            Casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
             arranque frio ao resultado medido.
           </p>
           <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
