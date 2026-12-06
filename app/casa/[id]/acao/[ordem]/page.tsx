@@ -1,0 +1,67 @@
+import { Suspense } from 'react'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
+import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { SaibaMais } from '@/componentes/oportunidade/SaibaMais'
+import { oportunidadeDaAcao } from '@/lib/agente/oportunidade'
+import { fichasDoCartao } from '@/logica/fichas-do-cartao'
+import { acaoDoCartao, cartaoPorOrdem } from '@/logica/oportunidade-do-cartao'
+import { CASAS_DE_EXEMPLO, casaPorId } from '@/mocks/casas'
+
+type Params = Promise<{ id: string; ordem: string }>
+
+/**
+ * O "saiba mais" de cada ação da semana. Como a tela da semana, é
+ * pré-renderizado para as três casas: os dois segmentos saem daqui, de baixo
+ * para cima, um par por cartão. Ordem fora da lista é 404.
+ *
+ * O `<Suspense>` em volta de quem lê `params` é exigência do `cacheComponents`,
+ * pelo mesmo motivo de `app/casa/[id]/page.tsx`.
+ */
+export function generateStaticParams() {
+  return CASAS_DE_EXEMPLO.flatMap((casa) =>
+    casa.cartoes.map((cartao) => ({ id: casa.id, ordem: String(cartao.ordem) })),
+  )
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id, ordem } = await params
+  const casa = casaPorId(id)
+  const cartao = casa ? cartaoPorOrdem(casa, ordem) : undefined
+  return {
+    title: casa && cartao ? `${cartao.etiqueta} | Entender esta ação | ${casa.nome}` : 'Casa Cheia',
+  }
+}
+
+async function Conteudo({ params }: { params: Params }) {
+  const { id, ordem } = await params
+  const casa = casaPorId(id)
+  const cartao = casa ? cartaoPorOrdem(casa, ordem) : undefined
+  if (!casa || !cartao) notFound()
+
+  const oportunidade = oportunidadeDaAcao(acaoDoCartao(cartao, casa.numeros))
+  const piorCaso = cartao.chavePiorCaso ? casa.numeros[cartao.chavePiorCaso] : undefined
+
+  return (
+    <div className="cc-tela">
+      <CabecaDaCasa casaId={casa.id} onde={`${casa.nome} · ${casa.semanaRotulo}`} ativa="semana" />
+      <SaibaMais
+        casaId={casa.id}
+        cartao={cartao}
+        oportunidade={oportunidade}
+        fichas={fichasDoCartao(cartao.frente, cartao.fichasCitadas)}
+        piorCaso={piorCaso}
+      />
+      <RodapeDoCase />
+    </div>
+  )
+}
+
+export default function Pagina({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<p className="cc-envelope cc-corpo">Abrindo a ação…</p>}>
+      <Conteudo params={params} />
+    </Suspense>
+  )
+}

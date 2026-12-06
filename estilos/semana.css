@@ -192,3 +192,9 @@
 /* O degrau da ficha: etiqueta de texto, nunca so cor — e o contorno que marca,
    para o degrau continuar legivel em impressao e em tela sem cor. */
 .cc-degrau { display: inline-block; border: 1px solid var(--linha); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta2); }
+
+/* Link de texto do "saiba mais": sublinhado e na cor do texto, para ser lido
+   como link sem depender de cor (o reset global tira o sublinhado de todo a). */
+.cc-link-texto { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; min-height: 32px; }
+.cc-cartao h4 { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.cc-cartao dd { margin: 0; }
