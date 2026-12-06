@@ -34,6 +34,16 @@ export type Ficha = {
   id: string
   /** Frentes que esta ficha pode sustentar. */
   frente: Frente[]
+  /**
+   * Ficha de conduta, que vale para qualquer cartão (as `F-HUM-*`).
+   *
+   * Ela **não sustenta afirmação sobre uma frente**. Dizer "quem decide é
+   * você" é verdade em todo cartão e não é evidência de que mexer na cartela
+   * ajuda. Sem esta marca, uma resposta citaria só a ficha de conduta e
+   * passaria pelo validador sem nenhuma evidência do assunto — foi o que a
+   * bateria adversária do E3 encontrou.
+   */
+  transversal: boolean
   /** Uma frase. O que a ficha afirma, e nada além disso. */
   afirmacao: string
   /** O número como o estudo diz, sem extrapolar. `null` quando não há número conferido. */
@@ -61,6 +71,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-CART-01',
     frente: ['cartela'],
+    transversal: false,
     afirmacao:
       'Quem está perto de completar a cartela acelera: o intervalo entre as compras encurta conforme o prêmio se aproxima.',
     numero: null,
@@ -73,6 +84,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-CART-02',
     frente: ['cartela'],
+    transversal: false,
     afirmacao:
       'Progresso dado de presente no começo da cartela aumenta a chance de a pessoa seguir até o fim.',
     numero: null,
@@ -85,6 +97,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-CART-03',
     frente: ['cartela', 'retorno'],
+    transversal: false,
     afirmacao:
       'Depois de receber a recompensa há um intervalo de recomeço: a pessoa demora mais para voltar antes de engatar a cartela seguinte.',
     numero: null,
@@ -97,6 +110,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-CART-04',
     frente: ['cartela'],
+    transversal: false,
     afirmacao:
       'Reformular a mesma meta como progresso já começado tende a aumentar a adesão ao programa.',
     numero: null,
@@ -109,6 +123,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-IFOOD-01',
     frente: ['cartela', 'retorno'],
+    transversal: false,
     afirmacao:
       'No Comer Fora, as duas mecânicas de benefício são contratadas juntas: não se liga uma e desliga a outra.',
     numero: null,
@@ -120,6 +135,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-IFOOD-02',
     frente: ['cartela'],
+    transversal: false,
     afirmacao: 'O primeiro check-in já dá o primeiro selo da cartela.',
     numero: null,
     fonte: 'iFood, blog de parceiros — regras do Comer Fora.',
@@ -130,6 +146,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-IFOOD-03',
     frente: ['horario_vazio', 'retorno'],
+    transversal: false,
     afirmacao:
       'O check-in registra data e hora, o que permite ler em que faixa de horário o movimento acontece.',
     numero: null,
@@ -141,6 +158,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-IFOOD-04',
     frente: ['retorno', 'salao'],
+    transversal: false,
     afirmacao:
       'A comunicação com o cliente sai pelo CRM do próprio Comer Fora, um a um, e não por lista exportada.',
     numero: null,
@@ -152,6 +170,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-HOR-01',
     frente: ['horario_vazio'],
+    transversal: false,
     afirmacao:
       'Faixa de horário com movimento muito abaixo da mediana da própria casa é a candidata natural a benefício, porque o custo de encher ali é menor que o de disputar o horário cheio.',
     numero: null,
@@ -164,6 +183,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-SALAO-01',
     frente: ['salao'],
+    transversal: false,
     afirmacao:
       'Quem já está na mesa é o público mais barato de alcançar para a divulgação, porque não exige mídia paga nem contato de cliente.',
     numero: null,
@@ -176,6 +196,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-SALAO-02',
     frente: ['salao'],
+    transversal: false,
     afirmacao:
       'Uma parte pequena dos restaurantes do programa divulga o benefício dentro do salão.',
     numero: null,
@@ -187,6 +208,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-RET-01',
     frente: ['retorno'],
+    transversal: false,
     afirmacao:
       'Cliente que já veio uma vez é mais barato de trazer de volta do que cliente que nunca veio, porque já passou pela barreira de experimentar.',
     numero: null,
@@ -199,6 +221,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-HUM-01',
     frente: [...TODAS],
+    transversal: true,
     afirmacao:
       'Sistema com IA deve deixar claro o que ele faz e o quanto acerta, antes de a pessoa decidir com base nele.',
     numero: null,
@@ -211,6 +234,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-HUM-02',
     frente: [...TODAS],
+    transversal: true,
     afirmacao:
       'A pessoa precisa poder corrigir, desfazer e recusar o que o sistema propõe, e o caminho para isso tem de estar à vista.',
     numero: null,
@@ -222,6 +246,7 @@ export const FICHAS: readonly Ficha[] = Object.freeze([
   {
     id: 'F-HUM-03',
     frente: [...TODAS],
+    transversal: true,
     afirmacao:
       'O risco de uma saída de IA generativa é tratado declarando limite de uso e mantendo decisão humana onde há dano possível.',
     numero: null,
@@ -299,12 +324,14 @@ export function validarCitacoes(
   }
 
   for (const frente of resposta.frentes) {
+    // Ficha transversal não conta aqui: "quem decide é você" vale em todo
+    // cartão e não é evidência de que mexer nesta frente ajuda.
     const sustenta = resposta.fichasCitadas.some((id) =>
-      fichasEnviadas.some((f) => f.id === id && f.frente.includes(frente))
+      fichasEnviadas.some((f) => f.id === id && !f.transversal && f.frente.includes(frente))
     )
     if (!sustenta) {
       motivos.push(
-        `a resposta afirma algo sobre a frente ${frente} sem citar nenhuma ficha dela`
+        `a resposta afirma algo sobre a frente ${frente} sem citar nenhuma ficha de evidência dela`
       )
     }
   }
