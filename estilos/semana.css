@@ -134,3 +134,15 @@
   .cc-bilhete { display: none; }
   .cc-passos .cc-n { font-size: 46px; }
 }
+
+/* cartela: distribuicao de selos e as duas propostas de troca */
+.cc-selos { display: grid; gap: 8px; align-items: end; height: 170px; margin-top: 6px; }
+.cc-selo-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 13px; }
+.cc-selo-col .cc-barra { width: 100%; background: #f6c6cf; border-radius: 8px 8px 3px 3px; }
+.cc-selo-col.cc-destaque .cc-barra { background: var(--vermelho); }
+.cc-selo-col b { font-size: 13px; }
+.cc-cartela-vis { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-cartela-vis span { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--linha); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--papel); }
+.cc-cartela-vis span.cc-dado { background: var(--rosa); border: 2px solid var(--rosa); }
+.cc-tabela-troca { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--papel); }
+.cc-tabela-troca th, .cc-tabela-troca td { border-bottom: 1px solid var(--linha-neutra); padding: 8px 10px; text-align: left; }
