@@ -8,6 +8,13 @@
       "when": 1796518852200,
       "tag": "0000_casa_cheia_semana",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796545536357,
+      "tag": "0001_beneficio_como_componente",
+      "breakpoints": true
     }
   ]
 }
