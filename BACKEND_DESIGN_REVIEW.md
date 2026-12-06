@@ -648,22 +648,35 @@ que vivem, e as três são baratas de reverter:
 3. **O perfil das três casas é declarado, não sorteado** em `gerar-casas.ts`. Os números da §5 são
    parâmetros do gerador; sortear até bater seria caro e não determinístico de verdade.
 
-### 12.7 O que continua aberto, declarado
+### 12.7 O que estava aberto, e o que fechou
 
-Estas não fecharam, e **não fecham com dado que exista hoje**:
+As quatro lacunas que esta seção declarava em 05/12, à noite, **fecharam no mesmo dia**, com
+teste. O que continua aberto está no fim.
 
-- **O adaptador `drizzle-orm/pglite` segue sem exercício.** Os testes de invariante rodam a
-  migration real em PGlite com SQL cru, o que prova o schema; não prova a ponte do Drizzle para o
-  PGlite. Fecha quando a primeira Server Action ler pelo Drizzle.
-- **N5 a N10 não existem.** Camada de IA (fichas, citações, `MODELO_AGENTE`), travas, páginas e os
-  evals E2 a E6 são trabalho não começado. Nada do que está verde depende deles.
-- **F5 (texto livre do dono)** continua sem coluna e sem decisão. A spec cita os lugares em que
-  texto do dono entra, mas nenhum documento diz onde ele é guardado — ou se é.
-- **F4 (teto global diário)** segue valendo como escrito na §1.3: `uso_api` conta por IP, e o teto
-  global precisa de uma linha de seed com `ip_hash` reservado. Não foi feito.
-- **`drizzle/meta` está no `.gitignore`**, então o `drizzle-kit` não tem diário e regenera sempre
-  um `0000_*.sql` completo. Por isso a migration desta semana substituiu a anterior em vez de somar
-  a ela. **Enquanto `meta` não for versionado, não existe migration incremental neste projeto** —
-  o que é aceitável antes do primeiro deploy e deixa de ser no dia seguinte a ele.
+| Era lacuna | Como fechou | Onde |
+|---|---|---|
+| O adaptador `drizzle-orm/pglite` sem exercício | 7 testes escrevem e leem o PGlite **pelo Drizzle**, com a migration real: id gerado pelo banco, `numeric` voltando como `number`, `jsonb` tipado, `check` e enum barrando a escrita | `tests/db/ponte-drizzle.test.ts` |
+| **F4**, o teto global diário | `registrarChamada` confere os dois tetos (10 por IP, 150 no dia, §5.2 da stack) e só conta quando os dois passam; a linha global mora na sentinela `IP_HASH_GLOBAL`, que não colide com hash nenhum | `lib/privacidade/limite-uso.ts` |
+| **F5**, o texto livre do dono | **Decidido: não ganha coluna.** Nada o persiste; ele passa pelo filtro de padrões da barreira 3 a caminho do prompt, e o que é recusado não chega ao modelo nem ao banco | `lib/privacidade/texto-livre.ts` |
+| `drizzle/meta` fora do versionamento | O diário entrou no repositório, e seis testes o seguram: entrada sem SQL, SQL sem entrada, índice com buraco ou `.gitignore` voltando a ignorá-lo fecham a suíte | `tests/db/migrations.test.ts` |
+
+**Três coisas ditas com todas as letras sobre esses fechamentos:**
+
+1. **A ponte do Drizzle estava certa, só não estava provada.** O teste passou na primeira rodada.
+   Era lacuna de cobertura, não defeito — e a diferença importa para quem lê o histórico.
+2. **O filtro de texto livre pega padrão com forma** — CPF (com dígito verificador conferido),
+   CNPJ, e-mail, telefone. **Nome de pessoa passa**, e nenhuma regex o separa de um nome de prato.
+   A defesa contra nome é outra, e é estrutural: o prompt não pede nome, o esquema de saída não tem
+   campo para nome, e o banco não tem coluna para ele.
+3. **Chamada barrada não conta no teto.** Somar a tentativa recusada deixaria um robô empurrar o
+   teto global para baixo e derrubar o link para todo mundo.
+
+**O que continua aberto:**
+
+- **N6 a N10 não existem.** Prompt do agente e trava de números, travas da §7, páginas e os evals
+  E2 a E6 são trabalho não começado. N5, as fichas, está feito (`lib/agente/fichas.ts`).
+- **O caminho de atualização do banco que já existir não foi exercitado.** O diário agora permite
+  migration incremental, mas a primeira ainda não foi gerada: quem tiver um Neon com o schema
+  anterior a 05/12 continua tendo de recriá-lo.
 - **L2** (os dois indicadores da validação 3B.3) e **C8** (a §4.1 da stack como texto superado)
   continuam exatamente como a §11.3 os deixou.
