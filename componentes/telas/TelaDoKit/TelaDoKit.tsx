@@ -3,7 +3,26 @@
 import { useState } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { filtrarTextoLivre } from '@/lib/privacidade/texto-livre'
+import type { Achado } from '@/lib/privacidade/texto-livre'
 import type { CasaDeExemplo } from '@/contratos/semana'
+
+const NOME_DO_ACHADO: Readonly<Record<Achado['tipo'], string>> = {
+  cpf: 'um CPF',
+  cnpj: 'um CNPJ',
+  email: 'um e-mail',
+  telefone: 'um telefone',
+}
+
+/**
+ * Confere o que o dono digitou. O filtro **recusa em vez de limpar**: a peça
+ * vai para a mesa do salão e o texto atravessa até o prompt, então apagar o
+ * dado por baixo faria o dono achar que escreveu uma coisa e sair impressa
+ * outra. O trecho volta mascarado de propósito — o aviso não repete o dado.
+ */
+function conferir(texto: string): Achado[] {
+  return filtrarTextoLivre(texto).achados
+}
 
 /**
  * Tela 6: o kit da semana (spec §9).
@@ -71,6 +90,13 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
   const cores = PALETAS[paleta]
   const medida = FORMATOS[formato]
 
+  const achados = [
+    ...conferir(chamada),
+    ...conferir(apoio),
+    ...conferir(frasePraEquipe),
+  ]
+  const temDadoPessoal = achados.length > 0
+
   return (
     <div className="cc-tela">
       <CabecaDaCasa
@@ -113,8 +139,34 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
               <p className="cc-sub">
                 {medida.rotulo} · {medida.medida} · {cores.rotulo}
               </p>
+              {temDadoPessoal ? (
+                <div className="cc-conta" role="alert">
+                  <strong>Reescreva antes de imprimir</strong>
+                  <span>
+                    O que você digitou tem{' '}
+                    {achados.map((a, i) => (
+                      <span key={`${a.tipo}-${i}`}>
+                        {i > 0 ? ', ' : ''}
+                        {NOME_DO_ACHADO[a.tipo]} ({a.trecho})
+                      </span>
+                    ))}
+                    . O Casa Cheia não guarda nem imprime dado pessoal, e não apaga o trecho
+                    por você: quem reescreve é você, para a peça sair dizendo o que você
+                    quis dizer.
+                  </span>
+                  <small className="cc-sub">
+                    O filtro pega CPF, CNPJ, e-mail e telefone. Nome de pessoa ele não pega,
+                    então vale conferir à mão antes de mandar para a mesa.
+                  </small>
+                </div>
+              ) : null}
               <div className="cc-linha-botoes">
-                <button type="button" className="cc-btn cc-btn--cheio" onClick={() => window.print()}>
+                <button
+                  type="button"
+                  className="cc-btn cc-btn--cheio"
+                  disabled={temDadoPessoal}
+                  onClick={() => window.print()}
+                >
                   Imprimir esta peça
                 </button>
                 <a className="cc-btn cc-btn--vazio" href={`/casa/${casa.id}`}>
