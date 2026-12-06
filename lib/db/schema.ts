@@ -122,6 +122,13 @@ export const restaurante = pgTable('restaurante', {
   ticketUnidade: unidadeEnum('ticket_unidade'),
   cmvPadrao: numeric('cmv_padrao', { precision: 5, scale: 4, mode: 'number' }),
   sintetico: boolean('sintetico').notNull().default(true),
+  // §3.2: as duas colunas novas do restaurante. `idPortal` é o identificador
+  // sintético do Portal do Parceiro — não é e-mail, nome de pessoa nem
+  // telefone, e é a única coisa que identifica a casa na entrada. `margem` é o
+  // 0..1 que o dono digita no "complete a casa em 1 minuto", e é o que entra
+  // no `g` da §4.4.
+  idPortal: text('id_portal'),
+  margem: numeric('margem', { precision: 5, scale: 4, mode: 'number' }),
   seedGerador: integer('seed_gerador'),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
@@ -130,7 +137,10 @@ export const restaurante = pgTable('restaurante', {
   check('ck_cmv',
     sql`${t.cmvPadrao} is null or (${t.cmvPadrao} > 0 and ${t.cmvPadrao} < 1)`),
   check('ck_ticket_unidade',
-    sql`(${t.ticketMedio} is null) = (${t.ticketUnidade} is null)`)
+    sql`(${t.ticketMedio} is null) = (${t.ticketUnidade} is null)`),
+  check('ck_margem',
+    sql`${t.margem} is null or (${t.margem} > 0 and ${t.margem} < 1)`),
+  uniqueIndex('un_id_portal').on(t.idPortal)
 ])
 
 // ---------------------------------------------------------------------------
@@ -293,3 +303,126 @@ export const usoApi = pgTable('uso_api', {
 }, (t) => [
   uniqueIndex('un_uso_ip_dia').on(t.ipHash, t.dia)
 ])
+
+// ---------------------------------------------------------------------------
+// §3.2 — as tabelas da semana do Comer Fora
+//
+// Todas guardam **agregado**. Nenhuma tem coluna de cliente: nem nome, nem
+// e-mail, nem telefone, nem identificador de pessoa. A varredura de nomes de
+// coluna (barreira 5, §8.2) lê o schema inteiro, e por isso cobre estas
+// tabelas sem precisar de mudança.
+// ---------------------------------------------------------------------------
+
+export const tipoBeneficioEnum = pgEnum('tipo_beneficio',
+  ['cupom', 'cashback', 'cartela', 'item_gratis', 'cortesia', 'leve2pague1'])
+export const periodoEnum   = pgEnum('periodo', ['almoco', 'jantar', 'dia_todo'])
+export const decisaoEnum   = pgEnum('decisao', ['aprovada', 'ajustada', 'recusada', 'pendente'])
+export const frenteEnum    = pgEnum('frente', ['cartela', 'horario_vazio', 'salao', 'retorno'])
+export const autonomiaEnum = pgEnum('autonomia', ['ia_sozinha', 'dono_decide'])
+
+/** 6. beneficio: o que está ligado ou proposto na casa. */
+export const beneficio = pgTable('beneficio', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  tipo: tipoBeneficioEnum('tipo').notNull(),
+  valor: numeric('valor', { precision: 10, scale: 2, mode: 'number' }),  // R$, ou percentual no cashback
+  minimoPedido: numeric('minimo_pedido', { precision: 10, scale: 2, mode: 'number' }),
+  diasSemana: jsonb('dias_semana').$type<number[]>().notNull(),          // 0=domingo
+  periodo: periodoEnum('periodo').notNull(),
+  validadeDias: integer('validade_dias'),
+  tetoResgatesSemana: integer('teto_resgates_semana').notNull(),
+  totalSelos: integer('total_selos'),                                    // só cartela
+  selosBoasVindas: integer('selos_boas_vindas').default(0),              // só cartela
+  custoUnitario: numeric('custo_unitario', { precision: 10, scale: 2, mode: 'number' }).notNull(),
+  ativo: boolean('ativo').notNull(),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  // Sem teto não há pior caso para mostrar antes do botão de aprovar (§7.2).
+  check('ck_teto', sql`${t.tetoResgatesSemana} > 0`),
+  check('ck_cartela', sql`(${t.tipo} = 'cartela') = (${t.totalSelos} is not null)`),
+  // O selo de boas-vindas dá progresso, nunca o prêmio.
+  check('ck_boas_vindas',
+    sql`${t.totalSelos} is null or ${t.selosBoasVindas} < ${t.totalSelos}`)
+])
+
+/** 7. selos_distribuicao: quantos clientes estão em cada selo, por semana. */
+export const selosDistribuicao = pgTable('selos_distribuicao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  semanaIso: text('semana_iso').notNull(),
+  selos: integer('selos').notNull(),                                     // 1..total-1
+  clientes: integer('clientes').notNull(),                               // contagem, nunca lista
+  vencendoEm7Dias: integer('vencendo_em_7_dias').notNull().default(0)
+}, (t) => [
+  uniqueIndex('un_selos_grao').on(t.restauranteId, t.semanaIso, t.selos)
+])
+
+/** 8. checkin_turno: o mapa de horários. Check-in não é ocupação (§4.3). */
+export const checkinTurno = pgTable('checkin_turno', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  semanaIso: text('semana_iso').notNull(),
+  diaSemana: integer('dia_semana').notNull(),
+  periodo: periodoEnum('periodo').notNull(),                             // almoco ou jantar
+  checkins: integer('checkins').notNull()
+}, (t) => [
+  uniqueIndex('un_checkin_grao')
+    .on(t.restauranteId, t.semanaIso, t.diaSemana, t.periodo)
+])
+
+/** 9. acao: o que a semana propôs, e o que o dono decidiu. */
+export const acao = pgTable('acao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  semanaIso: text('semana_iso').notNull(),
+  ordem: integer('ordem').notNull(),                                     // 1..3
+  frente: frenteEnum('frente').notNull(),
+  autonomia: autonomiaEnum('autonomia').notNull(),                       // do motor, nunca do LLM
+  beneficioProposto: jsonb('beneficio_proposto').$type<BeneficioCfg>(),
+  fraseAbertura: text('frase_abertura').notNull(),
+  fichasCitadas: jsonb('fichas_citadas').$type<string[]>().notNull(),
+  numerosCitados: jsonb('numeros_citados').$type<string[]>().notNull(),  // nomes, não valores
+  numeros: jsonb('numeros').$type<Record<string, NumeroNomeado>>().notNull(),
+  fonteTexto: fonteTextoEnum('fonte_texto').notNull(),
+  versaoPrompt: text('versao_prompt').notNull(),
+  decisao: decisaoEnum('decisao').notNull().default('pendente'),
+  ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
+  decididaEm: timestamp('decidida_em', { withTimezone: true }),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  uniqueIndex('un_acao_ordem').on(t.restauranteId, t.semanaIso, t.ordem),
+  // Pendente não tem data, decidida tem: os dois casos errados barram aqui.
+  check('ck_decidida', sql`(${t.decisao} = 'pendente') = (${t.decididaEm} is null)`)
+])
+
+/** 10. resultado_controle: agregados de tratados e controle, por ação. */
+export const resultadoControle = pgTable('resultado_controle', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  acaoId: uuid('acao_id').notNull().references(() => acao.id, { onDelete: 'cascade' }),
+  semanaIso: text('semana_iso').notNull(),
+  elegiveisTratados: integer('elegiveis_tratados').notNull(),
+  visitasTratados: integer('visitas_tratados').notNull(),
+  elegiveisControle: integer('elegiveis_controle').notNull(),
+  visitasControle: integer('visitas_controle').notNull(),
+  resgates: integer('resgates').notNull()
+}, (t) => [
+  uniqueIndex('un_resultado_grao').on(t.acaoId, t.semanaIso),
+  // Sete visitas por elegível na semana é o teto físico: uma por dia.
+  check('ck_visitas',
+    sql`${t.visitasTratados} <= ${t.elegiveisTratados} * 7
+        and ${t.visitasControle} <= ${t.elegiveisControle} * 7`)
+])
+
+/** 11. permissao: o aceite de escopo na entrada (§8.1). */
+export const permissao = pgTable('permissao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  escopoVersao: text('escopo_versao').notNull(),                         // 'v1'
+  concedidaEm: timestamp('concedida_em', { withTimezone: true }).notNull().defaultNow(),
+  revogadaEm: timestamp('revogada_em', { withTimezone: true })
+})

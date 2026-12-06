@@ -149,3 +149,21 @@ export const PARES_MINIMOS_PARA_FORTE = 3
 
 /** Níveis, na ordem em que destravam. Útil para dizer o que um bloqueio resolve. */
 export const ORDEM_DOS_NIVEIS: readonly NivelEvidencia[] = ['fraca', 'media', 'forte']
+
+/**
+ * §4.3 — a régua do horário vazio.
+ *
+ * Um horário é vazio quando a média de check-ins dele fica **abaixo** de
+ * metade da mediana dos horários da casa. O 0,5 é escolha de produto, sem
+ * fonte externa: é o corte que separa "pouco movimento" de "o movimento
+ * normal daqui". Fica como constante exportada para a tela de travas poder
+ * citá-la pelo nome, e para que mudá-la seja uma decisão consciente.
+ */
+export const LIMITE_VAZIO = 0.5
+
+/**
+ * §4.3, Inv. 2 — semanas de mapa abaixo das quais o produto não decide nada
+ * sobre horário. Com menos que isso, `lerHorarios` devolve as listas vazias e
+ * a tela diz "ainda não sei".
+ */
+export const SEMANAS_MINIMAS_DE_MAPA = 3

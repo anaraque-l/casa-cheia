@@ -1,4 +1,5 @@
 import type { CartaoAcao, DadosResultado, DiaContagem, PerfilRestaurante } from '@/contratos'
+import { PISO_DE_PARES } from '../lib/motor/emd'
 
 /** Um campo que a pessoa declarou, devolvido na tela com o mesmo texto que ela
  *  escreveu. Nao e numero de desempenho: e o eco da declaracao dela. */
@@ -42,6 +43,36 @@ export function declaracaoDaCasa(perfil: PerfilRestaurante, dias: DiaContagem[])
 }
 
 /**
+ * Quantos dias de contagem o sorteio desta casa ainda pede (§3.10, Inv. 5, e
+ * §3.11, a conta de dias e as Inv. 4 e 4b).
+ *
+ * O turno é dia e refeição, como no `TurnoCfg` da §3.3, que tem um `diaSemana`
+ * só: "Terça · Jantar" e "Quarta · Jantar" são dois turnos. Cada turno produz
+ * uma diferença a cada DUAS semanas, porque o par ocupa uma semana ligada e uma
+ * desligada. Então o prazo é `14 × teto(pares ÷ turnos)`: com quatro turnos,
+ * 28 dias; com três, 42, e não 37, porque nenhum turno roda meio par.
+ *
+ * A casa ainda não fechou par nenhum, então `pares` é o piso do desenho,
+ * `PISO_DE_PARES`, e não uma estimativa da variância dela. A frase diz "pelo
+ * menos" porque uma casa de movimento muito irregular pode pedir mais.
+ *
+ * O prazo sai em dias, nunca em semanas nem em pares: a cadência é do dono.
+ *
+ * Benefício nos sete dias NÃO bloqueia o prazo. O que o sorteio liga e desliga
+ * é o display na mesa, nunca o benefício (§2.1: "nenhuma regra pode propor
+ * pausar"), então o par existe com o benefício valendo todo dia. O que os sete
+ * dias tiram é o dia de comparação do DiD, o nível `media` (§3.7, Inv. 2).
+ */
+function prazoDoSorteio(beneficio: string[]): { dias: number; frase: string } {
+  const turnos = new Set(beneficio.filter(chave => chave.includes(' · ')))
+  if (turnos.size === 0) {
+    return { dias: 0, frase: 'Marque os turnos com o benefício no perfil para saber quanto tempo a leitura do efeito leva.' }
+  }
+  const dias = 14 * Math.ceil(PISO_DE_PARES / turnos.size)
+  return { dias, frase: `Para ler o efeito, faltam pelo menos ${dias} dias de contagem com os turnos sorteados.` }
+}
+
+/**
  * A leitura da casa de quem declarou o perfil.
  *
  * Ela nasce BASICA de proposito. O efeito do beneficio so sai do motor pareado,
@@ -56,10 +87,12 @@ export function montarLeituraDaCasa(
   acoes: CartaoAcao[],
 ): DadosResultado {
   const contados = diasContados(dias)
-  const lacuna =
+  const prazo = prazoDoSorteio(perfil.beneficio)
+  const inicio =
     contados.length === 0
       ? 'Nenhum dia contado ainda. Cole o seu mês na grade do dia.'
-      : `${plural(contados.length, 'dia contado', 'dias contados')}. Para ler o efeito, falta comparar os turnos sorteados.`
+      : `${plural(contados.length, 'dia contado', 'dias contados')}.`
+  const lacuna = `${inicio} ${prazo.frase}`
 
   return {
     leitura: {
@@ -73,7 +106,7 @@ export function montarLeituraDaCasa(
         pessoa: contados.filter(dia => dia.unidade === 'pessoa').length,
       },
       diasUsados: contados.length,
-      diasFaltantes: 0,
+      diasFaltantes: prazo.dias,
       temHistoricoAntes: false,
       // Vazio de proposito: nenhum numero medido existe para esta casa ainda.
       numeros: {},
