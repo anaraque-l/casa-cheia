@@ -217,13 +217,37 @@ describe('o alarme de validade: data que ninguém confere é a mesma coisa que n
     expect(() => fichasVencidas(FICHAS, '05/12/2026')).toThrow()
   })
 
-  // Este é o alarme. Ele depende do calendário de propósito: no dia em que uma
-  // ficha vencer, a suíte fica vermelha e alguém precisa olhar a fonte. É o
-  // preço de não deixar o acervo apodrecer em silêncio.
-  it('ALARME: nenhuma ficha do acervo está vencida hoje', () => {
-    const vencidas = fichasVencidas(FICHAS, PRAZO_DA_EQUIPE)
-    expect(
-      vencidas.map((f) => `${f.id} (venceu em ${f.revisarEm}, fonte: ${f.fonte})`)
-    ).toEqual([])
+  // A validade é comportamento, não suíte vermelha. A versão anterior disto
+  // chamava `fichasVencidas` com a data de verdade e quebrava o build no dia
+  // em que uma fonte vencesse — build que quebra sozinho por causa do
+  // calendário treina a equipe a ignorar vermelho. Quem avisa agora é
+  // `scripts/conferir-validade.ts`, fora do `npm test`.
+  it('ficha vencida não vai para o prompt', () => {
+    const regra = porId('F-IFOOD-03')
+    const depois = new Date(Date.parse(regra.revisarEm) + 86_400_000)
+      .toISOString()
+      .slice(0, 10)
+
+    const antes = fichasPara('horario_vazio', PRAZO_DA_EQUIPE).map((f) => f.id)
+    const agora = fichasPara('horario_vazio', depois).map((f) => f.id)
+
+    expect(antes).toContain('F-IFOOD-03')
+    expect(agora).not.toContain('F-IFOOD-03')
+  })
+
+  it('sem data, fichasPara devolve o acervo inteiro da frente, como antes', () => {
+    expect(fichasPara('salao').map((f) => f.id)).toEqual(
+      fichasPara('salao', PRAZO_DA_EQUIPE).map((f) => f.id)
+    )
+  })
+
+  it('estudo publicado sobrevive à data em que a regra de plataforma vence', () => {
+    const regra = porId('F-IFOOD-01')
+    const depois = new Date(Date.parse(regra.revisarEm) + 86_400_000)
+      .toISOString()
+      .slice(0, 10)
+    const sobrou = fichasPara('cartela', depois)
+    expect(sobrou.some((f) => f.tipo === 'estudo')).toBe(true)
+    expect(sobrou.some((f) => f.id === 'F-IFOOD-01')).toBe(false)
   })
 })

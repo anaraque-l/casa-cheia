@@ -393,6 +393,19 @@ export const acao = pgTable('acao', {
   numeros: jsonb('numeros').$type<Record<string, NumeroNomeado>>().notNull(),
   fonteTexto: fonteTextoEnum('fonte_texto').notNull(),
   versaoPrompt: text('versao_prompt').notNull(),
+  // Bloco N6. As três são nulas porque as linhas antigas não as têm, e porque
+  // `modelo` é nulo justamente quando o texto é reserva. O título e o
+  // diagnóstico passaram pelas mesmas travas da frase; a regra do motor não
+  // mora aqui, é texto fixo por frente, em `lib/agente/regras.ts`.
+  titulo: text('titulo'),
+  diagnostico: text('diagnostico'),
+  modelo: text('modelo'),                                                // MODELO_AGENTE da rodada, nunca literal
+  // Bloco N6, proveniência (0003). A variante diz qual das situações da
+  // frente o motor viu; a versão do motor e o hash da entrada deixam refazer
+  // o cartão a partir do mesmo dado. Nulas nas linhas antigas.
+  variante: text('variante'),
+  versaoMotor: text('versao_motor'),
+  hashEntrada: text('hash_entrada'),
   decisao: decisaoEnum('decisao').notNull().default('pendente'),
   ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
   decididaEm: timestamp('decidida_em', { withTimezone: true }),
@@ -400,7 +413,12 @@ export const acao = pgTable('acao', {
 }, (t) => [
   uniqueIndex('un_acao_ordem').on(t.restauranteId, t.semanaIso, t.ordem),
   // Pendente não tem data, decidida tem: os dois casos errados barram aqui.
-  check('ck_decidida', sql`(${t.decisao} = 'pendente') = (${t.decididaEm} is null)`)
+  check('ck_decidida', sql`(${t.decisao} = 'pendente') = (${t.decididaEm} is null)`),
+  // §7.1: benefício proposto gasta dinheiro da casa, então quem decide é o dono.
+  check('ck_autonomia_beneficio',
+    sql`${t.beneficioProposto} is null or ${t.autonomia} = 'dono_decide'`),
+  // Texto do modelo diz qual modelo; texto reserva não tem modelo nenhum.
+  check('ck_modelo_da_fonte', sql`(${t.fonteTexto} = 'modelo') = (${t.modelo} is not null)`)
 ])
 
 /** 10. resultado_controle: agregados de tratados e controle, por ação. */

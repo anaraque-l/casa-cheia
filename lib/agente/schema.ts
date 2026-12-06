@@ -37,6 +37,9 @@ export const RespostaAgente = z
         z
           .object({
             ordem: z.number().int().min(1).max(3),
+            // O título do cartão, na tela. Passa pelas mesmas travas da frase:
+            // título é texto do modelo, e texto do modelo não carrega dígito.
+            titulo: z.string().min(8).max(80),
             frase_abertura: z.string().min(20).max(400),
             fichas_citadas: z.array(z.string()).max(4),
             numeros_citados: z.array(z.string()).max(6),

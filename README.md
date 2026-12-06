@@ -11,19 +11,18 @@ oficial do iFood.
 >
 > # `<link a publicar>`
 >
-> **Como ler o resultado**, dentro do app: `<link>/metodo`
-> **O que este produto não sabe**, dentro do app: `<link>/limites`
+> **O que este produto não sabe**, dentro do app: `<link>/travas`
 >
-> Abre sem login e sem e-mail, em dez restaurantes de exemplo já com histórico.
+> Abre sem login e sem e-mail, em três restaurantes de exemplo já com histórico.
 > Se o link estiver fora do ar, a seção [Como rodar](#como-rodar) sobe tudo em três comandos.
 
-<!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — leitura conclusiva, leitura inconclusiva, cartão de ação -->
+<!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
-**Estado em 05/12/2026.** O esqueleto está em pé e a construção começa nos doze blocos da spec. O que
-está no ar hoje é a página vazia com o rodapé de dados sintéticos. **Nada neste README descreve tela
-que já funciona** — descreve o produto que os doze blocos constroem até o congelamento de
-**07/12/2026**. A tabela de [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que
-mudou.
+**Estado em 05/12/2026.** O motor, o banco e a camada de evidência do agente estão em pé e verdes:
+**386 testes em 26 arquivos**. O que ainda não está de pé é a junta entre o banco e as telas, e o laço
+do agente contra o modelo real. A tabela de [Estado da construção](#estado-da-construção) diz, bloco a
+bloco, o que está verde e o que não está. **Nada neste README descreve tela que já funciona** —
+descreve o produto que os dez blocos constroem até o congelamento de **07/12/2026**.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
 há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele não prova o efeito.
@@ -37,13 +36,13 @@ O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em orde
 | O que você quer ver | Onde está | Em uma frase |
 |---|---|---|
 | **Diagnóstico do problema** | [§1](#1-o-problema) e [§2](#2-a-pesquisa) | 80% não divulgam, e nós não fingimos saber por quê: cada hipótese tem o número que a testa |
-| **Solução funcionando** | O link acima, e [§3](#3-a-resposta) | Perfil → leitura → cartão de ação → material de salão, em ciclos semanais |
-| **Profundidade da construção** | [§5](#5-a-medição-é-o-produto) e [§7](#7-como-isto-foi-construído) | Inferência por permutação, calibragem do próprio estimador, e uma trava que barra número inventado |
-| **Visão de negócio** | [§6](#6-visão-de-negócio) | A métrica do produto é a retenção no 5º mês, que é a mensalidade que o restaurante decide pagar de novo |
+| **Solução funcionando** | O link acima, e [§3](#3-a-resposta) | Toda segunda, três ações; o dono decide; na semana seguinte, o que aconteceu, medido |
+| **Profundidade da construção** | [§5](#5-a-medição-é-o-produto) e [§7](#7-como-isto-foi-construído) | Grupo de controle por cliente, calibragem do próprio estimador testada, e um agente que não consegue escrever um dígito |
+| **Visão de negócio** | [§6](#6-visão-de-negócio) | Uma métrica norte semanal, visitas a mais medidas contra o controle, com contrapeso em reais e KPIs do parceiro ao usuário ativo |
 | **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`DOCUMENTOS.md`](DOCUMENTOS.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
 
-**Se você só tem um minuto:** abra o link e procure uma leitura que diga *"inconclusivo, faltam N dias
-de contagem"*. Um painel sempre mostra um número. Este prefere calar a boca.
+**Se você só tem um minuto:** abra o link e procure uma leitura que diga *"ainda não sei"*. Um painel
+sempre mostra um número. Este prefere calar a boca.
 
 ---
 
@@ -67,18 +66,16 @@ O que **não** é fictício, e sustenta o diagnóstico:
 - A margem do setor é apertada, e o que derruba a casa é o cliente que falta. Entre as casas com
   prejuízo em abril de 2024, **73%** apontaram queda nas vendas e **65%** redução do número de
   clientes, contra **38%** que apontaram o custo de alimentos. `[FATO 🇧🇷, 2.072 associados da Abrasel]`
-- O Comer Fora **não ganha dinheiro com a reserva**. Segundo o CEO, o iFood cobra só uma mensalidade.
-  `[FATO-IFOOD]` Então o produto só sobrevive se o restaurante **ficar**.
-- A IA que o iFood já entrega ao parceiro — Toqan e iFood IA, anunciadas no iFood Move de 16 e
-  17/09/2026 — é voltada ao delivery. Nenhuma fonte pública as liga ao salão. `[FATO-IFOOD]`
-- A orientação de medição disponível ao parceiro é **"antes vs depois"**. `[FATO-IFOOD]`
+- O jeito mais simples de medir uma promoção é **"antes vs depois"**, e ele não separa o efeito da
+  promoção do efeito do calendário: chuva, feriado e dia de pagamento mudam o salão sozinhos.
+  `[INFERÊNCIA]`
 
 ### A pergunta que o diagnóstico realmente responde
 
 A leitura fácil é "falta material de divulgação". A nossa é outra, e é a tese deste case:
 
-> **O dono não divulga porque não consegue provar que funciona — e o jeito que hoje ele é orientado a
-> medir, antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
+> **O dono não divulga porque não consegue provar que funciona — e o jeito mais simples de medir,
+> antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
 > benefício de chuva, de estação, de feriado ou de dia de pagamento. Quem mede assim vê um número que
 > sobe e não sabe se foi ele. Na dúvida, não investe de novo.
 
@@ -87,15 +84,14 @@ não finge que fechou. Cada hipótese tem a funcionalidade que a testa e o núme
 
 | Hipótese | O que o produto faz | Como mede |
 |---|---|---|
-| **H1 · falta material** | Display de mesa com QR, frase do garçom e tira do garçom, gerados a partir do perfil | Check-ins por QR por turno, contra os turnos sem o kit |
-| **H2 · o dono não vê retorno** | Sorteio de turnos em pares, com intervalo e efeito mínimo detectável | Primeiras visitas a mais, convertidas em margem incremental |
-| **H3 · a equipe não engaja** | Tira do garçom com os turnos sorteados marcados; um toque no fim do turno | Taxa de cumprimento do sorteio, por turno |
-| **H4 · o custo assusta** | Cartão de ação com "quanto custa" antes de aplicar; canibalização medida depois | Margem incremental mediana, que é a contrametrica do produto |
-| **H5 · desconfia de divulgar o iFood na própria casa** | O material vende a cartela do restaurante, não o desconto | Abandono por passo do ciclo semanal |
+| **H1 · falta material** | Prévia do display do kit oficial, com a frase pronta, dentro da ação da semana | Check-ins por dia e refeição, contra as semanas sem a ação |
+| **H2 · o dono não vê retorno** | Resultado em reais na semana seguinte, medido contra um grupo de controle | Visitas a mais e valor final, com intervalo |
+| **H3 · a equipe não engaja** | A ação diz quem faz e quando, não só o quê | Ações aprovadas que o dono marca como feitas |
+| **H4 · o custo assusta** | O pior caso em reais aparece **antes** do botão de aprovar | Valor final mediano, que é a contrametrica do produto |
+| **H5 · desconfia de divulgar o iFood na própria casa** | Toda ação sai pelo próprio Comer Fora: CRM, cupom ou o QR oficial | Abandono por passo do laço semanal |
 
-**Para quem é:** o **dono de restaurante independente com salão, já parceiro do iFood**. Secundários:
-o cliente sentado à mesa, que lê o QR, e o garçom — que é quem de fato orienta o cliente, e por isso a
-frase dele é a peça central do material, não o cartaz.
+**Para quem é:** o **dono de restaurante independente com salão, já parceiro do iFood**. Secundário: o
+cliente sentado à mesa, que lê o QR e faz check-in.
 
 ---
 
@@ -107,16 +103,16 @@ Discover e Define do Double Diamond, completos, em
 **O método é a etiqueta.** Cada afirmação carrega como ela foi conhecida, e quem lê pode conferir uma
 por uma:
 
-`[FATO]` fonte pública · `[FATO-IFOOD]` declaração do próprio iFood · `[FICTÍCIO]` número de partida
+`[FATO]` fonte pública · `[FICTÍCIO]` número de partida
 do briefing · `[OBS-ANA]` observado por mim no app, com data · `[INFERÊNCIA]` deduzido · `[HIPÓTESE]`
 suposto, a validar · `[LACUNA]` **não foi possível confirmar**
 
 | O que foi pesquisado | O que trouxe |
 |---|---|
-| **Linha do tempo do Comer Fora** | Anúncio em 29/04/2026, compra da Get In, reserva em SP em 10/06, expansão para mais de 50 cidades e investimento na Tagme em 16–17/09 `[FATO]` |
 | **Literatura de escolha de restaurante** 🇧🇷 | Revisão em *Food Research International* (2024) e o estudo de contexto em *CBTH* (2026): a ocasião muda o critério de escolha `[FATO 🇧🇷]` |
 | **Saúde financeira do setor** 🇧🇷 | Abrasel: o que derruba a casa é o cliente que falta, não o custo do insumo `[FATO 🇧🇷]` |
 | **Quais indicadores dizem que uma promoção funcionou** | Validação própria da hipótese 3B.3, em [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md): visita nova e retorno se sustentam; gasto do cliente **não** `[FATO, EUA]` |
+| **Cartela de selos** | Kivetz, Urminsky e Zheng (2006): aceleração perto do prêmio, progresso dado, recomeço depois da recompensa `[FATO]` |
 | **Benchmark e casos internacionais** | O #Logout de 2019 como o que acontece quando o desconto come a margem e ninguém mede `[FATO]` |
 | **Uso do app** | O benefício aparece sem separar "vale agora" de "vale outro dia"; a janela de reserva é curta `[OBS-ANA, 1 sessão]` |
 
@@ -136,81 +132,76 @@ restaurante fecha em **4,30** contra **3,45** do melhor alternativo.
 **A dor do dono não foi validada com donos de restaurante.** `[LACUNA]` O diagnóstico vem de fonte
 pública e da observação do app. Não houve entrevista, não houve survey.
 
-O roteiro de 3 a 5 entrevistas de 20 minutos está escrito na §8.3 da pesquisa, com o critério de
-refutação definido **antes**: se 3 de 5 donos disserem que não precisam disso ou que já têm no Portal,
-este produto está resolvendo o problema errado e a prioridade vira o consumidor.
-
-Isso está dito aqui, está dito na tela de limites e está dito na apresentação. É a maior fraqueza
-deste case, e eu prefiro apontá-la a ser pega por ela.
-
 ---
 
 ## 3. A resposta
 
-O salão cheio de sábado vira a prova de que a terça à tarde pode encher — e a prova é **medida**, não
-afirmada.
+**Toda segunda-feira, o dono recebe três ações para a semana.** A IA rascunha, o motor calcula e
+confere os números, e o dono aprova, ajusta ou recusa. Cada ação sai pelo próprio Comer Fora: CRM,
+cupom ou o QR do kit oficial. Na semana seguinte, o produto mostra o que aconteceu, medido contra um
+grupo de controle.
+
+**O laço é um só: ler, propor, decidir, medir.** Toda tela existe para servir a esse laço.
 
 ```mermaid
 flowchart LR
-  A["Dono informa o perfil<br/>turnos, ocupação, dias do benefício"] --> B["O app sorteia os turnos<br/>com seed registrada"]
-  B --> C["Turno LIGADO<br/>display na mesa + frase do garçom"]
-  B --> D["Turno DESLIGADO<br/>kit guardado"]
-  C --> E["Cliente lê o QR<br/>check-in"]
-  D --> E
-  E --> F["Motor compara os pares<br/>intervalo e nível de evidência"]
-  F --> G["Cartão de ação<br/>o quê · quem · quanto custa · como saber"]
-  G --> H["Dono aplica<br/>e o ciclo recomeça na semana seguinte"]
-  F -.->|"faltam N dias"| I["INCONCLUSIVO<br/>nenhum número é mostrado"]
+  A["Entrada pelo Portal<br/>permissão de escopo, só agregados"] --> B["Motor lê a casa<br/>cartela, horários, benefícios"]
+  B --> C["Motor elege 1 a 3 frentes<br/>regra determinística"]
+  C --> D["Agente escreve a frase<br/>com fichas e marcadores"]
+  D --> E["Trava de números<br/>substitui e confere"]
+  E --> F["Três cartões de ação<br/>o quê · quem · quanto custa · como saber"]
+  F --> G["Dono aprova, ajusta<br/>ou recusa"]
+  G --> H["Sai pelo Comer Fora"]
+  H --> S["Comer Fora sorteia o controle<br/>1 em 5 clientes sem a ação extra"]
+  S --> I["Semana seguinte<br/>valor final contra o controle"]
+  I --> B
+  E -.->|"barrado 2 vezes<br/>ou API fora"| J["Reserva<br/>template puro do motor"]
+  J --> F
+  I -.->|"menos de 30 no controle"| K["AINDA NÃO SEI<br/>nenhum veredito é mostrado"]
 ```
 
-1. **Perfil.** O dono informa os turnos, a ocupação estimada de cada um ("cheio", "metade", "vazio") e
-   em que dias o benefício vale. Ticket médio, CMV e número de lugares são opcionais — só com o
-   obrigatório já sai a leitura básica.
-2. **Resultado.** Clientes a mais, canibalização e margem incremental em reais, com status
-   **positivo, negativo ou inconclusivo** e o nível de evidência ao lado. Os check-ins aparecem em três
-   grupos: primeira visita, retorno pela cartela, e quem já pedia delivery.
-3. **Recomendação, como cartão de ação.** Não é um parágrafo de conselho. São cinco campos fixos:
-   **o quê · quem faz e quando · quanto custa · como vamos saber · pronto quando.** O motor preenche os
-   cinco. O agente escolhe a alavanca e escreve só a frase de abertura.
-4. **Material de salão.** Display de mesa com QR, frase do garçom, tira do garçom com os turnos
-   sorteados da semana marcados, e a prévia de como o cliente vê a cartela. **O material vende a
-   cartela, não o desconto** — pelo QR o 2 por 1 deixa de aparecer. `[FATO-IFOOD]`
-5. **Ciclo semanal.** O total de clientes dos dias que o dono tiver, mais um toque por turno sorteado:
-   *"o display ficou na mesa?"*. Só esse toque tem hora marcada, porque é a prova de cumprimento do
-   sorteio e não dá para responder depois. O resto entra quando entrar.
-6. **Fim da isenção.** Duas semanas antes, um resumo do trimestre e o plano dos próximos três meses.
+1. **Entrada.** Login pelo Portal do Parceiro, simulado. A tela de permissão diz, em linguagem de
+   dono, o que o produto lê (só agregados), o que ele nunca lê (nome, telefone, histórico de cliente)
+   e para quê. Revogar apaga os dados da casa.
+2. **A semana.** Três cartões, cada um com cinco campos fixos: **o quê · quem faz e quando · quanto
+   custa · como vamos saber · pronto quando.** O motor preenche os cinco. O agente escreve só a frase
+   de abertura e escolhe quais fichas citar.
+3. **O editor de benefício.** Tipo, valor, mínimo, teto, dias, período e validade, com a conta de
+   equilíbrio recalculada a cada campo. O pior caso aparece **antes** do botão de aprovar.
+4. **Cartela e horários.** Distribuição de selos, quem está perto do prêmio, mapa de check-ins por dia
+   e refeição, e quais horários estão vazios.
+5. **Resultados.** Valor final em reais, medido contra o grupo de controle, com o veredito **acima do
+   equilíbrio, abaixo do equilíbrio ou "ainda não sei"**.
 
-### O catálogo é fechado, e cada alavanca declara sua base
+### O catálogo é fechado: quatro frentes, eleitas pelo motor
 
-O agente **não inventa recomendação**. Ele escolhe entre seis, e cada uma carrega se é sustentada por
-fonte pública ou se depende de uma regra de configuração que nenhuma fonte confirma:
+O agente **não escolhe o assunto da semana**. Quem elege é uma regra determinística em
+`lib/motor/semana.ts`, e ela nunca devolve vazio:
 
-| | Alavanca | Base |
+| Situação na casa | Frente | Ação típica |
 |---|---|---|
-| **A1** | Concentrar o 2 por 1 nos dias ociosos, tirando-o do pico vizinho | `inferido` |
-| **A2** | Pôr a recompensa da cartela no prato de menor CMV | `confirmado` |
-| **A3** | Ajustar a meta da cartela | `inferido` |
-| **A4** | Divulgar no salão nos turnos sorteados | `confirmado` |
-| **A5** | Restringir os dias do 2 por 1 quando a canibalização passa do limite | `inferido` |
-| **A6** | **Não mexer e esperar a leitura fechar** | `confirmado` |
+| Clientes a um selo do prêmio, ou selo vencendo em 7 dias | `cartela` | Mensagem pelo CRM a quem está perto |
+| A cartela está sem selo de boas-vindas e a casa não decidiu a troca | `cartela` | Propor a cartela nova, com a regra de quem já tem selo |
+| Há dia e refeição vazios no mapa | `horario_vazio` | Cupom só nos dias e no período vazios |
+| A casa não usa o display do kit | `salao` | Prévia do display com o QR oficial |
+| Um benefício está abaixo do equilíbrio há 2 semanas | `retorno` | Comparar lado a lado com a alternativa |
+| Nada casou, ou falta dado | — | **"Não mexer esta semana, ainda não sei"** |
 
-**Só alavanca `confirmado` vira recomendação principal.** A `inferido` entra atrás, como alternativa,
-sempre com a frase de conferir a regra da casa no Portal. O campo é do motor, vem da tabela acima, e
-**o LLM não pode mudá-lo**. Sem essa separação, uma única pergunta sobre o que realmente dá para
-configurar derrubaria três alavancas de uma vez.
+Três invariantes testados: **nunca vazia** em 200 casas sintéticas; **ordem estável** para a mesma
+casa; e **a autonomia é do motor** — a tabela `AUTONOMIA_POR_FRENTE` é constante, e toda ação com
+benefício proposto é `dono_decide`. O LLM não alcança esse campo.
 
-E a **A6 é uma recomendação de verdade**: quando a leitura não fecha, *"não mexa ainda, faltam N pares,
-a próxima leitura é em DD/MM"* é a resposta certa.
+E *"não mexa esta semana"* é uma resposta de verdade, não um erro de vazio.
 
 ### O que já existe no Comer Fora, e o que é novo aqui
 
 | Já existe | Novo aqui |
 |---|---|
-| Benefício de 1ª visita, cartela de selos, benefício por dia e turno | **Sorteio de turnos em pares com seed registrada**: quem sorteia é o app, não o dono |
+| Benefício de 1ª visita, cartela de selos, cupom por dia e período | **Três ações por semana, eleitas por regra**, com custo simulado antes de aprovar |
 | Check-in do cliente ao chegar | **Check-in virando unidade de medida**, com a unidade — comanda ou pessoa — declarada em cada número |
-| Histórico de consumo no Portal do Parceiro | **Intervalo por permutação e efeito mínimo detectável**, em vez de "antes vs depois" |
-| Toqan e iFood IA, voltadas ao delivery | **Agente de salão com catálogo fechado**, e trava que barra número que o motor não produziu |
-| Sugestões de campanha anunciadas, sem detalhe público | **Custo simulado antes de aplicar**, e canibalização medida depois |
+| Comparar antes e depois | **Grupo de controle por cliente**, sorteado pelo Comer Fora |
+| — | **Agente de salão que não consegue escrever um dígito**, com fichas de evidência que declaram o próprio limite |
+| — | **Valor final em reais na semana seguinte**, ou "ainda não sei" |
 
 ---
 
@@ -220,95 +211,226 @@ Esta é a separação mais importante do projeto, e ela é estrutural — não �
 
 | Peça | Quem faz |
 |---|---|
-| Toda conta: efeito, intervalo, canibalização, margem, custo | **Motor determinístico.** Sem I/O, sem relógio, sem `Math.random` |
-| Escolher 1 ou 2 alavancas do catálogo de seis | **LLM** |
-| A frase de abertura do cartão | **LLM**, e ela passa pela trava |
+| Toda conta: equilíbrio, visitas a mais, intervalo, valor final, custo | **Motor determinístico.** Sem I/O, sem relógio, sem `Math.random` |
+| Eleger as frentes da semana | **Motor**, por regra (§3) |
+| A frase de abertura de cada cartão e o diagnóstico da semana | **LLM**, e passam pela trava e pelo revisor |
 | Os cinco campos do cartão | **Motor e template** |
-| O campo `base: confirmado \| inferido` | **Motor.** O LLM não alcança |
+| O campo de autonomia | **Motor.** O LLM não alcança |
 
 ### A trava de números
 
-> **Todo número que sai na prosa do modelo tem de existir, idêntico, na saída do motor. Se não
-> existir, o texto é barrado e cai para o template.**
+> **O modelo não escreve dígito.** Ele escreve `{{marcador}}`, e o motor substitui pelo número que ele
+> mesmo produziu. Qualquer dígito solto no texto barra a resposta inteira.
 
-São duas camadas: substituição por marcador, e uma varredura por expressão regular em formato pt-BR
-para pegar o que escapou. Validar o **esquema** da resposta é comum — valida a forma. Isto valida o
-**conteúdo numérico contra a fonte**, que é outra coisa.
+A trava está em [`lib/agente/schema.ts`](lib/agente/schema.ts), em seis passos que o teste fixa na
+ordem: tira os marcadores; tira as constantes permitidas ("2 por 1", "1:1", "leve 2, pague 1") e os
+ids de ficha; roda uma expressão regular de número em pt-BR no que sobrou — moeda, milhar, decimal,
+escala e percentual — e barra com `numero_cru`; confere que todo marcador existe no dicionário do
+motor, senão `marcador_desconhecido`; substitui pelo `formatado`; e no fim **lê o número escrito de
+volta e compara com o valor do motor**, com tolerância de meia casa, barrando com `valor_divergente`.
 
-O modelo em produção é o **Haiku 5.5**; o **Sonnet 5.5** entra só na avaliação final. A decisão tem
-número atrás: com o link no ar por tempo indeterminado, 30 dias custam **US$ 1,43** no Haiku contra
-**US$ 28,50** no Sonnet. Se a avaliação reprovar o Haiku, o valor muda antes do congelamento.
+Validar o **esquema** da resposta é comum — valida a forma. Isto valida o **conteúdo numérico contra a
+fonte**, que é outra coisa.
 
-**Depois do corte das fotos, a IA não lê imagem em lugar nenhum.** O briefing avisa que uma conversa
-com IA, sozinha, não é produto — o aviso é contra o chat solto, não a favor de visão computacional. O
-que a IA faz aqui é o que ela faz bem e o motor não faz: escolher a alavanca que cabe nesta casa nesta
-semana, diante de um resultado que pode ser inconclusivo; e transformar intervalo de confiança,
-canibalização e margem em três frases que um dono lê entre um almoço e um jantar.
+**O limite está declarado e é um teste verde:** número por extenso ("doze clientes") passa pela
+expressão regular. A defesa contra ele é o esquema exigir marcador, não a trava.
+
+### As fichas de evidência, e não busca vetorial
+
+A base tem **15 fichas**, em [`lib/agente/fichas.ts`](lib/agente/fichas.ts). Com esse tamanho, uma
+regra escolhe melhor que similaridade de vetor — e, diferente dela, consegue **provar** por que
+escolheu. Cada ficha carrega `afirmacao`, `numero` (como o estudo diz, sem extrapolar), `fonte`,
+**`limite`** (o que ela *não* permite afirmar) e `revisarEm`.
+
+Cada ficha também declara **de onde ela vem e o que a substitui**:
+
+| Caminho | Quantas | O que significa |
+|---|---|---|
+| `ja_medimos` | 2 | O nosso motor já produz esse número para esta casa. A ficha é só o ponto de partida enquanto não há semanas |
+| `com_mais_dado` | 5 | Vira medida assim que a casa acumular histórico |
+| `nunca_e_dado` | 8 | Regra de plataforma, conduta de produto ou premissa do briefing. Nenhum volume de dado transforma isso em medida |
+
+Essa contagem é um teste, não uma estimativa. Ela responde a pergunta "por que não trocar tudo por
+banco?": **8 das 15 fichas nunca viram dado**, e as outras 7 são o degrau frio da escada de evidência,
+superado pela medição assim que ela existe.
+
+**Validade.** Cada tipo de ficha tem prazo próprio — estudo, regra, critério e premissa envelhecem em
+ritmos diferentes. O prazo não quebra a suíte por calendário (uma suíte que fica vermelha sozinha
+treina o time a ignorar vermelho). Ele vira **comportamento**: `fichasPara(frente, hoje)` não entrega
+ficha vencida ao prompt. E há um conferidor fora do `npm test`:
+
+```bash
+npx tsx scripts/conferir-validade.ts        # avisa 60 dias antes; sai com erro se já venceu
+```
+
+**O validador** `validarCitacoes` recusa id que não foi enviado, e recusa resposta que afirma algo de
+uma frente sem citar nenhuma ficha daquela frente.
+
+### O revisor de saída
+
+Depois da trava, a frase passa por um segundo leitor, em
+[`lib/agente/revisor.ts`](lib/agente/revisor.ts), que procura quatro coisas:
+
+| Motivo | O que ele pega |
+|---|---|
+| `promessa` | "garante", "sempre", "com certeza", "100%" — linguagem que promete resultado |
+| `magnitude_sem_medida` | "dobra", "dispara", "muito mais" numa frase **sem nenhum número do motor** |
+| `premissa_como_fato` | "a maioria dos restaurantes…" apoiado numa ficha que é premissa do briefing |
+| `sem_lastro` | A frase só cita fichas de conduta ou premissa, nenhuma que sustente a frente |
+
+O revisor também declara o que **não** faz, e isso é teste verde: ele não entende sentido, então
+extrapolação educada passa; e ele não confere número, porque isso é da trava.
+
+### O reserva, e o modelo
+
+Duas tentativas. Barrado duas vezes, ou com erro de API, o texto cai no **reserva** — template puro do
+motor, que passa pela mesma trava. **A tela nunca fica vazia.**
+
+O modelo nunca aparece literal no código: é a variável `MODELO_AGENTE`, e há um teste que varre o
+repositório procurando nome de modelo escrito à mão. A casa nova usa o modelo barato ao vivo; as três
+casas de exemplo são pré-calculadas uma vez e servidas do banco a custo zero.
+
+**A IA não lê imagem em lugar nenhum.** O briefing avisa que uma conversa com IA, sozinha, não é
+produto — o aviso é contra o chat solto, não a favor de visão computacional.
 
 ---
 
 ## 5. A medição é o produto
 
-Não dá para fazer grupo de controle por usuário: quem não vê o benefício não tem motivo para fazer
-check-in, e a visita fica invisível. Dá para sortear **turnos**, onde a alavanca é do dono.
+### O grupo de controle é por cliente, e fica dentro do Comer Fora
 
-### A escada de evidência, que aparece na tela
+**1 em cada 5 clientes elegíveis não recebe a ação extra** da semana — o cupom, a mensagem do CRM. O
+benefício base da casa continua ligado para todos. Quem sorteia é o Comer Fora, então **o dono nunca
+vê quem ficou de fora**: não há como ele tratar o grupo de controle de outro jeito.
 
-| Nível | Quando vale | Como mede |
-|---|---|---|
-| **Forte** | A4, divulgar no salão — depende só do restaurante | **Sorteio de turnos em pares.** O mesmo turno em duas semanas seguidas; o app sorteia em qual delas o kit fica ligado |
-| **Média** | O benefício vale em alguns dias e não em outros | **Diferença em diferenças** contra um dia parecido sem benefício |
-| **Fraca** | O benefício vale todos os dias | Antes e depois — e **a tela diz que isso não separa o efeito de estação, clima ou evento** |
+No MVP o sorteio é simulado no gerador sintético. Pedir isso ao iFood é o pedido de integração mais
+importante da apresentação, e está na lista de riscos da spec.
+
+```
+visitas a mais = (taxa dos tratados − taxa do controle) × elegíveis tratados
+f              = visitas a mais ÷ resgates, limitado a [0, 1]
+valor final    = visitas a mais × margem − resgates × custo
+```
+
+O intervalo de 90% usa a aproximação normal da diferença de duas proporções: fórmula fechada, sem
+sorteio interno, e portanto **determinística** — a mesma entrada dá sempre o mesmo intervalo.
 
 ### Quatro decisões de método que valem a pena olhar
 
-1. **O intervalo sai por permutação, não por fórmula.** Em cada par,
-   `d = primeiras visitas no turno ligado − no desligado`. O motor refaz o sorteio milhares de vezes,
-   trocando o sinal de cada `d` ao acaso. Não supõe distribuição nenhuma, e o produto publica o
-   **efeito mínimo detectável** — ou seja, diz de antemão o tamanho de efeito que ele conseguiria
-   enxergar.
-2. **O estimador é calibrado, e a calibragem é um teste.** A avaliação E1c planta efeito zero e confere
-   que o intervalo exclui o zero em cerca de 5% das vezes. Um produto que mede precisa provar que o
-   próprio medidor não mente.
-3. **Intenção de tratar.** A análise conta pelo sorteio, não pelo que o dono cumpriu, e mostra a taxa
-   de cumprimento ao lado. O vazamento — quem viu o display num turno ligado e volta num desligado —
-   **diminui** o efeito medido: o erro é conservador, nunca a favor do produto.
-4. **A unidade é declarada, sempre.** Comanda e pessoa não são a mesma coisa. Uma casa com três pessoas
-   por comanda infla o resultado em três vezes se uma for lida como a outra. Toda contagem declara sua
-   unidade, o motor converte por um fator por restaurante, e **mostra o fator ao lado do número que ele
-   gerou**.
+1. **O veredito é conservador por construção.** "Acima do equilíbrio" só quando o limite **baixo** do
+   intervalo passa do equilíbrio; "abaixo" só quando o limite **alto** fica embaixo dele. Todo o resto
+   é **"ainda não sei"**.
+2. **O estimador é calibrado, e a calibragem é um teste.** A avaliação E1 roda mil casas sintéticas
+   com o `f` verdadeiro plantado e confere que o intervalo de 90% o cobre entre 87% e 93% das vezes.
+   Ela roda dentro do `npm test`, sem API. Um produto que mede precisa provar que o próprio medidor
+   não mente.
+3. **Dado curto não vira número.** Menos de 30 elegíveis no controle e o motor devolve `f = null`, a
+   tela diz "ainda não sei", e o próprio motor informa quantas semanas já acumulou.
+4. **A unidade é declarada, sempre.** Comanda e pessoa não são a mesma coisa. Uma casa com três
+   pessoas por comanda infla o resultado em três vezes se uma for lida como a outra. Toda contagem
+   declara sua unidade, o motor trabalha em pessoa, e **mostra o fator ao lado do número que gerou**.
+
+### A escada de evidência, que aparece na tela
+
+Todo número de resultado carrega o degrau em que está, e o degrau é do motor:
+
+| Degrau | De onde vem |
+|---|---|
+| **Medido** | Do grupo de controle, nesta casa |
+| **Estimado** | Da conta do benefício, com o cenário que o dono informou |
+| **Ponto de partida** | De uma ficha externa, com fonte e limite ao lado |
 
 ### O "antes" é construído, não exigido
 
 O produto não pede histórico para começar, porque pedir histórico a quem não tem sistema de caixa é
-pedir o que não existe. A linha de base sai das próprias semanas coletadas. O sorteio de turnos não
-precisa de "antes" nenhum, porque a comparação acontece dentro do par.
+pedir o que não existe. A linha de base sai das próprias semanas coletadas. O grupo de controle não
+precisa de "antes" nenhum, porque a comparação acontece **dentro da mesma semana**.
+
+### O módulo opcional de sorteio de turnos
+
+O desenho anterior do produto media o salão sorteando **turnos** em pares, com intervalo por
+permutação e efeito mínimo detectável. Ele foi construído e testado
+(`lib/motor/pareado.ts`, `lib/motor/emd.ts`), e **continua no repositório** atrás de um link, porque
+responde a outra pergunta: se o display na mesa funciona. Ele saiu do caminho principal quando o
+grupo de controle por cliente passou a dar uma resposta melhor com menos exigência do dono.
 
 ---
 
 ## 6. Visão de negócio
 
-**O Comer Fora cobra mensalidade e não cobra pela reserva** `[FATO-IFOOD]`. Então o único resultado que
-importa é o restaurante continuar pagando. É nisso que a métrica do produto está amarrada.
+O case pede um número que mostre que funcionou, para o iFood e para quem usa. Um número só não
+basta: a retenção do plano chega tarde demais para guiar o produto, e um número de uso diz que o
+software foi aberto, não que o restaurante ganhou. Por isso a medida tem três camadas, cada uma com
+o seu ritmo, e **cada KPI tem um contrapeso** que impede de ganhar do jeito errado.
 
-| | Métrica | Por quê |
-|---|---|---|
-| **Principal** | **Retenção no 5º mês** | É o primeiro mês em que o dono paga **já tendo visto a cobrança anterior**. Antes disso, retenção é inércia |
-| **Antecedente** | Check-ins por QR por turno | Move semanas antes da retenção, e é o sinal de que o salão está de fato divulgando |
-| **Contrametrica** | Margem incremental mediana | Impede o produto de ganhar retenção queimando a margem da casa. Se ela cair, o produto está vencendo errado |
+### A cadeia que o produto precisa mover
+
+```
+adesão ao Comer Fora → divulgação no salão → check-in → cliente volta → resultado medido → casa fica no plano
+        ▲                                                                                        │
+        └──────────────── casas que ficam e mostram resultado trazem as próximas ────────────────┘
+```
+
+As premissas do briefing (§1) dizem onde está a alavanca: a maioria dos parceiros ainda é só
+delivery, poucos divulgam no salão, e a meta é dobrar os usuários ativos do Comer Fora. Todas
+fictícias; o desenho abaixo vale com qualquer número no lugar delas.
+
+### A métrica norte, olhada toda semana
+
+**Visitas a mais por semana, medidas contra o grupo de controle**, somadas em todas as casas e
+contadas pelo limite **baixo** do intervalo.
+
+- É boa para os três lados ao mesmo tempo: para o dono é cliente a mais; para o iFood é gente usando
+  o Comer Fora; para o cliente é benefício quando a casa tem lugar.
+- É causal: o desconto dado a quem viria de qualquer jeito não conta.
+- Anda toda semana, então o produto corrige o rumo em dias, e não em meses.
+- A literatura de promoções aponta visita nova e retorno como o que separa promoção lucrativa de
+  promoção que dá prejuízo; gasto do cliente, não. `[FATO, EUA]`, em
+  [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md)
+
+**Contrapeso da norte: valor final por casa, em reais** — visitas a mais × margem − resgates × custo.
+Se as visitas sobem e o valor final cai, o produto está comprando cliente com a margem do dono.
+
+### Os KPIs do parceiro ao usuário ativo
+
+| Etapa | KPI | Ritmo | Contrapeso | Mede no MVP? |
+|---|---|---|---|---|
+| **Adesão** | Parceiros só delivery que ativam o Comer Fora | Trimestral | Saída em até 90 dias de quem entrou: adesão empurrada sai rápido | Não, é dado do iFood |
+| **Ativação** | Casas novas com a 1ª ação decidida em até 2 semanas | Semanal | Tempo até a 1ª decisão: entrada que pede trabalho não ativa | Sim |
+| **Divulgação no salão** | Casas com check-in vindo do QR da mesa, e check-ins de mesa por semana | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Em parte, pela frente `salao` |
+| **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
+| **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
+| **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
+| **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
+| **Usuário ativo** | Clientes cuja 1ª visita no Comer Fora veio de uma ação da casa | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
+
+**A permanência continua sendo o resultado que paga a conta**, mas virou a última linha, e não a
+métrica do produto: ela chega meses depois, mistura preço, estação e concorrência, e não diz o que
+mudar na semana. Para atribuir a permanência ao produto, o jeito honesto é o mesmo do resto: liberar
+o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `[HIPÓTESE]`
+
+### Os contrapesos do produto inteiro
+
+- **Nenhuma casa com valor final negativo medido por duas semanas seguidas** sem a ação parar. Já é
+  regra do motor.
+- **O grupo de controle custa:** 1 em 5 clientes fica sem a ação extra. Ele não cresce além disso.
+- **"Ainda não sei" é saúde, não defeito**, mas tem teto: se a maioria das leituras fica nele por
+  muitas semanas, a medida não está servindo ao dono.
+- **Zero número escrito pela IA** e **zero dado pessoal** fora do agregado. São travas de código,
+  e um caso que passe é incidente.
 
 **O que explicitamente não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas. São
 uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.
 
 ### Por que isto escala
 
-- **Não depende de integração com o caixa.** A entrada mínima é a ocupação estimada por turno e um
-  toque por turno sorteado. Casa sem PDV entra na primeira semana.
+- **Não depende de integração com o caixa.** A entrada são agregados que o Comer Fora já tem. Casa sem
+  PDV entra na primeira semana.
 - **O custo marginal por restaurante é de centavos.** O motor é determinístico e local; o LLM escreve
-  uma frase por ciclo.
-- **O gargalo da operação é físico, não digital**: o kit impresso e o garçom. Por isso a tira do garçom
-  existe, e por isso o cumprimento é medido em vez de suposto.
-- **O dado agregado volta para o iFood** como leitura de quais alavancas funcionam por categoria e por
+  três frases por semana, e as casas de exemplo são pré-calculadas.
+- **A decisão continua do dono.** O produto nunca envia nada: ele mostra o que **sairia** pelo Comer
+  Fora e grava a decisão.
+- **O dado agregado volta para o iFood** como leitura de quais frentes funcionam por categoria e por
   região, sem dado pessoal em nenhum momento.
 
 ---
@@ -326,26 +448,32 @@ aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 | Validação de uma hipótese | A 3B.3, sobre quais indicadores servem | [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) |
 | Escopo congelado | O que entra, o que fica de fora, e por quê | [`docs/escopo-mvp-casa-cheia.md`](docs/escopo-mvp-casa-cheia.md) |
 | O que pode dar errado | Doze gargalos, com custo de tratar e custo de ignorar | [`docs/revisao-gargalos-escopo.md`](docs/revisao-gargalos-escopo.md) |
-| Decisões que o código não conta | Sorteio em vez de grupo de controle, cartão de ação, MCP de leitura | [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) |
-| Spec de implementação | Doze blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
+| Decisões que o código não conta | Grupo de controle, cartão de ação, o que foi cortado | [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) |
+| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`proposta/DECISAO-FINAL.md`](proposta/DECISAO-FINAL.md) |
+| Spec de implementação | Dez blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
 | Teste antes do código | O laço vermelho-verde, bloco a bloco | [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) |
-| Os testes, nomeados | 107 testes, com o que cada um prova **e o que deixa de fora** | [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) |
+| Os testes, nomeados | O que cada um prova **e o que deixa de fora** | [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) |
+
+**A spec foi reescrita no meio do caminho**, quando o sorteio de turnos deixou de ser o motor do
+produto. A versão antiga está no histórico do git, e o que sobreviveu dela está no Apêndice A da spec,
+com o número antigo, para quem procurar por ele.
 
 ### Sobre os prompts
 
 O prompt do agente **encolheu** a cada rodada. Começou explicando como calcular, e terminou proibido de
-calcular: hoje ele recebe a saída do motor já pronta e escolhe entre seis alavancas. Cada corte veio de
-uma falha observada numa avaliação, não de intuição.
+calcular: hoje ele recebe a saída do motor já pronta, escolhe fichas e escreve três frases. Cada corte
+veio de uma falha observada numa avaliação, não de intuição.
 
 O prompt é **testado como código**: a avaliação E6 é uma asserção estrutural sobre o texto do prompt, e
-roda sem chamar a API. Se alguém reintroduzir uma instrução de cálculo, o teste fica vermelho.
+roda sem chamar a API. Se alguém reintroduzir uma instrução de cálculo, ou um campo que não venha do
+motor nem das fichas, o teste fica vermelho.
 
 ### Como o teste separa o nosso código do modelo
 
 Três camadas, e a fronteira entre elas é deliberada:
 
-- **Motor puro** — função pura, sem rede, sem banco.
-- **Banco com PGlite** — Postgres de verdade, em memória.
+- **Motor puro** — função pura, sem rede, sem banco, sem relógio.
+- **Banco com PGlite** — Postgres de verdade, em memória, rodando as migrations reais.
 - **Agente com cliente falso** — um duplo que grava cada payload, conta chamadas e devolve respostas de
   fábrica: resposta feliz, resposta com número cru, com marcador inexistente, fora do catálogo, e uma
   que falha.
@@ -354,21 +482,32 @@ Três camadas, e a fronteira entre elas é deliberada:
 > com o carro desligado e dizer que o carro freia.**
 
 `npm test` **não toca a rede nem a chave**, por construção: `tests/setup/sem-rede.ts` troca
-`globalThis.fetch` por uma função que lança. As avaliações que precisam do modelo real rodam em
-`npm run avaliar`, separadas.
+`globalThis.fetch` por uma função que lança. As avaliações que precisam do modelo real rodam
+separadas, e a rodada que vale para a apresentação é contra a URL pública.
 
 ### Riscos, e o que foi feito sobre cada um
 
 | Risco | Mitigação, no código |
 |---|---|
-| **O modelo inventa número** | A trava de números, em duas camadas, com queda para o template |
-| **Recomendação que destrói margem** | Catálogo fechado de seis alavancas, custo simulado antes, canibalização medida depois |
-| **Afirmar efeito que não existe** | Permutação, efeito mínimo detectável, e a calibragem testada na E1c |
-| **Prometer configuração que o Portal não permite** | `base: confirmado \| inferido`, com `check` no banco impedindo alavanca `inferido` como principal |
-| **Estouro de custo da API** | Workspace com teto de gasto abaixo do crédito, recarga automática desligada, Haiku em produção |
+| **O modelo inventa número** | A trava de números: o modelo escreve marcador, o motor substitui e confere o texto final |
+| **O modelo promete resultado** | O revisor de saída, com quatro motivos de reprovação |
+| **A evidência externa envelhece** | Prazo por tipo de ficha, ficha vencida não chega ao prompt, e um conferidor fora da suíte |
+| **Recomendação que destrói margem** | Catálogo fechado de frentes, teto de resgates obrigatório, pior caso em reais antes de aprovar, segunda confirmação acima do limite |
+| **Afirmar efeito que não existe** | Veredito conservador, "ainda não sei" com dado curto, e a calibragem testada na E1 |
+| **Repetir uma ação que não deu certo** | Dois vereditos "abaixo do equilíbrio" seguidos tiram a ação da eleição, e a semana pergunta ao dono |
+| **Estouro de custo da API** | Teto de gasto no workspace, pré-cálculo das casas de exemplo, modelo barato em produção |
 | **Chave vazando para o navegador** | A chave só existe no servidor; nada leva o prefixo `NEXT_PUBLIC_` |
-| **LGPD** | Nenhum dado pessoal entra no banco. O check-in é contagem agregada por turno |
-| **O link cair depois da entrega** | Tag de congelamento apontando para o último deploy bom, com volta de deploy testada |
+| **LGPD** | Nenhum dado pessoal entra no banco; sete barreiras com um teste cada |
+| **O link cair depois da entrega** | Tag de congelamento apontando para o último deploy bom |
+
+### Privacidade: sete barreiras, cada uma com teste
+
+Nenhuma imagem entra; o schema de entrada só aceita número, data e enum (`.strict()` recusa `nome` e
+`cpf`); o texto livre do dono passa por um filtro de padrões que recusa CPF e telefone mas deixa passar
+"R$ 1.234,56"; nada grava sem o clique do dono; o banco só guarda agregado, conferido por varredura de
+nomes de coluna; contagem abaixo de 5 aparece como **"menos de 5"**; e todo campo do prompt vem do
+motor ou das fichas — o cliente falso grava o payload e o teste falha com qualquer campo de outra
+origem. O limite de uso guarda **hash com sal, nunca o IP**.
 
 ---
 
@@ -376,21 +515,28 @@ Três camadas, e a fronteira entre elas é deliberada:
 
 ### Stack
 
-**Next.js (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** · **`@anthropic-ai/sdk`**
-(Haiku 5.5 em produção, Sonnet 5.5 na avaliação) · **Zod** nos contratos · **Tailwind** · **`qrcode`** ·
-**Vitest + PGlite** nos testes.
+**Next.js 16 (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** (13 tabelas) ·
+**Zod** nos contratos · **Tailwind 4** · **Vitest + PGlite** nos testes · **`tsx`** nos scripts.
 
 ### Como rodar
 
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # suíte inteira. Não toca a rede nem a chave
+npm test               # 386 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
+npm run lint
 npm run db:generate    # migrations do Drizzle
 npm run db:migrate
-npm run avaliar        # avaliações contra o modelo real. Consome crédito
+```
+
+Scripts fora da suíte, com `npx tsx`:
+
+```bash
+npx tsx scripts/gerar-casas.ts        # as três casas de exemplo, com semente fixa
+npx tsx scripts/seed.ts               # popula o banco
+npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 ```
 
 Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e `ANTHROPIC_API_KEY`. O arquivo `.env*`
@@ -398,14 +544,35 @@ está no `.gitignore` desde o primeiro commit, e a chave nunca leva o prefixo `N
 
 ### Estado da construção
 
+Dez blocos, **19 horas** de orçamento. O que está verde hoje:
+
 | Bloco | Estado |
 |---|---|
-| **0 · Esqueleto no ar** | Repositório, Next, Tailwind, Vitest sem rede, Drizzle, PGlite e os dois testes de ambiente. **Falta**: deploy vazio na Vercel e o banco |
-| **1 a 11** | Não começados |
+| **0 · Esqueleto** | ✅ Next, Tailwind, Vitest sem rede, Drizzle, PGlite |
+| **N1 · Motor da semana** | ✅ `beneficio`, `cartela`, `horarios`, com os números da spec escritos à mão no teste |
+| **N2 · Controle e semana** | ✅ `estimarF`, `veredito`, `valorFinal`, `elegerFrentes` com os invariantes |
+| **N3 · Casas de exemplo** | ✅ Gerador com semente fixa; o E1 de calibragem dentro do `npm test` |
+| **N4 · Banco** | ✅ 13 tabelas, migration, seed, revogação, invariantes rodando no PGlite |
+| **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
+| **N6 · Agente** | ◐ Esquema, trava de números e revisor de saída feitos. **Falta** o laço de duas tentativas, o reserva, o cliente injetado e o pré-cálculo |
+| **N7 · Telas** | ◐ As telas do laço existem e navegam. **Falta** ligá-las ao banco: hoje elas leem dos mocks das três casas |
+| **N8 · Travas e telas estáticas** | ○ Não começado |
+| **N9 · Proteger o link** | ○ Teto diário, limite por IP, chave desligada sem erro na tela |
+| **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
-Doze blocos, **24,5 horas** contra um orçamento de 23. A conta não fecha por 1,5 h, e isso está escrito
-de propósito na spec: a ordem de corte já está decidida, para não ser discutida de madrugada. Primeiro
-sai a leitura de arquivo; depois, o MCP.
+**O que falta para o teste de ponta a ponta:** a camada de leitura do banco. Hoje não existe nenhum
+`db.select` no repositório — o schema está de pé, o motor está de pé e as telas estão de pé, mas cada
+um por si: as telas leem dos mocks das três casas, e a junta entre o banco e o motor ainda não foi
+escrita. É o próximo bloco, e é o que destrava tudo o que vem depois.
+
+### A ordem de corte, decidida antes da madrugada
+
+Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
+vira imagem estática; a tela de decisão vira link para o `DECISAO-FINAL.md`; e o agente ao vivo para
+casa nova cai no reserva.
+
+**Nunca saem:** a conta do benefício, o grupo de controle com "ainda não sei", a trava de números, as
+fichas com validador, o reserva, a proteção do link, e a avaliação contra a URL pública.
 
 ### Conferências manuais
 
@@ -413,11 +580,11 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 
 | Conferência | Feita em | Resultado |
 |---|---|---|
-| Deploy vazio abre numa aba anônima | — | — |
+| Deploy abre numa aba anônima | — | — |
 | Limite de gasto configurado no workspace, abaixo do crédito | — | — |
 | A chave em uso pertence a esse workspace | — | — |
 | Recarga automática de crédito desligada | — | — |
-| A tag de congelamento aponta para o último deploy bom, e a volta de deploy está testada | — | — |
+| A tag de congelamento aponta para o último deploy bom | — | — |
 
 ---
 
@@ -429,14 +596,18 @@ Esta seção não é rodapé. Ela é parte do produto: as mesmas linhas aparecem
    escolha do público é aposta informada.
 2. **Todos os dados são sintéticos.** O produto demonstra o método. Ele não prova o efeito.
 3. **Os números de partida são fictícios** e não medem o mercado.
-4. **O sorteio de turnos mede o salão, não a pessoa.** Ele responde se a campanha encheu o salão — que é
-   o que o dono paga para acontecer —, não se o convite funcionou para quem o recebeu.
-5. **Há vazamento entre turnos**, e ele está declarado: diminui o efeito medido.
-6. **Três das seis alavancas dependem de regra de configuração que nenhuma fonte pública confirma.** Por
-   isso elas são `inferido`, e nunca viram recomendação principal.
-7. **Não há integração com PDV nem com o caixa.** A contagem é a que o dono informa.
-8. **A retenção no 5º mês não é medível no MVP** — ela precisa de cinco meses de história. A tela mostra
-   a lacuna, sem número ilustrativo.
+4. **O grupo de controle depende do iFood.** No MVP ele é simulado no gerador sintético. Sem o sorteio
+   acontecendo dentro do Comer Fora, a medida não existe — e esse é o pedido de integração mais
+   importante da apresentação.
+5. **O grupo de controle mede a ação extra, não a pessoa.** Ele responde se o cupom ou a mensagem
+   trouxe gente a mais, não se o convite funcionou para quem o recebeu.
+6. **Oito das quinze fichas nunca viram dado.** São regra de plataforma, conduta de produto e premissa
+   do briefing. Elas carregam o próprio limite escrito, e o revisor barra quem as trata como fato.
+7. **Nem todo benefício do Comer Fora foi observado.** O que não foi está marcado como risco na spec,
+   com plano B escrito.
+8. **Não há integração com PDV nem com o caixa.** A entrada são agregados.
+9. **Adesão, permanência no plano e usuário ativo não são medíveis no MVP** — precisam de dado do
+   iFood e de meses de história. O MVP mede a métrica norte e os KPIs semanais, com dado sintético.
 
 ---
 

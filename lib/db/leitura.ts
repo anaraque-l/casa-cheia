@@ -232,6 +232,18 @@ export type AcaoLida = {
   beneficioProposto: unknown
   /** O benefício que a ação ligou, quando ligou algum. */
   beneficioId: string | null
+  /** Título do cartão. Nulo nas ações gravadas antes da migration 0002. */
+  titulo: string | null
+  /** A frase de diagnóstico da semana, repetida em cada ação da semana. */
+  diagnostico: string | null
+  /** O modelo que escreveu o texto; nulo quando o texto é reserva. */
+  modelo: string | null
+  /** A variante da frente (ex.: `perto_do_premio`, `troca`). Nula antes da 0003. */
+  variante: string | null
+  /** A versão do cálculo que montou a ação (`VERSAO_MOTOR`). */
+  versaoMotor: string | null
+  /** sha256 da entrada do agente: recalculável a partir do banco. */
+  hashEntrada: string | null
 }
 
 type LinhaAcao = {
@@ -249,12 +261,19 @@ type LinhaAcao = {
   decisao: AcaoLida['decisao']
   beneficio_proposto: unknown
   beneficio_id: string | null
+  titulo: string | null
+  diagnostico: string | null
+  modelo: string | null
+  variante: string | null
+  versao_motor: string | null
+  hash_entrada: string | null
 }
 
 const SELECT_ACAO = `
   select id, semana_iso, ordem, frente, autonomia, frase_abertura, fichas_citadas,
          numeros_citados, numeros, fonte_texto, versao_prompt, decisao,
-         beneficio_proposto, beneficio_id
+         beneficio_proposto, beneficio_id, titulo, diagnostico, modelo,
+         variante, versao_motor, hash_entrada
     from acao`
 
 function acaoDaLinha(l: LinhaAcao): AcaoLida {
@@ -272,7 +291,13 @@ function acaoDaLinha(l: LinhaAcao): AcaoLida {
     versaoPrompt: l.versao_prompt,
     decisao: l.decisao,
     beneficioProposto: l.beneficio_proposto,
-    beneficioId: l.beneficio_id
+    beneficioId: l.beneficio_id,
+    titulo: l.titulo,
+    diagnostico: l.diagnostico,
+    modelo: l.modelo,
+    variante: l.variante,
+    versaoMotor: l.versao_motor,
+    hashEntrada: l.hash_entrada
   }
 }
 

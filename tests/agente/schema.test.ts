@@ -39,6 +39,7 @@ const RESPOSTA_VALIDA = {
   cartoes: [
     {
       ordem: 1,
+      titulo: 'Clientes perto do prêmio',
       frase_abertura: 'A cartela trouxe {{clientes_a_mais}} clientes a mais nesta semana.',
       fichas_citadas: ['F-CART-01'],
       numeros_citados: ['clientes_a_mais'],
@@ -53,6 +54,19 @@ const RESPOSTA_VALIDA = {
 describe('o esquema RespostaAgente, da §6.3', () => {
   it('aceita a resposta bem formada', () => {
     expect(RespostaAgente.safeParse(RESPOSTA_VALIDA).success).toBe(true)
+  })
+
+  it('exige o título do cartão, e título curto ou longo demais não passa', () => {
+    const { titulo: _sem, ...semTitulo } = RESPOSTA_VALIDA.cartoes[0]
+    expect(RespostaAgente.safeParse({ ...RESPOSTA_VALIDA, cartoes: [semTitulo] }).success).toBe(false)
+    for (const titulo of ['curto', 'a'.repeat(81)]) {
+      expect(
+        RespostaAgente.safeParse({
+          ...RESPOSTA_VALIDA,
+          cartoes: [{ ...RESPOSTA_VALIDA.cartoes[0], titulo }],
+        }).success
+      ).toBe(false)
+    }
   })
 
   it('recusa campo a mais no topo e dentro do cartão, porque é strict', () => {
