@@ -228,3 +228,12 @@
 .cc-etapa-corpo h3 { color: var(--vermelho-texto); }
 /* etiqueta, titulo e subtitulo de uma tela, com folga entre eles */
 .cc-titulo-da-tela { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* avaliacao da semana passada: tres respostas em botoes de opcao nativos */
+.cc-avaliacao { display: flex; flex-direction: column; gap: 14px; }
+.cc-opcoes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.cc-opcoes legend { margin-bottom: 10px; padding: 0; }
+.cc-opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1.5px solid #6d6d6d; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; background: var(--papel); }
+.cc-opcao:has(input:checked) { border-color: var(--vermelho-texto); background: var(--creme); }
+.cc-opcao input { width: 18px; height: 18px; accent-color: var(--vermelho-texto); margin: 0; }
+.cc-campo textarea { font: inherit; font-weight: 500; font-size: 16px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 10px 12px; background: var(--papel); color: var(--tinta); resize: vertical; }
+.cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
