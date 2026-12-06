@@ -9,7 +9,9 @@
 // versionado.
 
 import { neon } from '@neondatabase/serverless'
+import { drizzle } from 'drizzle-orm/neon-http'
 import type { ExecutorLeitura } from './leitura'
+import * as schema from './schema'
 
 export function clienteNeon(url: string = process.env.DATABASE_URL ?? ''): ExecutorLeitura {
   if (!url) throw new Error('DATABASE_URL ausente: o banco da Neon não está ligado a este ambiente')
@@ -20,4 +22,13 @@ export function clienteNeon(url: string = process.env.DATABASE_URL ?? ''): Execu
       return { rows: r.rows as T[] }
     }
   }
+}
+
+/**
+ * O mesmo banco, pelo Drizzle: o contador de `uso_api` (limite de uso) é
+ * escrito com o Drizzle, e no teste roda pela ponte do PGlite.
+ */
+export function bancoDrizzleNeon(url: string = process.env.DATABASE_URL ?? '') {
+  if (!url) throw new Error('DATABASE_URL ausente: o banco da Neon não está ligado a este ambiente')
+  return drizzle({ client: neon(url), schema })
 }
