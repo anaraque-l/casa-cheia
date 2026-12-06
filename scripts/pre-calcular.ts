@@ -44,6 +44,8 @@ export type OpcoesPreCalculo = {
   cliente?: ClienteLlm | null
   /** `false` monta tudo e não grava. Padrão: grava. */
   escrever?: boolean
+  /** Só estas casas, pelo slug. Ausente: todas. Serve para semear uma casa nova sem reescrever as outras. */
+  slugs?: readonly string[]
 }
 
 export type RelatorioDaCasa = {
@@ -82,6 +84,7 @@ export async function preCalcular(
   for (const casa of await listarCasas(db)) {
     // Sem permissão, a casa não tem dado para ler (§3.2): nada se escreve.
     if (!casa.permissaoAtiva) continue
+    if (opcoes.slugs && !opcoes.slugs.includes(casa.slug)) continue
 
     const dados = await lerDadosDaCasa(db, casa, semanaIso)
     const { eleitas, entrada } = montarSemana(dados, hoje)
@@ -130,6 +133,7 @@ async function principal(args: string[]): Promise<void> {
     semanaIso: valorDe(args, '--semana'),
     cliente,
     escrever,
+    slugs: valorDe(args, '--casa')?.split(','),
   })
   for (const r of relatorio) {
     const s = r.saida

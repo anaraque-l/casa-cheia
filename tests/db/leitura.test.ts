@@ -49,9 +49,9 @@ describe('a casa', () => {
     expect(idPortalDoSlug('cantina-do-bairro')).toBe('portal-cantina-do-bairro')
   })
 
-  it('lista as três casas, com margem e ticket em número, não em texto', async () => {
+  it('lista as quatro casas, com margem e ticket em número, não em texto', async () => {
     const casas = await listarCasas(db)
-    expect(casas.map((c) => c.slug)).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro'])
+    expect(casas.map((c) => c.slug)).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro', 'pizzaria-do-largo'])
     const c = casas.find((x) => x.slug === 'cantina-do-bairro')!
     expect(c.margem).toBe(cantina.margem)
     expect(c.ticketMedio).toBe(cantina.ticketPorPessoa)

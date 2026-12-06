@@ -1,9 +1,8 @@
-// A pergunta "as sugestões da semana passada ajudaram?", sem banco.
+// A pergunta "as sugestões da semana passada ajudaram?".
 //
-// Neste case a resposta vive só na aba aberta, como as decisões da semana.
-// Guardar pede tabela nova, e migration na Neon da demonstração não está
-// liberada. Quando estiver, o formato da resposta é este: três opções e um
-// detalhe opcional.
+// A opção marcada é gravada em `avaliacao_semana` (lib/db/avaliacao.ts); o
+// detalhe opcional não tem coluna e fica só na tela. O formato da resposta é
+// este: três opções e um detalhe opcional.
 
 import type { NumeroNomeado } from '../lib/motor/tipos'
 
