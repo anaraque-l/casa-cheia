@@ -26,6 +26,12 @@ export type HorariosDaCasa = {
 /** Rótulos dos dias na ordem do `diaSemana`. */
 export const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const
 
+/**
+ * A ordem das colunas na tela: de segunda a domingo, como o dono lê a semana
+ * e como a grade da proposta mostra. O valor é o `diaSemana` (0 é domingo).
+ */
+export const ORDEM_DA_SEMANA = [1, 2, 3, 4, 5, 6, 0] as const
+
 export const PERIODOS: readonly { chave: Periodo; rotulo: string }[] = [
   { chave: 'almoco', rotulo: 'Almoço' },
   { chave: 'jantar', rotulo: 'Jantar' },

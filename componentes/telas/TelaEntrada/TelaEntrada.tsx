@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, use, useState } from 'react'
 import Link from 'next/link'
 import { Heroi } from '@/componentes/semana/Heroi'
 import { Moldura } from '@/componentes/semana/Moldura'
 import { Passos } from '@/componentes/semana/Passos'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
-import { CASAS_DE_EXEMPLO, CHAVE_DO_ESTADO } from '@/mocks/casas'
+import type { CasaNaEntrada } from '@/mocks/casas'
 
 /**
  * Tela 1: boas-vindas, entrada simulada pelo Portal do Parceiro, permissão de
@@ -35,7 +35,7 @@ const PASSOS = [
   },
 ] as const
 
-export function TelaEntrada() {
+export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
   const [entrou, setEntrou] = useState(false)
   const [permitiu, setPermitiu] = useState(false)
 
@@ -146,37 +146,9 @@ export function TelaEntrada() {
               Três casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
               arranque frio ao resultado medido.
             </p>
-            <ul className="cc-lista-limpa">
-              {CASAS_DE_EXEMPLO.map((casa) => {
-                const estado = casa.numeros[CHAVE_DO_ESTADO[casa.id]]
-                return (
-                  <li className="cc-conta" key={casa.id}>
-                    <strong>{casa.nome}</strong>
-                    <span>
-                      {estado ? (
-                        <>
-                          <b>{estado.formatado}</b> {casa.estado}.{' '}
-                        </>
-                      ) : null}
-                      {casa.resumo}
-                    </span>
-                    {permitiu ? (
-                      <Link
-                        className="cc-btn cc-btn--vazio"
-                        style={{ width: 'max-content' }}
-                        href={`/casa/${casa.id}`}
-                      >
-                        Entrar nesta casa
-                      </Link>
-                    ) : (
-                      <span className="cc-sub">
-                        Entre pelo Portal e permita a leitura para abrir esta casa.
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
+            <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
+              <ListaDeCasas casas={casas} permitiu={permitiu} />
+            </Suspense>
           </Moldura>
         </div>
 
@@ -198,5 +170,46 @@ export function TelaEntrada() {
 
       <RodapeDoCase />
     </div>
+  )
+}
+
+/** As casas de exemplo, lidas do banco pela página. */
+function ListaDeCasas({
+  casas,
+  permitiu,
+}: {
+  casas: Promise<CasaNaEntrada[]>
+  permitiu: boolean
+}) {
+  const lista = use(casas)
+  return (
+    <ul className="cc-lista-limpa">
+      {lista.map((casa) => (
+        <li className="cc-conta" key={casa.id}>
+          <strong>{casa.nome}</strong>
+          <span>
+            {casa.estado ? (
+              <>
+                <b>{casa.estado.formatado}</b> {casa.estadoTexto}.{' '}
+              </>
+            ) : null}
+            {casa.resumo}
+          </span>
+          {permitiu ? (
+            <Link
+              className="cc-btn cc-btn--vazio"
+              style={{ width: 'max-content' }}
+              href={`/casa/${casa.id}`}
+            >
+              Entrar nesta casa
+            </Link>
+          ) : (
+            <span className="cc-sub">
+              Entre pelo Portal e permita a leitura para abrir esta casa.
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
