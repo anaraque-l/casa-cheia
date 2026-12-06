@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, use, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, use, useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Heroi } from '@/componentes/semana/Heroi'
@@ -9,22 +9,20 @@ import { Passos } from '@/componentes/semana/Passos'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import type { CasaNaEntrada } from '@/mocks/casas'
 import { filtrarTextoLivre } from '@/lib/privacidade/texto-livre'
-import { cadastrarNoBanco } from '@/app/acoes-da-entrada'
-import { CHAVE_MINHA_CASA } from '@/logica/casa-criada'
+import { apagarMinhaCasa, cadastrarNoBanco } from '@/app/acoes-da-entrada'
 
 /**
- * Tela 1: boas-vindas, entrada simulada pelo Portal do Parceiro, permissão de
- * escopo e as três casas de exemplo (spec §5, §8.1 e §9).
+ * Tela 1: boas-vindas e a escolha da casa (spec §5, §8.1 e §9).
  *
- * Por que a permissão só aparece depois de "Entrar": a ordem importa. A §8.1
- * diz que o dono entra pelo Portal e **depois** permite o escopo; mostrar as
- * duas coisas ao mesmo tempo faria o aceite parecer parte do login, que é
- * exatamente o consentimento empacotado que a tela de limites critica.
+ * Cada casa é um cartão de login, com as iniciais e o nome do lugar, e entra
+ * direto. As de exemplo usam dados simulados. Quem chega pela primeira vez
+ * cadastra a própria casa com sugestões já preenchidas: só o nome, o ticket e
+ * a margem, sem e-mail, senha, telefone ou documento.
  *
- * O login é simulado e pede só o nome do restaurante: sem e-mail, senha,
- * telefone ou documento. Depois de permitir, a pessoa completa ticket e margem
- * e a casa é criada no banco, marcada como sintética. O atalho para ela fica
- * guardado só nesta aba.
+ * O aceite da leitura é uma caixa que a pessoa marca, separada do botão de
+ * entrar: aceite empacotado no login é o que a tela de limites critica. A casa
+ * criada fica salva só neste navegador (cookie do servidor), e "Apagar meus
+ * dados" a remove do banco com tudo o que é dela.
  */
 const PASSOS = [
   {
@@ -41,26 +39,16 @@ const PASSOS = [
   },
 ] as const
 
-type Fase = 'fora' | 'nome' | 'dentro'
-type MinhaCasa = { slug: string; nome: string }
+/** Sugestões do cadastro. A pessoa troca o que quiser antes de entrar. */
+const SUGESTAO = { nome: 'Restaurante da Esquina', ticket: '70', margem: '30' }
 
-/** Duas letras para o avatar: a primeira das duas primeiras palavras. */
-function iniciais(nome: string): string {
-  const palavras = nome.trim().split(/\s+/).filter((p) => p.length > 2 || /^[A-ZÀ-Ú]/.test(p))
-  const letras = (palavras.length > 0 ? palavras : [nome.trim()]).slice(0, 2).map((p) => p[0])
+export type MinhaCasaNaEntrada = { id: string; nome: string } | null
+
+/** Duas letras para o ícone: a primeira das duas primeiras palavras que contam. */
+export function iniciais(nome: string): string {
+  const palavras = nome.trim().split(/\s+/).filter((p) => p.length > 2 || /^[A-ZÀ-Ú0-9]/.test(p))
+  const letras = (palavras.length > 0 ? palavras : [nome.trim()]).slice(0, 2).map((p) => p[0] ?? '')
   return letras.join('').toUpperCase()
-}
-
-const assinarNada = () => () => {}
-
-function lerMinhaCasa(salva: string | null): MinhaCasa | null {
-  if (!salva) return null
-  try {
-    const casa = JSON.parse(salva) as MinhaCasa
-    return typeof casa.slug === 'string' && typeof casa.nome === 'string' ? casa : null
-  } catch {
-    return null
-  }
 }
 
 /** O que o nome não pode ter. `null` quando passa. A conferência vale de novo no servidor. */
@@ -73,85 +61,15 @@ function problemaNoNome(nome: string): string | null {
   return null
 }
 
-export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
-  const router = useRouter()
-  const [fase, setFase] = useState<Fase>('fora')
-  const [nome, setNome] = useState('')
-  const [erroNome, setErroNome] = useState<string | null>(null)
-  const [permitiu, setPermitiu] = useState(false)
-  const [ticket, setTicket] = useState('70')
-  const [margem, setMargem] = useState('30')
-  const [criando, setCriando] = useState(false)
-  const [erroCasa, setErroCasa] = useState<string | null>(null)
-  const [minhaCasa, setMinhaCasa] = useState<MinhaCasa | null>(null)
-
-  // Quem já criou a casa nesta aba e voltou à entrada encontra o perfil e o
-  // atalho para ela, em vez de começar de novo. No servidor não há aba: nada.
-  const salva = useSyncExternalStore(
-    assinarNada,
-    () => sessionStorage.getItem(CHAVE_MINHA_CASA),
-    () => null
-  )
-  const lembrada = useMemo(() => lerMinhaCasa(salva), [salva])
-  const casaPronta = minhaCasa ?? lembrada
-  const faseVista: Fase = casaPronta ? 'dentro' : fase
-  const nomeVisto = casaPronta?.nome ?? nome
-  const permitiuVisto = permitiu || casaPronta !== null
-
-  // A cada passo, o foco vai para o que veio de novo, em vez de cair no topo.
-  const campoNome = useRef<HTMLInputElement>(null)
-  const permissao = useRef<HTMLDivElement>(null)
-  const completar = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (fase === 'nome') campoNome.current?.focus()
-  }, [fase])
-
-  function conectar(e: React.FormEvent) {
-    e.preventDefault()
-    const problema = problemaNoNome(nome)
-    setErroNome(problema)
-    if (problema) return
-    setNome(nome.trim().replace(/\s+/g, ' '))
-    setFase('dentro')
-    requestAnimationFrame(() => permissao.current?.focus())
-  }
-
-  function sair() {
-    sessionStorage.removeItem(CHAVE_MINHA_CASA)
-    setMinhaCasa(null)
-    setPermitiu(false)
-    setErroCasa(null)
-    setFase('fora')
-  }
-
-  function permitir() {
-    setPermitiu(true)
-    requestAnimationFrame(() => completar.current?.focus())
-  }
-
-  async function criarCasa(e: React.FormEvent) {
-    e.preventDefault()
-    setErroCasa(null)
-    setCriando(true)
-    try {
-      const r = await cadastrarNoBanco(nome, Number(ticket), Number(margem))
-      if (r.criou) {
-        const casa = { slug: r.slug, nome }
-        sessionStorage.setItem(CHAVE_MINHA_CASA, JSON.stringify(casa))
-        setMinhaCasa(casa)
-        router.push(`/casa/${r.slug}`)
-        return
-      }
-      setErroCasa(
-        r.motivo === 'invalido'
-          ? r.mensagem
-          : 'Nesta versão não há banco ligado para criar a casa. Abra uma casa de exemplo abaixo.'
-      )
-    } catch {
-      setErroCasa('Não deu para criar a casa agora. Tente de novo em instantes.')
-    }
-    setCriando(false)
-  }
+export function TelaEntrada({
+  casas,
+  minhaCasa,
+}: {
+  casas: Promise<CasaNaEntrada[]>
+  minhaCasa: Promise<MinhaCasaNaEntrada>
+}) {
+  const [cadastrando, setCadastrando] = useState(false)
+  const [apagada, setApagada] = useState(false)
 
   return (
     <div className="cc-tela">
@@ -170,184 +88,35 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
         <Passos passos={PASSOS} />
 
         <Moldura rotuladoPor="entrar">
-          <h3 id="entrar">Entrar com a conta do Portal do Parceiro</h3>
+          <h3 id="entrar">Escolha a casa e entre</h3>
           <p className="cc-sub">
-            Sem e-mail nem senha novos: você usa a conta que já tem. Neste case o login é
-            simulado e só o nome do restaurante é pedido. Nenhum dado pessoal entra.
+            Cada casa entra direto, sem senha. As de exemplo usam dados simulados, e a sua
+            fica salva só neste navegador.
           </p>
-
-          {faseVista === 'fora' ? (
-            <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-              <button className="cc-btn cc-btn--cheio" type="button" onClick={() => setFase('nome')}>
-                Entrar com o Portal do Parceiro
-              </button>
-            </div>
+          {apagada ? (
+            <p className="cc-etiqueta cc-etiqueta--verde" role="status">
+              ✓ Seus dados foram apagados.
+            </p>
           ) : null}
-
-          {faseVista === 'nome' ? (
-            <form className="cc-conta" onSubmit={conectar} noValidate>
-              <label className="cc-campo">
-                Nome do restaurante
-                <input
-                  ref={campoNome}
-                  type="text"
-                  autoComplete="organization"
-                  maxLength={60}
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  aria-invalid={erroNome ? true : undefined}
-                  aria-describedby="nome-ajuda"
-                />
-              </label>
-              <span id="nome-ajuda" className="cc-sub">
-                Só o nome da casa. Não escreva e-mail, telefone nem documento.
-              </span>
-              {erroNome ? (
-                <p className="cc-erro" role="alert">
-                  {erroNome}
-                </p>
-              ) : null}
-              <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
-                <button className="cc-btn cc-btn--cheio" type="submit">
-                  Conectar
-                </button>
-                <button className="cc-btn cc-btn--leve" type="button" onClick={() => setFase('fora')}>
-                  Voltar
-                </button>
-              </div>
-            </form>
-          ) : null}
-
-          {faseVista === 'dentro' ? (
-            <div className="cc-perfil">
-              <span className="cc-avatar" aria-hidden="true">
-                {iniciais(nomeVisto)}
-              </span>
-              <span className="cc-perfil-nome">
-                <strong>{nomeVisto}</strong>
-                <span className="cc-sub">Conta do Portal conectada · simulação</span>
-              </span>
-              <button className="cc-btn cc-btn--leve" type="button" onClick={sair}>
-                Sair
-              </button>
-            </div>
-          ) : null}
-
-          {faseVista === 'dentro' && !permitiuVisto ? (
-            <div
-              className="cc-conta"
-              aria-labelledby="permissao-titulo"
-              role="region"
-              tabIndex={-1}
-              ref={permissao}
-            >
-              <strong id="permissao-titulo">Agora você permite o que o Casa Cheia lê</strong>
-              <span>
-                <b>Lê:</b> check-ins por dia e refeição, cartelas por número de selos,
-                resgates e custo dos benefícios. Tudo somado.
-              </span>
-              <span>
-                <b>Nunca lê:</b> nome, telefone ou histórico de cliente. Contagem pequena
-                aparece como &quot;menos de 5&quot;.
-              </span>
-              <span>
-                <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
-              </span>
-              <span>
-                <b>Revogar:</b> você revoga quando quiser, e aí os dados da casa são
-                apagados.
-              </span>
-              <span>
-                <b>Neste case:</b> estes números vêm de um simulador com o mesmo formato que o
-                Comer Fora entregaria. Nenhum dado real do iFood é usado.
-              </span>
-              <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
-                <button className="cc-btn cc-btn--cheio" type="button" onClick={permitir}>
-                  Permitir
-                </button>
-                <button className="cc-btn cc-btn--leve" type="button" onClick={sair}>
-                  Agora não
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {faseVista === 'dentro' && permitiuVisto && casaPronta ? (
-            <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-              <Link className="cc-btn cc-btn--cheio" href={`/casa/${casaPronta.slug}`}>
-                Abrir minha casa
-              </Link>
-            </div>
-          ) : null}
-
-          {faseVista === 'dentro' && permitiuVisto && !casaPronta ? (
-            <div
-              className="cc-conta"
-              aria-labelledby="completar-titulo"
-              role="region"
-              tabIndex={-1}
-              ref={completar}
-            >
-              <strong id="completar-titulo">✓ Permissão concedida. Complete a casa em 1 minuto</strong>
-              <span>
-                São os dois números que o Casa Cheia não tem como ler do Comer Fora, e sem
-                eles a conta do benefício não fecha.
-              </span>
-              <form onSubmit={criarCasa} noValidate>
-                <div className="cc-campos">
-                  <label className="cc-campo">
-                    Ticket médio por pessoa (R$)
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min={1}
-                      max={1000}
-                      value={ticket}
-                      onChange={(e) => setTicket(e.target.value)}
-                    />
-                  </label>
-                  <label className="cc-campo">
-                    Margem do prato (%)
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      min={1}
-                      max={100}
-                      value={margem}
-                      onChange={(e) => setMargem(e.target.value)}
-                    />
-                  </label>
-                </div>
-                {erroCasa ? (
-                  <p className="cc-erro" role="alert">
-                    {erroCasa}
-                  </p>
-                ) : null}
-                <p className="cc-sub" style={{ marginTop: 8 }}>
-                  Neste case a casa nasce vazia, no primeiro dia de uso, e fica guardada até a
-                  demonstração recomeçar. Você também pode só olhar as casas de exemplo abaixo.
-                </p>
-                <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
-                  <button className="cc-btn cc-btn--cheio" type="submit" disabled={criando}>
-                    {criando ? 'Criando a casa…' : 'Criar minha casa'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          ) : null}
-        </Moldura>
-
-        <Moldura rotuladoPor="exemplos">
-          <h3 id="exemplos">Ou entre numa casa de exemplo</h3>
-          <p className="cc-sub">
-            Casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
-            arranque frio ao resultado medido.
-          </p>
           <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
-            <ListaDeCasas casas={casas} permitiu={permitiuVisto} />
+            <Logins
+              casas={casas}
+              minhaCasa={minhaCasa}
+              cadastrando={cadastrando}
+              aoAbrirCadastro={() => {
+                setApagada(false)
+                setCadastrando(true)
+              }}
+              aoApagar={() => setApagada(true)}
+            />
           </Suspense>
         </Moldura>
 
+        {cadastrando ? (
+          <Moldura rotuladoPor="primeira-vez">
+            <Cadastro aoCancelar={() => setCadastrando(false)} />
+          </Moldura>
+        ) : null}
 
         <Moldura rotuladoPor="frio">
           <span className="cc-etiqueta cc-etiqueta--rosa">Café da Praça · semana 1</span>
@@ -370,21 +139,78 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
   )
 }
 
-/** As casas de exemplo, lidas do banco pela página. */
-function ListaDeCasas({
+/** Os cartões de login: a casa deste navegador, o "Primeira vez?" e as de exemplo. */
+function Logins({
   casas,
-  permitiu,
+  minhaCasa,
+  cadastrando,
+  aoAbrirCadastro,
+  aoApagar,
 }: {
   casas: Promise<CasaNaEntrada[]>
-  permitiu: boolean
+  minhaCasa: Promise<MinhaCasaNaEntrada>
+  cadastrando: boolean
+  aoAbrirCadastro: () => void
+  aoApagar: () => void
 }) {
   const lista = use(casas)
+  const minha = use(minhaCasa)
+
   return (
-    <ul className="cc-casas">
+    <ul className="cc-logins">
+      {minha ? (
+        <li className="cc-login cc-login--minha" id="minha-casa">
+          <div className="cc-login-topo">
+            <span className="cc-avatar" aria-hidden="true">
+              {iniciais(minha.nome)}
+            </span>
+            <span className="cc-login-nome">
+              <strong>{minha.nome}</strong>
+              <span className="cc-sub">Sua casa</span>
+            </span>
+          </div>
+          <span className="cc-etiqueta cc-etiqueta--verde">✓ Salvo neste navegador</span>
+          <Link className="cc-btn cc-btn--cheio" href={`/casa/${minha.id}`}>
+            Entrar
+          </Link>
+          <ApagarMeusDados aoApagar={aoApagar} />
+        </li>
+      ) : (
+        <li className="cc-login cc-login--nova">
+          <div className="cc-login-topo">
+            <span className="cc-avatar cc-avatar--nova" aria-hidden="true">
+              +
+            </span>
+            <span className="cc-login-nome">
+              <strong>Primeira vez?</strong>
+              <span className="cc-sub">Cadastre a sua casa em 1 minuto.</span>
+            </span>
+          </div>
+          <span className="cc-sub">As sugestões já vêm preenchidas. Troque o que quiser.</span>
+          <button
+            className="cc-btn cc-btn--cheio"
+            type="button"
+            onClick={aoAbrirCadastro}
+            aria-expanded={cadastrando}
+            aria-controls="primeira-vez"
+          >
+            Cadastrar minha casa
+          </button>
+        </li>
+      )}
+
       {lista.map((casa) => (
-        <li className="cc-conta" key={casa.id}>
-          <strong>{casa.nome}</strong>
-          <span>
+        <li className="cc-login" key={casa.id}>
+          <div className="cc-login-topo">
+            <span className="cc-avatar cc-avatar--exemplo" aria-hidden="true">
+              {iniciais(casa.nome)}
+            </span>
+            <span className="cc-login-nome">
+              <strong>{casa.nome}</strong>
+              <span className="cc-sub">Casa de exemplo</span>
+            </span>
+          </div>
+          <span className="cc-sub">
             {casa.estado ? (
               <>
                 <b>{casa.estado.formatado}</b> {casa.estadoTexto}.{' '}
@@ -392,21 +218,187 @@ function ListaDeCasas({
             ) : null}
             {casa.resumo}
           </span>
-          {permitiu ? (
-            <Link
-              className="cc-btn cc-btn--vazio"
-              style={{ width: 'max-content' }}
-              href={`/casa/${casa.id}`}
-            >
-              Entrar nesta casa
-            </Link>
-          ) : (
-            <span className="cc-sub">
-              Entre pelo Portal e permita a leitura para abrir esta casa.
-            </span>
-          )}
+          <Link className="cc-btn cc-btn--vazio" href={`/casa/${casa.id}`}>
+            Entrar
+          </Link>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** "Apagar meus dados", com uma confirmação antes: não tem volta. */
+function ApagarMeusDados({ aoApagar }: { aoApagar: () => void }) {
+  const [confirmando, setConfirmando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [apagando, iniciar] = useTransition()
+
+  if (!confirmando) {
+    return (
+      <button className="cc-btn cc-btn--leve" type="button" onClick={() => setConfirmando(true)}>
+        Apagar meus dados
+      </button>
+    )
+  }
+  return (
+    <div className="cc-confirma" role="group" aria-label="Confirmar apagar meus dados">
+      <span>Isso apaga a casa e tudo o que foi salvo dela. Não tem volta.</span>
+      {erro ? (
+        <p className="cc-erro" role="alert">
+          {erro}
+        </p>
+      ) : null}
+      <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
+        <button
+          className="cc-btn cc-btn--cheio"
+          type="button"
+          disabled={apagando}
+          onClick={() =>
+            iniciar(async () => {
+              try {
+                await apagarMinhaCasa()
+                aoApagar()
+              } catch {
+                setErro('Não deu para apagar agora. Tente de novo em instantes.')
+              }
+            })
+          }
+        >
+          {apagando ? 'Apagando…' : 'Apagar'}
+        </button>
+        <button className="cc-btn cc-btn--leve" type="button" onClick={() => setConfirmando(false)}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** O cadastro da primeira vez: nome, ticket, margem e o aceite da leitura. */
+function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
+  const router = useRouter()
+  const [nome, setNome] = useState(SUGESTAO.nome)
+  const [ticket, setTicket] = useState(SUGESTAO.ticket)
+  const [margem, setMargem] = useState(SUGESTAO.margem)
+  const [aceite, setAceite] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [criando, setCriando] = useState(false)
+
+  // O cadastro abre abaixo dos cartões: o foco vai até ele, em vez de ficar
+  // no botão que o abriu.
+  const regiao = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    regiao.current?.focus()
+  }, [])
+
+  async function entrar(e: React.FormEvent) {
+    e.preventDefault()
+    const problema = problemaNoNome(nome)
+    if (problema) return setErro(problema)
+    if (!aceite) return setErro('Marque que permite a leitura para continuar.')
+    setErro(null)
+    setCriando(true)
+    try {
+      const r = await cadastrarNoBanco(nome, Number(ticket), Number(margem), aceite)
+      if (r.criou) {
+        router.push(`/casa/${r.slug}`)
+        return
+      }
+      setErro(
+        r.motivo === 'invalido'
+          ? r.mensagem
+          : 'Nesta versão não há banco ligado para criar a casa. Entre numa casa de exemplo.'
+      )
+    } catch {
+      setErro('Não deu para criar a casa agora. Tente de novo em instantes.')
+    }
+    setCriando(false)
+  }
+
+  return (
+    <div id="primeira-vez" ref={regiao} tabIndex={-1} role="region" aria-labelledby="primeira-vez-titulo">
+      <h3 id="primeira-vez-titulo">Primeira vez: cadastre a sua casa</h3>
+      <p className="cc-sub">
+        Só o que o Casa Cheia não tem como ler do Comer Fora. Nada de e-mail, senha,
+        telefone ou documento.
+      </p>
+      <form onSubmit={entrar} noValidate>
+        <div className="cc-campos">
+          <label className="cc-campo">
+            Nome do restaurante
+            <input
+              type="text"
+              autoComplete="organization"
+              maxLength={60}
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+            />
+          </label>
+          <label className="cc-campo">
+            Ticket médio por pessoa (R$)
+            <input
+              type="number"
+              inputMode="decimal"
+              min={1}
+              max={1000}
+              value={ticket}
+              onChange={(e) => setTicket(e.target.value)}
+            />
+          </label>
+          <label className="cc-campo">
+            Margem do prato (%)
+            <input
+              type="number"
+              inputMode="decimal"
+              min={1}
+              max={100}
+              value={margem}
+              onChange={(e) => setMargem(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <div className="cc-conta" style={{ marginTop: 14 }}>
+          <strong>O que o Casa Cheia lê</strong>
+          <span>
+            <b>Lê:</b> check-ins por dia e refeição, cartelas por número de selos, resgates
+            e custo dos benefícios. Tudo somado.
+          </span>
+          <span>
+            <b>Nunca lê:</b> nome, telefone ou histórico de cliente. Contagem pequena
+            aparece como &quot;menos de 5&quot;.
+          </span>
+          <span>
+            <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
+          </span>
+          <span>
+            <b>Apagar:</b> &quot;Apagar meus dados&quot;, na entrada, tira a casa e tudo o que
+            é dela.
+          </span>
+          <span>
+            <b>Neste case:</b> os números da casa vêm de um simulador. Nenhum dado real do
+            iFood é usado.
+          </span>
+          <label className="cc-aceite">
+            <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
+            Permito que o Casa Cheia leia os números somados da minha casa.
+          </label>
+        </div>
+
+        {erro ? (
+          <p className="cc-erro" role="alert">
+            {erro}
+          </p>
+        ) : null}
+        <div className="cc-linha-botoes" style={{ marginTop: 10 }}>
+          <button className="cc-btn cc-btn--cheio" type="submit" disabled={criando}>
+            {criando ? 'Entrando…' : 'Entrar'}
+          </button>
+          <button className="cc-btn cc-btn--leve" type="button" onClick={aoCancelar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
   )
 }

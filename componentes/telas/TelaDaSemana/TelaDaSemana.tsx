@@ -2,13 +2,14 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { Indicador } from '@/componentes/semana/Indicador'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
-import { CHAVE_MINHA_CASA, PREFIXO_DA_CASA_CRIADA } from '@/logica/casa-criada'
+import { ehCasaCriada } from '@/logica/casa-criada'
 import {
   decidirNoBanco,
   desfazerNoBanco,
@@ -77,9 +78,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
       await recomecarNoBanco()
       setLocais({})
       // A casa criada na entrada some com o recomeço: quem estava nela volta
-      // para a entrada, e o atalho guardado na aba deixa de valer.
-      sessionStorage.removeItem(CHAVE_MINHA_CASA)
-      if (casa.id.startsWith(PREFIXO_DA_CASA_CRIADA)) router.push('/')
+      // para a entrada.
+      if (ehCasaCriada(casa.id)) router.push('/')
     })
   }
 
@@ -114,6 +114,12 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           <p className="cc-sub">
             Nada sai sem o seu ok. Cupom e mensagem você manda pelo próprio Comer Fora.
           </p>
+          {ehCasaCriada(casa.id) ? (
+            <p className="cc-etiqueta cc-etiqueta--verde" style={{ marginTop: 10 }}>
+              ✓ Sua casa está salva, só neste navegador.{' '}
+              <Link href="/#minha-casa">Apagar meus dados</Link>
+            </p>
+          ) : null}
         </div>
 
         <div className="cc-moldura">

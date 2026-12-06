@@ -254,9 +254,19 @@
 .cc-campo textarea { font: inherit; font-weight: 500; font-size: 16px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 10px 12px; background: var(--papel); color: var(--tinta); resize: vertical; }
 .cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* Mini perfil da conta conectada na entrada: avatar de iniciais, sem foto. */
-.cc-perfil { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--creme); border-radius: 14px; padding: 12px 14px; }
+/* Entrada: um cartão de login por casa, com o ícone de iniciais. */
+.cc-logins { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.cc-login { background: var(--creme); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; min-width: 0; }
+.cc-login .cc-btn { width: 100%; justify-content: center; text-align: center; }
+.cc-login--minha { box-shadow: inset 0 0 0 2px var(--vermelho-forte); }
+.cc-login--nova { background: #fff; box-shadow: inset 0 0 0 2px var(--linha); }
+.cc-login-topo { display: flex; align-items: center; gap: 12px; }
+.cc-login-nome { display: flex; flex-direction: column; min-width: 0; }
+.cc-login-nome strong { font-size: 17px; overflow-wrap: anywhere; }
 .cc-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--vermelho-forte); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
-.cc-perfil-nome { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.cc-perfil-nome strong { font-size: 17px; overflow-wrap: anywhere; }
+.cc-avatar--exemplo { background: var(--tinta); }
+.cc-avatar--nova { background: #fff; color: var(--vermelho-texto); box-shadow: inset 0 0 0 2px var(--vermelho-forte); font-size: 22px; }
+.cc-confirma { display: flex; flex-direction: column; gap: 8px; }
+.cc-aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; margin-top: 6px; cursor: pointer; }
+.cc-aceite input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--vermelho-forte); }
 .cc-erro { color: var(--vermelho-texto); font-size: 15px; font-weight: 600; margin: 6px 0 0; }

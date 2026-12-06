@@ -8,6 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { aplicarMigrations, semearCasas } from '../../scripts/seed'
 import { casaPorSlug, listarCasas } from '../../lib/db/leitura'
 import {
+  apagarCasaCriada,
   apagarCasasCriadas,
   cadastrarCasa,
   conferirCadastro,
@@ -73,6 +74,18 @@ describe('cadastrarCasa', () => {
       cadastrarCasa(db, { nome: 'Bar 123.456.789-09', ticket: 50, margemPct: 30 }, SEMANA, HOJE)
     ).rejects.toThrow(ErroDeCadastro)
     expect((await listarCasas(db)).length).toBe(antes)
+  })
+
+  it('apagarCasaCriada ("Apagar meus dados") leva só a casa pedida, e nunca uma de exemplo', async () => {
+    const minha = await cadastrarCasa(db, { nome: 'Minha Casa', ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const outra = await cadastrarCasa(db, { nome: 'Outra Pessoa', ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    expect(await apagarCasaCriada(db, 'cantina-do-bairro')).toBe(false)
+    expect(await casaPorSlug(db, 'cantina-do-bairro')).not.toBeNull()
+    expect(await apagarCasaCriada(db, minha)).toBe(true)
+    expect(await casaPorSlug(db, minha)).toBeNull()
+    expect(await casaPorSlug(db, outra)).not.toBeNull()
+    expect(await apagarCasaCriada(db, minha)).toBe(false)
+    await apagarCasaCriada(db, outra)
   })
 
   it('apagarCasasCriadas leva as casas novas e deixa as de exemplo', async () => {

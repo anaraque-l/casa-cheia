@@ -1,18 +1,24 @@
 'use server'
 
-// app/acoes-da-entrada.ts — a Server Action do cadastro na tela de entrada
+// app/acoes-da-entrada.ts — as Server Actions do cadastro na tela de entrada
 //
-// A pessoa digita o nome do restaurante, o ticket médio e a margem; a casa é
-// criada no banco, marcada como sintética, com a primeira semana pronta. A
-// regra e a validação moram em `lib/db/cadastro.ts`, e valem de novo aqui
-// porque toda Server Action é alcançável por POST direto, não só pela tela.
+// A pessoa digita o nome do restaurante, o ticket médio e a margem, e aceita a
+// leitura. A casa é criada no banco, marcada como sintética, com a primeira
+// semana pronta. A regra e a validação moram em `lib/db/cadastro.ts`, e valem
+// de novo aqui porque toda Server Action é alcançável por POST direto.
+//
+// A casa fica ligada a este navegador por um cookie só do servidor: as telas
+// dela só abrem com ele, e "Apagar meus dados" remove a casa e o cookie.
 //
 // O que a pessoa digitou errado volta como mensagem para a tela. Falha do
 // banco não é engolida: sobe como erro, e a tela diz que não deu.
 
+import { cookies } from 'next/headers'
+import { refresh } from 'next/cache'
 import { clienteNeon } from '@/lib/db/cliente'
-import { cadastrarCasa, ErroDeCadastro } from '@/lib/db/cadastro'
+import { apagarCasaCriada, cadastrarCasa, ErroDeCadastro } from '@/lib/db/cadastro'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
+import { COOKIE_MINHA_CASA, VALIDADE_DO_COOKIE_EM_SEGUNDOS } from '@/logica/casa-criada'
 
 export type RespostaDoCadastro =
   | { criou: true; slug: string }
@@ -22,20 +28,48 @@ export type RespostaDoCadastro =
 export async function cadastrarNoBanco(
   nome: string,
   ticket: number,
-  margemPct: number
+  margemPct: number,
+  aceite: boolean
 ): Promise<RespostaDoCadastro> {
   if (!process.env.DATABASE_URL) return { criou: false, motivo: 'sem_banco' }
+  if (aceite !== true) {
+    return { criou: false, motivo: 'invalido', mensagem: 'Marque que permite a leitura para continuar.' }
+  }
   try {
+    const db = clienteNeon()
+    const loja = await cookies()
+    // Uma casa por navegador: quem cria de novo troca a anterior, e a
+    // anterior não fica esquecida no banco.
+    const anterior = loja.get(COOKIE_MINHA_CASA)?.value
+    if (anterior) await apagarCasaCriada(db, anterior)
+
     const hoje = new Date().toISOString().slice(0, 10)
     const slug = await cadastrarCasa(
-      clienteNeon(),
+      db,
       { nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) },
       SEMANA_DAS_TELAS,
       hoje
     )
+    loja.set(COOKIE_MINHA_CASA, slug, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: VALIDADE_DO_COOKIE_EM_SEGUNDOS,
+    })
     return { criou: true, slug }
   } catch (e) {
     if (e instanceof ErroDeCadastro) return { criou: false, motivo: 'invalido', mensagem: e.message }
     throw e
   }
+}
+
+/** "Apagar meus dados": a casa deste navegador sai do banco, com tudo o que é dela. */
+export async function apagarMinhaCasa(): Promise<{ apagou: boolean }> {
+  const loja = await cookies()
+  const slug = loja.get(COOKIE_MINHA_CASA)?.value
+  loja.delete(COOKIE_MINHA_CASA)
+  const apagou = slug && process.env.DATABASE_URL ? await apagarCasaCriada(clienteNeon(), slug) : false
+  refresh()
+  return { apagou }
 }

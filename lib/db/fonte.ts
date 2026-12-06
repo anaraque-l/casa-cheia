@@ -9,9 +9,10 @@
 // melhor que fixture fingindo ser o banco.
 
 import { connection } from 'next/server'
+import { cookies } from 'next/headers'
 import { clienteNeon } from './cliente'
 import { casaPorSlug, type CasaLida, type ExecutorLeitura } from './leitura'
-import { PREFIXO_DA_CASA_CRIADA } from '../../logica/casa-criada'
+import { COOKIE_MINHA_CASA, PREFIXO_DA_CASA_CRIADA, ehCasaCriada } from '../../logica/casa-criada'
 import {
   casasParaEntrada,
   cartelaParaTela,
@@ -71,9 +72,27 @@ export async function casasDaEntrada(): Promise<CasaNaEntrada[]> {
     })
 }
 
+/** O slug da casa criada por este navegador, lido do cookie. */
+async function slugDoCookie(): Promise<string | null> {
+  return (await cookies()).get(COOKIE_MINHA_CASA)?.value ?? null
+}
+
+/** A casa que este navegador criou, para o cartão "Sua casa" da entrada. */
+export async function minhaCasaNaEntrada(): Promise<{ id: string; nome: string } | null> {
+  await connection()
+  if (semBanco()) return null
+  const slug = await slugDoCookie()
+  if (!slug || !ehCasaCriada(slug)) return null
+  const casa = await casaPorSlug(clienteNeon(), slug)
+  return casa ? { id: slug, nome: casa.nome } : null
+}
+
 async function casaNoBanco(slug: string): Promise<{ db: ExecutorLeitura; casa: CasaLida } | 'sem-banco' | null> {
   await connection()
   if (semBanco()) return 'sem-banco'
+  // A casa criada na entrada só abre no navegador que a criou. Para quem tem
+  // o link e não o cookie, ela não existe, como uma casa que nunca foi criada.
+  if (ehCasaCriada(slug) && (await slugDoCookie()) !== slug) return null
   const db = clienteNeon()
   const casa = await casaPorSlug(db, slug)
   return casa ? { db, casa } : null

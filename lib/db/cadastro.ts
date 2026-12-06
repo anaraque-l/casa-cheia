@@ -99,6 +99,19 @@ export async function cadastrarCasa(
 }
 
 /**
+ * "Apagar meus dados": apaga uma casa criada, com tudo o que é dela (as
+ * chaves apagam em cascata). Casa de exemplo não se apaga por aqui.
+ */
+export async function apagarCasaCriada(db: ExecutorLeitura, slug: string): Promise<boolean> {
+  if (!slug.startsWith(PREFIXO_DA_CASA_CRIADA) || !/^[a-z0-9-]{1,60}$/.test(slug)) return false
+  const r = await db.query<{ id: string }>(
+    `delete from restaurante where id_portal = $1 and sintetico returning id`,
+    [idPortalDoSlug(slug)]
+  )
+  return r.rows.length > 0
+}
+
+/**
  * Apaga as casas criadas na tela de entrada, com tudo o que é delas (as
  * chaves apagam em cascata). As casas de exemplo não têm o prefixo e ficam.
  */
