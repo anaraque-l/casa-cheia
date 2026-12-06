@@ -75,14 +75,26 @@ const DISTRIBUICAO_CANTINA: Distribuicao = [
   { selos: 5, clientes: 12 }
 ]
 
-/** O mapa da §4.3, acumulado nas 6 semanas de uso da Cantina. */
+/**
+ * O mapa da §4.3, média por semana, **de segunda a domingo** — a ordem da grade
+ * da `public/proposta-final.html` (Seg, Ter, Qua, Qui, Sex, Sáb, Dom). Os
+ * vazios caem em segunda, terça e quarta no jantar (9, 6 e 8), e é por isso
+ * que o cartão da proposta fala em "terça e quarta no jantar".
+ */
 const ALMOCO_CANTINA = [18, 15, 17, 19, 26, 38, 41]
 const JANTAR_CANTINA = [9, 6, 8, 14, 33, 44, 21]
 
+/**
+ * Converte a posição na lista de segunda a domingo para o `diaSemana` do
+ * motor, que segue o JavaScript: 0 é domingo. A lista começa na segunda porque
+ * é assim que o dono lê a semana, e a proposta também.
+ */
+const diaDaPosicao = (posicao: number): number => (posicao + 1) % 7
+
 function mapaDe(almoco: number[], jantar: number[], semanas: number): Mapa {
   return [
-    ...almoco.map((c, d) => ({ diaSemana: d, periodo: 'almoco' as const, checkins: c * semanas })),
-    ...jantar.map((c, d) => ({ diaSemana: d, periodo: 'jantar' as const, checkins: c * semanas }))
+    ...almoco.map((c, d) => ({ diaSemana: diaDaPosicao(d), periodo: 'almoco' as const, checkins: c * semanas })),
+    ...jantar.map((c, d) => ({ diaSemana: diaDaPosicao(d), periodo: 'jantar' as const, checkins: c * semanas }))
   ]
 }
 
