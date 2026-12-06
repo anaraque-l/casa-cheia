@@ -35,6 +35,7 @@ const cantina: CasaDeExemplo = {
       ordem: 1,
       frente: 'cartela',
       etiqueta: 'Cartela',
+      variante: 'troca',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Boa parte das cartelas parou no primeiro selo',
       fraseAbertura:
@@ -54,6 +55,7 @@ const cantina: CasaDeExemplo = {
       ordem: 2,
       frente: 'horario_vazio',
       etiqueta: 'Horário vazio',
+      variante: 'horario_vazio',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Terça e quarta no jantar são os seus turnos mais fracos',
       fraseAbertura:
@@ -73,6 +75,7 @@ const cantina: CasaDeExemplo = {
       ordem: 3,
       frente: 'salao',
       etiqueta: 'Salão',
+      variante: 'salao',
       autonomia: 'ia_sozinha',
       tituloDoCartao: 'Display novo para terça e quarta',
       fraseAbertura:
@@ -133,6 +136,7 @@ const cafe: CasaDeExemplo = {
       ordem: 1,
       frente: 'cartela',
       etiqueta: 'Cartela',
+      variante: 'troca',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Comece a cartela com selo de boas-vindas',
       fraseAbertura:
@@ -148,6 +152,7 @@ const cafe: CasaDeExemplo = {
       ordem: 2,
       frente: 'salao',
       etiqueta: 'Salão',
+      variante: 'salao',
       autonomia: 'ia_sozinha',
       tituloDoCartao: 'Ponha o display do kit nas mesas',
       fraseAbertura:
@@ -186,6 +191,7 @@ const bistro: CasaDeExemplo = {
       ordem: 1,
       frente: 'retorno',
       etiqueta: 'Retorno',
+      variante: 'retorno',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Compare o cashback com outro benefício',
       fraseAbertura:

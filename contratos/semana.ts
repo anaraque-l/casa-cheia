@@ -11,6 +11,7 @@
 // por `formatarPtBr` (spec §4). A tela lê `numeros[chave].formatado`.
 
 import type { NumeroNomeado } from '@/lib/motor/tipos'
+import type { Variante } from '@/lib/agente/prompt'
 
 export type Frente = 'cartela' | 'horario_vazio' | 'salao' | 'retorno'
 
@@ -38,6 +39,12 @@ export type CartaoDaSemana = {
   ordem: 1 | 2 | 3
   frente: Frente
   etiqueta: string
+  /**
+   * Qual situação da §4.7 elegeu o cartão. A cartela tem duas (perto do
+   * prêmio e troca), e o "saiba mais" muda de assunto entre elas. Sem
+   * variante, o contrato do back cai no texto da frente.
+   */
+  variante?: Variante
   autonomia: Autonomia
   /** Escrita pela IA, com os números já substituídos pelo motor. */
   tituloDoCartao: string
