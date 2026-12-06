@@ -24,6 +24,7 @@ import {
   precisaDeSegundaConfirmacao,
   type EstadoDaDecisao,
 } from '@/logica/decisao-da-acao'
+import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 
 /**
  * Tela 2: a semana da casa (spec §9).
@@ -66,7 +67,10 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
       const r = await noBanco()
       if (!r.gravou && r.motivo === 'sem_banco') return
       marcar(ordem, null)
-      if (!r.gravou) {
+      if (r.gravou) return
+      if (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar') {
+        setAviso(fraseDaBarreira(r.motivo))
+      } else {
         setAviso('Esta ação mudou enquanto a tela estava aberta. A tela mostra agora o que está gravado.')
       }
     })
@@ -75,7 +79,11 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
   const recomecar = () => {
     setAviso(null)
     iniciar(async () => {
-      await recomecarNoBanco()
+      const r = await recomecarNoBanco()
+      if (!r.gravou && (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar')) {
+        setAviso(fraseDaBarreira(r.motivo))
+        return
+      }
       setLocais({})
       // A casa criada na entrada some com o recomeço: quem estava nela volta
       // para a entrada.

@@ -12,6 +12,7 @@
 
 import { z } from 'zod'
 import type { NumeroNomeado } from '../motor/tipos'
+import { TEXTO_DA_CONTAGEM_PEQUENA } from '../dados/protecao'
 
 export class ErroTrava extends Error {
   constructor(mensagem: string) {
@@ -43,6 +44,8 @@ export const RespostaAgente = z
             frase_abertura: z.string().min(20).max(400),
             fichas_citadas: z.array(z.string()).max(4),
             numeros_citados: z.array(z.string()).max(6),
+            // O modelo pode pedir o dono, nunca dispensá-lo (lib/agente/humano.ts).
+            pedir_dono: z.boolean().optional(),
           })
           .strict()
       )
@@ -179,6 +182,14 @@ export function travarNumeros(
   // Passo 6
   for (const nome of marcadores) {
     const n = dicionario[nome]
+    // Contagem protegida é faixa, não valor: confere a grafia da faixa
+    // (lib/dados/protecao.ts) em vez de reler um número que ela esconde.
+    if (n.protegido) {
+      if (n.formatado !== TEXTO_DA_CONTAGEM_PEQUENA) {
+        return { ok: false, motivo: 'valor_divergente', detalhe: `contagem protegida fora da faixa em ${nome}` }
+      }
+      continue
+    }
     const lido = analisarPtBr(n.formatado)
     const tolerancia = 0.5 * Math.pow(10, -n.casas)
     if (!Number.isFinite(lido) || Math.abs(lido - n.valor) > tolerancia) {

@@ -96,7 +96,7 @@ describe('barreira do payload', () => {
       expect(Object.keys(c).sort()).toEqual(
         ['autonomia', 'fichas', 'frente', 'numeros', 'ordem', 'regra_do_motor', 'variante'].sort()
       )
-      for (const n of c.numeros) expect(Object.keys(n).sort()).toEqual(['formatado', 'marcador', 'rotulo'])
+      for (const n of c.numeros) expect(Object.keys(n).sort()).toEqual(['confianca', 'formatado', 'marcador', 'rotulo'])
       for (const f of c.fichas) expect(Object.keys(f).sort()).toEqual(['afirmacao', 'id', 'limite', 'tipo'])
     }
   })

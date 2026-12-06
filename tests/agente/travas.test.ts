@@ -25,6 +25,10 @@ const base = {
 }
 
 describe('§7.1 — autonomia', () => {
+  it('subir para o dono é permitido: o salão pode ir para o dono decidir', () => {
+    expect(travasDoCartao({ ...base, frente: 'salao', autonomia: 'dono_decide' }).join()).not.toMatch(/autonomia/)
+  })
+
   it('a autonomia é a do motor para a frente; afrouxar reprova', () => {
     expect(travasDoCartao(base)).toEqual([])
     expect(travasDoCartao({ ...base, autonomia: 'ia_sozinha' }).join()).toMatch(/autonomia ia_sozinha/)

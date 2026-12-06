@@ -25,6 +25,10 @@ import type { NumeroNomeado, TipoBeneficio } from '../motor/tipos'
 import type { CasaLida, ExecutorLeitura } from '../db/leitura'
 import { lerCartelaDaCasa, lerHorariosDaCasa, lerResultadosDaCasa } from '../db/leitura'
 import { fichasPara } from './fichas'
+import { conferirContrato } from '../dados/contrato'
+import type { ProblemaDoDado } from '../dados/contrato'
+import { protegerNumeros } from '../dados/protecao'
+import { quemDecide } from './humano'
 import type { CartaoDaEntrada, EntradaDoAgente, Variante } from './prompt'
 
 /**
@@ -142,6 +146,20 @@ export type SemanaMontada = {
   leitura: LeituraDaCasa
   eleitas: FrenteElegivel[]
   entrada: EntradaDoAgente
+  /**
+   * O que o contrato do dado reprovou (lib/dados/contrato.ts). Com problema,
+   * a semana sai sem cartão: o produto diz "ainda não sei" em vez de calcular
+   * em cima de dado quebrado.
+   */
+  problemasDoDado: ProblemaDoDado[]
+}
+
+/** A leitura de uma casa cujo dado não passou no contrato: nenhum gatilho ligado. */
+const LEITURA_SEM_DADO: LeituraDaCasa = {
+  cartela: { total: 0, aUmDoPremio: 0, vencendoEm7Dias: 0, temSeloBoasVindas: true, decidiuSobreTroca: true },
+  horarios: { vazios: [], semanasFaltantes: SEMANAS_MINIMAS_DE_MAPA },
+  salao: { usaDisplay: true },
+  beneficios: [],
 }
 
 /** A parte da leitura da casa que vem dos horários, com o caso sem check-in. */
@@ -170,6 +188,17 @@ function lerMapa(dados: DadosDaCasa) {
  * que vai ao agente; nada aqui lê o relógio.
  */
 export function montarSemana(dados: DadosDaCasa, hoje: string): SemanaMontada {
+  // Etapa "validar": dado fora do contrato não entra no motor.
+  const contrato = conferirContrato(dados)
+  if (!contrato.valido) {
+    return {
+      leitura: LEITURA_SEM_DADO,
+      eleitas: [],
+      entrada: { cartoes: [], numerosDaCasa: {} },
+      problemasDoDado: contrato.problemas,
+    }
+  }
+
   const cartela = dados.cartela
     ? lerCartela(dados.cartela.distribuicao, dados.cartela.totalSelos)
     : null
@@ -200,17 +229,43 @@ export function montarSemana(dados: DadosDaCasa, hoje: string): SemanaMontada {
 
   const cartoes: CartaoDaEntrada[] = eleitas.map((e, i) => {
     const variante = varianteDe(e, leitura, jaTemPerto)
+    // A regra de quem decide lê o número exato; o que sai para o modelo e
+    // para a tela já vai protegido (etapa "anonimizar").
+    const numeros = numerosDoCartao(variante, dados, cartela?.numeros ?? {}, mapa, abaixo)
+    const decide = quemDecide({
+      frente: e.frente,
+      numeros,
+      elegiveisNoControle: variante === 'retorno' ? elegiveisDoRetorno(abaixo) : undefined,
+    })
     return {
       ordem: i + 1,
       frente: e.frente,
       variante,
-      autonomia: e.autonomia,
-      numeros: numerosDoCartao(variante, dados, cartela?.numeros ?? {}, mapa, abaixo),
+      // Só sobe: a regra de código nunca devolve autonomia maior que a da frente.
+      autonomia: decide.autonomia,
+      numeros: protegerNumeros(numeros),
       fichas: fichasPara(e.frente, hoje),
     }
   })
 
-  return { leitura, eleitas, entrada: { cartoes, numerosDaCasa: mapa.numeros } }
+  return {
+    leitura,
+    eleitas,
+    entrada: { cartoes, numerosDaCasa: protegerNumeros(mapa.numeros) },
+    problemasDoDado: [],
+  }
+}
+
+/** A ação que parou, a mesma que `numerosDoCartao` escolhe para o retorno. */
+function pior(abaixo: { h: HistoricoDeAcao; semanas: number }[]) {
+  return [...abaixo].sort((a, b) => b.semanas - a.semanas)[0]
+}
+
+/** Elegíveis do controle somados na ação que parou: abaixo do mínimo, a medida ainda não decide. */
+function elegiveisDoRetorno(abaixo: { h: HistoricoDeAcao; semanas: number }[]): number | undefined {
+  const p = pior(abaixo)
+  if (!p) return undefined
+  return p.h.semanas.reduce((s, x) => s + x.elegiveisControle, 0)
 }
 
 /**
@@ -265,11 +320,11 @@ function numerosDoCartao(
       return {}
     case 'retorno': {
       // A ação que parou: a de mais semanas abaixo do equilíbrio.
-      const pior = [...abaixo].sort((a, b) => b.semanas - a.semanas)[0]
-      if (!pior?.h.beneficio) return {}
-      const conta = contaDe(pior.h.beneficio, dados)
+      const parou = pior(abaixo)
+      if (!parou?.h.beneficio) return {}
+      const conta = contaDe(parou.h.beneficio, dados)
       if (!conta) return {}
-      const soma = pior.h.semanas.reduce(
+      const soma = parou.h.semanas.reduce(
         (s, x) => ({
           elegiveisTratados: s.elegiveisTratados + x.elegiveisTratados,
           visitasTratados: s.visitasTratados + x.visitasTratados,
@@ -279,7 +334,7 @@ function numerosDoCartao(
         }),
         { elegiveisTratados: 0, visitasTratados: 0, elegiveisControle: 0, visitasControle: 0, resgates: 0 }
       )
-      const est = estimarF({ ...soma, semanasAcumuladas: pior.h.semanas.length })
+      const est = estimarF({ ...soma, semanasAcumuladas: parou.h.semanas.length })
       const numeros: Record<string, NumeroNomeado> = { ...conta.numeros, ...est.numeros }
       if (soma.elegiveisControle >= ELEGIVEIS_MINIMOS_NO_CONTROLE) {
         const g = conta.numeros.beneficio_ganho_por_visita.valor
