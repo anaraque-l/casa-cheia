@@ -248,3 +248,10 @@
 .cc-opcao input { width: 18px; height: 18px; accent-color: var(--vermelho-texto); margin: 0; }
 .cc-campo textarea { font: inherit; font-weight: 500; font-size: 16px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 10px 12px; background: var(--papel); color: var(--tinta); resize: vertical; }
 .cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Mini perfil da conta conectada na entrada: avatar de iniciais, sem foto. */
+.cc-perfil { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--creme); border-radius: 14px; padding: 12px 14px; }
+.cc-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--vermelho-forte); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
+.cc-perfil-nome { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.cc-perfil-nome strong { font-size: 17px; overflow-wrap: anywhere; }
+.cc-erro { color: var(--vermelho-texto); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
