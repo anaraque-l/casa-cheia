@@ -150,3 +150,19 @@
 /* sair do login simulado: fica no cabeçalho, ao lado do aviso de simulação */
 .cc-cabeca .cc-sair { font-size: 14px; font-weight: 700; color: var(--vermelho-texto); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
 .cc-cabeca .cc-sair:hover { color: var(--vinho); }
+
+/* tela 4: mapa de check-ins por turno */
+.cc-mapa { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
+.cc-mapa th { font-weight: 700; font-size: 13px; color: var(--tinta2); text-align: center; }
+.cc-mapa th[scope='row'] { text-align: left; white-space: nowrap; padding-right: 8px; }
+.cc-mapa td { text-align: center; font-weight: 700; padding: 10px 4px; border-radius: 10px; background: #f3efe9; border: 2px solid transparent; position: relative; }
+.cc-mapa td.cc-turno-vazio { border-color: var(--vermelho-texto); background: var(--papel); color: var(--vermelho-texto); }
+.cc-mapa td.cc-turno-cheio { border-color: var(--verde); background: var(--verde-suave); color: var(--verde); }
+.cc-marca-turno { font-size: 12px; margin-left: 2px; }
+
+/* tela 7: resultados medidos */
+.cc-resultado { border-top: 1px solid var(--linha-neutra); padding: 14px 0; }
+.cc-resultado:first-child { border-top: 0; padding-top: 0; }
+.cc-resultado-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cc-resultado-topo b { font-size: 16px; }
+.cc-etiqueta--verde { background: var(--verde-suave); color: var(--verde); border-color: var(--verde); }
