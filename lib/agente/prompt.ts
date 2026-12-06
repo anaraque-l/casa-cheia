@@ -13,6 +13,7 @@ import type { Autonomia, Frente } from '../motor/semana'
 import type { Ficha } from './fichas'
 import type { MensagemDoPedido, PedidoAoModelo } from './cliente'
 import { REGRA_DO_MOTOR } from './regras'
+import { confiancaNoCartao } from '../dados/confianca'
 
 /**
  * Qual situação da §4.7 elegeu o cartão. A cartela tem duas, e a frase muda
@@ -57,9 +58,18 @@ export function dicionarioDoDiagnostico(entrada: EntradaDoAgente): Record<string
   return saida
 }
 
-/** Os campos de número que o modelo vê. O valor cru não vai; vai o formatado. */
+/**
+ * Os campos de número que o modelo vê. O valor cru não vai; vai o formatado,
+ * já protegido, e o nível de confiança (lib/dados/confianca.ts): é por ele
+ * que o modelo sabe se pode dizer "trouxe" ou só "pode trazer".
+ */
 function numerosParaModelo(d: Record<string, NumeroNomeado>) {
-  return Object.values(d).map((n) => ({ marcador: n.nome, rotulo: n.rotulo, formatado: n.formatado }))
+  return Object.values(d).map((n) => ({
+    marcador: n.nome,
+    rotulo: n.rotulo,
+    formatado: n.formatado,
+    confianca: confiancaNoCartao(n.nome, d),
+  }))
 }
 
 /**
@@ -98,8 +108,10 @@ Regras, todas conferidas por código depois de você:
 5. Premissa não é fato de mercado. Não generalize sobre "os restaurantes".
 6. Quem decide é o dono. Cartão de autonomia "dono_decide" propõe; não anuncia que já fez.
 7. Não cite marcador que vale zero ("0 clientes", "0 semanas"). Se o número é zero, diga em palavras o que ainda não há, sem o número.
+8. Cada número traz "confianca". Só número "medido" sustenta verbo de ganho (trouxe, aumentou, rendeu). Com "estimado", diga que pode; com "contado", diga o que aconteceu, sem dizer que a ação causou; com "premissa", não afirme resultado.
+9. Se o cartão de autonomia "ia_sozinha" pedir decisão do dono (o texto mexe com cliente, a evidência parece fraca, ou você não tem certeza), marque "pedir_dono": true. Você pode pedir o dono; nunca dispensá-lo.
 
-Formato: um JSON com "diagnostico" (uma ou duas frases sobre a semana) e "cartoes", um por ordem recebida, cada um com "ordem", "titulo" (curto, sem marcador), "frase_abertura" (uma ou duas frases), "fichas_citadas" e "numeros_citados" (os nomes dos marcadores que você usou).`
+Formato: um JSON com "diagnostico" (uma ou duas frases sobre a semana) e "cartoes", um por ordem recebida, cada um com "ordem", "titulo" (curto, sem marcador), "frase_abertura" (uma ou duas frases), "fichas_citadas", "numeros_citados" (os nomes dos marcadores que você usou) e, se quiser o dono decidindo, "pedir_dono": true.`
 
 /** O JSON Schema da saída estruturada. Os limites de tamanho são do zod, na volta. */
 export const ESQUEMA_DA_RESPOSTA: Record<string, unknown> = {
@@ -120,6 +132,8 @@ export const ESQUEMA_DA_RESPOSTA: Record<string, unknown> = {
           frase_abertura: { type: 'string' },
           fichas_citadas: { type: 'array', items: { type: 'string' } },
           numeros_citados: { type: 'array', items: { type: 'string' } },
+          // Opcional, e só sobe: lib/agente/humano.ts ignora tudo que não for true.
+          pedir_dono: { type: 'boolean' },
         },
       },
     },

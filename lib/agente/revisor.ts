@@ -27,12 +27,15 @@
 import type { Ficha } from './fichas'
 import { ErroFicha } from './fichas'
 import { MARCADOR } from './schema'
+import type { NumeroNomeado } from '../motor/tipos'
+import { confiancaNoCartao } from '../dados/confianca'
 
 export const MOTIVOS_DO_REVISOR = [
   'promessa',
   'magnitude_sem_medida',
   'premissa_como_fato',
-  'sem_lastro'
+  'sem_lastro',
+  'ganho_sem_medida'
 ] as const
 
 export type MotivoDoRevisor = (typeof MOTIVOS_DO_REVISOR)[number]
@@ -104,6 +107,30 @@ const GENERALIZACAO = [
 ]
 
 /**
+ * Verbo de ganho: diz que a ação causou resultado. Só número medido contra o
+ * grupo que não recebeu sustenta isso (lib/dados/confianca.ts). Com número
+ * estimado ou contado na frase, o verbo vira achado; sem número, quem cuida é
+ * a regra de magnitude.
+ */
+const GANHO = [
+  'aumenta',
+  'aumentou',
+  'aumentaram',
+  'trouxe',
+  'trouxeram',
+  'traz',
+  'trazem',
+  'rendeu',
+  'rende',
+  'gerou',
+  'gera',
+  'lucrou',
+  'faturou',
+  'cresceu',
+  'subiu'
+]
+
+/**
  * Casa a expressão como palavra inteira, sem tropeçar em acento.
  *
  * `\b` do JavaScript não conhece letra acentuada: com ele, "sem prejuízo"
@@ -130,7 +157,9 @@ function contem(texto: string, expressao: string): boolean {
  */
 export function revisarFrase(
   frase: string,
-  fichasCitadas: readonly Ficha[]
+  fichasCitadas: readonly Ficha[],
+  /** O dicionário do cartão, para saber a confiança de cada marcador da frase. */
+  numeros: Readonly<Record<string, NumeroNomeado>> = {}
 ): VereditoDoRevisor {
   if (fichasCitadas.length === 0) {
     throw new ErroFicha(
@@ -151,6 +180,15 @@ export function revisarFrase(
       if (contem(frase, expressao)) {
         achados.push({ motivo: 'magnitude_sem_medida', trecho: expressao })
       }
+    }
+  }
+
+  // Verbo de ganho com número que não foi medido: "trouxe {{beneficio_pior_caso}}"
+  // dá a uma estimativa a cara de resultado.
+  const marcadores = [...frase.matchAll(new RegExp(MARCADOR.source, 'g'))].map((m) => m[1])
+  if (marcadores.length > 0 && !marcadores.some((m) => confiancaNoCartao(m, numeros) === 'medido')) {
+    for (const expressao of GANHO) {
+      if (contem(frase, expressao)) achados.push({ motivo: 'ganho_sem_medida', trecho: expressao })
     }
   }
 

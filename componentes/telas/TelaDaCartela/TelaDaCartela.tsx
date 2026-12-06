@@ -5,6 +5,7 @@ import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { lerCartela, selosAposTroca, trocarCartela } from '@/lib/motor/cartela'
 import { formatarPtBr } from '@/lib/motor/numeros'
+import { TEXTO_DA_CONTAGEM_PEQUENA } from '@/lib/dados/protecao'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import type { CartelaDaCasa } from '@/mocks/cartelas'
 
@@ -88,7 +89,7 @@ export function TelaDaCartela({
                   aria-label={`Cartelas por selos: ${cartela.distribuicao
                     .map(
                       (linha) =>
-                        `${formatarPtBr(linha.selos, 0)} selo com ${formatarPtBr(linha.clientes, 0)} cartelas`,
+                        `${formatarPtBr(linha.selos, 0)} selo com ${linha.protegido ? TEXTO_DA_CONTAGEM_PEQUENA : formatarPtBr(linha.clientes, 0)} cartelas`,
                     )
                     .join(', ')}`}
                 >
@@ -97,10 +98,13 @@ export function TelaDaCartela({
                       key={linha.selos}
                       className={`cc-selo-col ${linha.clientes === maior ? 'cc-destaque' : ''}`}
                     >
-                      <b>{formatarPtBr(linha.clientes, 0)}</b>
+                      <b>{linha.protegido ? TEXTO_DA_CONTAGEM_PEQUENA : formatarPtBr(linha.clientes, 0)}</b>
                       <span
                         className="cc-barra"
-                        style={{ height: `${Math.round((linha.clientes / maior) * 100)}%` }}
+                        style={{
+                          // Faixa protegida tem barra mínima: a altura não pode contar o que o número esconde.
+                          height: linha.protegido ? '4%' : `${Math.round((linha.clientes / Math.max(maior, 1)) * 100)}%`,
+                        }}
                       />
                       {formatarPtBr(linha.selos, 0)}
                     </div>
