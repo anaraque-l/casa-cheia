@@ -1,0 +1,241 @@
+// scripts/gerar-casas.ts
+//
+// O gerador sintético das três casas de exemplo (§5) e das mil casas do eval
+// E1 (§4.5, Inv. 4).
+//
+// **Semente fixa, sem `Math.random`.** O mesmo comando gera sempre os mesmos
+// números, e por isso o teste pode conferir a distribuição da Cantina e o mapa
+// de horários da §4.3 contra a proposta.
+//
+// **Nenhum número é digitado na tela** (§5): a tela lê a casa daqui, pelo
+// banco. [INFERÊNCIA] A spec diz que "os números da proposta-final.html são o
+// alvo do gerador" sem dizer como o alvo é alcançado. Alcançá-lo por sorteio
+// até bater seria falso: o perfil de cada casa declara os seus números de
+// forma e o gerador deriva deles o resto da semana (resgates, elegíveis,
+// grupo de controle). O sorteio existe onde o número não é alvo de nada.
+//
+// Este arquivo não executa nada ao ser importado: ele só exporta funções.
+
+import type { Distribuicao } from '../lib/motor/cartela'
+import type { Mapa } from '../lib/motor/horarios'
+
+export const SEMENTE_PADRAO = 20261205
+
+/**
+ * Gerador congruente linear, o mesmo do teste da §4.7: determinístico, barato
+ * e suficiente para dado de demonstração. Não serve para criptografia, e não
+ * é usado para nada além de preencher números que não são alvo.
+ */
+export function sorteador(semente: number = SEMENTE_PADRAO): () => number {
+  let x = semente % 2147483648
+  if (x <= 0) x += 2147483647
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648
+    return x / 2147483648
+  }
+}
+
+/** Inteiro em [minimo, maximo], pelo sorteador. */
+function inteiro(r: () => number, minimo: number, maximo: number): number {
+  return minimo + Math.floor(r() * (maximo - minimo + 1))
+}
+
+// ---------------------------------------------------------------------------
+// §5 — as três casas de exemplo
+// ---------------------------------------------------------------------------
+
+export type CasaSintetica = {
+  idPortal: string
+  nome: string
+  estado: 'seis_semanas' | 'semana_1' | 'tres_meses'
+  semanasDeUso: number
+  margem: number
+  ticketPorPessoa: number
+  totalSelos: number
+  temSeloBoasVindas: boolean
+  distribuicao: Distribuicao
+  mapa: Mapa
+  /** Vazio na casa que ainda não tem o que medir. */
+  controle: {
+    elegiveisTratados: number
+    visitasTratados: number
+    elegiveisControle: number
+    visitasControle: number
+    resgates: number
+    semanasAcumuladas: number
+  } | null
+}
+
+/** A distribuição da Cantina, alvo vindo da proposta: 61/38/22/15/12 = 148. */
+const DISTRIBUICAO_CANTINA: Distribuicao = [
+  { selos: 1, clientes: 61 },
+  { selos: 2, clientes: 38 },
+  { selos: 3, clientes: 22 },
+  { selos: 4, clientes: 15 },
+  { selos: 5, clientes: 12 }
+]
+
+/** O mapa da §4.3, acumulado nas 6 semanas de uso da Cantina. */
+const ALMOCO_CANTINA = [18, 15, 17, 19, 26, 38, 41]
+const JANTAR_CANTINA = [9, 6, 8, 14, 33, 44, 21]
+
+function mapaDe(almoco: number[], jantar: number[], semanas: number): Mapa {
+  return [
+    ...almoco.map((c, d) => ({ diaSemana: d, periodo: 'almoco' as const, checkins: c * semanas })),
+    ...jantar.map((c, d) => ({ diaSemana: d, periodo: 'jantar' as const, checkins: c * semanas }))
+  ]
+}
+
+/**
+ * As três casas da §5, escolhidas por estado para cobrir o laço inteiro:
+ * a Cantina com seis semanas, o Café no arranque frio e o Bistrô com resultado
+ * já medido pelo grupo de controle.
+ */
+export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
+  const r = sorteador(semente)
+
+  const cantina: CasaSintetica = {
+    idPortal: 'portal-cantina-do-bairro',
+    nome: 'Cantina do Bairro',
+    estado: 'seis_semanas',
+    semanasDeUso: 6,
+    margem: 0.3,
+    ticketPorPessoa: 70,
+    totalSelos: 6,
+    temSeloBoasVindas: false,
+    distribuicao: DISTRIBUICAO_CANTINA,
+    mapa: mapaDe(ALMOCO_CANTINA, JANTAR_CANTINA, 6),
+    controle: {
+      elegiveisTratados: inteiro(r, 280, 320),
+      visitasTratados: 0, // preenchido abaixo, a partir do f plantado
+      elegiveisControle: inteiro(r, 70, 90),
+      visitasControle: 0,
+      resgates: inteiro(r, 60, 80),
+      semanasAcumuladas: 2
+    }
+  }
+  // A Cantina tem efeito moderado plantado: 45% dos resgates são visita a mais.
+  if (cantina.controle) {
+    const c = cantina.controle
+    const taxaBase = 0.38
+    c.visitasControle = Math.round(c.elegiveisControle * taxaBase)
+    c.visitasTratados = Math.round(c.elegiveisTratados * taxaBase + 0.45 * c.resgates)
+  }
+
+  // Semana 1: o arranque frio. Uma semana de mapa, e nada para medir ainda.
+  const cafe: CasaSintetica = {
+    idPortal: 'portal-cafe-da-praca',
+    nome: 'Café da Praça',
+    estado: 'semana_1',
+    semanasDeUso: 1,
+    margem: 0.35,
+    ticketPorPessoa: 32,
+    totalSelos: 6,
+    temSeloBoasVindas: false,
+    distribuicao: [
+      { selos: 1, clientes: inteiro(r, 10, 18) },
+      { selos: 2, clientes: inteiro(r, 3, 8) }
+    ],
+    mapa: mapaDe(
+      [8, 6, 7, 9, 11, 14, 12].map((c) => c + inteiro(r, -2, 2)),
+      [3, 2, 2, 4, 7, 9, 5].map((c) => c + inteiro(r, -1, 1)),
+      1
+    ),
+    controle: null
+  }
+
+  // Três meses, cashback de 10%: resultado medido e comparação de benefícios.
+  const bistro: CasaSintetica = {
+    idPortal: 'portal-bistro-da-vila',
+    nome: 'Bistrô da Vila',
+    estado: 'tres_meses',
+    semanasDeUso: 13,
+    margem: 0.28,
+    ticketPorPessoa: 95,
+    totalSelos: 8,
+    temSeloBoasVindas: true,
+    distribuicao: [
+      { selos: 1, clientes: inteiro(r, 70, 90) },
+      { selos: 2, clientes: inteiro(r, 50, 65) },
+      { selos: 3, clientes: inteiro(r, 35, 50) },
+      { selos: 4, clientes: inteiro(r, 25, 35) },
+      { selos: 5, clientes: inteiro(r, 15, 25) },
+      { selos: 6, clientes: inteiro(r, 10, 18) },
+      { selos: 7, clientes: inteiro(r, 6, 12) }
+    ],
+    mapa: mapaDe([22, 19, 24, 28, 31, 44, 39], [17, 14, 16, 25, 41, 52, 33], 13),
+    controle: {
+      elegiveisTratados: inteiro(r, 900, 1100),
+      visitasTratados: 0,
+      elegiveisControle: inteiro(r, 420, 520),
+      visitasControle: 0,
+      resgates: inteiro(r, 300, 380),
+      semanasAcumuladas: 8
+    }
+  }
+  if (bistro.controle) {
+    const c = bistro.controle
+    const taxaBase = 0.42
+    c.visitasControle = Math.round(c.elegiveisControle * taxaBase)
+    // Efeito pequeno de propósito: o Bistrô é a casa que mostra um cashback
+    // que trouxe pouca gente, e a tela de Resultados mostra isso em reais. O
+    // controle dele é grande (oito semanas acumuladas) justamente para o
+    // intervalo fechar abaixo do equilíbrio, em vez de parar em "ainda não sei".
+    c.visitasTratados = Math.round(c.elegiveisTratados * taxaBase + 0.12 * c.resgates)
+  }
+
+  return [cantina, cafe, bistro]
+}
+
+// ---------------------------------------------------------------------------
+// §4.5, Inv. 4 — as mil casas do eval E1
+// ---------------------------------------------------------------------------
+
+export type CasaDeControle = {
+  fVerdadeiro: number
+  elegiveisTratados: number
+  visitasTratados: number
+  elegiveisControle: number
+  visitasControle: number
+  resgates: number
+}
+
+/** Visitas sorteadas, uma Bernoulli por elegível. Sem `Math.random`. */
+function visitasSorteadas(r: () => number, elegiveis: number, taxa: number): number {
+  let visitas = 0
+  for (let i = 0; i < elegiveis; i++) if (r() < taxa) visitas++
+  return visitas
+}
+
+/**
+ * Casas com `f` plantado, para medir a cobertura do intervalo de 90%.
+ *
+ * O desenho: o grupo de controle visita à taxa de base; o grupo tratado visita
+ * à mesma taxa **mais** `f × resgates ÷ elegiveisTratados`. É exatamente o
+ * modelo que `estimarF` supõe, e é por isso que a cobertura medida diz algo
+ * sobre a fórmula e não sobre o gerador.
+ */
+export function gerarCasasDeControle(
+  quantas: number,
+  semente: number = SEMENTE_PADRAO
+): CasaDeControle[] {
+  const r = sorteador(semente)
+  const casas: CasaDeControle[] = []
+  for (let i = 0; i < quantas; i++) {
+    const nT = inteiro(r, 600, 1200)
+    const nC = inteiro(r, 600, 1200)
+    const taxaBase = 0.25 + r() * 0.2
+    const resgates = Math.round(nT * (0.3 + r() * 0.2))
+    const fVerdadeiro = 0.3 + r() * 0.4
+    const taxaTratados = Math.min(0.95, taxaBase + (fVerdadeiro * resgates) / nT)
+    casas.push({
+      fVerdadeiro,
+      elegiveisTratados: nT,
+      visitasTratados: visitasSorteadas(r, nT, taxaTratados),
+      elegiveisControle: nC,
+      visitasControle: visitasSorteadas(r, nC, taxaBase),
+      resgates
+    })
+  }
+  return casas
+}
