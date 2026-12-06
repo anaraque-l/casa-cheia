@@ -15,6 +15,20 @@
       "when": 1796545536357,
       "tag": "0001_beneficio_como_componente",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796548086959,
+      "tag": "0002_acao_titulo_e_travas",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796551121873,
+      "tag": "0003_acao_proveniencia",
+      "breakpoints": true
     }
   ]
 }

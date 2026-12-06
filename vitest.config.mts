@@ -8,10 +8,10 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     setupFiles: ['./tests/setup/sem-rede.ts'],
-    // Os testes de banco sobem PGlite, rodam as migrations e semeiam; com
-    // quatro arquivos em paralelo isso passa dos prazos padrão nesta máquina.
-    hookTimeout: 30_000,
-    testTimeout: 30_000,
+    // Cada arquivo com PGlite sobe o banco, roda as migrations e semeia. Sozinho
+    // leva uns 5 s; vários em paralelo passavam dos prazos padrão do Vitest.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
     env: {
       ANTHROPIC_API_KEY: '',
     },
