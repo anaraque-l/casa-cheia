@@ -4,6 +4,7 @@
 
 @import 'tailwindcss';
 @import '../estilos/tokens.css';
+@import '../estilos/semana.css';
 
 @source '../componentes';
 

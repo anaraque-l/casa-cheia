@@ -17,6 +17,10 @@ export function Casca({ children }: { children: ReactNode }) {
   const { modo } = useCasa()
   // A tela de boas-vindas e a unica sem menu lateral e cabecalho: o menu
   // ofereceria os mesmos destinos que as portas, e a escolha perderia o sentido.
-  if (caminho === '/') return <>{children}</>
+  // As telas da semana (`/casa/...`) tambem ficam fora da estrutura antiga:
+  // elas tem o proprio cabecalho e as proprias abas, no desenho da
+  // proposta-final.html. Duas navegacoes na mesma tela sao duas respostas
+  // diferentes para "onde eu estou".
+  if (caminho === '/' || caminho.startsWith('/casa')) return <>{children}</>
   return <EstruturaAplicativo caminho={caminho} modo={modo}>{children}</EstruturaAplicativo>
 }

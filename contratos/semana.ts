@@ -1,0 +1,67 @@
+// Contrato da semana do Comer Fora, lado do front.
+//
+// Fonte: docs/spec-implementacao-casa-cheia.md §4.7 (frentes), §5 (as três
+// casas), §7.3 (transparência) e §9 (telas). Enquanto o bloco N1/N4 do motor e
+// do banco não entra, as telas leem este contrato a partir de `mocks/casas.ts`.
+// Quando entrar, o mock some e a leitura passa a vir do banco: o contrato é o
+// mesmo, e é por isso que ele mora aqui e não dentro do mock.
+//
+// **A regra que este arquivo existe para sustentar:** nenhum número é digitado
+// na tela. Todo número chega em `numeros`, como `NumeroNomeado`, já formatado
+// por `formatarPtBr` (spec §4). A tela lê `numeros[chave].formatado`.
+
+import type { NumeroNomeado } from '@/lib/motor/tipos'
+
+export type Frente = 'cartela' | 'horario_vazio' | 'salao' | 'retorno'
+
+export type Autonomia = 'ia_sozinha' | 'dono_decide'
+
+export type Decisao = 'pendente' | 'aprovada' | 'ajustada' | 'recusada'
+
+/** Ficha de evidência, como a tela a mostra em "Por que estou vendo isso". */
+export type FichaNaTela = {
+  id: string
+  afirmacao: string
+  fonte: string
+  /** O que a ficha NÃO permite afirmar. Nunca vazio (spec §6.2). */
+  limite: string
+}
+
+export type CartaoDaSemana = {
+  ordem: 1 | 2 | 3
+  frente: Frente
+  etiqueta: string
+  autonomia: Autonomia
+  /** Escrita pela IA, com os números já substituídos pelo motor. */
+  tituloDoCartao: string
+  fraseAbertura: string
+  /** Texto fixo: a regra do motor que elegeu esta frente (spec §7.3). */
+  regraDoMotor: string
+  fichas: readonly FichaNaTela[]
+  /** Chaves de `numeros` que este cartão cita, na ordem em que aparecem. */
+  numerosCitados: readonly string[]
+  /** Pior caso da semana, −T·c, visível ANTES do botão (spec §7.2). */
+  chavePiorCaso: string | null
+  /** Para onde o "ajustar" leva. Nulo quando a ação não tem editor. */
+  destinoDoAjuste: string | null
+}
+
+/** O estado de uma casa quando o dado ainda é curto (spec §4.3 Inv. 2). */
+export type AindaNaoSei = {
+  oQueFalta: string
+  chaveSemanasFaltantes: string | null
+}
+
+export type CasaDeExemplo = {
+  id: string
+  nome: string
+  iniciais: string
+  /** "6 semanas de Comer Fora", em texto; o número vem de `numeros`. */
+  estado: string
+  resumo: string
+  semanaRotulo: string
+  diagnostico: string
+  cartoes: readonly CartaoDaSemana[]
+  aindaNaoSei: readonly AindaNaoSei[]
+  numeros: Record<string, NumeroNomeado>
+}
