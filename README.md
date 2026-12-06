@@ -49,8 +49,9 @@ de contagem"*. Um painel sempre mostra um número. Este prefere calar a boca.
 
 ## 1. O problema
 
-O desafio escolhido é a **opção 2**: fazer o dono do restaurante entrar, divulgar no salão e ter mais
-retorno com isso.
+O desafio escolhido é  fazer o dono do restaurante entrar, divulgar no salão e ter mais
+retorno com isso, Além maior controle dos números em poucos passos.
+
 
 Os números de partida do briefing são **fictícios**, e estão marcados como tal em todo o repositório.
 Eles não provam nada; eles dizem o que o iFood quer discutir.
