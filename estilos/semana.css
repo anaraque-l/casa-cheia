@@ -146,3 +146,7 @@
 .cc-cartela-vis span.cc-dado { background: var(--rosa); border: 2px solid var(--rosa); }
 .cc-tabela-troca { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--papel); }
 .cc-tabela-troca th, .cc-tabela-troca td { border-bottom: 1px solid var(--linha-neutra); padding: 8px 10px; text-align: left; }
+
+/* sair do login simulado: fica no cabeçalho, ao lado do aviso de simulação */
+.cc-cabeca .cc-sair { font-size: 14px; font-weight: 700; color: var(--vermelho-texto); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+.cc-cabeca .cc-sair:hover { color: var(--vinho); }
