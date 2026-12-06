@@ -64,6 +64,11 @@ export type CartaoDaSemana = {
   chavePiorCaso: string | null
   /** Para onde o "ajustar" leva. Nulo quando a ação não tem editor. */
   destinoDoAjuste: string | null
+  /**
+   * A decisão gravada no banco. Ausente na fixture, que não grava nada: a
+   * tela começa pendente e guarda a decisão só enquanto está aberta.
+   */
+  decisao?: 'pendente' | 'aprovada' | 'ajustada' | 'recusada'
 }
 
 /**

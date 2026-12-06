@@ -125,6 +125,31 @@ export async function decidirAcao(db: ExecutorLeitura, pedido: PedidoDeDecisao):
   return { gravou: false, motivo: 'ja_decidida' }
 }
 
+export type PedidoDeDesfazer = Omit<PedidoDeDecisao, 'decisao' | 'ajuste'>
+
+/**
+ * O "desfazer" da §7.3: uma ação decidida volta para pendente enquanto nada
+ * saiu pelo Comer Fora. Ação com resultado medido já saiu, então não volta.
+ * Devolve se voltou.
+ */
+export async function desfazerDecisao(db: ExecutorLeitura, pedido: PedidoDeDesfazer): Promise<boolean> {
+  const p = PedidoValido.omit({ decisao: true }).safeParse(pedido)
+  if (!p.success) return false
+  const { restauranteId, semanaIso, ordem } = p.data
+  const r = await db.query<{ id: string }>(
+    `update acao a
+        set decisao = 'pendente', ajuste_do_dono = null, decidida_em = null
+      where a.restaurante_id = $1 and a.semana_iso = $2 and a.ordem = $3
+        and a.decisao <> 'pendente'
+        and not exists (select 1 from resultado_controle rc where rc.acao_id = a.id)
+        and exists (select 1 from permissao p
+                     where p.restaurante_id = a.restaurante_id and p.revogada_em is null)
+      returning a.id`,
+    [restauranteId, semanaIso, ordem]
+  )
+  return r.rows.length > 0
+}
+
 /**
  * Devolve para pendente as ações decididas **da semana pedida**, em todas as
  * casas com permissão de pé, zerando o ajuste e a data. É o botão

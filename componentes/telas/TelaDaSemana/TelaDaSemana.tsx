@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { Indicador } from '@/componentes/semana/Indicador'
@@ -8,8 +8,13 @@ import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import {
+  decidirNoBanco,
+  desfazerNoBanco,
+  recomecarNoBanco,
+  type RespostaDaDecisao,
+} from '@/app/acoes-do-dono'
+import {
   DECISAO_INICIAL,
-  clicarAjustar,
   clicarAprovar,
   clicarRecusar,
   desfazer,
@@ -20,17 +25,56 @@ import {
 /**
  * Tela 2: a semana da casa (spec §9).
  *
- * A decisão vive nesta tela e não em banco: no MVP o laço é "decidir e ver a
- * decisão gravada", e gravar de verdade é do bloco do banco. O contrato de
- * `logica/decisao-da-acao.ts` é o mesmo nos dois casos, então trocar a fonte
- * depois não mexe em componente nenhum.
+ * A decisão é gravada no banco pelas Server Actions de `app/acoes-do-dono.ts`.
+ * A tela mostra o clique na hora e, quando o banco responde, volta a ler a
+ * decisão da própria casa (`cartao.decisao`). Sem banco ligado, a decisão fica
+ * só nesta tela, como no MVP. As travas de clique (segunda confirmação) moram
+ * em `logica/decisao-da-acao.ts`, as de gravação em `lib/db/decisao.ts`.
+ *
+ * "Recomeçar demonstração" devolve a semana para pendente: o link é público,
+ * e quem abre depois não deve encontrar a decisão de quem clicou antes.
  */
 export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
-  const [decisoes, setDecisoes] = useState<Record<number, EstadoDaDecisao>>({})
+  // Só o que ainda não veio do banco: o clique em andamento, a confirmação
+  // armada, ou a decisão guardada na tela quando não há banco.
+  const [locais, setLocais] = useState<Record<number, EstadoDaDecisao>>({})
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [gravando, iniciar] = useTransition()
 
-  const estadoDe = (ordem: number) => decisoes[ordem] ?? DECISAO_INICIAL
-  const gravar = (ordem: number, estado: EstadoDaDecisao) =>
-    setDecisoes((atual) => ({ ...atual, [ordem]: estado }))
+  const estadoDe = (ordem: number): EstadoDaDecisao => {
+    if (locais[ordem]) return locais[ordem]
+    const gravada = casa.cartoes.find((c) => c.ordem === ordem)?.decisao
+    return gravada ? { decisao: gravada, esperandoConfirmacao: false } : DECISAO_INICIAL
+  }
+  const marcar = (ordem: number, estado: EstadoDaDecisao | null) =>
+    setLocais((atual) => {
+      const novo = { ...atual }
+      if (estado) novo[ordem] = estado
+      else delete novo[ordem]
+      return novo
+    })
+
+  /** Mostra o clique, grava, e devolve a tela ao que o banco disser. */
+  const gravar = (ordem: number, estado: EstadoDaDecisao, noBanco: () => Promise<RespostaDaDecisao>) => {
+    marcar(ordem, estado)
+    setAviso(null)
+    iniciar(async () => {
+      const r = await noBanco()
+      if (!r.gravou && r.motivo === 'sem_banco') return
+      marcar(ordem, null)
+      if (!r.gravou) {
+        setAviso('Esta ação mudou enquanto a tela estava aberta. A tela mostra agora o que está gravado.')
+      }
+    })
+  }
+
+  const recomecar = () => {
+    setAviso(null)
+    iniciar(async () => {
+      await recomecarNoBanco()
+      setLocais({})
+    })
+  }
 
   // Destaque cuja chave não está nos números some da faixa, em vez de virar
   // bloco vazio: a faixa é resumo, e o detalhe continua nas abas.
@@ -149,16 +193,44 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                 numeros={casa.numeros}
                 casaId={casa.id}
                 estado={estadoDe(cartao.ordem)}
-                aoAprovar={() =>
-                  gravar(cartao.ordem, clicarAprovar(estadoDe(cartao.ordem), exigeSegunda))
+                aoAprovar={() => {
+                  const novo = clicarAprovar(estadoDe(cartao.ordem), exigeSegunda)
+                  // O primeiro clique acima do limite só arma a confirmação.
+                  if (novo.decisao !== 'aprovada') return marcar(cartao.ordem, novo)
+                  gravar(cartao.ordem, novo, () => decidirNoBanco(casa.id, cartao.ordem, 'aprovada'))
+                }}
+                // Ajustar só leva ao editor: marcar "ajustada" aqui diria
+                // "decisão gravada" sem nada gravado.
+                aoAjustar={() => undefined}
+                aoRecusar={() =>
+                  gravar(cartao.ordem, clicarRecusar(), () =>
+                    decidirNoBanco(casa.id, cartao.ordem, 'recusada'),
+                  )
                 }
-                aoAjustar={() => gravar(cartao.ordem, clicarAjustar())}
-                aoRecusar={() => gravar(cartao.ordem, clicarRecusar())}
-                aoDesfazer={() => gravar(cartao.ordem, desfazer())}
+                aoDesfazer={() =>
+                  gravar(cartao.ordem, desfazer(), () => desfazerNoBanco(casa.id, cartao.ordem))
+                }
               />
             )
           })}
         </div>
+
+        {aviso ? (
+          <p className="cc-conta" role="status">
+            <span>{aviso}</span>
+          </p>
+        ) : null}
+
+        {casa.cartoes.length > 0 ? (
+          <div className="cc-linha-botoes">
+            <button className="cc-btn cc-btn--leve" type="button" onClick={recomecar} disabled={gravando}>
+              Recomeçar demonstração
+            </button>
+            <span className="cc-sub">
+              Volta as ações desta semana para “sem decisão”, para quem abrir o link depois.
+            </span>
+          </div>
+        ) : null}
       </main>
       <RodapeDoCase />
     </div>
