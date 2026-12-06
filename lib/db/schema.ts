@@ -335,6 +335,7 @@ export const beneficio = pgTable('beneficio', {
   totalSelos: integer('total_selos'),                                    // só cartela
   selosBoasVindas: integer('selos_boas_vindas').default(0),              // só cartela
   custoUnitario: numeric('custo_unitario', { precision: 10, scale: 2, mode: 'number' }).notNull(),
+  recompensa: text('recompensa'),                                        // só cartela: o prêmio, em palavras do dono
   ativo: boolean('ativo').notNull(),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
@@ -383,12 +384,28 @@ export const acao = pgTable('acao', {
   frente: frenteEnum('frente').notNull(),
   autonomia: autonomiaEnum('autonomia').notNull(),                       // do motor, nunca do LLM
   beneficioProposto: jsonb('beneficio_proposto').$type<BeneficioCfg>(),
+  // O benefício que a ação ligou. É dele que a tela de Resultados tira o c e o
+  // g; o benefício varia por casa e por semana, então mora como componente.
+  beneficioId: uuid('beneficio_id').references(() => beneficio.id, { onDelete: 'set null' }),
   fraseAbertura: text('frase_abertura').notNull(),
   fichasCitadas: jsonb('fichas_citadas').$type<string[]>().notNull(),
   numerosCitados: jsonb('numeros_citados').$type<string[]>().notNull(),  // nomes, não valores
   numeros: jsonb('numeros').$type<Record<string, NumeroNomeado>>().notNull(),
   fonteTexto: fonteTextoEnum('fonte_texto').notNull(),
   versaoPrompt: text('versao_prompt').notNull(),
+  // Bloco N6. As três são nulas porque as linhas antigas não as têm, e porque
+  // `modelo` é nulo justamente quando o texto é reserva. O título e o
+  // diagnóstico passaram pelas mesmas travas da frase; a regra do motor não
+  // mora aqui, é texto fixo por frente, em `lib/agente/regras.ts`.
+  titulo: text('titulo'),
+  diagnostico: text('diagnostico'),
+  modelo: text('modelo'),                                                // MODELO_AGENTE da rodada, nunca literal
+  // Bloco N6, proveniência (0003). A variante diz qual das situações da
+  // frente o motor viu; a versão do motor e o hash da entrada deixam refazer
+  // o cartão a partir do mesmo dado. Nulas nas linhas antigas.
+  variante: text('variante'),
+  versaoMotor: text('versao_motor'),
+  hashEntrada: text('hash_entrada'),
   decisao: decisaoEnum('decisao').notNull().default('pendente'),
   ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
   decididaEm: timestamp('decidida_em', { withTimezone: true }),
@@ -396,7 +413,12 @@ export const acao = pgTable('acao', {
 }, (t) => [
   uniqueIndex('un_acao_ordem').on(t.restauranteId, t.semanaIso, t.ordem),
   // Pendente não tem data, decidida tem: os dois casos errados barram aqui.
-  check('ck_decidida', sql`(${t.decisao} = 'pendente') = (${t.decididaEm} is null)`)
+  check('ck_decidida', sql`(${t.decisao} = 'pendente') = (${t.decididaEm} is null)`),
+  // §7.1: benefício proposto gasta dinheiro da casa, então quem decide é o dono.
+  check('ck_autonomia_beneficio',
+    sql`${t.beneficioProposto} is null or ${t.autonomia} = 'dono_decide'`),
+  // Texto do modelo diz qual modelo; texto reserva não tem modelo nenhum.
+  check('ck_modelo_da_fonte', sql`(${t.fonteTexto} = 'modelo') = (${t.modelo} is not null)`)
 ])
 
 /** 10. resultado_controle: agregados de tratados e controle, por ação. */

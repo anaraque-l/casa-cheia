@@ -381,8 +381,32 @@ export function fichasVencidas(fichas: readonly Ficha[], hoje: string): Ficha[] 
  *
  * Devolve cópia: quem chama pode ordenar ou cortar sem mexer na base.
  */
-export function fichasPara(frente: Frente): Ficha[] {
-  return FICHAS.filter((f) => f.frente.includes(frente)).map((f) => ({ ...f }))
+export function fichasPara(frente: Frente, hoje?: string): Ficha[] {
+  const daFrente = FICHAS.filter((f) => f.frente.includes(frente))
+  const validas = hoje === undefined ? daFrente : naoVencidas(daFrente, hoje)
+  return validas.map((f) => ({ ...f }))
+}
+
+/**
+ * **A validade como comportamento, não como suíte vermelha.**
+ *
+ * A primeira versão disto era um teste que chamava `fichasVencidas` com a data
+ * de verdade e quebrava o build no dia em que uma fonte vencesse. A intenção
+ * estava certa e o mecanismo, errado: build que quebra sozinho por causa do
+ * calendário treina a equipe a ignorar vermelho, e ignorar vermelho custa mais
+ * caro que a ficha velha.
+ *
+ * Então a validade virou o que ela sempre deveria ter sido: **ficha vencida
+ * não vai para o prompt.** O agente não consegue citar fonte velha, e o
+ * remédio age onde o dano aconteceria, não no terminal de quem está fazendo
+ * outra coisa. Quem avisa a equipe é `scripts/conferir-validade.ts`, que roda
+ * fora do `npm test` e devolve código de saída.
+ *
+ * `hoje` continua vindo de fora: nada aqui lê o relógio.
+ */
+function naoVencidas(fichas: readonly Ficha[], hoje: string): Ficha[] {
+  const vencidas = new Set(fichasVencidas(fichas, hoje).map((f) => f.id))
+  return fichas.filter((f) => !vencidas.has(f.id))
 }
 
 /** A parte da resposta do agente que o validador precisa ver. */

@@ -64,3 +64,6 @@ prompt-continuacao-front.md
 # Saida de pesquisa dos agentes, nao e entrega
 reports/
 research_notes/
+
+.vercel
+.env*

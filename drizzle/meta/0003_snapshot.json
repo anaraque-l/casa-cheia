@@ -1,0 +1,1884 @@
+{
+  "id": "d7642404-3f95-4a4a-a0de-764ee2692d36",
+  "prevId": "0a7dc6cd-da5a-48b5-a8d7-8d36abf0451c",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.acao": {
+      "name": "acao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semana_iso": {
+          "name": "semana_iso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frente": {
+          "name": "frente",
+          "type": "frente",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "autonomia": {
+          "name": "autonomia",
+          "type": "autonomia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "beneficio_proposto": {
+          "name": "beneficio_proposto",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "beneficio_id": {
+          "name": "beneficio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "frase_abertura": {
+          "name": "frase_abertura",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fichas_citadas": {
+          "name": "fichas_citadas",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numeros_citados": {
+          "name": "numeros_citados",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numeros": {
+          "name": "numeros",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fonte_texto": {
+          "name": "fonte_texto",
+          "type": "fonte_texto",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "versao_prompt": {
+          "name": "versao_prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diagnostico": {
+          "name": "diagnostico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "modelo": {
+          "name": "modelo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "variante": {
+          "name": "variante",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "versao_motor": {
+          "name": "versao_motor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hash_entrada": {
+          "name": "hash_entrada",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decisao": {
+          "name": "decisao",
+          "type": "decisao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pendente'"
+        },
+        "ajuste_do_dono": {
+          "name": "ajuste_do_dono",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decidida_em": {
+          "name": "decidida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "un_acao_ordem": {
+          "name": "un_acao_ordem",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semana_iso",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordem",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acao_restaurante_id_restaurante_id_fk": {
+          "name": "acao_restaurante_id_restaurante_id_fk",
+          "tableFrom": "acao",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "acao_beneficio_id_beneficio_id_fk": {
+          "name": "acao_beneficio_id_beneficio_id_fk",
+          "tableFrom": "acao",
+          "tableTo": "beneficio",
+          "columnsFrom": [
+            "beneficio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_decidida": {
+          "name": "ck_decidida",
+          "value": "(\"acao\".\"decisao\" = 'pendente') = (\"acao\".\"decidida_em\" is null)"
+        },
+        "ck_autonomia_beneficio": {
+          "name": "ck_autonomia_beneficio",
+          "value": "\"acao\".\"beneficio_proposto\" is null or \"acao\".\"autonomia\" = 'dono_decide'"
+        },
+        "ck_modelo_da_fonte": {
+          "name": "ck_modelo_da_fonte",
+          "value": "(\"acao\".\"fonte_texto\" = 'modelo') = (\"acao\".\"modelo\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.beneficio": {
+      "name": "beneficio",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_beneficio",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "minimo_pedido": {
+          "name": "minimo_pedido",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dias_semana": {
+          "name": "dias_semana",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodo": {
+          "name": "periodo",
+          "type": "periodo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "validade_dias": {
+          "name": "validade_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "teto_resgates_semana": {
+          "name": "teto_resgates_semana",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_selos": {
+          "name": "total_selos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "selos_boas_vindas": {
+          "name": "selos_boas_vindas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "custo_unitario": {
+          "name": "custo_unitario",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recompensa": {
+          "name": "recompensa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ativo": {
+          "name": "ativo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "beneficio_restaurante_id_restaurante_id_fk": {
+          "name": "beneficio_restaurante_id_restaurante_id_fk",
+          "tableFrom": "beneficio",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_teto": {
+          "name": "ck_teto",
+          "value": "\"beneficio\".\"teto_resgates_semana\" > 0"
+        },
+        "ck_cartela": {
+          "name": "ck_cartela",
+          "value": "(\"beneficio\".\"tipo\" = 'cartela') = (\"beneficio\".\"total_selos\" is not null)"
+        },
+        "ck_boas_vindas": {
+          "name": "ck_boas_vindas",
+          "value": "\"beneficio\".\"total_selos\" is null or \"beneficio\".\"selos_boas_vindas\" < \"beneficio\".\"total_selos\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.checkin_turno": {
+      "name": "checkin_turno",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semana_iso": {
+          "name": "semana_iso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dia_semana": {
+          "name": "dia_semana",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodo": {
+          "name": "periodo",
+          "type": "periodo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "checkins": {
+          "name": "checkins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "un_checkin_grao": {
+          "name": "un_checkin_grao",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semana_iso",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "dia_semana",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "periodo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "checkin_turno_restaurante_id_restaurante_id_fk": {
+          "name": "checkin_turno_restaurante_id_restaurante_id_fk",
+          "tableFrom": "checkin_turno",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.contagem_diaria": {
+      "name": "contagem_diaria",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "escopo": {
+          "name": "escopo",
+          "type": "escopo_contagem",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "turno_id": {
+          "name": "turno_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unidade": {
+          "name": "unidade",
+          "type": "unidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "primeiras_visitas": {
+          "name": "primeiras_visitas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retornos_cartela": {
+          "name": "retornos_cartela",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ja_pediam_delivery": {
+          "name": "ja_pediam_delivery",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recompensas_liberadas": {
+          "name": "recompensas_liberadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "checkins_qr": {
+          "name": "checkins_qr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total_clientes": {
+          "name": "total_clientes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ticket_medio_dia": {
+          "name": "ticket_medio_dia",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "beneficio_valia": {
+          "name": "beneficio_valia",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "atipica": {
+          "name": "atipica",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "origem": {
+          "name": "origem",
+          "type": "origem_contagem",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ix_contagem_busca": {
+          "name": "ix_contagem_busca",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "contagem_diaria_restaurante_id_restaurante_id_fk": {
+          "name": "contagem_diaria_restaurante_id_restaurante_id_fk",
+          "tableFrom": "contagem_diaria",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "un_contagem_grao": {
+          "name": "un_contagem_grao",
+          "nullsNotDistinct": true,
+          "columns": [
+            "restaurante_id",
+            "data",
+            "escopo",
+            "turno_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_turno": {
+          "name": "ck_turno",
+          "value": "(\"contagem_diaria\".\"escopo\" = 'turno') = (\"contagem_diaria\".\"turno_id\" is not null)"
+        },
+        "ck_dia": {
+          "name": "ck_dia",
+          "value": "(\"contagem_diaria\".\"escopo\" = 'dia') = (\"contagem_diaria\".\"total_clientes\" is not null)"
+        },
+        "ck_checkin": {
+          "name": "ck_checkin",
+          "value": "(\"contagem_diaria\".\"escopo\" = 'turno') = (\"contagem_diaria\".\"primeiras_visitas\" is not null)"
+        },
+        "ck_recompensa": {
+          "name": "ck_recompensa",
+          "value": "\"contagem_diaria\".\"escopo\" = 'turno' or \"contagem_diaria\".\"recompensas_liberadas\" is null"
+        },
+        "ck_nao_negativo": {
+          "name": "ck_nao_negativo",
+          "value": "coalesce(\"contagem_diaria\".\"primeiras_visitas\", 0) >= 0\n        and coalesce(\"contagem_diaria\".\"total_clientes\", 0) >= 0\n        and coalesce(\"contagem_diaria\".\"recompensas_liberadas\", 0) >= 0"
+        },
+        "ck_checkin_em_pessoa": {
+          "name": "ck_checkin_em_pessoa",
+          "value": "\"contagem_diaria\".\"escopo\" <> 'turno' or \"contagem_diaria\".\"unidade\" = 'pessoa'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.leitura": {
+      "name": "leitura",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gerada_em": {
+          "name": "gerada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "janela_inicio": {
+          "name": "janela_inicio",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "janela_fim": {
+          "name": "janela_fim",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nivel": {
+          "name": "nivel",
+          "type": "nivel_leitura",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nivel_evidencia": {
+          "name": "nivel_evidencia",
+          "type": "nivel_evidencia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_leitura",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unidade_canonica": {
+          "name": "unidade_canonica",
+          "type": "unidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pessoa'"
+        },
+        "pares_fechados": {
+          "name": "pares_fechados",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "pares_faltantes": {
+          "name": "pares_faltantes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dias_faltantes": {
+          "name": "dias_faltantes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "taxa_cumprimento": {
+          "name": "taxa_cumprimento",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seed_permutacao": {
+          "name": "seed_permutacao",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fator_aplicado": {
+          "name": "fator_aplicado",
+          "type": "numeric(4, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "linhas_por_unidade": {
+          "name": "linhas_por_unidade",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tem_historico_antes": {
+          "name": "tem_historico_antes",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "numeros": {
+          "name": "numeros",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dias_usados": {
+          "name": "dias_usados",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "versao_motor": {
+          "name": "versao_motor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_leitura_rest": {
+          "name": "ix_leitura_rest",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "gerada_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "leitura_restaurante_id_restaurante_id_fk": {
+          "name": "leitura_restaurante_id_restaurante_id_fk",
+          "tableFrom": "leitura",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.permissao": {
+      "name": "permissao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "escopo_versao": {
+          "name": "escopo_versao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concedida_em": {
+          "name": "concedida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "revogada_em": {
+          "name": "revogada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "permissao_restaurante_id_restaurante_id_fk": {
+          "name": "permissao_restaurante_id_restaurante_id_fk",
+          "tableFrom": "permissao",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.recomendacao": {
+      "name": "recomendacao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "leitura_id": {
+          "name": "leitura_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alavanca": {
+          "name": "alavanca",
+          "type": "alavanca",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base": {
+          "name": "base",
+          "type": "base_alavanca",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "principal": {
+          "name": "principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivo_regra": {
+          "name": "motivo_regra",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frase_abertura": {
+          "name": "frase_abertura",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fonte_texto": {
+          "name": "fonte_texto",
+          "type": "fonte_texto",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tentativas_trava": {
+          "name": "tentativas_trava",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "modelo": {
+          "name": "modelo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "o_que": {
+          "name": "o_que",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quem_faz_quando": {
+          "name": "quem_faz_quando",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quanto_custa": {
+          "name": "quanto_custa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "como_vamos_saber": {
+          "name": "como_vamos_saber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pronto_quando": {
+          "name": "pronto_quando",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numeros_citados": {
+          "name": "numeros_citados",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aceita_pelo_dono": {
+          "name": "aceita_pelo_dono",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "versao_prompt": {
+          "name": "versao_prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ix_rec_leitura": {
+          "name": "ix_rec_leitura",
+          "columns": [
+            {
+              "expression": "leitura_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordem",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "recomendacao_leitura_id_leitura_id_fk": {
+          "name": "recomendacao_leitura_id_leitura_id_fk",
+          "tableFrom": "recomendacao",
+          "tableTo": "leitura",
+          "columnsFrom": [
+            "leitura_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_principal": {
+          "name": "ck_principal",
+          "value": "not (\"recomendacao\".\"principal\" and \"recomendacao\".\"base\" = 'inferido')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.restaurante": {
+      "name": "restaurante",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bairro": {
+          "name": "bairro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cozinha": {
+          "name": "cozinha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formato_servico": {
+          "name": "formato_servico",
+          "type": "formato_servico",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lugares": {
+          "name": "lugares",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inicio_comer_fora": {
+          "name": "inicio_comer_fora",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meses_isencao": {
+          "name": "meses_isencao",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 3
+        },
+        "dias_beneficio": {
+          "name": "dias_beneficio",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "turnos": {
+          "name": "turnos",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pratos": {
+          "name": "pratos",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "beneficio": {
+          "name": "beneficio",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unidade_contagem": {
+          "name": "unidade_contagem",
+          "type": "unidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pessoas_por_comanda": {
+          "name": "pessoas_por_comanda",
+          "type": "numeric(4, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "origem_fator": {
+          "name": "origem_fator",
+          "type": "origem_fator",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticket_medio": {
+          "name": "ticket_medio",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ticket_unidade": {
+          "name": "ticket_unidade",
+          "type": "unidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cmv_padrao": {
+          "name": "cmv_padrao",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sintetico": {
+          "name": "sintetico",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "id_portal": {
+          "name": "id_portal",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "margem": {
+          "name": "margem",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seed_gerador": {
+          "name": "seed_gerador",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "un_id_portal": {
+          "name": "un_id_portal",
+          "columns": [
+            {
+              "expression": "id_portal",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_fator": {
+          "name": "ck_fator",
+          "value": "\"restaurante\".\"pessoas_por_comanda\" > 0 and \"restaurante\".\"pessoas_por_comanda\" <= 20"
+        },
+        "ck_cmv": {
+          "name": "ck_cmv",
+          "value": "\"restaurante\".\"cmv_padrao\" is null or (\"restaurante\".\"cmv_padrao\" > 0 and \"restaurante\".\"cmv_padrao\" < 1)"
+        },
+        "ck_ticket_unidade": {
+          "name": "ck_ticket_unidade",
+          "value": "(\"restaurante\".\"ticket_medio\" is null) = (\"restaurante\".\"ticket_unidade\" is null)"
+        },
+        "ck_margem": {
+          "name": "ck_margem",
+          "value": "\"restaurante\".\"margem\" is null or (\"restaurante\".\"margem\" > 0 and \"restaurante\".\"margem\" < 1)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.resultado_controle": {
+      "name": "resultado_controle",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "acao_id": {
+          "name": "acao_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semana_iso": {
+          "name": "semana_iso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "elegiveis_tratados": {
+          "name": "elegiveis_tratados",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visitas_tratados": {
+          "name": "visitas_tratados",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "elegiveis_controle": {
+          "name": "elegiveis_controle",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visitas_controle": {
+          "name": "visitas_controle",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resgates": {
+          "name": "resgates",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "un_resultado_grao": {
+          "name": "un_resultado_grao",
+          "columns": [
+            {
+              "expression": "acao_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semana_iso",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "resultado_controle_acao_id_acao_id_fk": {
+          "name": "resultado_controle_acao_id_acao_id_fk",
+          "tableFrom": "resultado_controle",
+          "tableTo": "acao",
+          "columnsFrom": [
+            "acao_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_visitas": {
+          "name": "ck_visitas",
+          "value": "\"resultado_controle\".\"visitas_tratados\" <= \"resultado_controle\".\"elegiveis_tratados\" * 7\n        and \"resultado_controle\".\"visitas_controle\" <= \"resultado_controle\".\"elegiveis_controle\" * 7"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.selos_distribuicao": {
+      "name": "selos_distribuicao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semana_iso": {
+          "name": "semana_iso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selos": {
+          "name": "selos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clientes": {
+          "name": "clientes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vencendo_em_7_dias": {
+          "name": "vencendo_em_7_dias",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "un_selos_grao": {
+          "name": "un_selos_grao",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semana_iso",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "selos",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "selos_distribuicao_restaurante_id_restaurante_id_fk": {
+          "name": "selos_distribuicao_restaurante_id_restaurante_id_fk",
+          "tableFrom": "selos_distribuicao",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sorteio_turno": {
+      "name": "sorteio_turno",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "restaurante_id": {
+          "name": "restaurante_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "campanha": {
+          "name": "campanha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alavanca": {
+          "name": "alavanca",
+          "type": "alavanca",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "turno_id": {
+          "name": "turno_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "par": {
+          "name": "par",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semana_iso": {
+          "name": "semana_iso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "braco": {
+          "name": "braco",
+          "type": "braco",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seed": {
+          "name": "seed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cumprido": {
+          "name": "cumprido",
+          "type": "cumprido",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'sem_resposta'"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "un_sorteio_slot": {
+          "name": "un_sorteio_slot",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "campanha",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "turno_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "par",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semana_iso",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_sorteio_par": {
+          "name": "ix_sorteio_par",
+          "columns": [
+            {
+              "expression": "restaurante_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "campanha",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "par",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sorteio_turno_restaurante_id_restaurante_id_fk": {
+          "name": "sorteio_turno_restaurante_id_restaurante_id_fk",
+          "tableFrom": "sorteio_turno",
+          "tableTo": "restaurante",
+          "columnsFrom": [
+            "restaurante_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.uso_api": {
+      "name": "uso_api",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dia": {
+          "name": "dia",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chamadas": {
+          "name": "chamadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "un_uso_ip_dia": {
+          "name": "un_uso_ip_dia",
+          "columns": [
+            {
+              "expression": "ip_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "dia",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.alavanca": {
+      "name": "alavanca",
+      "schema": "public",
+      "values": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ]
+    },
+    "public.autonomia": {
+      "name": "autonomia",
+      "schema": "public",
+      "values": [
+        "ia_sozinha",
+        "dono_decide"
+      ]
+    },
+    "public.base_alavanca": {
+      "name": "base_alavanca",
+      "schema": "public",
+      "values": [
+        "confirmado",
+        "inferido"
+      ]
+    },
+    "public.braco": {
+      "name": "braco",
+      "schema": "public",
+      "values": [
+        "ligado",
+        "desligado"
+      ]
+    },
+    "public.cumprido": {
+      "name": "cumprido",
+      "schema": "public",
+      "values": [
+        "sim",
+        "nao",
+        "sem_resposta"
+      ]
+    },
+    "public.decisao": {
+      "name": "decisao",
+      "schema": "public",
+      "values": [
+        "aprovada",
+        "ajustada",
+        "recusada",
+        "pendente"
+      ]
+    },
+    "public.escopo_contagem": {
+      "name": "escopo_contagem",
+      "schema": "public",
+      "values": [
+        "dia",
+        "turno"
+      ]
+    },
+    "public.nivel_evidencia": {
+      "name": "nivel_evidencia",
+      "schema": "public",
+      "values": [
+        "forte",
+        "media",
+        "fraca"
+      ]
+    },
+    "public.fonte_texto": {
+      "name": "fonte_texto",
+      "schema": "public",
+      "values": [
+        "modelo",
+        "reserva"
+      ]
+    },
+    "public.formato_servico": {
+      "name": "formato_servico",
+      "schema": "public",
+      "values": [
+        "por_quilo",
+        "a_la_carte",
+        "lanchonete_bar"
+      ]
+    },
+    "public.frente": {
+      "name": "frente",
+      "schema": "public",
+      "values": [
+        "cartela",
+        "horario_vazio",
+        "salao",
+        "retorno"
+      ]
+    },
+    "public.nivel_leitura": {
+      "name": "nivel_leitura",
+      "schema": "public",
+      "values": [
+        "basico",
+        "completo"
+      ]
+    },
+    "public.origem_contagem": {
+      "name": "origem_contagem",
+      "schema": "public",
+      "values": [
+        "grade",
+        "arquivo",
+        "sintetico"
+      ]
+    },
+    "public.origem_fator": {
+      "name": "origem_fator",
+      "schema": "public",
+      "values": [
+        "dono",
+        "padrao_categoria"
+      ]
+    },
+    "public.periodo": {
+      "name": "periodo",
+      "schema": "public",
+      "values": [
+        "almoco",
+        "jantar",
+        "dia_todo"
+      ]
+    },
+    "public.status_leitura": {
+      "name": "status_leitura",
+      "schema": "public",
+      "values": [
+        "positivo",
+        "negativo",
+        "inconclusivo"
+      ]
+    },
+    "public.tipo_beneficio": {
+      "name": "tipo_beneficio",
+      "schema": "public",
+      "values": [
+        "cupom",
+        "cashback",
+        "cartela",
+        "item_gratis",
+        "cortesia",
+        "leve2pague1"
+      ]
+    },
+    "public.unidade": {
+      "name": "unidade",
+      "schema": "public",
+      "values": [
+        "comanda",
+        "pessoa"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
