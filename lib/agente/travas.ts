@@ -62,8 +62,9 @@ export function vereditoSemDado(texto: string, numeros: Record<string, NumeroNom
 export function travasDoCartao(c: CartaoParaTravar): string[] {
   const motivos: string[] = []
 
-  // §7.1 — a autonomia é do motor, pela frente, e nunca afrouxa.
-  if (c.autonomia !== AUTONOMIA_POR_FRENTE[c.frente]) {
+  // §7.1 — a autonomia é do motor, pela frente, e nunca afrouxa. Subir para
+  // o dono é permitido: é o que a regra de lib/agente/humano.ts faz.
+  if (c.autonomia === 'ia_sozinha' && AUTONOMIA_POR_FRENTE[c.frente] !== 'ia_sozinha') {
     motivos.push(`autonomia ${c.autonomia} na frente ${c.frente}, que é ${AUTONOMIA_POR_FRENTE[c.frente]}`)
   }
   if (c.beneficioProposto != null && c.autonomia !== 'dono_decide') {

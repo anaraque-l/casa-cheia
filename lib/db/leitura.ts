@@ -23,7 +23,8 @@
 import type { Distribuicao } from '../motor/cartela'
 import type { Mapa } from '../motor/horarios'
 import type { EntradaControle } from '../motor/controle'
-import type { Periodo } from '../motor/tipos'
+import type { NumeroNomeado, Periodo } from '../motor/tipos'
+import { protegerNumeros } from '../dados/protecao'
 
 /** O mínimo que a leitura precisa de um cliente de banco. O PGlite já cumpre. */
 export type ExecutorLeitura = {
@@ -286,7 +287,9 @@ function acaoDaLinha(l: LinhaAcao): AcaoLida {
     fraseAbertura: l.frase_abertura,
     fichasCitadas: l.fichas_citadas,
     numerosCitados: l.numeros_citados,
-    numeros: l.numeros,
+    // Etapa "anonimizar" na leitura: contagem pequena de cliente sai como
+    // "menos de 5" antes de chegar a qualquer tela (lib/dados/protecao.ts).
+    numeros: protegerNumeros(l.numeros as Record<string, NumeroNomeado>),
     fonteTexto: l.fonte_texto,
     versaoPrompt: l.versao_prompt,
     decisao: l.decisao,

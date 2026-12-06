@@ -85,7 +85,9 @@ export function elegerFrentes(casa: LeituraDaCasa): FrenteElegivel[] {
   const candidatas: { frente: Frente; motivo: string; casa: boolean }[] = [
     {
       frente: 'cartela',
-      motivo: `tem ${casa.cartela.aUmDoPremio} cliente(s) a um selo do prêmio, ou com selo vencendo em 7 dias`,
+      // Sem a contagem no texto: ela pode ser pequena, e contagem pequena de
+      // cliente não sai exata (lib/dados/protecao.ts).
+      motivo: 'tem clientes a um selo do prêmio, ou com selo vencendo em 7 dias',
       casa:
         casa.cartela.aUmDoPremio >= PERTO_DO_PREMIO_MINIMO ||
         casa.cartela.vencendoEm7Dias > 0

@@ -62,6 +62,11 @@ export type NumeroNomeado = {
   casas: number              // casas decimais, para formatar e para a tolerância da trava
   formatado: string          // '12', 'R$ 1.234,56', '18%'
   rotulo: string             // 'clientes a mais por semana'
+  /**
+   * Contagem de clientes abaixo de 5, que sai como "menos de 5" e sem o valor
+   * exato (lib/dados/protecao.ts). Ausente em todo número que não foi protegido.
+   */
+  protegido?: true
 }
 
 export type UnidadeDeNumero =

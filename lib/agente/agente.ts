@@ -26,6 +26,7 @@ import { dicionarioDoDiagnostico, montarPedido } from './prompt'
 import { REGRA_DO_MOTOR } from './regras'
 import { textoReserva } from './reserva'
 import { revisarFrase } from './revisor'
+import { aplicarPedidoDoModelo } from './humano'
 import { MARCADOR, RespostaAgente, filtrarPelaOrdem, travarNumeros } from './schema'
 import { travasDoCartao, vereditoSemDado } from './travas'
 
@@ -184,6 +185,8 @@ function conferirCartao(
 ): CartaoPronto | null {
   const ordem = pedido.ordem
   const achar = (etapa: EtapaDoAchado, detalhe: string) => achados.push({ etapa, ordem, detalhe })
+  // O modelo pode pedir o dono; a autonomia só sobe (lib/agente/humano.ts).
+  const { autonomia } = aplicarPedidoDoModelo({ autonomia: pedido.autonomia, motivos: [] }, c.pedir_dono)
 
   // 2. Trava de números, no título e na frase
   const titulo = travar(c.titulo, pedido.numeros)
@@ -201,7 +204,7 @@ function conferirCartao(
   // As travas da §7.1 e da §7.2 que cabem no cartão (lib/agente/travas.ts).
   for (const m of travasDoCartao({
     frente: pedido.frente,
-    autonomia: pedido.autonomia,
+    autonomia,
     titulo: c.titulo,
     fraseComMarcador: c.frase_abertura,
     numeros: pedido.numeros,
@@ -219,7 +222,7 @@ function conferirCartao(
   const citadas = pedido.fichas.filter((f) => c.fichas_citadas.includes(f.id))
   if (citadas.length > 0) {
     for (const texto of [c.titulo, c.frase_abertura]) {
-      for (const a of revisarFrase(texto, citadas).achados) {
+      for (const a of revisarFrase(texto, citadas, pedido.numeros).achados) {
         achar('revisor', `${a.motivo} ("${a.trecho}")`)
       }
     }
@@ -229,7 +232,7 @@ function conferirCartao(
   return {
     ordem,
     frente: pedido.frente,
-    autonomia: pedido.autonomia,
+    autonomia,
     titulo: titulo.texto,
     fraseAbertura: frase.texto,
     fichasCitadas: [...c.fichas_citadas],
