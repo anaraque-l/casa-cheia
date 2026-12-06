@@ -24,6 +24,31 @@ export const SEMANA_DO_SEED = '2026-W49'
 const PASTA_MIGRATIONS = join(process.cwd(), 'drizzle')
 
 /**
+ * A semana ISO `n` semanas antes de `semana`. Só o seed usa, e só para trás
+ * dentro do mesmo ano: as treze semanas do Bistrô cabem antes da W49. Virar o
+ * ano exigiria a regra de 52 ou 53 semanas, e o seed lança em vez de errar.
+ */
+export function semanaAntes(semana: string, n: number): string {
+  const m = /^(\d{4})-W(\d{2})$/.exec(semana)
+  if (!m) throw new Error(`semana ISO malformada: ${semana}`)
+  const numero = Number(m[2]) - n
+  if (numero < 1) throw new Error(`o seed não vira o ano: ${semana} menos ${n}`)
+  return `${m[1]}-W${String(numero).padStart(2, '0')}`
+}
+
+/**
+ * Reparte um total em `partes` inteiros que somam exatamente o total, com o
+ * resto nas últimas partes. O motor lê a soma, então a repartição não muda
+ * nenhum número da tela; ela existe para o banco guardar o grão que a tabela
+ * declara, uma linha por semana.
+ */
+export function repartir(total: number, partes: number): number[] {
+  const base = Math.floor(total / partes)
+  const resto = total - base * partes
+  return Array.from({ length: partes }, (_, i) => base + (i >= partes - resto ? 1 : 0))
+}
+
+/**
  * Roda os arquivos `.sql` do diretório `drizzle/`, em ordem, quebrando pelos
  * marcadores que o drizzle-kit escreve. São as mesmas migrations que vão para
  * o Neon.
@@ -73,12 +98,18 @@ async function semearCasa(db: ExecutorSql, casa: CasaSintetica): Promise<void> {
     )
   }
 
-  for (const h of casa.mapa) {
-    await db.query(
-      `insert into checkin_turno (restaurante_id, semana_iso, dia_semana, periodo, checkins)
-       values ($1, $2, $3, $4, $5)`,
-      [id, SEMANA_DO_SEED, h.diaSemana, h.periodo, h.checkins]
-    )
+  // Uma linha por semana de uso, que é o grão de `checkin_turno`. Gravar o
+  // mapa já somado numa semana só apagaria o número de semanas, e é ele que
+  // faz o Café dizer "ainda não sei" (§4.3, Inv. 2).
+  for (let atras = 0; atras < casa.semanasDeUso; atras++) {
+    const semana = semanaAntes(SEMANA_DO_SEED, atras)
+    for (const h of casa.mapa) {
+      await db.query(
+        `insert into checkin_turno (restaurante_id, semana_iso, dia_semana, periodo, checkins)
+         values ($1, $2, $3, $4, $5)`,
+        [id, semana, h.diaSemana, h.periodo, h.checkins / casa.semanasDeUso]
+      )
+    }
   }
 
   // A cartela da casa, como benefício ligado. O custo unitário é o rateio da
@@ -102,18 +133,21 @@ async function semearCasa(db: ExecutorSql, casa: CasaSintetica): Promise<void> {
        returning id`,
       [id, SEMANA_DO_SEED]
     )
+    // Uma linha por semana acumulada, como o grão de `resultado_controle`.
     const c = casa.controle
-    await db.query(
-      `insert into resultado_controle
-         (acao_id, semana_iso, elegiveis_tratados, visitas_tratados,
-          elegiveis_controle, visitas_controle, resgates)
-       values ($1, $2, $3, $4, $5, $6, $7)`,
-      [
-        acao.rows[0].id, SEMANA_DO_SEED,
-        c.elegiveisTratados, c.visitasTratados,
-        c.elegiveisControle, c.visitasControle, c.resgates
-      ]
-    )
+    const k = c.semanasAcumuladas
+    const [nT, vT, nC, vC, res] = [
+      c.elegiveisTratados, c.visitasTratados, c.elegiveisControle, c.visitasControle, c.resgates
+    ].map((total) => repartir(total, k))
+    for (let i = 0; i < k; i++) {
+      await db.query(
+        `insert into resultado_controle
+           (acao_id, semana_iso, elegiveis_tratados, visitas_tratados,
+            elegiveis_controle, visitas_controle, resgates)
+         values ($1, $2, $3, $4, $5, $6, $7)`,
+        [acao.rows[0].id, semanaAntes(SEMANA_DO_SEED, k - 1 - i), nT[i], vT[i], nC[i], vC[i], res[i]]
+      )
+    }
   }
 }
 

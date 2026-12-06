@@ -257,7 +257,8 @@ describe('o seed das três casas', () => {
          join restaurante r on r.id = c.restaurante_id
         where r.id_portal = 'portal-cantina-do-bairro'`
     )
-    expect(mapa.rows[0].n).toBe(14)
+    // 14 turnos em cada uma das 6 semanas de uso: o grão é a semana.
+    expect(mapa.rows[0].n).toBe(14 * 6)
 
     await limpo.close()
   })
