@@ -56,7 +56,7 @@ export function SaibaMais({ casaId, cartao, oportunidade, fichas, piorCaso }: Sa
         </a>
       </p>
 
-      <div>
+      <div className="cc-titulo-da-tela">
         <span className="cc-etiqueta cc-etiqueta--rosa">{cartao.etiqueta}</span>
         <h2 id="saiba-mais">Entender esta ação</h2>
         <p className="cc-sub">
