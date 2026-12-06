@@ -59,7 +59,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           <section className="cc-cartao" aria-labelledby="diagnostico">
             <h3 id="diagnostico">O que o Casa Cheia leu da sua casa</h3>
             <p>{casa.diagnostico}</p>
-            <span className="cc-ia">Texto da IA · números conferidos pelo motor</span>
+            <span className="cc-ia">Leitura escrita por IA · números calculados com os dados da casa</span>
           </section>
         </div>
 
@@ -101,7 +101,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
               <h3 id="sem-frente">Nenhuma frente passou da régua esta semana</h3>
               <p>
-                Nenhuma das contas desta semana ficou acima do que o motor exige para
+                Nenhuma das contas desta semana ficou acima do mínimo que o Casa Cheia exige para
                 propor mexer na casa. Semana sem ação é resultado, não falha: o Casa Cheia
                 prefere ficar quieto a inventar uma frente. A casa segue como está e o
                 Comer Fora continua ligado.

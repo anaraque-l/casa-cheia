@@ -69,8 +69,8 @@ export function CartaoDaAcao({
         <p>{cartao.fraseAbertura}</p>
         <span className="cc-ia">
           {cartao.autonomia === 'ia_sozinha'
-            ? 'Texto da IA · você revisa antes de usar'
-            : 'Texto da IA · números conferidos pelo motor · você decide'}
+            ? 'Sugestão escrita por IA · revise antes de usar'
+            : 'Sugestão escrita por IA · números calculados com os dados da casa · a decisão é sua'}
         </span>
 
         <details className="cc-detalhe">
@@ -79,7 +79,7 @@ export function CartaoDaAcao({
             <b>Frente:</b> {NOME_DA_FRENTE[cartao.frente]}.
           </p>
           <p>
-            <b>Regra do motor:</b> {cartao.regraDoMotor}
+            <b>Por que esta ação apareceu:</b> {cartao.regraDoMotor}
           </p>
           {citados.length > 0 ? (
             <ul>

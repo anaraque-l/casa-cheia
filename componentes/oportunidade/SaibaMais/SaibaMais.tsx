@@ -71,7 +71,7 @@ export function SaibaMais({ casaId, cartao, oportunidade, fichas, piorCaso }: Sa
             </p>
           ) : null}
           <p>{oQueVimos.frase}</p>
-          <span className="cc-ia">Texto da IA · números conferidos pelo motor</span>
+          <span className="cc-ia">Resumo escrito por IA · números calculados com os dados da casa</span>
         </section>
       </div>
 
@@ -89,12 +89,12 @@ export function SaibaMais({ casaId, cartao, oportunidade, fichas, piorCaso }: Sa
             </ul>
           ) : (
             <p>
-              Esta ação não depende de um número da sua casa. Ela se apoia na regra do motor e
+              Esta ação não depende de um número da sua casa. Ela se apoia no critério que escolheu esta ação e
               nas evidências da próxima seção, e a medida da casa vem com o acompanhamento.
             </p>
           )}
           <p className="cc-sub">
-            Números da casa de exemplo, calculados pelo motor sobre dados de um simulador.
+            Números de uma casa de exemplo, calculados a partir de dados simulados.
           </p>
         </section>
       </div>
@@ -103,7 +103,7 @@ export function SaibaMais({ casaId, cartao, oportunidade, fichas, piorCaso }: Sa
         <section className="cc-cartao" aria-labelledby="sm-como">
           <h3 id="sm-como">3. Como chegamos lá</h3>
           <p>
-            <b>Regra do motor:</b> {comoConcluimos.regraDoMotor}
+            <b>Por que esta ação apareceu:</b> {comoConcluimos.regraDoMotor}
           </p>
           {fichas.length > 0 ? (
             <ul className="cc-lista-limpa">

@@ -105,8 +105,8 @@ export function TelaDoBeneficio({ casa }: { casa: CasaDeExemplo }) {
         <div>
           <h2>Monte o benefício e veja o custo na hora</h2>
           <p className="cc-sub">
-            A IA sugere, você muda o que quiser. A conta é do motor, não da IA, e ela
-            recalcula a cada campo.
+            A IA sugere, você muda o que quiser. A conta é feita pelo sistema, não pela IA, e
+            é refeita a cada campo.
           </p>
         </div>
 
