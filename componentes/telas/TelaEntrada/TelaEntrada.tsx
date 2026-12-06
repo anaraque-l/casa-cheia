@@ -55,102 +55,105 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
       <main className="cc-envelope cc-corpo">
         <Passos passos={PASSOS} />
 
-        <div className="cc-grade2">
-          <Moldura rotuladoPor="entrar">
-            <h3 id="entrar">Entrar com a conta do Portal do Parceiro</h3>
-            <p className="cc-sub">
-              Sem e-mail nem senha novos: você usa a conta que já tem. Neste case o login é
-              simulado, nenhum dado pessoal é pedido e a casa é identificada por um número
-              interno.
-            </p>
-            <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-              <button
-                className="cc-btn cc-btn--cheio"
-                type="button"
-                onClick={() => setEntrou(true)}
-                aria-expanded={entrou}
-                aria-controls="permissao"
-              >
-                {entrou ? 'Conta do Portal conectada (simulação)' : 'Entrar com o Portal do Parceiro'}
-              </button>
+        <Moldura rotuladoPor="entrar">
+          <h3 id="entrar">Entrar com a conta do Portal do Parceiro</h3>
+          <p className="cc-sub">
+            Sem e-mail nem senha novos: você usa a conta que já tem. Neste case o login é
+            simulado, nenhum dado pessoal é pedido e a casa é identificada por um número
+            interno.
+          </p>
+          <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
+            <button
+              className="cc-btn cc-btn--cheio"
+              type="button"
+              onClick={() => setEntrou(true)}
+              aria-expanded={entrou}
+              aria-controls="permissao"
+            >
+              {entrou ? 'Conta do Portal conectada (simulação)' : 'Entrar com o Portal do Parceiro'}
+            </button>
+          </div>
+
+          {entrou ? (
+            <div className="cc-conta" id="permissao" aria-labelledby="permissao-titulo">
+              <strong id="permissao-titulo">
+                Agora você permite o que o Casa Cheia lê
+              </strong>
+              <span>
+                <b>Lê:</b> check-ins por dia e refeição, cartelas por número de selos,
+                resgates e custo dos benefícios. Tudo somado.
+              </span>
+              <span>
+                <b>Nunca lê:</b> nome, telefone ou histórico de cliente. Contagem pequena
+                aparece como &quot;menos de 5&quot;.
+              </span>
+              <span>
+                <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
+              </span>
+              <span>
+                <b>Revogar:</b> você revoga quando quiser, e aí os dados da casa são
+                apagados.
+              </span>
+              <span>
+                <b>Neste case:</b> estes números vêm de um simulador com o mesmo formato que o
+                Comer Fora entregaria. Nenhum dado real do iFood é usado.
+              </span>
+              {permitiu ? (
+                <p className="cc-etiqueta cc-etiqueta--verde">
+                  ✓ Permissão concedida nesta aba. Escolha uma casa abaixo.
+                </p>
+              ) : (
+                <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
+                  <button
+                    className="cc-btn cc-btn--cheio"
+                    type="button"
+                    onClick={() => setPermitiu(true)}
+                  >
+                    Permitir
+                  </button>
+                  <button
+                    className="cc-btn cc-btn--leve"
+                    type="button"
+                    onClick={() => setEntrou(false)}
+                  >
+                    Agora não
+                  </button>
+                </div>
+              )}
             </div>
+          ) : null}
 
-            {entrou ? (
-              <div className="cc-conta" id="permissao" aria-labelledby="permissao-titulo">
-                <strong id="permissao-titulo">
-                  Agora você permite o que o Casa Cheia lê
-                </strong>
-                <span>
-                  <b>Lê:</b> check-ins por dia e refeição, cartelas por número de selos,
-                  resgates e custo dos benefícios. Tudo somado.
-                </span>
-                <span>
-                  <b>Nunca lê:</b> nome, telefone ou histórico de cliente. Contagem pequena
-                  aparece como &quot;menos de 5&quot;.
-                </span>
-                <span>
-                  <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
-                </span>
-                <span>
-                  <b>Revogar:</b> você revoga quando quiser, e aí os dados da casa são
-                  apagados.
-                </span>
-                {permitiu ? (
-                  <p className="cc-etiqueta cc-etiqueta--verde">
-                    ✓ Permissão concedida nesta aba. Escolha uma casa abaixo.
-                  </p>
-                ) : (
-                  <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
-                    <button
-                      className="cc-btn cc-btn--cheio"
-                      type="button"
-                      onClick={() => setPermitiu(true)}
-                    >
-                      Permitir
-                    </button>
-                    <button
-                      className="cc-btn cc-btn--leve"
-                      type="button"
-                      onClick={() => setEntrou(false)}
-                    >
-                      Agora não
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : null}
-
-            <details className="cc-detalhe">
-              <summary>Primeira vez? Complete a casa em 1 minuto</summary>
-              <div className="cc-campos" style={{ marginTop: 8 }}>
-                <label className="cc-campo">
-                  Ticket médio (R$)
-                  <input type="number" inputMode="decimal" min={1} defaultValue={70} />
-                </label>
-                <label className="cc-campo">
-                  Margem do prato (%)
-                  <input type="number" inputMode="decimal" min={1} max={100} defaultValue={30} />
-                </label>
-              </div>
-              <p style={{ marginTop: 8 }}>
-                São os dois números que o Casa Cheia não tem como ler do Comer Fora, e sem
-                eles a conta do benefício não fecha. Nome, cidade, cartela e benefícios já
-                vêm do Comer Fora. Neste case, são gerados, e a tela avisa.
-              </p>
-            </details>
-          </Moldura>
-
-          <Moldura rotuladoPor="exemplos">
-            <h3 id="exemplos">Ou entre numa casa de exemplo</h3>
-            <p className="cc-sub">
-              Três casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
-              arranque frio ao resultado medido.
+          <details className="cc-detalhe">
+            <summary>Primeira vez? Complete a casa em 1 minuto</summary>
+            <div className="cc-campos" style={{ marginTop: 8 }}>
+              <label className="cc-campo">
+                Ticket médio (R$)
+                <input type="number" inputMode="decimal" min={1} defaultValue={70} />
+              </label>
+              <label className="cc-campo">
+                Margem do prato (%)
+                <input type="number" inputMode="decimal" min={1} max={100} defaultValue={30} />
+              </label>
+            </div>
+            <p style={{ marginTop: 8 }}>
+              São os dois números que o Casa Cheia não tem como ler do Comer Fora, e sem
+              eles a conta do benefício não fecha. Nome, cidade, cartela e benefícios já
+              vêm do Comer Fora. Neste case, são gerados, e a tela avisa.
             </p>
-            <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
-              <ListaDeCasas casas={casas} permitiu={permitiu} />
-            </Suspense>
-          </Moldura>
-        </div>
+          </details>
+        </Moldura>
+
+        <Moldura rotuladoPor="exemplos">
+          <h3 id="exemplos">Ou entre numa casa de exemplo</h3>
+          <p className="cc-sub">
+            Três casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
+            arranque frio ao resultado medido.
+          </p>
+          <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
+            <ListaDeCasas casas={casas} permitiu={permitiu} />
+          </Suspense>
+        </Moldura>
+
 
         <Moldura rotuladoPor="frio">
           <span className="cc-etiqueta cc-etiqueta--rosa">Café da Praça · semana 1</span>
@@ -183,7 +186,7 @@ function ListaDeCasas({
 }) {
   const lista = use(casas)
   return (
-    <ul className="cc-lista-limpa">
+    <ul className="cc-casas">
       {lista.map((casa) => (
         <li className="cc-conta" key={casa.id}>
           <strong>{casa.nome}</strong>

@@ -34,7 +34,7 @@ const cartao: CartaoDaSemana = {
   autonomia: 'dono_decide',
   tituloDoCartao: 'Terça e quarta no jantar são os seus turnos mais fracos',
   fraseAbertura: 'Cupom só nesses dias, com pedido mínimo.',
-  regraDoMotor: 'Regra do horário vazio, da §4.3 da spec.',
+  regraDoMotor: 'O jantar de terça e quarta ficou bem abaixo do movimento normal da casa.',
   fichasCitadas: ['F-HOR-01'],
   numerosCitados: [],
   chavePiorCaso: 'beneficio_pior_caso',
@@ -128,16 +128,40 @@ describe('§7.3 — a decisão fica visível e dá para desfazer', () => {
   })
 })
 
-describe('§7.3 — "por que estou vendo isso" traz regra do motor, fonte e limite', () => {
-  it('mostra os três', () => {
+describe('§7.3 — "por que estou vendo isso" traz o motivo, o peso, o limite e a fonte', () => {
+  it('mostra os quatro, no texto do dono', () => {
     const html = renderizar()
     expect(html).toContain('Por que estou vendo isso')
-    expect(html).toContain('Regra do horário vazio')
-    // Fonte e limite saem da base do agente, não de texto escrito na tela:
-    // o teste cobra que os dois cheguem, sem repetir a prosa da ficha.
-    const [ficha] = fichasDoCartao(cartao.frente, cartao.fichasCitadas)
-    expect(html).toContain(ficha.fonte)
-    expect(html).toContain(ficha.limite)
-    expect(ficha.limite.length).toBeGreaterThan(0)
+    expect(html).toContain(cartao.regraDoMotor)
+    // O texto vem de `fichasDoCartao`, não de prosa repetida aqui.
+    for (const ficha of fichasDoCartao(cartao.frente, cartao.fichasCitadas)) {
+      expect(html).toContain(ficha.degrau)
+      expect(html).toContain(ficha.limite)
+      expect(ficha.limite.length).toBeGreaterThan(0)
+      if (ficha.fonte) expect(html).toContain(ficha.fonte)
+    }
+  })
+
+  it('não mostra código de ficha nem documento interno ao dono', () => {
+    const html = renderizar()
+    expect(html).not.toMatch(/F-[A-Z]+-\d|§|\bspec\b|motor|desta equipe|premissa do case/i)
+  })
+})
+
+describe('o link para o "saiba mais"', () => {
+  it('leva para a rota da ação, sem tirar os botões de decisão', () => {
+    const html = renderizar()
+    expect(html).toContain('href="/casa/cantina-do-bairro/acao/2"')
+    expect(html).toContain('Entender esta ação')
+    expect(html).toContain('Aprovar')
+    expect(html).toContain('Ajustar')
+    expect(html).toContain('Agora não')
+  })
+
+  it('fica depois do "por que estou vendo isso" e antes do pior caso', () => {
+    const html = renderizar()
+    const link = html.indexOf('Entender esta ação')
+    expect(link).toBeGreaterThan(html.indexOf('</details>'))
+    expect(link).toBeLessThan(html.indexOf('-R$ 450,00'))
   })
 })
