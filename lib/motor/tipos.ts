@@ -26,6 +26,18 @@ export type Intervalo = { baixo: number; alto: number; confianca: number }
 
 export type NivelEvidencia = 'forte' | 'media' | 'fraca'
 
+/**
+ * Os seis benefícios oficiais do Comer Fora, como a §2 da spec os modela.
+ * Mora aqui, e não em `beneficio.ts` nem no schema, porque é vocabulário de
+ * domínio que o motor, o banco e a tela compartilham — duas definições do
+ * mesmo tipo em arquivos diferentes é como C4 e C5 nasceram.
+ */
+export type TipoBeneficio =
+  | 'cupom' | 'cashback' | 'cartela' | 'item_gratis' | 'cortesia' | 'leve2pague1'
+
+/** Os períodos de uma refeição, da §4.3. O mapa de horários só tem os dois. */
+export type Periodo = 'almoco' | 'jantar'
+
 export type StatusLeitura = 'positivo' | 'negativo' | 'inconclusivo'
 
 // ---------------------------------------------------------------------------
@@ -87,7 +99,25 @@ export const NOMES_DE_NUMERO = [
   'taxa_cumprimento',
   'checkins_qr',
   'custo_impressao',
-  'variacao_pico_vizinho'
+  'variacao_pico_vizinho',
+  // §4.2, cartela
+  'cartela_ativos',
+  'cartela_a_um_do_premio',
+  'cartela_total_selos',
+  // §4.3, horários
+  'horarios_mediana_checkins',
+  'horarios_limite_vazio_checkins',
+  'horarios_vazios_contagem',
+  'horarios_semanas_faltantes',
+  // §4.4, a conta do benefício
+  'beneficio_custo_por_resgate',
+  'beneficio_ganho_por_visita',
+  'beneficio_equilibrio_f',
+  'beneficio_equilibrio_em_10',
+  'beneficio_pior_caso',
+  'beneficio_melhor_caso',
+  'beneficio_cenario_semana',
+  'beneficio_custo_maximo_semana'
 ] as const
 
 export type NomeDeNumero = (typeof NOMES_DE_NUMERO)[number]
