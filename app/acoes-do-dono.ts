@@ -23,6 +23,7 @@ import { clienteNeon } from '@/lib/db/cliente'
 import { casaPorSlug } from '@/lib/db/leitura'
 import { decidirAcao, desfazerDecisao, recomecarDemonstracao, type Decisao } from '@/lib/db/decisao'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
+import { apagarCasasCriadas } from '@/lib/db/cadastro'
 import { gravarAvaliacao } from '@/lib/db/avaliacao'
 import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
 import type { MotivoDaBarreira } from '@/lib/privacidade/frase-da-barreira'
@@ -65,10 +66,17 @@ export async function desfazerNoBanco(slug: string, ordem: number): Promise<Resp
   return p.resultado ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
 }
 
-/** O botão "recomeçar demonstração": a semana das telas volta a pendente nas casas de exemplo. */
+/**
+ * O botão "recomeçar demonstração": a semana das telas volta a pendente nas
+ * casas de exemplo, e as casas criadas na entrada são apagadas.
+ */
 export async function recomecarNoBanco(): Promise<RespostaDaDecisao> {
   if (!process.env.DATABASE_URL) return { gravou: false, motivo: 'sem_banco' }
-  const p = await comLimiteDoLink('recomecar', () => recomecarDemonstracao(clienteNeon(), SEMANA_DAS_TELAS))
+  const db = clienteNeon()
+  const p = await comLimiteDoLink('recomecar', async () => {
+    await apagarCasasCriadas(db)
+    await recomecarDemonstracao(db, SEMANA_DAS_TELAS)
+  })
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
   refresh()
   return { gravou: true }
