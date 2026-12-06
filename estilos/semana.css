@@ -33,7 +33,8 @@
 
 .cc-tela { background: var(--creme); color: var(--tinta); min-height: 100vh; display: flex; flex-direction: column; }
 .cc-envelope { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-.cc-corpo { display: flex; flex-direction: column; gap: 40px; padding: 48px 0 56px; }
+/* so o respiro de cima e de baixo: a margem lateral e do .cc-envelope, e um padding curto aqui a apagava no celular */
+.cc-corpo { display: flex; flex-direction: column; gap: 28px; padding-block: 48px 56px; }
 .cc-tela :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .cc-sub { color: var(--tinta2); font-size: 15px; max-width: 62ch; }
 .cc-tela h2 { font-size: 24px; }
@@ -71,7 +72,7 @@
 /* moldura tracejada deslocada + cartao */
 .cc-moldura { position: relative; padding: 0 9px 11px 0; display: flex; }
 .cc-moldura::before { content: ''; position: absolute; inset: 11px 0 0 9px; border: 1.5px dashed var(--linha); border-radius: 20px; }
-.cc-cartao { position: relative; flex: 1; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.cc-cartao { position: relative; flex: 1; min-width: 0; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .cc-cartao h3 { font-size: 18px; }
 .cc-grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 /* casas de exemplo lado a lado; no celular, uma embaixo da outra */
@@ -106,7 +107,9 @@
 
 /* campos */
 .cc-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.cc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; min-width: 0; }
+/* campo nunca passa da coluna: sem isso, input de arquivo e select empurram a tela para o lado no celular */
+.cc-campo input, .cc-campo select, .cc-campo textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .cc-campo input, .cc-campo select { font: inherit; font-weight: 500; font-size: 16px; min-height: 46px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
 .cc-campo small { font-weight: 500; color: var(--tinta2); }
 
@@ -162,6 +165,14 @@
 
 /* tela 4: mapa de check-ins por turno */
 .cc-mapa { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
+/* no celular o mapa aperta em vez de empurrar a tela; se ainda nao couber, rola dentro do proprio quadro */
+.cc-rolagem { overflow-x: auto; max-width: 100%; }
+@media (max-width: 480px) {
+  .cc-mapa { border-spacing: 2px; font-size: 13px; }
+  .cc-mapa td { padding: 8px 2px; }
+  .cc-mapa th[scope='row'] { padding-right: 4px; }
+  .cc-cartao { padding: 18px; }
+}
 .cc-mapa th { font-weight: 700; font-size: 13px; color: var(--tinta2); text-align: center; }
 .cc-mapa th[scope='row'] { text-align: left; white-space: nowrap; padding-right: 8px; }
 .cc-mapa td { text-align: center; font-weight: 700; padding: 10px 4px; border-radius: 10px; background: #f3efe9; border: 2px solid transparent; position: relative; }
