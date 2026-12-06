@@ -141,3 +141,21 @@ describe('§7.3 — "por que estou vendo isso" traz regra do motor, fonte e limi
     expect(ficha.limite.length).toBeGreaterThan(0)
   })
 })
+
+describe('o link para o "saiba mais"', () => {
+  it('leva para a rota da ação, sem tirar os botões de decisão', () => {
+    const html = renderizar()
+    expect(html).toContain('href="/casa/cantina-do-bairro/acao/2"')
+    expect(html).toContain('Entender esta ação')
+    expect(html).toContain('Aprovar')
+    expect(html).toContain('Ajustar')
+    expect(html).toContain('Agora não')
+  })
+
+  it('fica depois do "por que estou vendo isso" e antes do pior caso', () => {
+    const html = renderizar()
+    const link = html.indexOf('Entender esta ação')
+    expect(link).toBeGreaterThan(html.indexOf('</details>'))
+    expect(link).toBeLessThan(html.indexOf('-R$ 450,00'))
+  })
+})

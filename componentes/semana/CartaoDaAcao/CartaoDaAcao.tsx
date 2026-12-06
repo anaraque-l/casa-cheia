@@ -106,6 +106,10 @@ export function CartaoDaAcao({
           </ul>
         </details>
 
+        <a className="cc-link-texto" href={`/casa/${casaId}/acao/${cartao.ordem}`}>
+          Entender esta ação
+        </a>
+
         {piorCaso ? (
           <p className="cc-conta">
             <span>
