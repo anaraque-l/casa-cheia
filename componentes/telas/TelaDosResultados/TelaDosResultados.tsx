@@ -2,7 +2,7 @@ import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { AvaliacaoDaSemana } from '@/componentes/semana/AvaliacaoDaSemana'
 import { Moldura } from '@/componentes/semana/Moldura'
-import { temSemanaPassada } from '@/logica/avaliacao-da-semana'
+import { perguntaDaAvaliacao } from '@/logica/avaliacao-da-semana'
 import { contaDoBeneficio } from '@/lib/motor/beneficio'
 import { estimarF, valorFinal, veredito } from '@/lib/motor/controle'
 import { COMO_FOI_MEDIDO } from '@/mocks/resultados'
@@ -167,11 +167,9 @@ export function TelaDosResultados({
           </div>
         )}
 
-        {temSemanaPassada(casa.numeros) ? (
-          <Moldura rotuladoPor="avaliacao">
-            <AvaliacaoDaSemana casaId={casa.id} />
-          </Moldura>
-        ) : null}
+        <Moldura rotuladoPor="avaliacao">
+          <AvaliacaoDaSemana casaId={casa.id} pergunta={perguntaDaAvaliacao(casa.numeros)} />
+        </Moldura>
       </main>
       <RodapeDoCase />
     </div>
