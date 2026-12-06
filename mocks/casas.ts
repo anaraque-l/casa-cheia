@@ -154,7 +154,11 @@ const cafe: CasaDeExemplo = {
         'O kit é do Comer Fora e o QR é o oficial. O Casa Cheia só sugere qual peça usar e quando. Você revisa antes de imprimir.',
       regraDoMotor:
         'Frente eleita pela regra "a casa não usa o display ou não marcou que usa" (§4.7 da spec).',
-      fichasCitadas: ['F-SALAO-02', 'F-HUM-01'],
+      // F-SALAO-01 entra aqui porque a premissa do briefing (F-SALAO-02) nao
+      // sustenta a frente sozinha, e ficha de conduta (F-HUM-*) nunca sustenta:
+      // sem um criterio proprio, o cartao estaria pedindo acao com base em
+      // suposicao do case.
+      fichasCitadas: ['F-SALAO-01', 'F-SALAO-02', 'F-HUM-01'],
       numerosCitados: [],
       chavePiorCaso: null,
       destinoDoAjuste: null,
