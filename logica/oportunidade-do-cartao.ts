@@ -11,7 +11,7 @@
 // passar o dicionário da casa faria um cartão de salão herdar o pior caso do
 // cupom e aparecer como "estimado", com o número de outra ação.
 
-import type { AcaoParaOportunidade } from '../lib/agente/oportunidade'
+import type { AcaoParaOportunidade, DegrauDaEvidencia } from '../lib/agente/oportunidade'
 import type { NumeroNomeado } from '../lib/motor/tipos'
 import type { CartaoDaSemana, CasaDeExemplo } from '../contratos/semana'
 
@@ -58,6 +58,19 @@ export function acaoDoCartao(
     numerosCitados: cartao.numerosCitados,
     numeros,
   }
+}
+
+/**
+ * A força da evidência do impacto, dita ao dono. O degrau é do contrato do
+ * back; o rótulo do back fala com quem audita ("grupo que não recebeu",
+ * "conta do benefício"), e este fala com quem decide. Mapa exaustivo: degrau
+ * novo quebra o build.
+ */
+export const DEGRAU_PARA_O_DONO: Readonly<Record<DegrauDaEvidencia, string>> = {
+  medido: 'Já medido na sua casa, comparando quem recebeu com quem não recebeu',
+  estimado: 'Estimativa feita com os números do seu benefício',
+  ponto_de_partida: 'Ponto de partida: vem de estudo ou de regra do Comer Fora, ainda sem medida da sua casa',
+  sem_estimativa: 'Sem estimativa em reais: a ação não custa dinheiro, e o efeito aparece no acompanhamento',
 }
 
 /** O cartão da URL `/casa/[id]/acao/[ordem]`. A ordem chega como texto. */

@@ -8,9 +8,9 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { SaibaMais } from '../../componentes/oportunidade/SaibaMais/SaibaMais'
-import { oportunidadeDaAcao, ROTULO_DO_DEGRAU } from '../../lib/agente/oportunidade'
+import { oportunidadeDaAcao } from '../../lib/agente/oportunidade'
 import { fichasDoCartao } from '../../logica/fichas-do-cartao'
-import { acaoDoCartao } from '../../logica/oportunidade-do-cartao'
+import { acaoDoCartao, DEGRAU_PARA_O_DONO } from '../../logica/oportunidade-do-cartao'
 import { nomear } from '../../lib/motor/numeros'
 import type { CartaoDaSemana } from '../../contratos/semana'
 import type { NumeroNomeado } from '../../lib/motor/tipos'
@@ -60,18 +60,20 @@ describe('saiba mais — as seis seções', () => {
   it('aparecem na ordem, como h3 debaixo de um único h2', () => {
     const html = renderizar()
     const titulos = [
-      '1. O que vimos',
-      '2. O que os dados mostram',
-      '3. Como chegamos lá',
-      '4. Por que importa',
-      '5. O que fazer',
-      '6. Como acompanhar',
-    ].map((t) => html.indexOf(t))
+      'O que vimos',
+      'Por que importa',
+      'De onde vem essa sugestão',
+      'O que fazer',
+      'O que esperar',
+      'Como você vai saber',
+    ].map((t) => html.indexOf(`<h3>${t}</h3>`))
     expect(titulos.every((i) => i > -1)).toBe(true)
     expect([...titulos].sort((a, b) => a - b)).toEqual(titulos)
     expect(html.match(/<h2/g)).toHaveLength(1)
     expect(html.match(/<h3/g)).toHaveLength(6)
     expect(html).not.toContain('<h1')
+    // Os passos são uma lista ordenada: a ordem não depende só do número pintado.
+    expect(html.match(/<li class="cc-etapa"/g)).toHaveLength(6)
   })
 
   it('o que vimos traz o título e a frase do cartão', () => {
@@ -80,20 +82,20 @@ describe('saiba mais — as seis seções', () => {
     expect(html).toContain(cartao.fraseAbertura)
   })
 
-  it('como chegamos lá traz a regra do motor e cada ficha com degrau, fonte e limite', () => {
+  it('de onde vem traz o motivo do cartão e cada evidência com peso, limite e fonte', () => {
     const html = renderizar()
-    const { comoConcluimos } = oportunidadeDaAcao(acaoDoCartao(cartao, numeros))
-    expect(html).toContain(comoConcluimos.regraDoMotor)
+    expect(html).toContain(cartao.regraDoMotor)
     for (const ficha of fichasDoCartao(cartao.frente, cartao.fichasCitadas)) {
       expect(html).toContain(ficha.degrau)
-      expect(html).toContain(ficha.fonte)
       expect(html).toContain(ficha.limite)
+      if (ficha.fonte) expect(html).toContain(ficha.fonte)
     }
   })
 
   it('o que fazer diz quem decide, e o acompanhamento leva a Resultados', () => {
     const html = renderizar()
-    expect(html).toContain('Quem decide:')
+    const { acao } = oportunidadeDaAcao(acaoDoCartao(cartao, numeros))
+    expect(html).toContain(acao.quemDecide)
     expect(html).toContain(`href="/casa/${casaId}/resultados"`)
     expect(html).toContain(`href="/casa/${casaId}"`)
   })
@@ -102,7 +104,7 @@ describe('saiba mais — as seis seções', () => {
 describe('saiba mais — o peso antes do número', () => {
   it('o degrau da evidência aparece antes de qualquer número de impacto', () => {
     const html = renderizar()
-    const degrau = html.indexOf(ROTULO_DO_DEGRAU.estimado)
+    const degrau = html.indexOf(DEGRAU_PARA_O_DONO.estimado)
     expect(degrau).toBeGreaterThan(-1)
     for (const chave of ['beneficio_pior_caso', 'beneficio_custo_maximo_semana', 'beneficio_equilibrio_em_10']) {
       const onde = html.indexOf(numeros[chave].formatado)
@@ -133,7 +135,14 @@ describe('saiba mais — o peso antes do número', () => {
       destinoDoAjuste: null,
     }
     const html = renderizar(salao)
-    expect(html).toContain('Sem número de impacto para a sua casa ainda')
+    expect(html).toContain('Ainda não há número de resultado para a sua casa')
     expect(html).not.toContain('R$')
+  })
+})
+
+describe('saiba mais — fala com o dono, não com o time', () => {
+  it('não mostra código de ficha, spec, motor nem jargão de bastidor', () => {
+    const html = renderizar()
+    expect(html).not.toMatch(/F-[A-Z]+-\d|§|\bspec\b|motor|desta equipe|premissa do case|grupo de controle/i)
   })
 })
