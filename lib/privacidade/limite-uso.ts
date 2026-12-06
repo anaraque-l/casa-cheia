@@ -55,6 +55,14 @@ export type Origem = {
   dia: string
   /** O sal do HMAC, da variável de ambiente. */
   sal: string
+  /**
+   * Que contador usar. Sem escopo, é o contador das recomendações, como sempre
+   * foi. Com escopo (`'decisao'`, `'cadastro'`...), cada tipo de escrita conta
+   * à parte, na mesma tabela: o hash do visitante muda com o escopo, e o teto
+   * global ganha uma linha própria. Assim um clique a mais em "aprovar" não
+   * come a cota de quem quer criar uma casa, e vice-versa.
+   */
+  escopo?: string
 }
 
 export type MotivoLimite = 'ok' | 'teto_do_ip' | 'teto_global'
@@ -90,6 +98,26 @@ export function hashDeIp(ip: string, sal: string): string {
   return createHmac('sha256', sal).update(ip).digest('hex')
 }
 
+/** As duas chaves do contador: a do visitante e a do teto global, no escopo. */
+function chaves(origem: Origem): { doIp: string; global: string } {
+  const escopo = origem.escopo?.trim()
+  if (origem.escopo !== undefined && !/^[a-z_]{1,30}$/.test(escopo ?? '')) {
+    throw new ErroLimite('escopo inválido: só letras minúsculas e sublinhado')
+  }
+  if (!escopo) {
+    return { doIp: hashDeIp(origem.ip, origem.sal), global: IP_HASH_GLOBAL }
+  }
+  // O escopo entra **dentro** do HMAC: o valor guardado continua hexadecimal
+  // puro, e o mesmo visitante tem um hash diferente em cada escopo. A linha
+  // global herda o ':' e a maiúscula da sentinela, e por isso também não
+  // colide com hash nenhum.
+  return {
+    doIp: hashDeIp(`${escopo}
+${origem.ip}`, origem.sal),
+    global: `${IP_HASH_GLOBAL}:${escopo}`
+  }
+}
+
 async function contar(db: Banco, ipHash: string, dia: string): Promise<number> {
   const linhas = await db
     .select({ chamadas: usoApi.chamadas })
@@ -118,10 +146,10 @@ export async function lerUso(
   db: Banco,
   origem: Origem
 ): Promise<{ chamadasDoIp: number; chamadasGlobais: number }> {
-  const ipHash = hashDeIp(origem.ip, origem.sal)
+  const chave = chaves(origem)
   return {
-    chamadasDoIp: await contar(db, ipHash, origem.dia),
-    chamadasGlobais: await contar(db, IP_HASH_GLOBAL, origem.dia)
+    chamadasDoIp: await contar(db, chave.doIp, origem.dia),
+    chamadasGlobais: await contar(db, chave.global, origem.dia)
   }
 }
 
@@ -138,9 +166,9 @@ export async function registrarChamada(
   origem: Origem,
   tetos: Tetos = TETOS_PADRAO
 ): Promise<Veredito> {
-  const ipHash = hashDeIp(origem.ip, origem.sal)
-  const doIp = await contar(db, ipHash, origem.dia)
-  const globais = await contar(db, IP_HASH_GLOBAL, origem.dia)
+  const chave = chaves(origem)
+  const doIp = await contar(db, chave.doIp, origem.dia)
+  const globais = await contar(db, chave.global, origem.dia)
 
   if (doIp >= tetos.porIp) {
     return { permitida: false, motivo: 'teto_do_ip', chamadasDoIp: doIp, chamadasGlobais: globais }
@@ -152,7 +180,7 @@ export async function registrarChamada(
   return {
     permitida: true,
     motivo: 'ok',
-    chamadasDoIp: await somarUma(db, ipHash, origem.dia),
-    chamadasGlobais: await somarUma(db, IP_HASH_GLOBAL, origem.dia)
+    chamadasDoIp: await somarUma(db, chave.doIp, origem.dia),
+    chamadasGlobais: await somarUma(db, chave.global, origem.dia)
   }
 }
