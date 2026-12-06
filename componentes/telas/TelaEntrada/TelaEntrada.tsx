@@ -95,6 +95,10 @@ export function TelaEntrada() {
                   <b>Revogar:</b> você revoga quando quiser, e aí os dados da casa são
                   apagados.
                 </span>
+                <span>
+                  <b>Neste case:</b> estes números vêm de um simulador com o mesmo formato que o
+                  Comer Fora entregaria. Nenhum dado real do iFood é usado.
+                </span>
                 {permitiu ? (
                   <p className="cc-etiqueta cc-etiqueta--verde">
                     ✓ Permissão concedida nesta aba. Escolha uma casa abaixo.
