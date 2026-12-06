@@ -1,12 +1,15 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { Indicador } from '@/componentes/semana/Indicador'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
+import { ehCasaCriada } from '@/logica/casa-criada'
 import {
   decidirNoBanco,
   desfazerNoBanco,
@@ -35,6 +38,7 @@ import {
  * e quem abre depois não deve encontrar a decisão de quem clicou antes.
  */
 export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
+  const router = useRouter()
   // Só o que ainda não veio do banco: o clique em andamento, a confirmação
   // armada, ou a decisão guardada na tela quando não há banco.
   const [locais, setLocais] = useState<Record<number, EstadoDaDecisao>>({})
@@ -73,6 +77,9 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
     iniciar(async () => {
       await recomecarNoBanco()
       setLocais({})
+      // A casa criada na entrada some com o recomeço: quem estava nela volta
+      // para a entrada.
+      if (ehCasaCriada(casa.id)) router.push('/')
     })
   }
 
@@ -107,6 +114,12 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           <p className="cc-sub">
             Nada sai sem o seu ok. Cupom e mensagem você manda pelo próprio Comer Fora.
           </p>
+          {ehCasaCriada(casa.id) ? (
+            <p className="cc-etiqueta cc-etiqueta--verde" style={{ marginTop: 10 }}>
+              ✓ Sua casa está salva, só neste navegador.{' '}
+              <Link href="/#minha-casa">Apagar meus dados</Link>
+            </p>
+          ) : null}
         </div>
 
         <div className="cc-moldura">
@@ -147,7 +160,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                         <>
                           {' '}
                           <b>
-                            Faltam {faltam.formatado} {faltam.rotulo}.
+                            {faltam.valor === 1 ? 'Falta' : 'Faltam'} {faltam.formatado}{' '}
+                            {faltam.valor === 1 ? 'semana' : 'semanas'} de check-in.
                           </b>
                         </>
                       ) : null}
@@ -227,7 +241,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               Recomeçar demonstração
             </button>
             <span className="cc-sub">
-              Volta as ações desta semana para “sem decisão”, para quem abrir o link depois.
+              Volta as ações desta semana para “sem decisão” e apaga as casas criadas na
+              entrada, para quem abrir o link depois.
             </span>
           </div>
         ) : null}
