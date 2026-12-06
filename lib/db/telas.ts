@@ -320,7 +320,8 @@ export function cartaoParaTela(a: AcaoLida): CartaoDaSemana {
     // O pior caso é o de um benefício novo. No retorno, o número é do
     // benefício que já está ligado, e o cartão não propõe gastar.
     chavePiorCaso: a.frente !== 'retorno' && 'beneficio_pior_caso' in numeros ? 'beneficio_pior_caso' : null,
-    destinoDoAjuste: DESTINO_DO_AJUSTE[a.frente]
+    destinoDoAjuste: DESTINO_DO_AJUSTE[a.frente],
+    decisao: a.decisao
   }
 }
 
