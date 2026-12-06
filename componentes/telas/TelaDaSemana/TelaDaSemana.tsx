@@ -154,7 +154,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                         <>
                           {' '}
                           <b>
-                            Faltam {faltam.formatado} {faltam.rotulo}.
+                            {faltam.valor === 1 ? 'Falta' : 'Faltam'} {faltam.formatado}{' '}
+                            {faltam.valor === 1 ? 'semana' : 'semanas'} de check-in.
                           </b>
                         </>
                       ) : null}
