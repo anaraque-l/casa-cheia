@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import {
   DECISAO_INICIAL,
@@ -121,6 +122,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               <CartaoDaAcao
                 key={cartao.ordem}
                 cartao={cartao}
+                fichas={fichasDoCartao(cartao.frente, cartao.fichasCitadas)}
                 numeros={casa.numeros}
                 casaId={casa.id}
                 estado={estadoDe(cartao.ordem)}

@@ -1,5 +1,5 @@
 import type { NumeroNomeado } from '../../../lib/motor/tipos'
-import type { CartaoDaSemana } from '../../../contratos/semana'
+import type { CartaoDaSemana, FichaNaTela } from '../../../contratos/semana'
 import {
   rotuloDaDecisao,
   type EstadoDaDecisao,
@@ -7,6 +7,8 @@ import {
 
 export type CartaoDaAcaoProps = {
   cartao: CartaoDaSemana
+  /** Já resolvidas contra a base do agente por `fichasDoCartao`. */
+  fichas: readonly FichaNaTela[]
   numeros: Record<string, NumeroNomeado>
   estado: EstadoDaDecisao
   casaId: string
@@ -43,6 +45,7 @@ const NOME_DA_FRENTE: Readonly<Record<CartaoDaSemana['frente'], string>> = {
  */
 export function CartaoDaAcao({
   cartao,
+  fichas,
   numeros,
   estado,
   casaId,
@@ -88,7 +91,7 @@ export function CartaoDaAcao({
             </ul>
           ) : null}
           <ul>
-            {cartao.fichas.map((ficha) => (
+            {fichas.map((ficha) => (
               <li key={ficha.id}>
                 <b>{ficha.id}:</b> {ficha.afirmacao}
                 <br />

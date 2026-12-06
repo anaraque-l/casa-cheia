@@ -37,7 +37,12 @@ export type CartaoDaSemana = {
   fraseAbertura: string
   /** Texto fixo: a regra do motor que elegeu esta frente (spec §7.3). */
   regraDoMotor: string
-  fichas: readonly FichaNaTela[]
+  /**
+   * Os ids das fichas que este cartão cita, na ordem em que aparecem. A tela
+   * resolve contra `fichasPara(frente)` — o mesmo contrato que o agente usa
+   * quando responde, para a tela e a resposta não divergirem.
+   */
+  fichasCitadas: readonly string[]
   /** Chaves de `numeros` que este cartão cita, na ordem em que aparecem. */
   numerosCitados: readonly string[]
   /** Pior caso da semana, −T·c, visível ANTES do botão (spec §7.2). */

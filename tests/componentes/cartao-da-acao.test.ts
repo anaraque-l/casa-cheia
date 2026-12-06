@@ -9,6 +9,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { fichasDoCartao } from '../../logica/fichas-do-cartao'
 
 import { CartaoDaAcao } from '../../componentes/semana/CartaoDaAcao/CartaoDaAcao'
 import {
@@ -34,14 +35,7 @@ const cartao: CartaoDaSemana = {
   tituloDoCartao: 'Terça e quarta no jantar são os seus turnos mais fracos',
   fraseAbertura: 'Cupom só nesses dias, com pedido mínimo.',
   regraDoMotor: 'Regra do horário vazio, da §4.3 da spec.',
-  fichas: [
-    {
-      id: 'F-CF-01',
-      afirmacao: 'O check-in do Comer Fora tem data e hora.',
-      fonte: 'Blog de parceiros do iFood.',
-      limite: 'Check-in não é ocupação da casa.',
-    },
-  ],
+  fichasCitadas: ['F-HOR-01'],
   numerosCitados: [],
   chavePiorCaso: 'beneficio_pior_caso',
   destinoDoAjuste: 'beneficio',
@@ -51,6 +45,7 @@ function renderizar(estado = DECISAO_INICIAL): string {
   return renderToStaticMarkup(
     createElement(CartaoDaAcao, {
       cartao,
+      fichas: fichasDoCartao(cartao.frente, cartao.fichasCitadas),
       numeros,
       estado,
       casaId: 'cantina-do-bairro',
@@ -138,7 +133,11 @@ describe('§7.3 — "por que estou vendo isso" traz regra do motor, fonte e limi
     const html = renderizar()
     expect(html).toContain('Por que estou vendo isso')
     expect(html).toContain('Regra do horário vazio')
-    expect(html).toContain('Blog de parceiros do iFood.')
-    expect(html).toContain('Check-in não é ocupação da casa.')
+    // Fonte e limite saem da base do agente, não de texto escrito na tela:
+    // o teste cobra que os dois cheguem, sem repetir a prosa da ficha.
+    const [ficha] = fichasDoCartao(cartao.frente, cartao.fichasCitadas)
+    expect(html).toContain(ficha.fonte)
+    expect(html).toContain(ficha.limite)
+    expect(ficha.limite.length).toBeGreaterThan(0)
   })
 })

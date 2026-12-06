@@ -18,35 +18,6 @@ function dicionario(...ns: NumeroNomeado[]): Record<string, NumeroNomeado> {
   return Object.fromEntries(ns.map((n) => [n.nome, n]))
 }
 
-/** Kivetz, Urminsky e Zheng (2006), a ficha F-CART-01 da §6.2. */
-const FICHA_CARTELA = {
-  id: 'F-CART-01',
-  afirmacao:
-    'Com as mesmas dez compras, a cartela maior que já começa com selos dados foi completada em menos dias do que a cartela menor sem selo dado.',
-  fonte: 'Kivetz, Urminsky e Zheng (2006), Journal of Marketing Research.',
-  limite:
-    'É estudo de café e lava-rápido. Dá a direção, não o tamanho do efeito na sua casa. O Casa Cheia mede o seu caso depois da troca.',
-} as const
-
-/** Regra observada no blog de parceiros do Comer Fora, ficha F-CF-01. */
-const FICHA_CHECKIN = {
-  id: 'F-CF-01',
-  afirmacao:
-    'O check-in do Comer Fora tem data e hora, e o primeiro check-in já dá o primeiro selo da cartela.',
-  fonte: 'Blog de parceiros do iFood, páginas do Comer Fora.',
-  limite:
-    'Check-in conta quem usou o Comer Fora, não a ocupação da casa. Não diz quantas mesas estavam cheias.',
-} as const
-
-/** Premissa do briefing do case, usada como premissa e atribuída como tal. */
-const FICHA_SALAO = {
-  id: 'F-BRIEF-01',
-  afirmacao:
-    'Parte pequena dos restaurantes divulga o Comer Fora dentro do salão.',
-  fonte: 'Briefing do case AI Builder, premissa fictícia do exercício.',
-  limite:
-    'É premissa do case, não medição de mercado. Não serve para afirmar nada sobre o Comer Fora real.',
-} as const
 
 const cantina: CasaDeExemplo = {
   id: 'cantina-do-bairro',
@@ -70,7 +41,7 @@ const cantina: CasaDeExemplo = {
         'Sua cartela pede 6 selos. Passe para 8 com 2 de boas-vindas: o cliente continua precisando das mesmas 6 visitas, mas começa com progresso.',
       regraDoMotor:
         'Frente eleita pela regra "a cartela está sem selo de boas-vindas e a casa ainda não decidiu sobre a troca" (§4.7 da spec).',
-      fichas: [FICHA_CARTELA],
+      fichasCitadas: ['F-CART-01', 'F-CART-04', 'F-HUM-02'],
       numerosCitados: [
         'cartela_no_primeiro_selo',
         'cartela_ativos',
@@ -89,7 +60,7 @@ const cantina: CasaDeExemplo = {
         'Cupom só nesses dias, com pedido mínimo, para quem veio uma vez e não voltou. Você ajusta o valor antes de aprovar.',
       regraDoMotor:
         'Frente eleita pela regra do horário vazio: a média de check-ins do turno fica abaixo de metade da mediana da casa (§4.3 da spec).',
-      fichas: [FICHA_CHECKIN],
+      fichasCitadas: ['F-HOR-01', 'F-IFOOD-03'],
       numerosCitados: [
         'horarios_checkins_terca_jantar',
         'horarios_checkins_quarta_jantar',
@@ -108,7 +79,7 @@ const cantina: CasaDeExemplo = {
         'Peça de mesa com o benefício da semana e o QR oficial do seu kit, mais uma frase para a equipe lembrar do selo. Você revisa antes de imprimir.',
       regraDoMotor:
         'Frente eleita pela regra "a casa não usa o display ou não marcou que usa" (§4.7 da spec).',
-      fichas: [FICHA_SALAO],
+      fichasCitadas: ['F-SALAO-01', 'F-SALAO-02'],
       numerosCitados: [],
       chavePiorCaso: null,
       destinoDoAjuste: null,
@@ -168,7 +139,7 @@ const cafe: CasaDeExemplo = {
         'Sem histórico, esta é a ação que não depende de leitura nenhuma: montar a cartela já com selos de boas-vindas, para o cliente começar com progresso.',
       regraDoMotor:
         'Frente eleita pela regra "a cartela está sem selo de boas-vindas e a casa ainda não decidiu sobre a troca" (§4.7 da spec).',
-      fichas: [FICHA_CARTELA],
+      fichasCitadas: ['F-CART-02', 'F-IFOOD-02'],
       numerosCitados: [],
       chavePiorCaso: null,
       destinoDoAjuste: 'cartela',
@@ -183,7 +154,7 @@ const cafe: CasaDeExemplo = {
         'O kit é do Comer Fora e o QR é o oficial. O Casa Cheia só sugere qual peça usar e quando. Você revisa antes de imprimir.',
       regraDoMotor:
         'Frente eleita pela regra "a casa não usa o display ou não marcou que usa" (§4.7 da spec).',
-      fichas: [FICHA_SALAO],
+      fichasCitadas: ['F-SALAO-02', 'F-HUM-01'],
       numerosCitados: [],
       chavePiorCaso: null,
       destinoDoAjuste: null,
@@ -217,7 +188,7 @@ const bistro: CasaDeExemplo = {
         'O cashback ficou abaixo do equilíbrio nas últimas semanas. Antes de mexer, veja as duas contas lado a lado: trocar é decisão sua, e o Comer Fora continua ligado com o que entrar no lugar.',
       regraDoMotor:
         'Frente eleita pela regra "um benefício está abaixo do equilíbrio há 2 semanas" (§4.7 da spec). O Casa Cheia nunca propõe desligar sem oferecer o que entra no lugar (§4.6).',
-      fichas: [FICHA_CHECKIN],
+      fichasCitadas: ['F-RET-01', 'F-IFOOD-01', 'F-HUM-03'],
       numerosCitados: ['cashback_percentual'],
       chavePiorCaso: null,
       destinoDoAjuste: 'beneficio',
