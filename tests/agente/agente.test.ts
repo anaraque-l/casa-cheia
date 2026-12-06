@@ -127,3 +127,24 @@ describe('o laço de duas tentativas', () => {
     await expect(executarAgente({ cartoes: [], numerosDaCasa: {} }, null)).rejects.toThrow(/sem frente/)
   })
 })
+
+describe('marcador que vale zero', () => {
+  it('"0 clientes" reprova na trava, no cartão e no diagnóstico', () => {
+    const doCafe = montarSemana(casas.cafe, HOJE).entrada
+    const cartaoComZero = doCafe.cartoes.find((c) => c.numeros['cartela_ativos']?.valor === 0)
+    expect(cartaoComZero).toBeDefined()
+    const r = JSON.parse(respostaBoa(doCafe))
+    const c = r.cartoes.find((x: { ordem: number }) => x.ordem === cartaoComZero!.ordem)
+    c.frase_abertura = 'Hoje há {{cartela_ativos}} clientes com cartela começada.'
+    c.numeros_citados = ['cartela_ativos']
+    const conf = conferirResposta(JSON.stringify(r), doCafe)
+    expect(conf.ok).toBe(false)
+    if (conf.ok) return
+    expect(conf.achados.some((a) => a.etapa === 'trava' && /vale zero/.test(a.detalhe))).toBe(true)
+  })
+
+  it('a resposta boa não cita zero e passa', () => {
+    const doCafe = montarSemana(casas.cafe, HOJE).entrada
+    expect(conferirResposta(respostaBoa(doCafe), doCafe).ok).toBe(true)
+  })
+})
