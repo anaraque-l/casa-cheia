@@ -1,12 +1,15 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { Indicador } from '@/componentes/semana/Indicador'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
+import { ehCasaCriada } from '@/logica/casa-criada'
 import {
   decidirNoBanco,
   desfazerNoBanco,
@@ -21,6 +24,7 @@ import {
   precisaDeSegundaConfirmacao,
   type EstadoDaDecisao,
 } from '@/logica/decisao-da-acao'
+import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 
 /**
  * Tela 2: a semana da casa (spec §9).
@@ -35,6 +39,7 @@ import {
  * e quem abre depois não deve encontrar a decisão de quem clicou antes.
  */
 export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
+  const router = useRouter()
   // Só o que ainda não veio do banco: o clique em andamento, a confirmação
   // armada, ou a decisão guardada na tela quando não há banco.
   const [locais, setLocais] = useState<Record<number, EstadoDaDecisao>>({})
@@ -62,7 +67,10 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
       const r = await noBanco()
       if (!r.gravou && r.motivo === 'sem_banco') return
       marcar(ordem, null)
-      if (!r.gravou) {
+      if (r.gravou) return
+      if (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar') {
+        setAviso(fraseDaBarreira(r.motivo))
+      } else {
         setAviso('Esta ação mudou enquanto a tela estava aberta. A tela mostra agora o que está gravado.')
       }
     })
@@ -71,8 +79,15 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
   const recomecar = () => {
     setAviso(null)
     iniciar(async () => {
-      await recomecarNoBanco()
+      const r = await recomecarNoBanco()
+      if (!r.gravou && (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar')) {
+        setAviso(fraseDaBarreira(r.motivo))
+        return
+      }
       setLocais({})
+      // A casa criada na entrada some com o recomeço: quem estava nela volta
+      // para a entrada.
+      if (ehCasaCriada(casa.id)) router.push('/')
     })
   }
 
@@ -107,6 +122,12 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           <p className="cc-sub">
             Nada sai sem o seu ok. Cupom e mensagem você manda pelo próprio Comer Fora.
           </p>
+          {ehCasaCriada(casa.id) ? (
+            <p className="cc-etiqueta cc-etiqueta--verde" style={{ marginTop: 10 }}>
+              ✓ Sua casa está salva, só neste navegador.{' '}
+              <Link href="/#minha-casa">Apagar meus dados</Link>
+            </p>
+          ) : null}
         </div>
 
         <div className="cc-moldura">
@@ -126,7 +147,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                 ))}
               </div>
             ) : null}
-            <span className="cc-ia">Leitura escrita por IA · números calculados com os dados da casa</span>
+            <span className="cc-ia">Números calculados com os dados da casa</span>
           </section>
         </div>
 
@@ -147,7 +168,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                         <>
                           {' '}
                           <b>
-                            Faltam {faltam.formatado} {faltam.rotulo}.
+                            {faltam.valor === 1 ? 'Falta' : 'Faltam'} {faltam.formatado}{' '}
+                            {faltam.valor === 1 ? 'semana' : 'semanas'} de check-in.
                           </b>
                         </>
                       ) : null}
@@ -227,7 +249,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               Recomeçar demonstração
             </button>
             <span className="cc-sub">
-              Volta as ações desta semana para “sem decisão”, para quem abrir o link depois.
+              Volta as ações desta semana para “sem decisão” e apaga as casas criadas na
+              entrada, para quem abrir o link depois.
             </span>
           </div>
         ) : null}

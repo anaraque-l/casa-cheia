@@ -23,8 +23,9 @@ export function TelaDosHorarios({
   horarios,
 }: {
   casa: CasaDeExemplo
-  horarios: HorariosDaCasa
+  horarios: HorariosDaCasa | null
 }) {
+  if (!horarios) return <SemCheckin casa={casa} />
   const leitura = lerHorarios(horarios.mapa, horarios.semanas)
   const faltam = leitura.numeros['horarios_semanas_faltantes']
   const decide = faltam.valor === 0
@@ -162,6 +163,42 @@ export function TelaDosHorarios({
             </section>
           </div>
         )}
+      </main>
+      <RodapeDoCase />
+    </div>
+  )
+}
+
+/** A casa que ainda não teve check-in: não há mapa para mostrar. */
+function SemCheckin({ casa }: { casa: CasaDeExemplo }) {
+  return (
+    <div className="cc-tela">
+      <CabecaDaCasa
+        casaId={casa.id}
+        onde={`${casa.nome} · ${casa.semanaRotulo}`}
+        ativa="horarios"
+      />
+      <main className="cc-envelope cc-corpo">
+        <div>
+          <h2>Onde sobra mesa na sua semana</h2>
+          <p className="cc-sub">
+            Check-ins do Comer Fora por turno, por semana. Isto mostra quem usou o Comer
+            Fora, não a ocupação da casa.
+          </p>
+        </div>
+        <div className="cc-moldura">
+          <section className="cc-cartao" aria-labelledby="curto">
+            <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+            <h3 id="curto">Sua casa ainda não tem check-in no Comer Fora</h3>
+            <p>
+              O mapa precisa de três semanas de check-ins para separar turno fraco de
+              semana atípica. Ele começa a se formar com o primeiro check-in.
+            </p>
+            <p className="cc-sub">
+              Enquanto isso, a sua semana traz as ações que não dependem de histórico.
+            </p>
+          </section>
+        </div>
       </main>
       <RodapeDoCase />
     </div>

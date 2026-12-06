@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { TelaEntrada } from '@/componentes/telas/TelaEntrada'
-import { casasDaEntrada } from '@/lib/db/fonte'
+import { casasDaEntrada, minhaCasaNaEntrada } from '@/lib/db/fonte'
 
 export const metadata: Metadata = {
   title: 'Casa Cheia | Toda segunda, três ações pra encher o salão',
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 }
 
 export default function Pagina() {
-  // A promessa desce sem await: o resto da entrada sai no prerender, e só a
-  // lista de casas espera o banco, dentro do Suspense da própria tela.
-  return <TelaEntrada casas={casasDaEntrada()} />
+  // As promessas descem sem await: o resto da entrada sai no prerender, e só
+  // os cartões das casas esperam o banco e o cookie, dentro do Suspense da
+  // própria tela.
+  return <TelaEntrada casas={casasDaEntrada()} minhaCasa={minhaCasaNaEntrada()} />
 }

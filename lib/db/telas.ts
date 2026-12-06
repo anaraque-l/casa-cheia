@@ -516,11 +516,12 @@ export async function semanaParaTela(
   // Etapa "anonimizar": tudo o que sai daqui para a tela já vai protegido.
   const protegidos = protegerNumeros(numeros)
   const destaques = destaquesDaSemana(protegidos)
+  // O resumo da semana é a chamada para ação, escrita aqui. O diagnóstico do
+  // modelo só entra quando não há chamada: solto, ele repetia número dos
+  // cartões e falava de mediana com o dono.
+  const chamada = chamadaDaSemana(protegidos, cartela?.recompensa ?? null)
   return {
-    diagnostico: [
-      chamadaDaSemana(protegidos, cartela?.recompensa ?? null),
-      diagnosticoParaODono(acoes[0]?.diagnostico ?? '')
-    ].filter(Boolean).join(' '),
+    diagnostico: chamada || diagnosticoParaODono(acoes[0]?.diagnostico ?? ''),
     cartoes: acoes.map(cartaoParaTela),
     destaques,
     aindaNaoSei,

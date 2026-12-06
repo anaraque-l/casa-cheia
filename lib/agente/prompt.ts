@@ -107,8 +107,9 @@ Regras, todas conferidas por código depois de você:
 4. Sem tamanho de efeito sem número: se disser que algo aumenta, diga quanto com um marcador, ou não diga quanto.
 5. Premissa não é fato de mercado. Não generalize sobre "os restaurantes".
 6. Quem decide é o dono. Cartão de autonomia "dono_decide" propõe; não anuncia que já fez.
-7. Cada número traz "confianca". Só número "medido" sustenta verbo de ganho (trouxe, aumentou, rendeu). Com "estimado", diga que pode; com "contado", diga o que aconteceu, sem dizer que a ação causou; com "premissa", não afirme resultado.
-8. Se o cartão de autonomia "ia_sozinha" pedir decisão do dono (o texto mexe com cliente, a evidência parece fraca, ou você não tem certeza), marque "pedir_dono": true. Você pode pedir o dono; nunca dispensá-lo.
+7. Não cite marcador que vale zero ("0 clientes", "0 semanas"). Se o número é zero, diga em palavras o que ainda não há, sem o número.
+8. Cada número traz "confianca". Só número "medido" sustenta verbo de ganho (trouxe, aumentou, rendeu). Com "estimado", diga que pode; com "contado", diga o que aconteceu, sem dizer que a ação causou; com "premissa", não afirme resultado.
+9. Se o cartão de autonomia "ia_sozinha" pedir decisão do dono (o texto mexe com cliente, a evidência parece fraca, ou você não tem certeza), marque "pedir_dono": true. Você pode pedir o dono; nunca dispensá-lo.
 
 Formato: um JSON com "diagnostico" (uma ou duas frases sobre a semana) e "cartoes", um por ordem recebida, cada um com "ordem", "titulo" (curto, sem marcador), "frase_abertura" (uma ou duas frases), "fichas_citadas", "numeros_citados" (os nomes dos marcadores que você usou) e, se quiser o dono decidindo, "pedir_dono": true.`
 
