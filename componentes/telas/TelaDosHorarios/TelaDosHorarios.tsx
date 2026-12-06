@@ -1,7 +1,7 @@
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { lerHorarios } from '@/lib/motor/horarios'
-import { DIAS, PERIODOS, chaveDoTurno } from '@/mocks/horarios'
+import { DIAS, ORDEM_DA_SEMANA, PERIODOS, chaveDoTurno } from '@/mocks/horarios'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import type { HorariosDaCasa } from '@/mocks/horarios'
 
@@ -62,9 +62,9 @@ export function TelaDosHorarios({
               <thead>
                 <tr>
                   <th scope="col">Turno</th>
-                  {DIAS.map((dia) => (
-                    <th scope="col" key={dia}>
-                      {dia}
+                  {ORDEM_DA_SEMANA.map((diaSemana) => (
+                    <th scope="col" key={diaSemana}>
+                      {DIAS[diaSemana]}
                     </th>
                   ))}
                 </tr>
@@ -73,7 +73,8 @@ export function TelaDosHorarios({
                 {PERIODOS.map((periodo) => (
                   <tr key={periodo.chave}>
                     <th scope="row">{periodo.rotulo}</th>
-                    {DIAS.map((dia, diaSemana) => {
+                    {ORDEM_DA_SEMANA.map((diaSemana) => {
+                      const dia = DIAS[diaSemana]
                       const turno = { diaSemana, periodo: periodo.chave }
                       const chave = chaveDoTurno(turno)
                       const n = horarios.numeros[chave]

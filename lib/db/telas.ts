@@ -20,6 +20,7 @@ import type { HorariosDaCasa } from '../../mocks/horarios'
 import type { AcaoMedida } from '../../mocks/resultados'
 import {
   casaPorSlug,
+  listarCasas,
   lerCartelaDaCasa,
   lerHorariosDaCasa,
   lerResultadosDaCasa,
@@ -44,6 +45,43 @@ export const SEMANA_DAS_TELAS = '2026-W49'
  */
 export function chaveDoTurno(t: { diaSemana: number; periodo: string }): string {
   return `horarios_checkins_${t.diaSemana}_${t.periodo}`
+}
+
+// ---------------------------------------------------------------------------
+// Entrada — a lista de casas da tela `/`
+// ---------------------------------------------------------------------------
+
+export type CasaListada = {
+  slug: string
+  nome: string
+  /** Semanas de check-in que a casa já tem no banco até a semana das telas. */
+  semanasDeUso: number
+}
+
+/** As casas do Portal e quanto tempo cada uma já tem de Comer Fora. */
+export async function casasParaEntrada(
+  db: ExecutorLeitura,
+  semana: string = SEMANA_DAS_TELAS
+): Promise<CasaListada[]> {
+  const casas = await listarCasas(db)
+  return Promise.all(
+    casas.map(async (c) => ({
+      slug: c.slug,
+      nome: c.nome,
+      semanasDeUso: (await lerHorariosDaCasa(db, c.id, semana)).semanas
+    }))
+  )
+}
+
+/** A partir de quantas semanas o tempo de casa se conta em meses. */
+const SEMANAS_PARA_CONTAR_EM_MESES = 9
+
+/** "6 semanas", "1 semana" ou "3 meses": o tempo de casa já nomeado. */
+export function tempoDeCasa(semanas: number): NumeroNomeado {
+  if (semanas >= SEMANAS_PARA_CONTAR_EM_MESES) {
+    return nomear('casa_meses_de_uso', Math.round((semanas * 7) / 30), 'contagem', 0, 'meses de Comer Fora')
+  }
+  return nomear('casa_semanas_de_uso', semanas, 'semana', 0, 'semanas de Comer Fora')
 }
 
 // ---------------------------------------------------------------------------

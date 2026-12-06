@@ -11,11 +11,13 @@ import { aplicarMigrations, semearCasas } from '../../scripts/seed'
 import { casaPorSlug, type CasaLida } from '../../lib/db/leitura'
 import {
   cartelaParaTela,
+  casasParaEntrada,
   chaveDoTurno,
   descreverBeneficio,
   descreverDias,
   horariosParaTela,
-  resultadosParaTela
+  resultadosParaTela,
+  tempoDeCasa
 } from '../../lib/db/telas'
 import { lerHorarios } from '../../lib/motor/horarios'
 import { contaDoBeneficio } from '../../lib/motor/beneficio'
@@ -52,6 +54,30 @@ describe('cartela para a tela', () => {
       recompensa: 'sobremesa',
       venceEmDias: 60
     })
+  })
+
+  it('o Café, na primeira semana, tem a cartela ligada e nenhuma distribuição ainda', async () => {
+    const c = await cartelaParaTela(db, casas['cafe-da-praca'])
+    expect(c?.totalSelos).toBe(6)
+    expect(c?.distribuicao).toEqual([])
+  })
+})
+
+describe('entrada', () => {
+  it('lista as três casas com o tempo de casa que o banco tem', async () => {
+    const lista = await casasParaEntrada(db)
+    expect(Object.fromEntries(lista.map((c) => [c.slug, c.semanasDeUso]))).toEqual({
+      'bistro-da-vila': 13,
+      'cafe-da-praca': 1,
+      'cantina-do-bairro': 6
+    })
+  })
+
+  it('até oito semanas conta em semanas; o Bistrô, com treze, conta 3 meses', () => {
+    expect(tempoDeCasa(6).nome).toBe('casa_semanas_de_uso')
+    expect(tempoDeCasa(6).valor).toBe(6)
+    expect(tempoDeCasa(13).nome).toBe('casa_meses_de_uso')
+    expect(tempoDeCasa(13).valor).toBe(3)
   })
 })
 

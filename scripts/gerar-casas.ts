@@ -176,6 +176,11 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
   }
 
   // Semana 1: o arranque frio. Uma semana de mapa, e nada para medir ainda.
+  // Os dois sorteios abaixo eram a distribuição de selos do Café, que saiu.
+  // Continuam consumidos para que a sequência do sorteador não mude e os
+  // números do Bistrô, já semeados na Neon, fiquem os mesmos.
+  inteiro(r, 10, 18)
+  inteiro(r, 3, 8)
   const cafe: CasaSintetica = {
     idPortal: 'portal-cafe-da-praca',
     nome: 'Café da Praça',
@@ -187,10 +192,9 @@ export function gerarCasas(semente: number = SEMENTE_PADRAO): CasaSintetica[] {
     temSeloBoasVindas: false,
     recompensa: 'sobremesa',
     validadeDias: 60,
-    distribuicao: [
-      { selos: 1, clientes: inteiro(r, 10, 18) },
-      { selos: 2, clientes: inteiro(r, 3, 8) }
-    ],
+    // Sem distribuição: na primeira semana a casa ainda está montando a
+    // cartela, e a tela diz "ainda não sei" onde as cartelas param (§5).
+    distribuicao: [],
     mapa: mapaDe(
       [8, 6, 7, 9, 11, 14, 12].map((c) => c + inteiro(r, -2, 2)),
       [3, 2, 2, 4, 7, 9, 5].map((c) => c + inteiro(r, -1, 1)),
