@@ -1,5 +1,6 @@
 import type { NumeroNomeado } from '../../../lib/motor/tipos'
 import type { CartaoDaSemana, FichaNaTela } from '../../../contratos/semana'
+import { Evidencias } from '../Evidencias/Evidencias'
 import {
   rotuloDaDecisao,
   type EstadoDaDecisao,
@@ -16,13 +17,6 @@ export type CartaoDaAcaoProps = {
   aoAjustar: () => void
   aoRecusar: () => void
   aoDesfazer: () => void
-}
-
-const NOME_DA_FRENTE: Readonly<Record<CartaoDaSemana['frente'], string>> = {
-  cartela: 'cartela',
-  horario_vazio: 'horário vazio',
-  salao: 'salão',
-  retorno: 'retorno de um benefício',
 }
 
 /**
@@ -76,9 +70,6 @@ export function CartaoDaAcao({
         <details className="cc-detalhe">
           <summary>Por que estou vendo isso</summary>
           <p>
-            <b>Frente:</b> {NOME_DA_FRENTE[cartao.frente]}.
-          </p>
-          <p>
             <b>Por que esta ação apareceu:</b> {cartao.regraDoMotor}
           </p>
           {citados.length > 0 ? (
@@ -90,20 +81,7 @@ export function CartaoDaAcao({
               ))}
             </ul>
           ) : null}
-          <ul>
-            {fichas.map((ficha) => (
-              <li key={ficha.id}>
-                {/* O degrau vem antes da afirmação, e não como nota de rodapé:
-                    quem lê precisa saber o peso antes de ler o conteúdo. */}
-                <span className="cc-degrau">{ficha.degrau}</span>{' '}
-                <b>{ficha.id}:</b> {ficha.afirmacao}
-                <br />
-                <b>Fonte:</b> {ficha.fonte}
-                <br />
-                <b>O que esta evidência não permite afirmar:</b> {ficha.limite}
-              </li>
-            ))}
-          </ul>
+          <Evidencias fichas={fichas} />
         </details>
 
         <a className="cc-link-texto" href={`/casa/${casaId}/acao/${cartao.ordem}`}>
@@ -113,9 +91,8 @@ export function CartaoDaAcao({
         {piorCaso ? (
           <p className="cc-conta">
             <span>
-              <b>Pior caso desta semana: {piorCaso.formatado}</b> — é o teto de resgates
-              vezes o custo de cada um, se nenhum resgate for visita a mais. A faixa e o
-              cenário são conta, não previsão.
+              <b>Se der errado: {piorCaso.formatado} na semana.</b> É quanto custa se todos
+              os cupons forem usados por quem viria de qualquer jeito. É conta, não previsão.
             </span>
           </p>
         ) : null}

@@ -24,13 +24,14 @@ export type FichaNaTela = {
   id: string
   /**
    * O degrau da evidência, em palavras do dono: "Estudo publicado", "Regra do
-   * Comer Fora", "Critério desta equipe", "Premissa do case". Vem do `tipo` da
+   * Comer Fora", "Critério do Casa Cheia", "Hipótese a confirmar". Vem do `tipo` da
    * ficha na base do agente, e existe porque premissa e estudo publicado não
    * podem chegar ao dono parecendo a mesma coisa (§6.2).
    */
   degrau: string
   afirmacao: string
-  fonte: string
+  /** Só a evidência externa tem fonte para mostrar; critério e hipótese, não. */
+  fonte: string | null
   /** O que a ficha NÃO permite afirmar. Nunca vazio (spec §6.2). */
   limite: string
 }
@@ -65,6 +66,21 @@ export type CartaoDaSemana = {
   destinoDoAjuste: string | null
 }
 
+/**
+ * Um dos poucos números que abrem a semana da casa, com a leitura dele em uma
+ * frase. Poucos de propósito: a faixa é para o dono bater o olho, e o detalhe
+ * mora nas abas. O número vem de `numeros[chave]`, nunca escrito no texto.
+ */
+export type Destaque = {
+  chave: string
+  /** Outro número para comparar, como "terça contra sábado". */
+  contra?: string
+  /** O que o número quer dizer para a casa. Sem dígito: o número é o de cima. */
+  leitura: string
+  /** Pede atenção do dono. Marca o número com a cor de alerta e com texto. */
+  alerta: boolean
+}
+
 /** O estado de uma casa quando o dado ainda é curto (spec §4.3 Inv. 2). */
 export type AindaNaoSei = {
   oQueFalta: string
@@ -81,6 +97,8 @@ export type CasaDeExemplo = {
   semanaRotulo: string
   diagnostico: string
   cartoes: readonly CartaoDaSemana[]
+  /** De um a três números que abrem a semana. Vazio esconde a faixa. */
+  destaques?: readonly Destaque[]
   aindaNaoSei: readonly AindaNaoSei[]
   numeros: Record<string, NumeroNomeado>
 }
