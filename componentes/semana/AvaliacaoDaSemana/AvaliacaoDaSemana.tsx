@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { responderAvaliacao } from '../../../app/acoes-do-dono'
+import { responderAvaliacao, type RespostaDaDecisao } from '../../../app/acoes-do-dono'
+import { fraseDaBarreira } from '../../../lib/privacidade/frase-da-barreira'
 import {
   OPCOES_DE_UTILIDADE,
   pedeDetalhe,
@@ -19,6 +20,7 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
   const [detalhe, setDetalhe] = useState('')
   const [enviada, setEnviada] = useState(false)
   const [salvo, setSalvo] = useState<boolean | null>(null)
+  const [barreira, setBarreira] = useState<string | null>(null)
   const [pendente, iniciar] = useTransition()
   const nome = `utilidade-${casaId}`
 
@@ -32,7 +34,9 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
         {salvo ? (
           <p className="cc-etiqueta cc-etiqueta--verde">✓ Resposta salva</p>
         ) : (
-          <p className="cc-sub">A resposta ficou só nesta aba: não deu para salvar agora.</p>
+          <p className="cc-sub">
+            {barreira ?? 'A resposta ficou só nesta aba: não deu para salvar agora.'}
+          </p>
         )}
       </div>
     )
@@ -46,8 +50,15 @@ export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergun
         e.preventDefault()
         if (!utilidade) return
         iniciar(async () => {
-          const r = await responderAvaliacao(casaId, utilidade).catch(() => ({ gravou: false }))
+          const r: RespostaDaDecisao = await responderAvaliacao(casaId, utilidade).catch(
+            () => ({ gravou: false, motivo: 'nao_gravou' }) as const
+          )
           setSalvo(r.gravou)
+          setBarreira(
+            !r.gravou && (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar')
+              ? fraseDaBarreira(r.motivo)
+              : null
+          )
           setEnviada(true)
         })
       }}
