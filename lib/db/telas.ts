@@ -18,7 +18,13 @@ import type { EntradaBeneficio } from '../motor/beneficio'
 import type { CartelaDaCasa } from '../../mocks/cartelas'
 import type { HorariosDaCasa } from '../../mocks/horarios'
 import type { AcaoMedida } from '../../mocks/resultados'
+import type { CartaoDaSemana, CasaDeExemplo, Destaque, AindaNaoSei } from '../../contratos/semana'
+import type { Variante } from '../agente/prompt'
+import { lerHorarios } from '../motor/horarios'
+import { SEMANAS_MINIMAS_DE_MAPA } from '../motor/padroes'
 import {
+  lerAcoesDaSemana,
+  type AcaoLida,
   casaPorSlug,
   listarCasas,
   lerCartelaDaCasa,
@@ -234,6 +240,183 @@ export function acaoMedidaParaTela(r: ResultadoLido, casa: CasaLida): AcaoMedida
 export async function resultadosParaTela(db: ExecutorLeitura, casa: CasaLida): Promise<AcaoMedida[]> {
   const lidos = await lerResultadosDaCasa(db, casa.id)
   return lidos.map((r) => acaoMedidaParaTela(r, casa)).filter((a): a is AcaoMedida => a !== null)
+}
+
+
+// ---------------------------------------------------------------------------
+// Semana — tela /casa/[id] e "Entender esta ação"
+// ---------------------------------------------------------------------------
+
+/** O que a semana da casa tem de dado. O texto de apresentação da casa (nome curto, resumo) não mora no banco. */
+export type SemanaDaTela = Pick<CasaDeExemplo, 'diagnostico' | 'cartoes' | 'destaques' | 'aindaNaoSei' | 'numeros'>
+
+const VARIANTES: readonly Variante[] = ['perto_do_premio', 'troca', 'horario_vazio', 'salao', 'retorno']
+
+const ETIQUETA: Readonly<Record<Variante, string>> = {
+  perto_do_premio: 'Cartela',
+  troca: 'Cartela',
+  horario_vazio: 'Horário vazio',
+  salao: 'Salão',
+  retorno: 'Retorno'
+}
+
+/**
+ * Por que a ação apareceu, em palavras do dono. A regra que o back grava é
+ * escrita para quem audita o cálculo; esta é a que a casa lê. Sem dígito: o
+ * número, quando há, vem do dicionário.
+ */
+export const MOTIVO_PARA_O_DONO: Readonly<Record<Variante, string>> = {
+  perto_do_premio:
+    'Há clientes da sua casa a uma visita de fechar a cartela, e o selo deles pode vencer antes da volta.',
+  troca: 'Sua cartela começa sem selo de presente, e quem começa do zero desiste mais cedo.',
+  horario_vazio: 'Alguns horários da sua casa ficaram bem abaixo do movimento normal nas últimas semanas.',
+  salao: 'Sua casa ainda não marcou que usa o display do kit nas mesas.',
+  retorno:
+    'O benefício ligado ficou abaixo do ponto em que se paga por semanas seguidas. O Casa Cheia nunca sugere desligar um benefício sem pôr outro no lugar.'
+}
+
+const DESTINO_DO_AJUSTE: Readonly<Record<CartaoDaSemana['frente'], string | null>> = {
+  cartela: 'cartela',
+  horario_vazio: 'beneficio',
+  salao: null,
+  retorno: 'beneficio'
+}
+
+function varianteDe(a: AcaoLida): Variante {
+  if (a.variante && (VARIANTES as readonly string[]).includes(a.variante)) return a.variante as Variante
+  // Ação gravada antes da variante existir: a frente basta, menos na cartela,
+  // que sem variante cai no texto do prêmio (o mesmo que o contrato do back faz).
+  return a.frente === 'cartela' ? 'perto_do_premio' : a.frente
+}
+
+/**
+ * O diagnóstico é texto do agente, e o texto reserva fala da conta "do motor"
+ * e de "frentes". A frase que explica de onde vêm os números já está na linha
+ * da IA da tela, então sai; "frente" vira "ação", que é a palavra da tela.
+ */
+export function diagnosticoParaODono(texto: string): string {
+  const frases = texto.match(/[^.!?]+[.!?]+/g) ?? [texto]
+  return frases
+    .filter((f) => !/\bmotor\b|\bspec\b|\bF-[A-Z]+-\d{2}\b/i.test(f))
+    .map((f) => f.replace(/\bfrentes\b/g, 'ações').replace(/\bfrente\b/g, 'ação'))
+    .join('')
+    .trim()
+}
+
+export function cartaoParaTela(a: AcaoLida): CartaoDaSemana {
+  const variante = varianteDe(a)
+  const numeros = a.numeros as Record<string, NumeroNomeado>
+  return {
+    ordem: a.ordem as CartaoDaSemana['ordem'],
+    frente: a.frente,
+    etiqueta: ETIQUETA[variante],
+    variante,
+    autonomia: a.autonomia,
+    tituloDoCartao: a.titulo ?? ETIQUETA[variante],
+    fraseAbertura: a.fraseAbertura,
+    regraDoMotor: MOTIVO_PARA_O_DONO[variante],
+    fichasCitadas: a.fichasCitadas,
+    numerosCitados: a.numerosCitados,
+    // O pior caso é o de um benefício novo. No retorno, o número é do
+    // benefício que já está ligado, e o cartão não propõe gastar.
+    chavePiorCaso: a.frente !== 'retorno' && 'beneficio_pior_caso' in numeros ? 'beneficio_pior_caso' : null,
+    destinoDoAjuste: DESTINO_DO_AJUSTE[a.frente]
+  }
+}
+
+/**
+ * Os poucos números que abrem a semana, na ordem em que pesam para o dono.
+ * Contagem zerada não entra: "0 clientes perto do prêmio" não diz nada.
+ */
+const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta'> & {
+  alerta: (n: NumeroNomeado) => boolean
+})[] = [
+  {
+    chave: 'resultado_valor_final',
+    leitura: 'O que o benefício ligado deixou na casa até aqui, comparando quem recebeu com quem não recebeu.',
+    alerta: (n) => n.valor < 0
+  },
+  {
+    chave: 'horarios_vazios_contagem',
+    leitura: 'Horários da semana bem abaixo do movimento normal da casa.',
+    alerta: () => true
+  },
+  {
+    chave: 'cartela_a_um_do_premio',
+    leitura: 'Clientes que fecham a cartela com mais uma visita.',
+    alerta: () => false
+  },
+  {
+    chave: 'cartela_ativos',
+    leitura: 'Gente que já conhece a casa e pode voltar.',
+    alerta: () => false
+  },
+  {
+    chave: 'casa_semanas_de_uso',
+    leitura: 'Ainda é cedo para ler cartela e horários. Dá para começar pelo que não depende de histórico.',
+    alerta: () => false
+  },
+  {
+    chave: 'casa_meses_de_uso',
+    leitura: 'Tempo suficiente para medir o que o benefício trouxe de verdade.',
+    alerta: () => false
+  }
+]
+
+const MAXIMO_DE_DESTAQUES = 3
+
+export function destaquesDaSemana(numeros: Record<string, NumeroNomeado>): Destaque[] {
+  const saida: Destaque[] = []
+  for (const c of CANDIDATOS_A_DESTAQUE) {
+    const n = numeros[c.chave]
+    if (!n || n.valor === 0) continue
+    saida.push({ chave: c.chave, leitura: c.leitura, alerta: c.alerta(n) })
+    if (saida.length === MAXIMO_DE_DESTAQUES) break
+  }
+  return saida
+}
+
+export async function semanaParaTela(
+  db: ExecutorLeitura,
+  casa: CasaLida,
+  semana: string = SEMANA_DAS_TELAS
+): Promise<SemanaDaTela> {
+  const acoes = await lerAcoesDaSemana(db, casa.id, semana)
+  const horarios = await lerHorariosDaCasa(db, casa.id, semana)
+
+  const numeros: Record<string, NumeroNomeado> = {}
+  for (const a of acoes) {
+    for (const [chave, n] of Object.entries(a.numeros as Record<string, NumeroNomeado>)) {
+      if (!(chave in numeros)) numeros[chave] = n
+    }
+  }
+  const tempo = tempoDeCasa(horarios.semanas)
+  numeros[tempo.nome] = tempo
+
+  // A leitura de horários só decide com semanas bastantes; antes disso a tela
+  // diz quantas faltam, com o número do motor.
+  const faltantes =
+    horarios.semanas > 0 && horarios.mapa.length > 0
+      ? lerHorarios(horarios.mapa, horarios.semanas).numeros['horarios_semanas_faltantes']
+      : nomear('horarios_semanas_faltantes', SEMANAS_MINIMAS_DE_MAPA, 'semana', 0, 'semanas de check-ins que ainda faltam para ler o mapa')
+  const aindaNaoSei: AindaNaoSei[] = []
+  if (faltantes.valor > 0) {
+    numeros[faltantes.nome] = faltantes
+    aindaNaoSei.push({
+      oQueFalta:
+        'Onde as cartelas param e quais turnos estão vazios. A primeira leitura de horários precisa de mais semanas de check-in.',
+      chaveSemanasFaltantes: faltantes.nome
+    })
+  }
+
+  const destaques = destaquesDaSemana(numeros)
+  return {
+    diagnostico: diagnosticoParaODono(acoes[0]?.diagnostico ?? ''),
+    cartoes: acoes.map(cartaoParaTela),
+    destaques,
+    aindaNaoSei,
+    numeros
+  }
 }
 
 export { casaPorSlug }

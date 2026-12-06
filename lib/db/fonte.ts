@@ -11,8 +11,9 @@
 import { connection } from 'next/server'
 import { clienteNeon } from './cliente'
 import { casaPorSlug, type CasaLida, type ExecutorLeitura } from './leitura'
-import { casasParaEntrada, cartelaParaTela, horariosParaTela, resultadosParaTela, tempoDeCasa } from './telas'
-import { CASAS_DE_EXEMPLO, entradaDaFixture, type CasaNaEntrada } from '@/mocks/casas'
+import { casasParaEntrada, cartelaParaTela, horariosParaTela, resultadosParaTela, semanaParaTela, tempoDeCasa } from './telas'
+import type { CasaDeExemplo } from '@/contratos/semana'
+import { CASAS_DE_EXEMPLO, casaPorId, entradaDaFixture, type CasaNaEntrada } from '@/mocks/casas'
 import { CARTELA_POR_CASA, type CartelaDaCasa } from '@/mocks/cartelas'
 import { HORARIOS_POR_CASA, type HorariosDaCasa } from '@/mocks/horarios'
 import { ACOES_POR_CASA, type AcaoMedida } from '@/mocks/resultados'
@@ -81,4 +82,36 @@ export async function resultadosDaCasa(slug: string): Promise<AcaoMedida[] | nul
   const r = await casaNoBanco(slug)
   if (r === 'sem-banco') return ACOES_POR_CASA[slug] ?? null
   return r ? resultadosParaTela(r.db, r.casa) : null
+}
+
+/** "Cantina do Bairro" vira "CB": o selo do cupom, para casa que a fixture não conhece. */
+function iniciaisDe(nome: string): string {
+  return nome
+    .split(/\s+/)
+    .filter((p) => p.length > 2)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
+}
+
+/**
+ * A semana da casa: ações, diagnóstico e números vêm do banco. O texto de
+ * apresentação (iniciais, resumo, rótulo da semana) é do case e continua na
+ * fixture; casa que a fixture não conhece recebe o mínimo derivado do nome.
+ */
+export async function semanaDaCasa(slug: string): Promise<CasaDeExemplo | null> {
+  const r = await casaNoBanco(slug)
+  if (r === 'sem-banco') return casaPorId(slug) ?? null
+  if (!r) return null
+  const semana = await semanaParaTela(r.db, r.casa)
+  const texto = casaPorId(slug)
+  return {
+    id: slug,
+    nome: r.casa.nome,
+    iniciais: texto?.iniciais ?? iniciaisDe(r.casa.nome),
+    estado: texto?.estado ?? '',
+    resumo: texto?.resumo ?? '',
+    semanaRotulo: texto?.semanaRotulo ?? 'esta semana',
+    ...semana,
+  }
 }

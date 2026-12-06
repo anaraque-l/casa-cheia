@@ -2,11 +2,13 @@ import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { TelaDaSemana } from '@/componentes/telas/TelaDaSemana'
+import { semanaDaCasa } from '@/lib/db/fonte'
 import { CASAS_DE_EXEMPLO, casaPorId } from '@/mocks/casas'
 
 /**
- * As três casas são conhecidas em tempo de build (spec §5), então a rota é
- * pré-renderizada para as três.
+ * As três casas são conhecidas em tempo de build (spec §5), então a casca da
+ * rota sai no build para as três. A semana em si vem do banco a cada pedido
+ * (`semanaDaCasa`).
  *
  * O `<Suspense>` em volta de quem lê `params` é exigência do `cacheComponents`
  * desta versão do Next: sem ele, a casca estática não sai antes do dado da
@@ -30,7 +32,7 @@ export async function generateMetadata({
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const casa = casaPorId(id)
+  const casa = await semanaDaCasa(id)
   if (!casa) notFound()
   return <TelaDaSemana casa={casa} />
 }

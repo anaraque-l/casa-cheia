@@ -7,14 +7,15 @@ import { SaibaMais } from '@/componentes/oportunidade/SaibaMais'
 import { oportunidadeDaAcao } from '@/lib/agente/oportunidade'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import { acaoDoCartao, cartaoPorOrdem } from '@/logica/oportunidade-do-cartao'
+import { semanaDaCasa } from '@/lib/db/fonte'
 import { CASAS_DE_EXEMPLO, casaPorId } from '@/mocks/casas'
 
 type Params = Promise<{ id: string; ordem: string }>
 
 /**
- * O "saiba mais" de cada ação da semana. Como a tela da semana, é
- * pré-renderizado para as três casas: os dois segmentos saem daqui, de baixo
- * para cima, um par por cartão. Ordem fora da lista é 404.
+ * O "saiba mais" de cada ação da semana. A casca sai no build para os pares
+ * conhecidos da fixture; o cartão em si vem do banco a cada pedido
+ * (`semanaDaCasa`), e ordem que a semana não tem é 404.
  *
  * O `<Suspense>` em volta de quem lê `params` é exigência do `cacheComponents`,
  * pelo mesmo motivo de `app/casa/[id]/page.tsx`.
@@ -26,17 +27,18 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { id, ordem } = await params
+  // O título não lê o banco: o nome da casa basta, e a etiqueta do cartão
+  // pode mudar de uma semana para outra.
+  const { id } = await params
   const casa = casaPorId(id)
-  const cartao = casa ? cartaoPorOrdem(casa, ordem) : undefined
   return {
-    title: casa && cartao ? `${cartao.etiqueta} | Entender esta ação | ${casa.nome}` : 'Casa Cheia',
+    title: casa ? `Entender esta ação | ${casa.nome}` : 'Entender esta ação | Casa Cheia',
   }
 }
 
 async function Conteudo({ params }: { params: Params }) {
   const { id, ordem } = await params
-  const casa = casaPorId(id)
+  const casa = await semanaDaCasa(id)
   const cartao = casa ? cartaoPorOrdem(casa, ordem) : undefined
   if (!casa || !cartao) notFound()
 
