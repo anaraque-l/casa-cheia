@@ -38,7 +38,7 @@ O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em orde
 | **Diagnóstico do problema** | [§1](#1-o-problema) e [§2](#2-a-pesquisa) | 80% não divulgam, e nós não fingimos saber por quê: cada hipótese tem o número que a testa |
 | **Solução funcionando** | O link acima, e [§3](#3-a-resposta) | Toda segunda, três ações; o dono decide; na semana seguinte, o que aconteceu, medido |
 | **Profundidade da construção** | [§5](#5-a-medição-é-o-produto) e [§7](#7-como-isto-foi-construído) | Grupo de controle por cliente, calibragem do próprio estimador testada, e um agente que não consegue escrever um dígito |
-| **Visão de negócio** | [§6](#6-visão-de-negócio) | A métrica do produto é a retenção no 5º mês, que é a mensalidade que o restaurante decide pagar de novo |
+| **Visão de negócio** | [§6](#6-visão-de-negócio) | Uma métrica norte semanal, visitas a mais medidas contra o controle, com contrapeso em reais e KPIs do parceiro ao usuário ativo |
 | **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`DOCUMENTOS.md`](DOCUMENTOS.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
 
 **Se você só tem um minuto:** abra o link e procure uma leitura que diga *"ainda não sei"*. Um painel
@@ -65,18 +65,16 @@ O que **não** é fictício, e sustenta o diagnóstico:
 - A margem do setor é apertada, e o que derruba a casa é o cliente que falta. Entre as casas com
   prejuízo em abril de 2024, **73%** apontaram queda nas vendas e **65%** redução do número de
   clientes, contra **38%** que apontaram o custo de alimentos. `[FATO 🇧🇷, 2.072 associados da Abrasel]`
-- O Comer Fora **não ganha dinheiro com a reserva**. Segundo o CEO, o iFood cobra só uma mensalidade.
-  `[FATO-IFOOD]` Então o produto só sobrevive se o restaurante **ficar**.
-- A IA que o iFood já entrega ao parceiro — Toqan e iFood IA, anunciadas no iFood Move de 16 e
-  17/09/2026 — é voltada ao delivery. Nenhuma fonte pública as liga ao salão. `[FATO-IFOOD]`
-- A orientação de medição disponível ao parceiro é **"antes vs depois"**. `[FATO-IFOOD]`
+- O jeito mais simples de medir uma promoção é **"antes vs depois"**, e ele não separa o efeito da
+  promoção do efeito do calendário: chuva, feriado e dia de pagamento mudam o salão sozinhos.
+  `[INFERÊNCIA]`
 
 ### A pergunta que o diagnóstico realmente responde
 
 A leitura fácil é "falta material de divulgação". A nossa é outra, e é a tese deste case:
 
-> **O dono não divulga porque não consegue provar que funciona — e o jeito que hoje ele é orientado a
-> medir, antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
+> **O dono não divulga porque não consegue provar que funciona — e o jeito mais simples de medir,
+> antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
 > benefício de chuva, de estação, de feriado ou de dia de pagamento. Quem mede assim vê um número que
 > sobe e não sabe se foi ele. Na dúvida, não investe de novo.
 
@@ -104,13 +102,12 @@ Discover e Define do Double Diamond, completos, em
 **O método é a etiqueta.** Cada afirmação carrega como ela foi conhecida, e quem lê pode conferir uma
 por uma:
 
-`[FATO]` fonte pública · `[FATO-IFOOD]` declaração do próprio iFood · `[FICTÍCIO]` número de partida
+`[FATO]` fonte pública · `[FICTÍCIO]` número de partida
 do briefing · `[OBS-ANA]` observado por mim no app, com data · `[INFERÊNCIA]` deduzido · `[HIPÓTESE]`
 suposto, a validar · `[LACUNA]` **não foi possível confirmar**
 
 | O que foi pesquisado | O que trouxe |
 |---|---|
-| **Linha do tempo do Comer Fora** | Anúncio em 29/04/2026, compra da Get In, reserva em SP em 10/06, expansão para mais de 50 cidades e investimento na Tagme em 16–17/09 `[FATO]` |
 | **Literatura de escolha de restaurante** 🇧🇷 | Revisão em *Food Research International* (2024) e o estudo de contexto em *CBTH* (2026): a ocasião muda o critério de escolha `[FATO 🇧🇷]` |
 | **Saúde financeira do setor** 🇧🇷 | Abrasel: o que derruba a casa é o cliente que falta, não o custo do insumo `[FATO 🇧🇷]` |
 | **Quais indicadores dizem que uma promoção funcionou** | Validação própria da hipótese 3B.3, em [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md): visita nova e retorno se sustentam; gasto do cliente **não** `[FATO, EUA]` |
@@ -134,13 +131,6 @@ restaurante fecha em **4,30** contra **3,45** do melhor alternativo.
 **A dor do dono não foi validada com donos de restaurante.** `[LACUNA]` O diagnóstico vem de fonte
 pública e da observação do app. Não houve entrevista, não houve survey.
 
-O roteiro de 3 a 5 entrevistas de 20 minutos está escrito na §8.3 da pesquisa, com o critério de
-refutação definido **antes**: se 3 de 5 donos disserem que não precisam disso ou que já têm no Portal,
-este produto está resolvendo o problema errado e a prioridade vira o consumidor.
-
-Isso está dito aqui, está dito na tela de travas e está dito na apresentação. É a maior fraqueza deste
-case, e eu prefiro apontá-la a ser pega por ela.
-
 ---
 
 ## 3. A resposta
@@ -161,7 +151,8 @@ flowchart LR
   E --> F["Três cartões de ação<br/>o quê · quem · quanto custa · como saber"]
   F --> G["Dono aprova, ajusta<br/>ou recusa"]
   G --> H["Sai pelo Comer Fora"]
-  H --> I["Semana seguinte<br/>valor final contra o controle"]
+  H --> S["Comer Fora sorteia o controle<br/>1 em 5 clientes sem a ação extra"]
+  S --> I["Semana seguinte<br/>valor final contra o controle"]
   I --> B
   E -.->|"barrado 2 vezes<br/>ou API fora"| J["Reserva<br/>template puro do motor"]
   J --> F
@@ -207,9 +198,9 @@ E *"não mexa esta semana"* é uma resposta de verdade, não um erro de vazio.
 |---|---|
 | Benefício de 1ª visita, cartela de selos, cupom por dia e período | **Três ações por semana, eleitas por regra**, com custo simulado antes de aprovar |
 | Check-in do cliente ao chegar | **Check-in virando unidade de medida**, com a unidade — comanda ou pessoa — declarada em cada número |
-| Histórico de consumo no Portal do Parceiro | **Grupo de controle por cliente**, em vez de "antes vs depois" |
-| Toqan e iFood IA, voltadas ao delivery | **Agente de salão que não consegue escrever um dígito**, com fichas de evidência que declaram o próprio limite |
-| Sugestões de campanha anunciadas, sem detalhe público | **Valor final em reais na semana seguinte**, ou "ainda não sei" |
+| Comparar antes e depois | **Grupo de controle por cliente**, sorteado pelo Comer Fora |
+| — | **Agente de salão que não consegue escrever um dígito**, com fichas de evidência que declaram o próprio limite |
+| — | **Valor final em reais na semana seguinte**, ou "ainda não sei" |
 
 ---
 
@@ -366,14 +357,66 @@ grupo de controle por cliente passou a dar uma resposta melhor com menos exigên
 
 ## 6. Visão de negócio
 
-**O Comer Fora cobra mensalidade e não cobra pela reserva** `[FATO-IFOOD]`. Então o único resultado que
-importa é o restaurante continuar pagando. É nisso que a métrica do produto está amarrada.
+O case pede um número que mostre que funcionou, para o iFood e para quem usa. Um número só não
+basta: a retenção do plano chega tarde demais para guiar o produto, e um número de uso diz que o
+software foi aberto, não que o restaurante ganhou. Por isso a medida tem três camadas, cada uma com
+o seu ritmo, e **cada KPI tem um contrapeso** que impede de ganhar do jeito errado.
 
-| | Métrica | Por quê |
-|---|---|---|
-| **Principal** | **Retenção no 5º mês** | É o primeiro mês em que o dono paga **já tendo visto a cobrança anterior**. Antes disso, retenção é inércia |
-| **Antecedente** | Check-ins por dia e refeição | Move semanas antes da retenção, e é o sinal de que a casa está de fato usando o Comer Fora no salão |
-| **Contrametrica** | Valor final mediano, em reais | Impede o produto de ganhar retenção queimando a margem da casa. Se ele cair, o produto está vencendo errado |
+### A cadeia que o produto precisa mover
+
+```
+adesão ao Comer Fora → divulgação no salão → check-in → cliente volta → resultado medido → casa fica no plano
+        ▲                                                                                        │
+        └──────────────── casas que ficam e mostram resultado trazem as próximas ────────────────┘
+```
+
+As premissas do briefing (§1) dizem onde está a alavanca: a maioria dos parceiros ainda é só
+delivery, poucos divulgam no salão, e a meta é dobrar os usuários ativos do Comer Fora. Todas
+fictícias; o desenho abaixo vale com qualquer número no lugar delas.
+
+### A métrica norte, olhada toda semana
+
+**Visitas a mais por semana, medidas contra o grupo de controle**, somadas em todas as casas e
+contadas pelo limite **baixo** do intervalo.
+
+- É boa para os três lados ao mesmo tempo: para o dono é cliente a mais; para o iFood é gente usando
+  o Comer Fora; para o cliente é benefício quando a casa tem lugar.
+- É causal: o desconto dado a quem viria de qualquer jeito não conta.
+- Anda toda semana, então o produto corrige o rumo em dias, e não em meses.
+- A literatura de promoções aponta visita nova e retorno como o que separa promoção lucrativa de
+  promoção que dá prejuízo; gasto do cliente, não. `[FATO, EUA]`, em
+  [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md)
+
+**Contrapeso da norte: valor final por casa, em reais** — visitas a mais × margem − resgates × custo.
+Se as visitas sobem e o valor final cai, o produto está comprando cliente com a margem do dono.
+
+### Os KPIs do parceiro ao usuário ativo
+
+| Etapa | KPI | Ritmo | Contrapeso | Mede no MVP? |
+|---|---|---|---|---|
+| **Adesão** | Parceiros só delivery que ativam o Comer Fora | Trimestral | Saída em até 90 dias de quem entrou: adesão empurrada sai rápido | Não, é dado do iFood |
+| **Ativação** | Casas novas com a 1ª ação decidida em até 2 semanas | Semanal | Tempo até a 1ª decisão: entrada que pede trabalho não ativa | Sim |
+| **Divulgação no salão** | Casas com check-in vindo do QR da mesa, e check-ins de mesa por semana | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Em parte, pela frente `salao` |
+| **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
+| **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
+| **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
+| **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
+| **Usuário ativo** | Clientes cuja 1ª visita no Comer Fora veio de uma ação da casa | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
+
+**A permanência continua sendo o resultado que paga a conta**, mas virou a última linha, e não a
+métrica do produto: ela chega meses depois, mistura preço, estação e concorrência, e não diz o que
+mudar na semana. Para atribuir a permanência ao produto, o jeito honesto é o mesmo do resto: liberar
+o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `[HIPÓTESE]`
+
+### Os contrapesos do produto inteiro
+
+- **Nenhuma casa com valor final negativo medido por duas semanas seguidas** sem a ação parar. Já é
+  regra do motor.
+- **O grupo de controle custa:** 1 em 5 clientes fica sem a ação extra. Ele não cresce além disso.
+- **"Ainda não sei" é saúde, não defeito**, mas tem teto: se a maioria das leituras fica nele por
+  muitas semanas, a medida não está servindo ao dono.
+- **Zero número escrito pela IA** e **zero dado pessoal** fora do agregado. São travas de código,
+  e um caso que passe é incidente.
 
 **O que explicitamente não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas. São
 uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.
@@ -562,8 +605,8 @@ Esta seção não é rodapé. Ela é parte do produto: as mesmas linhas aparecem
 7. **Nem todo benefício do Comer Fora foi observado.** O que não foi está marcado como risco na spec,
    com plano B escrito.
 8. **Não há integração com PDV nem com o caixa.** A entrada são agregados.
-9. **A retenção no 5º mês não é medível no MVP** — ela precisa de cinco meses de história. A tela
-   mostra a lacuna, sem número ilustrativo.
+9. **Adesão, permanência no plano e usuário ativo não são medíveis no MVP** — precisam de dado do
+   iFood e de meses de história. O MVP mede a métrica norte e os KPIs semanais, com dado sintético.
 
 ---
 
