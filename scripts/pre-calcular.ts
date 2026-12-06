@@ -18,6 +18,7 @@
 //   npx tsx --env-file-if-exists=.env.local scripts/pre-calcular.ts            # mostra, reserva
 //   npx tsx --env-file-if-exists=.env.local scripts/pre-calcular.ts --escrever # grava, reserva
 //   ... --modelo --escrever                                                     # grava, com modelo
+//   ... --modelo --juiz --escrever                                             # com o juiz (MODELO_JUIZ)
 //   ... --semana 2026-W49                                                      # outra semana
 //
 // Importar este arquivo não executa nada: o teste chama `preCalcular` com o
@@ -29,8 +30,9 @@ import { executarAgente } from '../lib/agente/agente'
 import type { SaidaDoAgente } from '../lib/agente/agente'
 import type { ClienteLlm } from '../lib/agente/cliente'
 import { clienteAnthropic } from '../lib/agente/cliente'
-import { VERSAO_MOTOR, VERSAO_PROMPT, modeloDoAgente } from '../lib/agente/config'
+import { VERSAO_MOTOR, VERSAO_PROMPT, modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
 import { gravarSemana } from '../lib/agente/gravar'
+import { gravarExecucoes } from '../lib/db/ai-runs'
 import type { ResultadoDaGravacao } from '../lib/agente/gravar'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
 import { SEMANA_DO_SEED } from './seed'
@@ -44,6 +46,8 @@ export type OpcoesPreCalculo = {
   cliente?: ClienteLlm | null
   /** `false` monta tudo e não grava. Padrão: grava. */
   escrever?: boolean
+  /** O juiz do texto. Ausente: o texto que passa nas travas fica sem nota. */
+  juiz?: ClienteLlm | null
   /** Só estas casas, pelo slug. Ausente: todas. Serve para semear uma casa nova sem reescrever as outras. */
   slugs?: readonly string[]
 }
@@ -68,6 +72,8 @@ function semanaVazia(): SaidaDoAgente {
     chamadasAoModelo: 0,
     achados: [],
     descartados: [],
+    notaDoJuiz: null,
+    execucoes: [],
   }
 }
 
@@ -88,10 +94,14 @@ export async function preCalcular(
 
     const dados = await lerDadosDaCasa(db, casa, semanaIso)
     const { eleitas, entrada } = montarSemana(dados, hoje)
-    const saida = entrada.cartoes.length > 0 ? await executarAgente(entrada, cliente) : null
+    const saida = entrada.cartoes.length > 0 ? await executarAgente(entrada, cliente, { juiz: opcoes.juiz ?? null }) : null
     const gravacao = escrever
       ? await gravarSemana(db, casa.id, semanaIso, saida ?? semanaVazia())
       : null
+    // Observabilidade: toda execução que gravou texto vai para `ai_runs`.
+    if (escrever && saida) {
+      await gravarExecucoes(db, saida.execucoes, { origem: 'pre_calculo', restauranteId: casa.id, semanaIso })
+    }
     relatorio.push({ slug: casa.slug, frentes: eleitas.map((e) => e.frente), saida, gravacao })
   }
   return relatorio
@@ -118,6 +128,13 @@ async function principal(args: string[]): Promise<void> {
     }
     cliente = clienteAnthropic({ chave, modelo })
   }
+  // O juiz só entra junto com o modelo: o reserva é texto fixo, sem o que corrigir.
+  let juiz: ClienteLlm | null = null
+  const modeloJuiz = modeloDoJuiz()
+  if (cliente && args.includes('--juiz')) {
+    if (!modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ no ambiente')
+    juiz = clienteAnthropic({ chave: process.env.ANTHROPIC_API_KEY ?? '', modelo: modeloJuiz })
+  }
   const escrever = args.includes('--escrever')
   const db = clienteNeon()
   const host = (() => {
@@ -132,6 +149,7 @@ async function principal(args: string[]): Promise<void> {
   const relatorio = await preCalcular(db, {
     semanaIso: valorDe(args, '--semana'),
     cliente,
+    juiz,
     escrever,
     slugs: valorDe(args, '--casa')?.split(','),
   })
@@ -139,7 +157,8 @@ async function principal(args: string[]): Promise<void> {
     const s = r.saida
     console.log(
       `\n${r.slug}: ${r.frentes.join(', ') || 'nenhuma frente'}` +
-        (s ? ` — ${s.fonteTexto}, ${s.chamadasAoModelo} chamada(s), ${s.achados.length} achado(s)` : '')
+        (s ? ` — ${s.fonteTexto}, ${s.chamadasAoModelo} chamada(s), ${s.achados.length} achado(s)` : '') +
+        (s?.notaDoJuiz ? `, juiz: média ${s.notaDoJuiz.media}, piso ${s.notaDoJuiz.piso}${s.notaDoJuiz.aprovado ? ' (aprovado)' : ''}` : '')
     )
     if (s) {
       console.log(`  ${s.diagnostico}`)

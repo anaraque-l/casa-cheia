@@ -83,10 +83,11 @@ export const NUMERO_PTBR =
 /**
  * As constantes que podem aparecer cruas, da §6.3. São nomes de mecânica do
  * Comer Fora, não medidas: "2 por 1" não é uma quantidade que o motor calcula,
- * é como o benefício se chama. Lista fechada, e fechada mesmo — qualquer outro
+ * é como o benefício se chama, e "de cada 10" é a base do marcador `_em_10`
+ * ("{{beneficio_equilibrio_em_10}} de cada 10 resgates"). Lista fechada, e fechada mesmo — qualquer outro
  * número vira marcador ou não entra.
  */
-export const CONSTANTES_PERMITIDAS = ['leve 2, pague 1', '2 por 1', '1:1'] as const
+export const CONSTANTES_PERMITIDAS = ['leve 2, pague 1', '2 por 1', '1:1', 'de cada 10', 'em cada 10'] as const
 
 /** Id de ficha: tem dígito e não é número. `F-CART-01`, `F-IFOOD-04`. */
 export const ID_DE_FICHA = /\bF-[A-Z]+-\d{2}\b/g

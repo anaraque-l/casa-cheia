@@ -27,10 +27,12 @@ import { REGRA_DO_MOTOR } from './regras'
 import { textoReserva } from './reserva'
 import { revisarFrase } from './revisor'
 import { aplicarPedidoDoModelo } from './humano'
+import { julgar } from './juiz'
+import type { Veredito } from './juiz'
 import { MARCADOR, RespostaAgente, filtrarPelaOrdem, travarNumeros } from './schema'
 import { travasDoCartao, vereditoSemDado } from './travas'
 
-export type EtapaDoAchado = 'modelo' | 'esquema' | 'ordem' | 'trava' | 'fichas' | 'revisor'
+export type EtapaDoAchado = 'modelo' | 'esquema' | 'ordem' | 'trava' | 'fichas' | 'revisor' | 'juiz'
 
 export type Achado = {
   etapa: EtapaDoAchado
@@ -72,7 +74,31 @@ export type SaidaDoAgente = {
   achados: Achado[]
   /** Cartões com ordem que o motor não elegeu, descartados e registrados. */
   descartados: number[]
+  /** A nota do juiz ao texto que ficou; `null` sem juiz ou no reserva. */
+  notaDoJuiz: NotaDoJuiz | null
+  /** Uma por execução de IA, para a tabela `ai_runs`: o escritor e cada chamada ao juiz. */
+  execucoes: ExecucaoDeIa[]
 }
+
+/**
+ * O que a observabilidade guarda de cada execução. Sem texto: o `detalhe` é o
+ * resumo dos achados, e quem grava corta em 500 caracteres.
+ * - sucesso: ficou o texto do modelo (escritor) ou o juiz respondeu.
+ * - fallback: o escritor caiu no reserva porque o texto não passou, ou não havia modelo.
+ * - erro: a chamada falhou do lado da API (o escritor também cai no reserva).
+ */
+export type ExecucaoDeIa = {
+  agente: 'escritor' | 'juiz'
+  modelo: string | null
+  versaoPrompt: string
+  latenciaMs: number
+  status: 'sucesso' | 'fallback' | 'erro'
+  chamadas: number
+  notaMedia: number | null
+  detalhe: string | null
+}
+
+export type NotaDoJuiz = { modelo: string; media: number; piso: number; aprovado: boolean }
 
 /** Defeito de código: o texto reserva não passou nas travas. */
 export class ErroReserva extends Error {
@@ -274,15 +300,32 @@ function linhaDoAchado(a: Achado): string {
   return `${a.ordem === null ? 'diagnóstico ou resposta' : `cartão ${a.ordem}`} (${a.etapa}): ${a.detalhe}`
 }
 
+/** O máximo de chamadas ao escritor. Com juiz, uma a mais, para a correção dele. */
+const TENTATIVAS = { semJuiz: 2, comJuiz: 3 } as const
+
+type Candidata = { diagnostico: string; cartoes: CartaoPronto[]; nota: NotaDoJuiz }
+
+function melhor(a: Candidata | null, b: Candidata): Candidata {
+  if (!a) return b
+  if (b.nota.media !== a.nota.media) return b.nota.media > a.nota.media ? b : a
+  return b.nota.piso > a.nota.piso ? b : a
+}
+
 /**
  * Roda o agente. `cliente` nulo é o caminho do reserva, sem rede.
+ *
+ * Com `juiz`, o texto que passa nas travas ainda vai ao juiz. Se ele não
+ * aprova, o escritor recebe as correções e tenta de novo; fica o texto de
+ * maior nota entre os que passaram nas travas. O juiz nunca libera texto que
+ * as travas reprovaram, e falha do juiz não derruba o texto: fica registrada.
  *
  * @throws {ErroReserva} quando o texto reserva reprova — defeito de código,
  * nunca algo para mostrar ao dono.
  */
 export async function executarAgente(
   entrada: EntradaDoAgente,
-  cliente: ClienteLlm | null
+  cliente: ClienteLlm | null,
+  opcoes: { juiz?: ClienteLlm | null } = {}
 ): Promise<SaidaDoAgente> {
   if (entrada.cartoes.length === 0) {
     // Semana sem frente eleita (§4.7, "não mexer esta semana"): não há o que
@@ -291,40 +334,94 @@ export async function executarAgente(
   }
   const hash = hashDaEntrada(entrada)
   const achados: Achado[] = []
+  const juiz = opcoes.juiz ?? null
   let chamadas = 0
   let descartados: number[] = []
+  let escolhida: Candidata | null = null
+  const juizes: ExecucaoDeIa[] = []
+  let msEscritor = 0
+  const agora = () => performance.now()
+  const execucaoDoEscritor = (status: ExecucaoDeIa['status']): ExecucaoDeIa => ({
+    agente: 'escritor',
+    modelo: cliente?.modelo ?? null,
+    versaoPrompt: VERSAO_PROMPT,
+    latenciaMs: Math.round(msEscritor),
+    status,
+    chamadas,
+    notaMedia: null,
+    detalhe: achados.length ? achados.map(linhaDoAchado).join(' · ') : null,
+  })
+
+  const saidaDoModelo = (c: { diagnostico: string; cartoes: CartaoPronto[] }, nota: NotaDoJuiz | null): SaidaDoAgente => ({
+    diagnostico: c.diagnostico,
+    cartoes: c.cartoes,
+    fonteTexto: 'modelo',
+    modelo: cliente!.modelo,
+    versaoPrompt: VERSAO_PROMPT,
+    versaoMotor: VERSAO_MOTOR,
+    hashEntrada: hash,
+    chamadasAoModelo: chamadas,
+    achados,
+    descartados,
+    notaDoJuiz: nota,
+    execucoes: [execucaoDoEscritor('sucesso'), ...juizes],
+  })
 
   if (cliente) {
     let anterior: { resposta: string; achados: string[] } | undefined
-    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    const maximo = juiz ? TENTATIVAS.comJuiz : TENTATIVAS.semJuiz
+    for (let tentativa = 1; tentativa <= maximo; tentativa++) {
       let bruto: string
+      const inicio = agora()
       try {
         chamadas++
         bruto = await cliente.responder(montarPedido(entrada, anterior))
+        msEscritor += agora() - inicio
       } catch (e) {
+        msEscritor += agora() - inicio
         const detalhe = e instanceof ErroDoModelo ? `${e.tipo}${e.status ? ` ${e.status}` : ''}: ${e.message}` : String(e)
         achados.push({ etapa: 'modelo', ordem: null, detalhe })
         break
       }
       const r = conferirResposta(bruto, entrada)
       descartados = [...descartados, ...r.descartados]
-      if (r.ok) {
-        return {
-          diagnostico: r.diagnostico,
-          cartoes: r.cartoes,
-          fonteTexto: 'modelo',
-          modelo: cliente.modelo,
-          versaoPrompt: VERSAO_PROMPT,
-          versaoMotor: VERSAO_MOTOR,
-          hashEntrada: hash,
-          chamadasAoModelo: chamadas,
-          achados,
-          descartados,
-        }
+      if (!r.ok) {
+        achados.push(...r.achados)
+        anterior = { resposta: bruto, achados: r.achados.map(linhaDoAchado) }
+        continue
       }
-      achados.push(...r.achados)
-      anterior = { resposta: bruto, achados: r.achados.map(linhaDoAchado) }
+      if (!juiz) return saidaDoModelo(r, null)
+
+      let v: Veredito
+      const inicioJuiz = agora()
+      try {
+        v = await julgar(juiz, entrada, r)
+      } catch (e) {
+        const detalhe = `o juiz falhou: ${e instanceof Error ? e.message : String(e)}`
+        juizes.push({ agente: 'juiz', modelo: juiz.modelo, versaoPrompt: VERSAO_PROMPT, latenciaMs: Math.round(agora() - inicioJuiz), status: 'erro', chamadas: 1, notaMedia: null, detalhe })
+        achados.push({ etapa: 'juiz', ordem: null, detalhe })
+        return saidaDoModelo(escolhida ?? r, escolhida?.nota ?? null)
+      }
+      juizes.push({
+        agente: 'juiz',
+        modelo: juiz.modelo,
+        versaoPrompt: VERSAO_PROMPT,
+        latenciaMs: Math.round(agora() - inicioJuiz),
+        status: 'sucesso',
+        chamadas: 1,
+        notaMedia: v.media,
+        detalhe: v.aprovado ? null : v.correcoes.join(' | ') || null,
+      })
+      const nota: NotaDoJuiz = { modelo: juiz.modelo, media: v.media, piso: v.piso, aprovado: v.aprovado }
+      escolhida = melhor(escolhida, { diagnostico: r.diagnostico, cartoes: r.cartoes, nota })
+      if (v.aprovado) return saidaDoModelo(escolhida, escolhida.nota)
+      achados.push({ etapa: 'juiz', ordem: null, detalhe: `média ${v.media}, piso ${v.piso}: ${v.correcoes.join(' | ')}` })
+      anterior = {
+        resposta: bruto,
+        achados: v.correcoes.map((c) => `qualidade: ${c}`),
+      }
     }
+    if (escolhida) return saidaDoModelo(escolhida, escolhida.nota)
   }
 
   const reserva = conferirResposta(textoReserva(entrada), entrada)
@@ -340,5 +437,10 @@ export async function executarAgente(
     chamadasAoModelo: chamadas,
     achados,
     descartados,
+    notaDoJuiz: null,
+    execucoes: [
+      execucaoDoEscritor(achados.some((a) => a.etapa === 'modelo') ? 'erro' : 'fallback'),
+      ...juizes,
+    ],
   }
 }

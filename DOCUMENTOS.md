@@ -24,6 +24,7 @@ uma. Quem escrever depois mantém a etiqueta.
 | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) | Como construir. Doze blocos, schema, assinaturas, invariantes. Manda na construção |
 | [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) | Por que o teste vem antes e como o laço vermelho-verde roda, bloco a bloco |
 | [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) | Cada teste que precisa existir, com nome de arquivo, o que prova e **o que deixa de fora** |
+| [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) | Se o texto da semana é bom para o dono ler: a régua do juiz, as notas por rodada e o que a nota não prova |
 
 ## Em que ordem ler
 

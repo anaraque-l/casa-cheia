@@ -1,0 +1,63 @@
+// tests/db/ai-runs.test.ts — a observabilidade do agente em `ai_runs`.
+
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { PGlite } from '@electric-sql/pglite'
+import { aplicarMigrations, semearCasas, SEMANA_DO_SEED } from '../../scripts/seed'
+import { casaPorSlug } from '../../lib/db/leitura'
+import { gravarExecucoes, resumirExecucoes } from '../../lib/db/ai-runs'
+import type { ExecucaoDeIa } from '../../lib/agente/agente'
+
+let db: PGlite
+
+beforeAll(async () => {
+  db = new PGlite()
+  await aplicarMigrations(db)
+  await semearCasas(db)
+})
+afterAll(async () => {
+  await db.close()
+})
+
+const escritor: ExecucaoDeIa = {
+  agente: 'escritor', modelo: 'modelo-a', versaoPrompt: 'v-teste', latenciaMs: 1200.4,
+  status: 'sucesso', chamadas: 2, notaMedia: null, detalhe: 'cartão 1 (trava): número cru',
+}
+const juiz: ExecucaoDeIa = {
+  agente: 'juiz', modelo: 'modelo-b', versaoPrompt: 'v-teste', latenciaMs: 800,
+  status: 'sucesso', chamadas: 1, notaMedia: 8.6, detalhe: 'x'.repeat(900),
+}
+
+describe('ai_runs', () => {
+  it('grava agente, modelo, versão do prompt, latência e status, e corta o detalhe', async () => {
+    const casa = (await casaPorSlug(db, 'cantina-do-bairro'))!
+    expect(await gravarExecucoes(db, [escritor, juiz], { origem: 'pre_calculo', restauranteId: casa.id, semanaIso: SEMANA_DO_SEED })).toBe(2)
+    const r = await db.query<{ agente: string; latencia_ms: number; nota_media: string | null; detalhe: string }>(
+      `select agente, latencia_ms, nota_media, detalhe from ai_runs order by agente`
+    )
+    expect(r.rows[0]).toMatchObject({ agente: 'escritor', latencia_ms: 1200 })
+    expect(Number(r.rows[1].nota_media)).toBe(8.6)
+    expect(r.rows[1].detalhe).toHaveLength(500)
+  })
+
+  it('guarda só colunas de operação: nenhum texto do dono nem resposta do modelo', async () => {
+    const colunas = await db.query<{ column_name: string }>(
+      `select column_name from information_schema.columns where table_name = 'ai_runs' order by column_name`
+    )
+    expect(colunas.rows.map((c) => c.column_name)).toEqual([
+      'agente', 'chamadas', 'criado_em', 'detalhe', 'id', 'latencia_ms', 'modelo', 'nota_media',
+      'origem', 'restaurante_id', 'semana_iso', 'status', 'versao_prompt',
+    ])
+  })
+
+  it('recusa status fora da lista e semana fora do formato', async () => {
+    await expect(gravarExecucoes(db, [{ ...escritor, status: 'ok' as never }], { origem: 'avaliacao' })).rejects.toThrow()
+    await expect(gravarExecucoes(db, [escritor], { origem: 'avaliacao', semanaIso: '2026-49' })).rejects.toThrow()
+  })
+
+  it('resume por agente, modelo, prompt e status', async () => {
+    await gravarExecucoes(db, [{ ...escritor, status: 'fallback', modelo: null, chamadas: 0 }], { origem: 'avaliacao' })
+    const resumo = await resumirExecucoes(db)
+    expect(resumo).toContainEqual(expect.objectContaining({ agente: 'juiz', modelo: 'modelo-b', execucoes: 1, notaMedia: 8.6 }))
+    expect(resumo).toContainEqual(expect.objectContaining({ agente: 'escritor', modelo: null, status: 'fallback' }))
+  })
+})

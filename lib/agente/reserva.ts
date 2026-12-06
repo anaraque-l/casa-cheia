@@ -79,7 +79,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Quem está perto do prêmio tende a voltar em intervalo mais curto, e um lembrete pelo Comer Fora agora pode ajudar a fechar a cartela antes de o selo vencer.',
+            'Quem está perto do prêmio tende a voltar antes. Mande uma mensagem a eles pelo app do Comer Fora e peça ao garçom para lembrar da cartela na hora da conta.',
         },
       ])
       return { titulo: 'Clientes perto do prêmio', frase: r.texto, numeros: r.numeros }
@@ -88,40 +88,40 @@ function texto(cartao: CartaoDaEntrada): Texto {
       const r = comNumeros(d, [
         {
           exige: ['cartela_total_selos'],
-          texto: 'A cartela de {{cartela_total_selos}} selos começa do zero.',
+          texto: 'Hoje a cartela de {{cartela_total_selos}} selos começa do zero.',
         },
         {
           exige: [],
           texto:
-            'Dar um selo de boas-vindas na adesão faz a pessoa começar com progresso, o que tende a levar mais gente até o prêmio. A troca não deixa ninguém mais longe do prêmio do que já está.',
+            'Se o cliente já sair da primeira visita com um selo, ele tende a seguir até o prêmio. Ninguém fica mais longe do prêmio do que já está. Se fizer sentido, aceite este cartão.',
         },
       ])
-      return { titulo: 'Selo de boas-vindas na cartela', frase: r.texto, numeros: r.numeros }
+      return { titulo: 'Primeira visita já com um selo', frase: r.texto, numeros: r.numeros }
     }
     case 'horario_vazio': {
       const r = comNumeros(d, [
         {
-          exige: ['horarios_vazios_contagem', 'horarios_limite_vazio_checkins'],
+          exige: ['horarios_vazios_contagem'],
           texto:
-            'Há {{horarios_vazios_contagem}} horários com menos de {{horarios_limite_vazio_checkins}} check-ins por semana, bem abaixo da mediana da casa.',
+            'Há {{horarios_vazios_contagem}} horários com pouco movimento, bem abaixo do normal da casa.',
         },
         {
           exige: ['beneficio_custo_por_resgate', 'beneficio_custo_maximo_semana'],
           texto:
-            'Um cupom de {{beneficio_custo_por_resgate}} só nesses horários custa no máximo {{beneficio_custo_maximo_semana}} na semana, e esse é o pior caso se nenhum resgate for visita a mais.',
+            'Um cupom de {{beneficio_custo_por_resgate}} só nesses horários custa no máximo {{beneficio_custo_maximo_semana}} na semana, se nenhum resgate for visita a mais.',
         },
         {
           exige: [],
-          texto: 'Você decide se liga, e pode ajustar ou recusar.',
+          texto: 'Se fizer sentido, aceite este cartão. Você pode ajustar ou recusar.',
         },
       ])
-      return { titulo: 'Cupom nos horários vazios', frase: r.texto, numeros: r.numeros }
+      return { titulo: 'Cupom nos horários fracos', frase: r.texto, numeros: r.numeros }
     }
     case 'salao':
       return {
         titulo: 'Divulgar o benefício na mesa',
         frase:
-          'Quem já está na mesa é o público mais barato de alcançar, porque não pede mídia paga. Um rascunho do display com o benefício da casa fica pronto para você revisar e imprimir.',
+          'Quem já está na mesa talvez ainda não conheça o benefício. Peça ao garçom para contar na hora da conta. O display do Comer Fora fica pronto para você revisar e imprimir.',
         numeros: [],
       }
     case 'retorno': {
@@ -130,12 +130,12 @@ function texto(cartao: CartaoDaEntrada): Texto {
           // Veredito só com o intervalo de f do motor (§7.2, dado curto).
           exige: ['controle_f_baixo', 'controle_f_alto'],
           texto:
-            'O benefício ligado ficou abaixo do ponto de equilíbrio em semanas seguidas, medido contra o grupo que não recebeu, e por isso não volta a ser proposto.',
+            'O benefício atual custou mais do que compensou por semanas seguidas, comparando quem recebeu com quem não recebeu. Por isso ele não volta a ser proposto.',
         },
         {
           exige: [],
           semEles: ['controle_f_baixo'],
-          texto: 'O benefício ligado não volta a ser proposto enquanto a medida contra o grupo que não recebeu não melhora.',
+          texto: 'O benefício atual não volta a ser proposto enquanto o resultado dele não melhorar.',
         },
         {
           exige: ['resultado_valor_final'],
@@ -144,10 +144,10 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'A proposta é comparar com trazer de volta quem já veio, pelo CRM do Comer Fora, antes de você decidir.',
+            'Vale trocar por outro, como uma mensagem pelo app do Comer Fora para quem já veio. Se fizer sentido, aceite este cartão.',
         },
       ])
-      return { titulo: 'Comparar o benefício com o retorno', frase: r.texto, numeros: r.numeros }
+      return { titulo: 'Trocar o benefício atual', frase: r.texto, numeros: r.numeros }
     }
   }
 }
@@ -158,13 +158,13 @@ function diagnostico(entrada: EntradaDoAgente): { texto: string } {
   const n = entrada.cartoes.length
   const partes = [
     n === 1
-      ? 'Esta semana há uma frente para você olhar.'
-      : `Esta semana há ${POR_EXTENSO[n]} frentes para você olhar.`,
-    'Os números vêm das contas do motor sobre os dados da casa, e nada sai para cliente sem a sua aprovação.',
+      ? 'Esta semana há uma ação para você olhar.'
+      : `Esta semana há ${POR_EXTENSO[n]} ações para você olhar.`,
+    'Os números vêm dos dados da sua casa, e nada chega ao cliente sem a sua aprovação.',
   ]
   const faltam = entrada.numerosDaCasa.horarios_semanas_faltantes
   if (faltam && faltam.valor > 0) {
-    partes.push('O mapa de horários ainda não decide: faltam {{horarios_semanas_faltantes}} semanas de check-in.')
+    partes.push('O mapa de horários ainda está aprendendo: faltam {{horarios_semanas_faltantes}} semanas de visitas.')
   }
   return { texto: partes.join(' ') }
 }
