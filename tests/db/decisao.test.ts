@@ -10,7 +10,7 @@ import { aplicarMigrations, semearCasas, SEMANA_DO_SEED } from '../../scripts/se
 import { preCalcular } from '../../scripts/pre-calcular'
 import { casaPorSlug, lerAcoesDaSemana } from '../../lib/db/leitura'
 import { revogarPermissao } from '../../lib/db/permissao'
-import { decidirAcao, recomecarDemonstracao } from '../../lib/db/decisao'
+import { decidirAcao, desfazerDecisao, recomecarDemonstracao } from '../../lib/db/decisao'
 import { HOJE } from '../agente/semana-de-exemplo'
 
 let db: PGlite
@@ -224,6 +224,30 @@ describe('recomecarDemonstracao', () => {
 
   it('semana ISO malformada é recusada antes do banco', async () => {
     await expect(recomecarDemonstracao(db, "2026-W49' or true --")).rejects.toThrow(/semana ISO inválida/)
+  })
+})
+
+describe('desfazerDecisao', () => {
+  it('volta uma ação decidida para pendente, e só ela', async () => {
+    await recomecarDemonstracao(db, SEMANA_DO_SEED)
+    await decidirAcao(db, { restauranteId: cantina, semanaIso: SEMANA_DO_SEED, ordem: 1, decisao: 'aprovada' })
+    await decidirAcao(db, { restauranteId: cantina, semanaIso: SEMANA_DO_SEED, ordem: 2, decisao: 'ajustada', ajuste: { metaCartela: 8 } })
+    expect(await desfazerDecisao(db, { restauranteId: cantina, semanaIso: SEMANA_DO_SEED, ordem: 2 })).toBe(true)
+    const l = (await todasAsAcoes()).find((x) => x.restaurante_id === cantina && x.semana_iso === SEMANA_DO_SEED && x.ordem === 2)!
+    expect([l.decisao, l.ajuste_do_dono, l.decidida_em]).toEqual(['pendente', null, null])
+    expect((await acao(cantina, 1)).decisao).toBe('aprovada')
+    // Pendente não tem o que desfazer; pedido malformado também não.
+    expect(await desfazerDecisao(db, { restauranteId: cantina, semanaIso: SEMANA_DO_SEED, ordem: 2 })).toBe(false)
+    expect(await desfazerDecisao(db, { restauranteId: cantina, semanaIso: 'W49', ordem: 1 })).toBe(false)
+  })
+
+  it('ação com resultado medido não se desfaz', async () => {
+    const antes = await todasAsAcoes()
+    for (const l of antes.filter((x) => x.semana_iso !== SEMANA_DO_SEED)) {
+      expect(await desfazerDecisao(db, { restauranteId: l.restaurante_id, semanaIso: l.semana_iso, ordem: l.ordem })).toBe(false)
+    }
+    expect(await todasAsAcoes()).toEqual(antes)
+    await recomecarDemonstracao(db, SEMANA_DO_SEED)
   })
 })
 
