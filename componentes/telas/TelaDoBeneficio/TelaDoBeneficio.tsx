@@ -53,7 +53,14 @@ const TIPOS: readonly { valor: TipoBeneficio; rotulo: string; rotuloDoValor: str
  * explícito e `aria-valuetext` com a frase inteira, porque "5" sozinho não diz
  * nada a quem não vê a escala.
  */
-export function TelaDoBeneficio({ casa }: { casa: CasaDeExemplo }) {
+export function TelaDoBeneficio({
+  casa,
+  inicio = null,
+}: {
+  casa: CasaDeExemplo
+  /** Ticket e margem que a casa já informou. Sem eles, o editor abre com os próprios valores. */
+  inicio?: { ticket: number; margemPct: number } | null
+}) {
   const [tipo, setTipo] = useState<TipoBeneficio>('cupom')
   const [valor, setValor] = useState(15)
   const [minimo, setMinimo] = useState(60)
@@ -61,8 +68,8 @@ export function TelaDoBeneficio({ casa }: { casa: CasaDeExemplo }) {
   const [validade, setValidade] = useState(28)
   const [periodo, setPeriodo] = useState<'almoco' | 'jantar' | 'dia_todo'>('jantar')
   const [dias, setDias] = useState<number[]>([2, 3])
-  const [ticket, setTicket] = useState(70)
-  const [margem, setMargem] = useState(30)
+  const [ticket, setTicket] = useState(inicio?.ticket ?? 70)
+  const [margem, setMargem] = useState(inicio?.margemPct ?? 30)
   const [cenarioEm10, setCenarioEm10] = useState(5)
   const [decisao, setDecisao] = useState<EstadoDaDecisao>(DECISAO_INICIAL)
 

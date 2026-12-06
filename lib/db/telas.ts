@@ -419,4 +419,22 @@ export async function semanaParaTela(
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// Benefício — os valores com que o editor abre
+// ---------------------------------------------------------------------------
+
+/** O ticket e a margem que a casa já informou, para o editor não abrir com número inventado. */
+export type InicioDoEditor = { ticket: number; margemPct: number }
+
+/**
+ * O editor pede ticket por pessoa e margem em porcentagem. Casa sem ticket,
+ * sem margem ou com ticket por comanda abre com os valores do editor, e o
+ * dono preenche: converter comanda em pessoa aqui seria supor quantos sentam.
+ */
+export function inicioDoEditor(casa: CasaLida): InicioDoEditor | null {
+  if (casa.ticketMedio === null || casa.margem === null || casa.ticketUnidade !== 'pessoa') return null
+  return { ticket: casa.ticketMedio, margemPct: Math.round(casa.margem * 100) }
+}
+
 export { casaPorSlug }

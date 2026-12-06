@@ -9,7 +9,8 @@ import { PGlite } from '@electric-sql/pglite'
 import { aplicarMigrations, semearCasas } from '../../scripts/seed'
 import { preCalcular } from '../../scripts/pre-calcular'
 import { casaPorSlug } from '../../lib/db/leitura'
-import { diagnosticoParaODono, semanaParaTela, type SemanaDaTela } from '../../lib/db/telas'
+import { diagnosticoParaODono, inicioDoEditor, semanaParaTela, type SemanaDaTela } from '../../lib/db/telas'
+import type { CasaLida } from '../../lib/db/leitura'
 import { oportunidadeDaAcao } from '../../lib/agente/oportunidade'
 import { acaoDoCartao } from '../../logica/oportunidade-do-cartao'
 import { fichasDoCartao } from '../../logica/fichas-do-cartao'
@@ -110,5 +111,33 @@ describe('diagnóstico para o dono', () => {
         'Esta semana há três frentes para você olhar. Os números vêm das contas do motor sobre os dados da casa, e nada sai sem a sua aprovação.'
       )
     ).toBe('Esta semana há três ações para você olhar.')
+  })
+})
+
+describe('início do editor de benefício', () => {
+  const base: CasaLida = {
+    id: 'x',
+    slug: 'x',
+    nome: 'Casa',
+    margem: 0.3,
+    ticketMedio: 70,
+    ticketUnidade: 'pessoa',
+    permissaoAtiva: true
+  }
+
+  it('abre com o ticket por pessoa e a margem em porcentagem que a casa informou', () => {
+    expect(inicioDoEditor(base)).toEqual({ ticket: 70, margemPct: 30 })
+  })
+
+  it('sem margem, sem ticket ou com ticket por comanda, o editor abre com os próprios valores', () => {
+    expect(inicioDoEditor({ ...base, margem: null })).toBeNull()
+    expect(inicioDoEditor({ ...base, ticketMedio: null })).toBeNull()
+    expect(inicioDoEditor({ ...base, ticketUnidade: 'comanda' })).toBeNull()
+  })
+
+  it('as casas do seed chegam com ticket e margem', async () => {
+    for (const slug of ['cantina-do-bairro', 'cafe-da-praca', 'bistro-da-vila']) {
+      expect(inicioDoEditor((await casaPorSlug(db, slug))!), slug).not.toBeNull()
+    }
   })
 })

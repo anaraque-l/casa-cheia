@@ -11,7 +11,16 @@
 import { connection } from 'next/server'
 import { clienteNeon } from './cliente'
 import { casaPorSlug, type CasaLida, type ExecutorLeitura } from './leitura'
-import { casasParaEntrada, cartelaParaTela, horariosParaTela, resultadosParaTela, semanaParaTela, tempoDeCasa } from './telas'
+import {
+  casasParaEntrada,
+  cartelaParaTela,
+  horariosParaTela,
+  inicioDoEditor,
+  resultadosParaTela,
+  semanaParaTela,
+  tempoDeCasa,
+  type InicioDoEditor,
+} from './telas'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import { CASAS_DE_EXEMPLO, casaPorId, entradaDaFixture, type CasaNaEntrada } from '@/mocks/casas'
 import { CARTELA_POR_CASA, type CartelaDaCasa } from '@/mocks/cartelas'
@@ -103,15 +112,38 @@ export async function semanaDaCasa(slug: string): Promise<CasaDeExemplo | null> 
   const r = await casaNoBanco(slug)
   if (r === 'sem-banco') return casaPorId(slug) ?? null
   if (!r) return null
-  const semana = await semanaParaTela(r.db, r.casa)
+  return montarCasa(slug, r.casa, await semanaParaTela(r.db, r.casa))
+}
+
+function montarCasa(slug: string, casa: CasaLida, semana: Awaited<ReturnType<typeof semanaParaTela>>): CasaDeExemplo {
   const texto = casaPorId(slug)
   return {
     id: slug,
-    nome: r.casa.nome,
-    iniciais: texto?.iniciais ?? iniciaisDe(r.casa.nome),
+    nome: casa.nome,
+    iniciais: texto?.iniciais ?? iniciaisDe(casa.nome),
     estado: texto?.estado ?? '',
     resumo: texto?.resumo ?? '',
     semanaRotulo: texto?.semanaRotulo ?? 'esta semana',
     ...semana,
+  }
+}
+
+/**
+ * A casa do editor de benefício: a semana (para o cabeçalho e o cupom de
+ * prévia) e o ticket e a margem que a casa já informou. Sem banco, o editor
+ * abre com os próprios valores, como sempre abriu.
+ */
+export async function beneficioDaCasa(
+  slug: string
+): Promise<{ casa: CasaDeExemplo; inicio: InicioDoEditor | null } | null> {
+  const r = await casaNoBanco(slug)
+  if (r === 'sem-banco') {
+    const casa = casaPorId(slug)
+    return casa ? { casa, inicio: null } : null
+  }
+  if (!r) return null
+  return {
+    casa: montarCasa(slug, r.casa, await semanaParaTela(r.db, r.casa)),
+    inicio: inicioDoEditor(r.casa),
   }
 }
