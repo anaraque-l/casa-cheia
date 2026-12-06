@@ -17,8 +17,8 @@ aparece como consequência, na tela de resultados.
 ## 1a. Entrada: login, cadastro e três casas de exemplo
 
 No produto real, o Casa Cheia mora dentro do Portal do Parceiro, e o dono já está logado. No
-case, o briefing pede que alguém use do começo ao fim, com dado guardado. Por isso a entrada tem
-três partes:
+case, o briefing pede que alguém use do começo ao fim, com dado guardado. Por isso a tela de
+boas-vindas já traz a entrada, em três partes:
 
 - **Login simulado** por e-mail, com a casa e as decisões guardadas no banco.
 - **Cadastro em 1 minuto:** nome, cidade, ticket e margem. Cartela, benefícios e check-ins viriam
@@ -57,6 +57,45 @@ ao dono. Ela vale se o Comer Fora permitir, e a tela diz isso.
 | Horário vazio | Mapa de check-ins por dia e turno, com os três turnos mais fracos destacados | Check-ins por turno, média de 4 semanas; couverts opcionais | O check-in tem data e horário (Blog Parceiros). Check-in não é ocupação, e a tela diz isso |
 | Benefício | Editor: tipo (desconto, cashback, doce, entrada, bebida, leve 2 pague 1), valor, mínimo, dias, período, validade e teto | Custo por resgate, custo no teto, equilíbrio, faixa de ganho e perda, cenário do dono | Conta aritmética (seção 4) |
 | Kit | Display de mesa com o texto das ações aprovadas e o QR oficial | Peça por turno | O kit oficial tem display de mesa com QR |
+
+## 3a. Selo de boas-vindas, troca de cartela e troca de benefício
+
+- **Primeira escolha:** 8 selos com 2 de boas-vindas, se o Comer Fora permitir. Hoje o primeiro
+  check-in já dá o 1º selo (Blog Parceiros), mas esse selo é ganho, não dado.
+- **Se não permitir:** cartela de 5. Não depende de configuração nova, porque o número de selos
+  já varia entre casas. O preço é que o prêmio sai a cada 5 visitas, não a cada 6, e a tela mostra
+  isso. Também propomos ao iFood o selo de boas-vindas como configuração do produto.
+- **Quem já tem selo não sai perdendo.** Regra de troca, no motor:
+  `novo = min(max(teto(selos × novo_total ÷ total_antigo), novo_total − faltavam), novo_total − 1)`.
+  Ninguém fica mais longe do prêmio, e ninguém ganha prêmio sem visitar. Exemplos: 3 de 6 vira
+  3 de 5 ou 5 de 8; 5 de 6 vira 4 de 5. Se o Comer Fora puder manter as duas versões, a cartela
+  antiga vale até vencer. Antes de aprovar, a tela diz quantas cartelas ativas mudam.
+- **Trocar ou desligar benefício é decisão do dono, com os dados na frente.** Benefício abaixo do
+  equilíbrio aparece ao lado da alternativa que melhor deu certo na própria casa. A IA não troca
+  sozinha. Desligar a cartela pode não ser permitido (risco 2a).
+
+## 3b. Como a IA usa material: fichas, não busca na internet
+
+A base é pequena: umas 15 fichas. Cada ficha tem uma afirmação, o número, a fonte, o limite e a
+data em que foi revisada. Exemplos:
+- os estudos de cartela;
+- as regras e os benefícios oficiais do Comer Fora;
+- as diretrizes de IA com humano no circuito.
+
+Com uma base desse tamanho, a recuperação é por regra: cada tipo de ação aponta as fichas que
+valem. Ela não depende de embedding.
+
+- **Como funciona.** O motor escolhe as fichas da ação e manda para a IA só essas fichas, junto
+  com os números da casa. A IA cita a ficha pelo id. O validador confere que a ficha existe e que
+  o número citado é o da ficha ou o do motor.
+- **Por que não RAG com vetor.** Para 15 documentos, embedding e banco vetorial são custo sem
+  ganho. Pior: a busca pode trazer a ficha errada, e aí a IA cita o estudo errado com confiança.
+  Se a base crescer (avaliações, cardápios de muitas casas), o pgvector do Neon é o caminho, sem
+  trocar de banco.
+- **O outro material é a memória da casa:** as ações das semanas anteriores e o que aconteceu
+  depois. Isso é consulta ao banco, não RAG.
+- **Custo de construção:** as fichas em JSON, o mapa de ação para fichas e o validador cabem em
+  meio dia.
 
 ## 4. A conta: faixa, cenário e valor final
 
@@ -151,6 +190,9 @@ Base: Amershi et al. (CHI 2019), Google PAIR (erros e falha elegante) e NIST AI 
 1. **Selo de boas-vindas pode não ser configurável.** O número de selos varia entre casas, então a
    casa escolhe; dar selo na entrada, não achamos. A proposta B não depende disso.
 2. **Mudar a cartela mexe com quem já tem selo.** O tratamento das cartelas ativas não é público.
+   A regra da seção 3a precisaria ser aplicada pelo Comer Fora.
+2a. **Desligar a cartela pode não ser permitido.** O Blog Parceiros diz que 2 por 1 e cartela vêm
+   juntos; no app vimos casas sem selo.
 3. **Quem paga o benefício não está claro.** A página do consumidor fala em "desconto do iFood".
 4. **O grupo de controle depende do iFood.** No case, é simulado.
 5. **Check-in não é ocupação.** O dono pode digitar couverts.
@@ -173,7 +215,8 @@ como `vem do motor`. Faixa, equilíbrio e cenário são aritmética sobre o que 
    de `f` com controle.
 3. **Dados sintéticos:** cartelas de 5 e 6 selos com vencimento, resgates, cupons com dias e
    período, cashback e cortesias.
-4. **Agente:** redige as três ações; trava de número; base de evidências curada.
+4. **Agente:** redige as três ações; trava de número; fichas de evidência com recuperação por
+   regra (seção 3b).
 5. **Front:** seguir `public/proposta-final.html`, com as cores, o fluxo e o tom do Comer Fora,
    sem logo do iFood.
 
