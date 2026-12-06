@@ -53,58 +53,60 @@ export function TelaDosHorarios({
         <div className="cc-moldura">
           <section className="cc-cartao" aria-labelledby="mapa">
             <h3 id="mapa">Check-ins por turno, por semana</h3>
-            <table className="cc-mapa">
-              <caption className="cc-sub" style={{ textAlign: 'left', paddingBottom: 8 }}>
-                {decide
-                  ? 'Contorno vermelho: turnos com poucos check-ins. Contorno verde: os turnos que já puxam a casa.'
-                  : 'Ainda sem contorno: o mapa precisa de mais semanas para dizer o que é turno fraco.'}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Turno</th>
-                  {ORDEM_DA_SEMANA.map((diaSemana) => (
-                    <th scope="col" key={diaSemana}>
-                      {DIAS[diaSemana]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {PERIODOS.map((periodo) => (
-                  <tr key={periodo.chave}>
-                    <th scope="row">{periodo.rotulo}</th>
-                    {ORDEM_DA_SEMANA.map((diaSemana) => {
-                      const dia = DIAS[diaSemana]
-                      const turno = { diaSemana, periodo: periodo.chave }
-                      const chave = chaveDoTurno(turno)
-                      const n = horarios.numeros[chave]
-                      const estaVazio = vazio.has(chave)
-                      const estaCheio = cheio.has(chave)
-                      return (
-                        <td
-                          key={dia}
-                          className={
-                            estaVazio ? 'cc-turno-vazio' : estaCheio ? 'cc-turno-cheio' : ''
-                          }
-                        >
-                          {n.formatado}
-                          {estaVazio ? (
-                            <span className="cc-marca-turno" aria-hidden="true">
-                              ↓
-                            </span>
-                          ) : null}
-                          <span className="sr-only">
-                            {' '}
-                            check-ins por semana, {periodo.rotulo} de {dia}
-                            {estaVazio ? ', turno fraco' : estaCheio ? ', turno cheio' : ''}
-                          </span>
-                        </td>
-                      )
-                    })}
+            <div className="cc-rolagem" tabIndex={0} role="region" aria-labelledby="mapa">
+              <table className="cc-mapa">
+                <caption className="cc-sub" style={{ textAlign: 'left', paddingBottom: 8 }}>
+                  {decide
+                    ? 'Contorno vermelho: turnos com poucos check-ins. Contorno verde: os turnos que já puxam a casa.'
+                    : 'Ainda sem contorno: o mapa precisa de mais semanas para dizer o que é turno fraco.'}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Turno</th>
+                    {ORDEM_DA_SEMANA.map((diaSemana) => (
+                      <th scope="col" key={diaSemana}>
+                        {DIAS[diaSemana]}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {PERIODOS.map((periodo) => (
+                    <tr key={periodo.chave}>
+                      <th scope="row">{periodo.rotulo}</th>
+                      {ORDEM_DA_SEMANA.map((diaSemana) => {
+                        const dia = DIAS[diaSemana]
+                        const turno = { diaSemana, periodo: periodo.chave }
+                        const chave = chaveDoTurno(turno)
+                        const n = horarios.numeros[chave]
+                        const estaVazio = vazio.has(chave)
+                        const estaCheio = cheio.has(chave)
+                        return (
+                          <td
+                            key={dia}
+                            className={
+                              estaVazio ? 'cc-turno-vazio' : estaCheio ? 'cc-turno-cheio' : ''
+                            }
+                          >
+                            {n.formatado}
+                            {estaVazio ? (
+                              <span className="cc-marca-turno" aria-hidden="true">
+                                ↓
+                              </span>
+                            ) : null}
+                            <span className="sr-only">
+                              {' '}
+                              check-ins por semana, {periodo.rotulo} de {dia}
+                              {estaVazio ? ', turno fraco' : estaCheio ? ', turno cheio' : ''}
+                            </span>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
 

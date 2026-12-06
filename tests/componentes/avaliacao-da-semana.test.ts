@@ -8,7 +8,7 @@ import {
   OPCOES_DE_UTILIDADE,
   pedeDetalhe,
   respostaAoDono,
-  temSemanaPassada,
+  perguntaDaAvaliacao,
 } from '../../logica/avaliacao-da-semana'
 import { AvaliacaoDaSemana } from '../../componentes/semana/AvaliacaoDaSemana/AvaliacaoDaSemana'
 
@@ -16,19 +16,19 @@ const semanas = (n: number) => ({
   casa_semanas_de_uso: nomear('casa_semanas_de_uso', n, 'semana', 0, 'semanas de Comer Fora'),
 })
 
-describe('quem é perguntado', () => {
-  it('na primeira semana não há semana passada para avaliar', () => {
-    expect(temSemanaPassada(semanas(1))).toBe(false)
-    expect(temSemanaPassada({})).toBe(false)
+describe('o que se pergunta', () => {
+  it('na primeira semana, a pergunta é sobre as sugestões que a casa acabou de receber', () => {
+    expect(perguntaDaAvaliacao(semanas(1))).toBe('As sugestões desta primeira semana ajudaram?')
+    expect(perguntaDaAvaliacao({})).toBe('As sugestões desta primeira semana ajudaram?')
   })
 
-  it('a partir da segunda semana, e com meses de uso, a pergunta aparece', () => {
-    expect(temSemanaPassada(semanas(6))).toBe(true)
+  it('a partir da segunda semana, e com meses de uso, é sobre a semana passada', () => {
+    expect(perguntaDaAvaliacao(semanas(6))).toBe('As sugestões da semana passada ajudaram?')
     expect(
-      temSemanaPassada({
+      perguntaDaAvaliacao({
         casa_meses_de_uso: nomear('casa_meses_de_uso', 3, 'contagem', 0, 'meses de Comer Fora'),
       })
-    ).toBe(true)
+    ).toBe('As sugestões da semana passada ajudaram?')
   })
 })
 
@@ -49,7 +49,10 @@ describe('as respostas', () => {
 })
 
 describe('a pergunta na tela', () => {
-  const html = renderToStaticMarkup(createElement(AvaliacaoDaSemana, { casaId: 'cantina-do-bairro' }))
+  const html = renderToStaticMarkup(createElement(AvaliacaoDaSemana, {
+      casaId: 'cantina-do-bairro',
+      pergunta: 'As sugestões da semana passada ajudaram?',
+    }))
 
   it('é um grupo de opções com legenda, um título e as três respostas', () => {
     expect(html).toContain('<h3 id="avaliacao">As sugestões da semana passada ajudaram?</h3>')

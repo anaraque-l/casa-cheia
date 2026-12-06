@@ -26,11 +26,13 @@ export function respostaAoDono(u: Utilidade): string {
 }
 
 /**
- * Só pergunta quem já teve uma semana passada. Na primeira semana não há
- * sugestão anterior para avaliar.
+ * Toda casa é perguntada. Na primeira semana ainda não há semana passada, e a
+ * pergunta é sobre as sugestões que a casa acabou de receber.
  */
-export function temSemanaPassada(numeros: Readonly<Record<string, NumeroNomeado>>): boolean {
-  if (numeros['casa_meses_de_uso']) return true
+export function perguntaDaAvaliacao(numeros: Readonly<Record<string, NumeroNomeado>>): string {
   const semanas = numeros['casa_semanas_de_uso']
-  return semanas !== undefined && semanas.valor > 1
+  const primeira = !numeros['casa_meses_de_uso'] && (semanas === undefined || semanas.valor <= 1)
+  return primeira
+    ? 'As sugestões desta primeira semana ajudaram?'
+    : 'As sugestões da semana passada ajudaram?'
 }

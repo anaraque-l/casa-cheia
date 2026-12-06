@@ -13,7 +13,7 @@ import {
  * achou útil, um campo opcional. Nada é gravado: a tela diz isso antes do
  * botão, para o dono não achar que mandou algo.
  */
-export function AvaliacaoDaSemana({ casaId }: { casaId: string }) {
+export function AvaliacaoDaSemana({ casaId, pergunta }: { casaId: string; pergunta: string }) {
   const [utilidade, setUtilidade] = useState<Utilidade | null>(null)
   const [detalhe, setDetalhe] = useState('')
   const [enviada, setEnviada] = useState(false)
@@ -22,7 +22,7 @@ export function AvaliacaoDaSemana({ casaId }: { casaId: string }) {
   if (enviada && utilidade) {
     return (
       <div className="cc-avaliacao">
-        <h3 id="avaliacao">As sugestões da semana passada ajudaram?</h3>
+        <h3 id="avaliacao">{pergunta}</h3>
         <p role="status" className="cc-conta">
           {respostaAoDono(utilidade)}
         </p>
@@ -40,7 +40,7 @@ export function AvaliacaoDaSemana({ casaId }: { casaId: string }) {
         if (utilidade) setEnviada(true)
       }}
     >
-      <h3 id="avaliacao">As sugestões da semana passada ajudaram?</h3>
+      <h3 id="avaliacao">{pergunta}</h3>
       <fieldset className="cc-opcoes">
         <legend className="cc-sub">
           Sua resposta ajuda o Casa Cheia a sugerir melhor nas próximas semanas.
