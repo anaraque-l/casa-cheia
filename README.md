@@ -9,11 +9,11 @@ oficial do iFood.
 
 > ## ▶︎ Demonstração ao vivo
 >
-> # `<link a publicar>`
+> # [casa-cheia-ebon.vercel.app](https://casa-cheia-ebon.vercel.app)
 >
-> **O que este produto não sabe**, dentro do app: `<link>/travas`
+> **O que este produto não sabe:** [§9](#9-o-que-este-produto-não-sabe)
 >
-> Abre sem login e sem e-mail, em três restaurantes de exemplo já com histórico.
+> Abre sem login e sem e-mail, em quatro restaurantes de exemplo já com histórico.
 > Se o link estiver fora do ar, a seção [Como rodar](#como-rodar) sobe tudo em três comandos.
 
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
@@ -554,16 +554,15 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N3 · Casas de exemplo** | ✅ Gerador com semente fixa; o E1 de calibragem dentro do `npm test` |
 | **N4 · Banco** | ✅ 13 tabelas, migration, seed, revogação, invariantes rodando no PGlite |
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
-| **N6 · Agente** | ◐ Esquema, trava de números e revisor de saída feitos. **Falta** o laço de duas tentativas, o reserva, o cliente injetado e o pré-cálculo |
-| **N7 · Telas** | ◐ As telas do laço existem e navegam. **Falta** ligá-las ao banco: hoje elas leem dos mocks das três casas |
-| **N8 · Travas e telas estáticas** | ○ Não começado |
-| **N9 · Proteger o link** | ○ Teto diário, limite por IP, chave desligada sem erro na tela |
+| **N6 · Agente** | ✅ Esquema, trava de números, revisor, duas tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
+| **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
+| **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
+| **N9 · Proteger o link** | ◐ O texto é pré-calculado e o link não chama o modelo. **Falta** o limite nas escritas públicas |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
-**O que falta para o teste de ponta a ponta:** a camada de leitura do banco. Hoje não existe nenhum
-`db.select` no repositório — o schema está de pé, o motor está de pé e as telas estão de pé, mas cada
-um por si: as telas leem dos mocks das três casas, e a junta entre o banco e o motor ainda não foi
-escrita. É o próximo bloco, e é o que destrava tudo o que vem depois.
+**O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto
+escrito pelo modelo nas casas de exemplo (hoje é o texto reserva, que passa pelas mesmas travas) e a
+tag de congelamento.
 
 ### A ordem de corte, decidida antes da madrugada
 
