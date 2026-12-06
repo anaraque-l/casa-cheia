@@ -511,14 +511,15 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N4 · Banco** | ✅ 13 tabelas, migration, seed, revogação, invariantes rodando no PGlite |
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
 | **N6 · Agente** | ◐ Esquema, trava de números e revisor de saída feitos. **Falta** o laço de duas tentativas, o reserva, o cliente injetado e o pré-cálculo |
-| **N7 · Telas** | ◐ Em construção, fora desta branch |
+| **N7 · Telas** | ◐ As telas do laço existem e navegam. **Falta** ligá-las ao banco: hoje elas leem dos mocks das três casas |
 | **N8 · Travas e telas estáticas** | ○ Não começado |
 | **N9 · Proteger o link** | ○ Teto diário, limite por IP, chave desligada sem erro na tela |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
 **O que falta para o teste de ponta a ponta:** a camada de leitura do banco. Hoje não existe nenhum
-`db.select` no repositório — o schema está de pé e o motor está de pé, mas a junta entre eles ainda
-não foi escrita. É o próximo bloco, e é o que destrava tudo o que vem depois.
+`db.select` no repositório — o schema está de pé, o motor está de pé e as telas estão de pé, mas cada
+um por si: as telas leem dos mocks das três casas, e a junta entre o banco e o motor ainda não foi
+escrita. É o próximo bloco, e é o que destrava tudo o que vem depois.
 
 ### A ordem de corte, decidida antes da madrugada
 
