@@ -1,6 +1,12 @@
 import Link from 'next/link'
 
-export type AbaAtiva = 'semana' | 'cartela' | 'horarios' | 'beneficio' | 'resultados'
+export type AbaAtiva =
+  | 'semana'
+  | 'cartela'
+  | 'horarios'
+  | 'beneficio'
+  | 'kit'
+  | 'resultados'
 
 export type CabecaDaCasaProps = {
   casaId: string
@@ -14,6 +20,7 @@ const ABAS = [
   { chave: 'cartela', rotulo: 'Cartela', sufixo: '/cartela' },
   { chave: 'horarios', rotulo: 'Horários', sufixo: '/horarios' },
   { chave: 'beneficio', rotulo: 'Benefício', sufixo: '/beneficio' },
+  { chave: 'kit', rotulo: 'Kit', sufixo: '/kit' },
   { chave: 'resultados', rotulo: 'Resultados', sufixo: '/resultados' },
 ] as const
 
