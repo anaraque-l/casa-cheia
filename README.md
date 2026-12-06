@@ -2,8 +2,8 @@
 
 **"Quanta gente nova o Comer Fora trouxe para o meu salão — em reais, e com que margem de erro."**
 
-Protótipo de case para o processo seletivo **iFood GenAI 2027, trilha AI Builder**. Não é produto
-oficial do iFood. Opção do briefing: o restaurante que ganha.
+Protótipo do case **AI Builder** do processo seletivo do iFood, construído sobre o Comer Fora. Não é
+produto oficial do iFood.
 
 ---
 
@@ -48,7 +48,7 @@ sempre mostra um número. Este prefere calar a boca.
 
 ## 1. O problema
 
-O desafio escolhido é fazer o dono do restaurante entrar, divulgar no salão e ter mais retorno com
+O desafio é fazer o dono do restaurante entrar, divulgar no salão e ter mais retorno com
 isso.
 
 Os números de partida do briefing são **fictícios**, e estão marcados como tal em todo o repositório.
