@@ -10,6 +10,7 @@ import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import type { CasaNaEntrada } from '@/mocks/casas'
 import { filtrarTextoLivre } from '@/lib/privacidade/texto-livre'
 import { apagarMinhaCasa, cadastrarNoBanco } from '@/app/acoes-da-entrada'
+import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 
 /**
  * Tela 1: boas-vindas e a escolha da casa (spec §5, §8.1 e §9).
@@ -307,7 +308,9 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
       setErro(
         r.motivo === 'invalido'
           ? r.mensagem
-          : 'Nesta versão não há banco ligado para criar a casa. Entre numa casa de exemplo.'
+          : r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar'
+            ? fraseDaBarreira(r.motivo)
+            : 'Nesta versão não há banco ligado para criar a casa. Entre numa casa de exemplo.'
       )
     } catch {
       setErro('Não deu para criar a casa agora. Tente de novo em instantes.')
