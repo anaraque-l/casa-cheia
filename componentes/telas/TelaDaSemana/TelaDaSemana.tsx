@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
+import { Indicador } from '@/componentes/semana/Indicador'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
@@ -31,6 +32,15 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
   const gravar = (ordem: number, estado: EstadoDaDecisao) =>
     setDecisoes((atual) => ({ ...atual, [ordem]: estado }))
 
+  // Destaque cuja chave não está nos números some da faixa, em vez de virar
+  // bloco vazio: a faixa é resumo, e o detalhe continua nas abas.
+  const destaques = (casa.destaques ?? []).flatMap((destaque) => {
+    const numero = casa.numeros[destaque.chave]
+    if (!numero) return []
+    const contra = destaque.contra ? casa.numeros[destaque.contra] : undefined
+    return [{ destaque, numero, contra }]
+  })
+
   const ticket = casa.numeros['beneficio_ticket']?.valor ?? 0
   const custo = casa.numeros['beneficio_custo_por_resgate']?.valor ?? 0
 
@@ -57,8 +67,21 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
 
         <div className="cc-moldura">
           <section className="cc-cartao" aria-labelledby="diagnostico">
-            <h3 id="diagnostico">O que o Casa Cheia leu da sua casa</h3>
+            <h3 id="diagnostico">O que a sua casa mostrou esta semana</h3>
             <p>{casa.diagnostico}</p>
+            {destaques.length > 0 ? (
+              <div className="cc-indicadores">
+                {destaques.map(({ destaque, numero, contra }) => (
+                  <Indicador
+                    key={destaque.chave}
+                    numero={numero}
+                    contra={contra}
+                    leitura={destaque.leitura}
+                    alerta={destaque.alerta}
+                  />
+                ))}
+              </div>
+            ) : null}
             <span className="cc-ia">Leitura escrita por IA · números calculados com os dados da casa</span>
           </section>
         </div>
@@ -99,15 +122,15 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="sem-frente">
               <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
-              <h3 id="sem-frente">Nenhuma frente passou da régua esta semana</h3>
+              <h3 id="sem-frente">Nenhuma ação para esta semana</h3>
               <p>
                 Nenhuma das contas desta semana ficou acima do mínimo que o Casa Cheia exige para
                 propor mexer na casa. Semana sem ação é resultado, não falha: o Casa Cheia
-                prefere ficar quieto a inventar uma frente. A casa segue como está e o
+                prefere ficar quieto a inventar uma ação. A casa segue como está e o
                 Comer Fora continua ligado.
               </p>
               <p className="cc-sub">
-                Regra: a tabela de frentes da §4.7 da spec pode eleger de nenhuma a três.
+                O Casa Cheia só sugere uma ação quando os números da casa sustentam.
               </p>
             </section>
           </div>
