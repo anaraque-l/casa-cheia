@@ -10,7 +10,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
 import { aplicarMigrations, semearCasas, SEMANA_DO_SEED } from '../../scripts/seed'
 import { preCalcular } from '../../scripts/pre-calcular'
-import { VERSAO_PROMPT } from '../../lib/agente/config'
+import { VERSAO_MOTOR, VERSAO_PROMPT } from '../../lib/agente/config'
+import { hashDaEntrada } from '../../lib/agente/agente'
 import { REGRA_DO_MOTOR } from '../../lib/agente/regras'
 import { revogarPermissao } from '../../lib/db/permissao'
 import { casaPorSlug } from '../../lib/db/leitura'
@@ -148,6 +149,25 @@ describe('preCalcular', () => {
     }
     for (const [slug, frentes] of Object.entries(esperado)) {
       expect(linhas.filter((l) => l.slug === slug).map((l) => l.frente)).toEqual(frentes)
+    }
+  })
+
+  it('grava a proveniência: variante, versão do motor e hash que se refaz do banco', async () => {
+    const r = await db.query<{ slug: string; variante: string; versao_motor: string; hash_entrada: string }>(
+      `select replace(r.id_portal, 'portal-', '') as slug, a.variante, a.versao_motor, a.hash_entrada
+         from acao a join restaurante r on r.id = a.restaurante_id
+        where a.semana_iso = $1`,
+      [SEMANA_DO_SEED]
+    )
+    expect(r.rows.length).toBeGreaterThan(0)
+    for (const l of r.rows) {
+      expect(l.variante).toMatch(/^(perto_do_premio|troca|horario_vazio|salao|retorno)$/)
+      expect(l.versao_motor).toBe(VERSAO_MOTOR)
+      expect(l.hash_entrada).toMatch(/^[0-9a-f]{64}$/)
+      // Refazer a semana a partir do banco dá o mesmo hash: o cartão se reproduz.
+      const casa = (await casaPorSlug(db, l.slug))!
+      const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, SEMANA_DO_SEED), HOJE)
+      expect(hashDaEntrada(entrada)).toBe(l.hash_entrada)
     }
   })
 

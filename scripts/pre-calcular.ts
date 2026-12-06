@@ -29,7 +29,7 @@ import { executarAgente } from '../lib/agente/agente'
 import type { SaidaDoAgente } from '../lib/agente/agente'
 import type { ClienteLlm } from '../lib/agente/cliente'
 import { clienteAnthropic } from '../lib/agente/cliente'
-import { VERSAO_PROMPT, modeloDoAgente } from '../lib/agente/config'
+import { VERSAO_MOTOR, VERSAO_PROMPT, modeloDoAgente } from '../lib/agente/config'
 import { gravarSemana } from '../lib/agente/gravar'
 import type { ResultadoDaGravacao } from '../lib/agente/gravar'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
@@ -61,6 +61,8 @@ function semanaVazia(): SaidaDoAgente {
     fonteTexto: 'reserva',
     modelo: null,
     versaoPrompt: VERSAO_PROMPT,
+    versaoMotor: VERSAO_MOTOR,
+    hashEntrada: '',
     chamadasAoModelo: 0,
     achados: [],
     descartados: [],

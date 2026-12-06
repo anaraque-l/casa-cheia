@@ -400,6 +400,12 @@ export const acao = pgTable('acao', {
   titulo: text('titulo'),
   diagnostico: text('diagnostico'),
   modelo: text('modelo'),                                                // MODELO_AGENTE da rodada, nunca literal
+  // Bloco N6, proveniência (0003). A variante diz qual das situações da
+  // frente o motor viu; a versão do motor e o hash da entrada deixam refazer
+  // o cartão a partir do mesmo dado. Nulas nas linhas antigas.
+  variante: text('variante'),
+  versaoMotor: text('versao_motor'),
+  hashEntrada: text('hash_entrada'),
   decisao: decisaoEnum('decisao').notNull().default('pendente'),
   ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
   decididaEm: timestamp('decidida_em', { withTimezone: true }),

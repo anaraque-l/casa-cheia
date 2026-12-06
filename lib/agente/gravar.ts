@@ -49,8 +49,9 @@ export async function gravarSemana(
     const r = await db.query<{ id: string }>(
       `insert into acao (restaurante_id, semana_iso, ordem, frente, autonomia, beneficio_proposto,
                          frase_abertura, fichas_citadas, numeros_citados, numeros,
-                         fonte_texto, versao_prompt, titulo, diagnostico, modelo)
-       values ($1, $2, $3, $4, $5, null, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12, $13, $14)
+                         fonte_texto, versao_prompt, titulo, diagnostico, modelo,
+                         variante, versao_motor, hash_entrada)
+       values ($1, $2, $3, $4, $5, null, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17)
        on conflict (restaurante_id, semana_iso, ordem) do update set
          frente = excluded.frente,
          autonomia = excluded.autonomia,
@@ -63,7 +64,10 @@ export async function gravarSemana(
          versao_prompt = excluded.versao_prompt,
          titulo = excluded.titulo,
          diagnostico = excluded.diagnostico,
-         modelo = excluded.modelo
+         modelo = excluded.modelo,
+         variante = excluded.variante,
+         versao_motor = excluded.versao_motor,
+         hash_entrada = excluded.hash_entrada
        where acao.decisao = 'pendente'
        returning id`,
       [
@@ -81,6 +85,9 @@ export async function gravarSemana(
         c.titulo,
         saida.diagnostico,
         saida.modelo,
+        c.variante,
+        saida.versaoMotor,
+        saida.hashEntrada,
       ]
     )
     if (r.rows.length > 0) gravadas++

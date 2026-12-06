@@ -17,10 +17,11 @@ import type { NumeroNomeado } from '../motor/tipos'
 import type { Autonomia, Frente } from '../motor/semana'
 import type { ClienteLlm } from './cliente'
 import { ErroDoModelo } from './cliente'
-import { VERSAO_PROMPT } from './config'
+import { createHash } from 'node:crypto'
+import { VERSAO_MOTOR, VERSAO_PROMPT } from './config'
 import type { Ficha } from './fichas'
 import { validarCitacoes } from './fichas'
-import type { CartaoDaEntrada, EntradaDoAgente } from './prompt'
+import type { CartaoDaEntrada, EntradaDoAgente, Variante } from './prompt'
 import { dicionarioDoDiagnostico, montarPedido } from './prompt'
 import { REGRA_DO_MOTOR } from './regras'
 import { textoReserva } from './reserva'
@@ -50,6 +51,8 @@ export type CartaoPronto = {
   /** O dicionário inteiro do cartão, para a tela e para o banco. */
   numeros: Record<string, NumeroNomeado>
   regraDoMotor: string
+  /** A situação da frente que o motor viu, para os textos fixos do "saiba mais". */
+  variante: Variante
 }
 
 export type SaidaDoAgente = {
@@ -59,6 +62,9 @@ export type SaidaDoAgente = {
   /** O modelo que escreveu; `null` no reserva. */
   modelo: string | null
   versaoPrompt: string
+  /** A versão do motor e o hash da entrada: refazem o cartão do mesmo dado. */
+  versaoMotor: string
+  hashEntrada: string
   /** Quantas vezes o modelo foi chamado: 0, 1 ou 2. */
   chamadasAoModelo: number
   /** Tudo o que reprovou, das duas tentativas, para o log. */
@@ -230,7 +236,17 @@ function conferirCartao(
     numerosCitados: usados,
     numeros: pedido.numeros,
     regraDoMotor: REGRA_DO_MOTOR[pedido.frente],
+    variante: pedido.variante,
   }
+}
+
+/**
+ * O hash do que o motor entregou ao agente: frentes, variantes, números e
+ * fichas. Mesmo dado e mesma versão do motor dão o mesmo hash; é a prova de
+ * que um cartão gravado se refaz.
+ */
+export function hashDaEntrada(entrada: EntradaDoAgente): string {
+  return createHash('sha256').update(JSON.stringify(entrada)).digest('hex')
 }
 
 function linhaDoAchado(a: Achado): string {
@@ -252,6 +268,7 @@ export async function executarAgente(
     // escrever, e o esquema exige ao menos um cartão. Quem chama não grava nada.
     throw new Error('executarAgente chamado com semana sem frente eleita')
   }
+  const hash = hashDaEntrada(entrada)
   const achados: Achado[] = []
   let chamadas = 0
   let descartados: number[] = []
@@ -277,6 +294,8 @@ export async function executarAgente(
           fonteTexto: 'modelo',
           modelo: cliente.modelo,
           versaoPrompt: VERSAO_PROMPT,
+          versaoMotor: VERSAO_MOTOR,
+          hashEntrada: hash,
           chamadasAoModelo: chamadas,
           achados,
           descartados,
@@ -295,6 +314,8 @@ export async function executarAgente(
     fonteTexto: 'reserva',
     modelo: null,
     versaoPrompt: VERSAO_PROMPT,
+    versaoMotor: VERSAO_MOTOR,
+    hashEntrada: hash,
     chamadasAoModelo: chamadas,
     achados,
     descartados,

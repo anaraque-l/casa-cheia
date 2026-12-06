@@ -15,6 +15,14 @@ import { EsquemaAmbiente } from '../ambiente'
 export const VERSAO_PROMPT = 'semana-n6-v1'
 
 /**
+ * A versão do motor que elegeu as frentes e calculou os números. Vai para
+ * `acao.versao_motor`, junto com o hash da entrada: com os dois, qualquer
+ * cartão se reproduz do mesmo dado. Sobe a cada mudança de regra ou de conta
+ * em `lib/motor/` ou em `lib/agente/semana-da-casa.ts`.
+ */
+export const VERSAO_MOTOR = 'motor-2026-12-06'
+
+/**
  * Lê `MODELO_AGENTE` e confere a forma com o mesmo esquema do ambiente.
  * Devolve `null` quando a variável não existe: quem chama decide se isso é
  * erro (pedir o modelo e não ter) ou só o caminho do reserva.
