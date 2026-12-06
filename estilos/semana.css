@@ -33,7 +33,7 @@
 
 .cc-tela { background: var(--creme); color: var(--tinta); min-height: 100vh; display: flex; flex-direction: column; }
 .cc-envelope { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-.cc-corpo { display: flex; flex-direction: column; gap: 22px; padding: 28px 0 40px; }
+.cc-corpo { display: flex; flex-direction: column; gap: 40px; padding: 48px 0 56px; }
 .cc-tela :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .cc-sub { color: var(--tinta2); font-size: 15px; max-width: 62ch; }
 .cc-tela h2 { font-size: 24px; }
@@ -71,9 +71,13 @@
 /* moldura tracejada deslocada + cartao */
 .cc-moldura { position: relative; padding: 0 9px 11px 0; display: flex; }
 .cc-moldura::before { content: ''; position: absolute; inset: 11px 0 0 9px; border: 1.5px dashed var(--linha); border-radius: 20px; }
-.cc-cartao { position: relative; flex: 1; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.cc-cartao { position: relative; flex: 1; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .cc-cartao h3 { font-size: 18px; }
-.cc-grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cc-grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+/* casas de exemplo lado a lado; no celular, uma embaixo da outra */
+.cc-casas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.cc-casas .cc-conta { gap: 10px; }
+.cc-casas .cc-btn { margin-top: auto; }
 .cc-grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 
 /* botoes */
@@ -192,3 +196,44 @@
 /* O degrau da ficha: etiqueta de texto, nunca so cor — e o contorno que marca,
    para o degrau continuar legivel em impressao e em tela sem cor. */
 .cc-degrau { display: inline-block; border: 1px solid var(--linha); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta2); }
+
+/* Link de texto do "saiba mais": sublinhado e na cor do texto, para ser lido
+   como link sem depender de cor (o reset global tira o sublinhado de todo a). */
+.cc-link-texto { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; min-height: 32px; }
+.cc-cartao h4 { font-size: 16px; font-weight: 700; margin-top: 4px; }
+.cc-cartao dd { margin: 0; }
+
+/* Indicador: um numero grande e a leitura dele em uma frase, como nas pecas
+   do iFood. Grade que quebra sozinha no celular. */
+.cc-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.cc-indicador { background: var(--creme); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cc-indicador-aviso { font-size: 12px; font-weight: 700; color: var(--vermelho-texto); }
+.cc-indicador-numero { font-size: 32px; font-weight: 800; line-height: 1.1; font-feature-settings: 'tnum' 1; overflow-wrap: anywhere; }
+.cc-indicador--alerta .cc-indicador-numero { color: var(--vermelho-texto); }
+.cc-indicador-contra { font-size: 17px; font-weight: 700; color: var(--tinta2); }
+.cc-indicador-rotulo { font-size: 14px; color: var(--tinta2); }
+.cc-indicador-leitura { font-size: 15px; margin-top: 4px; }
+
+/* Evidencias: peso, afirmacao, o que nao garante, fonte. */
+.cc-evidencias li { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+/* A trilha do "Entender esta acao": passos numerados ligados por uma linha
+   pontilhada, como as pecas do iFood. A linha e decoracao; a ordem esta no
+   <ol> e nos titulos. */
+.cc-trilha { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.cc-etapa { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; position: relative; padding-bottom: 40px; }
+.cc-etapa:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 46px; bottom: 4px; border-left: 2px dashed var(--linha); }
+.cc-etapa-n { width: 44px; height: 44px; border-radius: 999px; background: var(--vermelho-texto); color: var(--papel); font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+.cc-etapa-corpo { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; min-width: 0; }
+.cc-etapa-corpo h3 { color: var(--vermelho-texto); }
+/* etiqueta, titulo e subtitulo de uma tela, com folga entre eles */
+.cc-titulo-da-tela { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* avaliacao da semana passada: tres respostas em botoes de opcao nativos */
+.cc-avaliacao { display: flex; flex-direction: column; gap: 14px; }
+.cc-opcoes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.cc-opcoes legend { margin-bottom: 10px; padding: 0; }
+.cc-opcao { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1.5px solid #6d6d6d; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; background: var(--papel); }
+.cc-opcao:has(input:checked) { border-color: var(--vermelho-texto); background: var(--creme); }
+.cc-opcao input { width: 18px; height: 18px; accent-color: var(--vermelho-texto); margin: 0; }
+.cc-campo textarea { font: inherit; font-weight: 500; font-size: 16px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 10px 12px; background: var(--papel); color: var(--tinta); resize: vertical; }
+.cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }

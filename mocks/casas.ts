@@ -29,18 +29,37 @@ const cantina: CasaDeExemplo = {
   semanaRotulo: 'semana de 07/12',
   diagnostico:
     'A sua cartela está prendendo gente no começo, e o jantar do meio da semana está vazio. As três ações desta semana atacam esses dois pontos, e nada sai sem o seu ok.',
+  destaques: [
+    {
+      chave: 'cartela_parcela_primeiro_selo',
+      leitura: 'O cliente vem uma vez e não volta para o segundo selo.',
+      alerta: true,
+    },
+    {
+      chave: 'horarios_checkins_terca_jantar',
+      contra: 'horarios_checkins_sabado_jantar',
+      leitura: 'Sobra mesa no jantar do meio da semana.',
+      alerta: true,
+    },
+    {
+      chave: 'cartela_ativos',
+      leitura: 'Gente que já conhece a casa e pode voltar.',
+      alerta: false,
+    },
+  ],
   aindaNaoSei: [],
   cartoes: [
     {
       ordem: 1,
       frente: 'cartela',
       etiqueta: 'Cartela',
+      variante: 'troca',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Boa parte das cartelas parou no primeiro selo',
       fraseAbertura:
         'Sua cartela pede 6 selos. Passe para 8 com 2 de boas-vindas: o cliente continua precisando das mesmas 6 visitas, mas começa com progresso.',
       regraDoMotor:
-        'Frente eleita pela regra "a cartela está sem selo de boas-vindas e a casa ainda não decidiu sobre a troca" (§4.7 da spec).',
+        'Sua cartela começa sem selo de presente, e muita gente para logo no primeiro selo.',
       fichasCitadas: ['F-CART-01', 'F-CART-04', 'F-HUM-02'],
       numerosCitados: [
         'cartela_no_primeiro_selo',
@@ -54,12 +73,13 @@ const cantina: CasaDeExemplo = {
       ordem: 2,
       frente: 'horario_vazio',
       etiqueta: 'Horário vazio',
+      variante: 'horario_vazio',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Terça e quarta no jantar são os seus turnos mais fracos',
       fraseAbertura:
         'Cupom só nesses dias, com pedido mínimo, para quem veio uma vez e não voltou. Você ajusta o valor antes de aprovar.',
       regraDoMotor:
-        'Frente eleita pela regra do horário vazio: a média de check-ins do turno fica abaixo de metade da mediana da casa (§4.3 da spec).',
+        'O jantar de terça e quarta ficou bem abaixo do movimento normal da sua casa nas últimas semanas.',
       fichasCitadas: ['F-HOR-01', 'F-IFOOD-03'],
       numerosCitados: [
         'horarios_checkins_terca_jantar',
@@ -73,12 +93,13 @@ const cantina: CasaDeExemplo = {
       ordem: 3,
       frente: 'salao',
       etiqueta: 'Salão',
+      variante: 'salao',
       autonomia: 'ia_sozinha',
       tituloDoCartao: 'Display novo para terça e quarta',
       fraseAbertura:
         'Peça de mesa com o benefício da semana e o QR oficial do seu kit, mais uma frase para a equipe lembrar do selo. Você revisa antes de imprimir.',
       regraDoMotor:
-        'Frente eleita pela regra "a casa não usa o display ou não marcou que usa" (§4.7 da spec).',
+        'Sua casa ainda não marcou que usa o display do kit nas mesas.',
       fichasCitadas: ['F-SALAO-01', 'F-SALAO-02'],
       numerosCitados: [],
       chavePiorCaso: null,
@@ -116,6 +137,13 @@ const cafe: CasaDeExemplo = {
   semanaRotulo: 'semana 1',
   diagnostico:
     'Esta é a primeira semana da casa no Comer Fora. Ainda não dá para dizer onde as cartelas param nem quais turnos estão vazios, e o Casa Cheia não inventa diagnóstico. Dá para começar pelo que não depende de histórico.',
+  destaques: [
+    {
+      chave: 'casa_semanas_de_uso',
+      leitura: 'Ainda é cedo para ler cartela e horários. Dá para começar pelo que não depende de histórico.',
+      alerta: false,
+    },
+  ],
   aindaNaoSei: [
     {
       oQueFalta:
@@ -133,12 +161,13 @@ const cafe: CasaDeExemplo = {
       ordem: 1,
       frente: 'cartela',
       etiqueta: 'Cartela',
+      variante: 'troca',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Comece a cartela com selo de boas-vindas',
       fraseAbertura:
         'Sem histórico, esta é a ação que não depende de leitura nenhuma: montar a cartela já com selos de boas-vindas, para o cliente começar com progresso.',
       regraDoMotor:
-        'Frente eleita pela regra "a cartela está sem selo de boas-vindas e a casa ainda não decidiu sobre a troca" (§4.7 da spec).',
+        'Sua cartela começa sem selo de presente. É a ação que não depende de histórico.',
       fichasCitadas: ['F-CART-02', 'F-IFOOD-02'],
       numerosCitados: [],
       chavePiorCaso: null,
@@ -148,12 +177,13 @@ const cafe: CasaDeExemplo = {
       ordem: 2,
       frente: 'salao',
       etiqueta: 'Salão',
+      variante: 'salao',
       autonomia: 'ia_sozinha',
       tituloDoCartao: 'Ponha o display do kit nas mesas',
       fraseAbertura:
         'O kit é do Comer Fora e o QR é o oficial. O Casa Cheia só sugere qual peça usar e quando. Você revisa antes de imprimir.',
       regraDoMotor:
-        'Frente eleita pela regra "a casa não usa o display ou não marcou que usa" (§4.7 da spec).',
+        'Sua casa ainda não marcou que usa o display do kit nas mesas.',
       // F-SALAO-01 entra aqui porque a premissa do briefing (F-SALAO-02) nao
       // sustenta a frente sozinha, e ficha de conduta (F-HUM-*) nunca sustenta:
       // sem um criterio proprio, o cartao estaria pedindo acao com base em
@@ -180,18 +210,31 @@ const bistro: CasaDeExemplo = {
   semanaRotulo: 'semana de 07/12',
   diagnostico:
     'A casa já tem semanas suficientes para o grupo de controle fechar uma leitura. A ação desta semana é olhar o cashback contra uma alternativa, com as duas contas lado a lado.',
+  destaques: [
+    {
+      chave: 'casa_meses_de_uso',
+      leitura: 'Tempo suficiente para medir o que o benefício trouxe de verdade.',
+      alerta: false,
+    },
+    {
+      chave: 'cashback_percentual',
+      leitura: 'Ficou abaixo do ponto em que se paga nas últimas semanas.',
+      alerta: true,
+    },
+  ],
   aindaNaoSei: [],
   cartoes: [
     {
       ordem: 1,
       frente: 'retorno',
       etiqueta: 'Retorno',
+      variante: 'retorno',
       autonomia: 'dono_decide',
       tituloDoCartao: 'Compare o cashback com outro benefício',
       fraseAbertura:
         'O cashback ficou abaixo do equilíbrio nas últimas semanas. Antes de mexer, veja as duas contas lado a lado: trocar é decisão sua, e o Comer Fora continua ligado com o que entrar no lugar.',
       regraDoMotor:
-        'Frente eleita pela regra "um benefício está abaixo do equilíbrio há 2 semanas" (§4.7 da spec). O Casa Cheia nunca propõe desligar sem oferecer o que entra no lugar (§4.6).',
+        'O cashback ficou abaixo do ponto em que se paga por semanas seguidas. O Casa Cheia nunca sugere desligar um benefício sem pôr outro no lugar.',
       fichasCitadas: ['F-RET-01', 'F-IFOOD-01', 'F-HUM-03'],
       numerosCitados: ['cashback_percentual'],
       chavePiorCaso: null,

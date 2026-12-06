@@ -2,7 +2,8 @@ import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { TelaDoKit } from '@/componentes/telas/TelaDoKit'
-import { CASAS_DE_EXEMPLO, casaPorId } from '@/mocks/casas'
+import { semanaDaCasa } from '@/lib/db/fonte'
+import { CASAS_DE_EXEMPLO } from '@/mocks/casas'
 
 export function generateStaticParams() {
   return CASAS_DE_EXEMPLO.map((casa) => ({ id: casa.id }))
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const casa = casaPorId(id)
+  const casa = await semanaDaCasa(id)
   if (!casa) notFound()
   return <TelaDoKit casa={casa} />
 }
