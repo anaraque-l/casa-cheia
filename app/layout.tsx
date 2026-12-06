@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import { Casca } from '@/componentes/telas/EstruturaAplicativo/Casca'
-import { ProvedorDaCasa } from '@/estado/casa'
 import './globals.css'
 
 /**
@@ -23,14 +21,18 @@ export const metadata: Metadata = {
     'Quanta gente nova o Comer Fora trouxe para o seu salao, em reais, com o nivel de evidencia ao lado de cada numero. Case com dados sinteticos.',
 }
 
+/**
+ * O layout nao tem mais casca nem provedor de estado global.
+ *
+ * Ate o bloco N6 existiam duas navegacoes no mesmo aplicativo: o menu lateral
+ * das telas antigas e o cabecalho com abas das telas da semana. Com as telas
+ * antigas fora, sobra uma so — cada tela da semana traz o proprio cabecalho —,
+ * e o estado da casa vive na rota que precisa dele, nao no documento inteiro.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={inter.variable}>
-      <body>
-        <ProvedorDaCasa>
-          <Casca>{children}</Casca>
-        </ProvedorDaCasa>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

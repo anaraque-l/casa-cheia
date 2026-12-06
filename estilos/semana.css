@@ -1,0 +1,194 @@
+/* ===========================================================================
+   A semana do Comer Fora — tokens e componentes da proposta-final.html
+
+   Os tokens abaixo sao os da `public/proposta-final.html`, que a spec §9 manda
+   trazer para o CSS global: --vermelho, --rosa, --vinho, --creme, --linha,
+   --verde e --foco. O vermelho de TEXTO e #c8102e, nao #ea1d2c: o #ea1d2c da
+   3,4:1 sobre branco e reprova em AA para texto (spec §9, acessibilidade). O
+   #ea1d2c fica so para area grande e decoracao.
+
+   Prefixo `cc-` em toda classe nova: o `globals.css` ja tem `.cartao`,
+   `.campo`, `.rotulo` e `.selo` das telas antigas, com outro desenho. Dois
+   desenhos com o mesmo nome e como a tela erra sem ninguem ver.
+   =========================================================================== */
+
+:root {
+  --vermelho: #ea1d2c;         /* area grande e decoracao */
+  --vermelho-forte: #dc1430;   /* botao: 5:1 sobre branco */
+  --vermelho-texto: #c8102e;   /* texto de acento, AA */
+  --rosa: #e5246b;
+  --vinho: #8e1b2c;
+  --laranja: #f5a03a;
+  --amarelo: #f9c046;
+  --creme: #f7f4ef;
+  --papel: #ffffff;
+  --tinta: #1f1f1f;
+  --tinta2: #595959;
+  --linha: #efa3ae;
+  --linha-neutra: #e6e1da;
+  --verde: #1b6e3e;
+  --verde-suave: #e6f4ec;
+  --foco: #0069a3;             /* mesmo valor de --cc-cor-foco */
+}
+
+.cc-tela { background: var(--creme); color: var(--tinta); min-height: 100vh; display: flex; flex-direction: column; }
+.cc-envelope { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.cc-corpo { display: flex; flex-direction: column; gap: 22px; padding: 28px 0 40px; }
+.cc-tela :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.cc-sub { color: var(--tinta2); font-size: 15px; max-width: 62ch; }
+.cc-tela h2 { font-size: 24px; }
+.cc-lista-limpa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* cabecalho e abas */
+.cc-cabeca { background: var(--papel); display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--linha-neutra); flex-wrap: wrap; }
+.cc-cabeca .cc-marca { font-weight: 800; font-size: 20px; color: var(--vermelho-texto); }
+.cc-cabeca .cc-onde { font-size: 15px; font-weight: 600; }
+.cc-simulado { font-size: 12.5px; font-weight: 700; border: 1.5px dashed #6d6d6d; border-radius: 8px; padding: 2px 8px; color: #4a4a4a; background: var(--papel); }
+.cc-cabeca .cc-simulado { margin-left: auto; }
+.cc-abas { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0 16px; background: var(--papel); overflow-x: auto; border-bottom: 1px solid var(--linha-neutra); }
+.cc-abas a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; color: var(--tinta2); font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.cc-abas a[aria-current] { color: var(--tinta); border-bottom-color: var(--vermelho); }
+
+/* heroi em gradiente */
+.cc-heroi { background: linear-gradient(100deg, #e31b2e 0%, #e31b2e 38%, #d81b60 100%); color: var(--papel); padding: 44px 40px; position: relative; overflow: hidden; }
+.cc-heroi h1 { font-size: 44px; font-weight: 800; max-width: 15ch; color: var(--papel); }
+.cc-heroi > p { font-size: 19px; font-weight: 600; margin-top: 14px; max-width: 40ch; }
+.cc-bilhete { position: absolute; width: 120px; height: 70px; border-radius: 10px; right: 60px; top: 48px; background: var(--amarelo); transform: rotate(-14deg); }
+.cc-bilhete--b2 { background: var(--laranja); right: 150px; top: 120px; transform: rotate(10deg); }
+.cc-bilhete--b3 { background: var(--vinho); right: 40px; top: 150px; transform: rotate(24deg); }
+.cc-bilhete::after { content: ''; position: absolute; left: 18px; right: 18px; top: 50%; border-top: 4px dashed rgba(255, 255, 255, 0.75); }
+.cc-heroi-acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; position: relative; }
+.cc-heroi .cc-btn--cheio { background: var(--papel); color: var(--vermelho-texto); border-color: var(--papel); }
+.cc-heroi .cc-btn--vazio { background: transparent; color: var(--papel); border-color: var(--papel); }
+
+/* passos numerados */
+.cc-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; margin: 0; padding: 0; }
+.cc-passos li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.cc-passos .cc-n { font-size: 60px; font-weight: 800; color: var(--rosa); line-height: 1; padding-right: 10px; border-right: 2px solid var(--linha); border-radius: 0 14px 14px 0; }
+.cc-passos p { font-size: 17px; color: var(--tinta2); }
+.cc-passos b { color: var(--tinta); }
+
+/* moldura tracejada deslocada + cartao */
+.cc-moldura { position: relative; padding: 0 9px 11px 0; display: flex; }
+.cc-moldura::before { content: ''; position: absolute; inset: 11px 0 0 9px; border: 1.5px dashed var(--linha); border-radius: 20px; }
+.cc-cartao { position: relative; flex: 1; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.cc-cartao h3 { font-size: 18px; }
+.cc-grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cc-grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+/* botoes */
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 12px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; border: 2px solid var(--vermelho-forte); background: var(--papel); color: var(--vermelho-texto); }
+.cc-btn--cheio { background: var(--vermelho-forte); color: var(--papel); }
+.cc-btn--cheio:hover { background: #c0102a; }
+.cc-btn--vazio:hover { background: #fff1f3; }
+.cc-btn--leve { background: transparent; border-color: var(--linha-neutra); color: var(--tinta); }
+.cc-btn[disabled] { opacity: 0.55; cursor: default; }
+.cc-linha-botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+
+/* etiquetas, caixa de conta, bloco da IA */
+.cc-etiqueta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; width: max-content; }
+.cc-etiqueta--rosa { background: #fde8ee; color: var(--vermelho-texto); }
+.cc-etiqueta--verde { background: var(--verde-suave); color: var(--verde); }
+.cc-etiqueta--cinza { background: #f1eee9; color: var(--tinta2); }
+.cc-conta { background: var(--creme); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.cc-conta strong { font-size: 18px; }
+.cc-ia { font-size: 12.5px; color: var(--tinta2); display: flex; gap: 6px; align-items: center; }
+.cc-ia::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--rosa); flex: none; }
+.cc-numero { font-size: 34px; font-weight: 800; color: var(--vermelho-texto); font-feature-settings: 'tnum' 1; }
+.cc-detalhe { border-top: 1px dashed var(--linha); padding-top: 8px; }
+.cc-detalhe > summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--vermelho-texto); min-height: 32px; display: flex; align-items: center; }
+.cc-detalhe p, .cc-detalhe li { font-size: 14px; color: var(--tinta2); }
+.cc-detalhe ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* campos */
+.cc-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cc-campo { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.cc-campo input, .cc-campo select { font: inherit; font-weight: 500; font-size: 16px; min-height: 46px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
+.cc-campo small { font-weight: 500; color: var(--tinta2); }
+
+/* botoes de dia: estado por aria-pressed e por marca visivel, nunca por cor */
+.cc-dias { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-dias button { font: inherit; min-width: 52px; min-height: 52px; border-radius: 12px; border: 1.5px solid var(--linha-neutra); background: var(--papel); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12.5px; color: var(--tinta2); }
+.cc-dias button .cc-marca-dia { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #4a4a4a; background: #ebe7e1; }
+.cc-dias button[aria-pressed='true'] { border-color: var(--verde); color: var(--tinta); }
+.cc-dias button[aria-pressed='true'] .cc-marca-dia { background: var(--verde); color: var(--papel); }
+
+/* cupom */
+.cc-cupom { background: var(--vermelho); color: var(--papel); border-radius: 18px; overflow: hidden; max-width: 360px; }
+.cc-cupom-topo { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 18px 6px; }
+.cc-cupom-tipo { font-size: 12px; text-align: right; }
+.cc-cupom-valor { font-size: 30px; font-weight: 800; line-height: 1; display: block; }
+.cc-cupom-meio { display: flex; gap: 12px; align-items: center; padding: 6px 18px 16px; }
+.cc-cupom-logo { width: 44px; height: 44px; border-radius: 10px; background: var(--papel); color: var(--vermelho-texto); display: grid; place-items: center; font-weight: 800; flex: none; }
+.cc-cupom-meio b { display: block; font-size: 16px; }
+.cc-cupom-meio small { font-size: 12.5px; }
+.cc-cupom-pe { background: #b0154a; font-size: 12.5px; text-align: center; padding: 8px; }
+
+/* rodape obrigatorio, em toda tela */
+.cc-rodape { margin-top: auto; border-top: 1px dashed var(--linha); }
+.cc-rodape-case { text-align: center; font-size: 13px; color: var(--tinta2); padding: 0 20px 40px; }
+/* As travas ficam fechadas: valem em toda tela, mas nao sao o assunto de nenhuma. */
+.cc-travas { max-width: 760px; margin: 0 auto; padding: 20px 20px 10px; font-size: 14px; }
+.cc-travas > summary { cursor: pointer; font-weight: 700; color: var(--vermelho-texto); min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cc-travas ul { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; color: var(--tinta2); line-height: 1.45; }
+
+@media (max-width: 60rem) {
+  .cc-grade2, .cc-grade3, .cc-passos, .cc-campos { grid-template-columns: 1fr; }
+  .cc-heroi { padding: 32px 22px; }
+  .cc-heroi h1 { font-size: 34px; }
+  .cc-bilhete { display: none; }
+  .cc-passos .cc-n { font-size: 46px; }
+}
+
+/* cartela: distribuicao de selos e as duas propostas de troca */
+.cc-selos { display: grid; gap: 8px; align-items: end; height: 170px; margin-top: 6px; }
+.cc-selo-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 13px; }
+.cc-selo-col .cc-barra { width: 100%; background: #f6c6cf; border-radius: 8px 8px 3px 3px; }
+.cc-selo-col.cc-destaque .cc-barra { background: var(--vermelho); }
+.cc-selo-col b { font-size: 13px; }
+.cc-cartela-vis { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-cartela-vis span { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--linha); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--papel); }
+.cc-cartela-vis span.cc-dado { background: var(--rosa); border: 2px solid var(--rosa); }
+.cc-tabela-troca { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--papel); }
+.cc-tabela-troca th, .cc-tabela-troca td { border-bottom: 1px solid var(--linha-neutra); padding: 8px 10px; text-align: left; }
+
+/* sair do login simulado: fica no cabeçalho, ao lado do aviso de simulação */
+.cc-cabeca .cc-sair { font-size: 14px; font-weight: 700; color: var(--vermelho-texto); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
+.cc-cabeca .cc-sair:hover { color: var(--vinho); }
+
+/* tela 4: mapa de check-ins por turno */
+.cc-mapa { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
+.cc-mapa th { font-weight: 700; font-size: 13px; color: var(--tinta2); text-align: center; }
+.cc-mapa th[scope='row'] { text-align: left; white-space: nowrap; padding-right: 8px; }
+.cc-mapa td { text-align: center; font-weight: 700; padding: 10px 4px; border-radius: 10px; background: #f3efe9; border: 2px solid transparent; position: relative; }
+.cc-mapa td.cc-turno-vazio { border-color: var(--vermelho-texto); background: var(--papel); color: var(--vermelho-texto); }
+.cc-mapa td.cc-turno-cheio { border-color: var(--verde); background: var(--verde-suave); color: var(--verde); }
+.cc-marca-turno { font-size: 12px; margin-left: 2px; }
+
+/* tela 7: resultados medidos */
+.cc-resultado { border-top: 1px solid var(--linha-neutra); padding: 14px 0; }
+.cc-resultado:first-child { border-top: 0; padding-top: 0; }
+.cc-resultado-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cc-resultado-topo b { font-size: 16px; }
+.cc-etiqueta--verde { background: var(--verde-suave); color: var(--verde); border-color: var(--verde); }
+
+/* tela 6: kit da semana */
+.cc-grupo { border: 0; padding: 0; margin: 0 0 14px; }
+.cc-grupo legend { font-size: 14px; font-weight: 700; padding: 0 0 6px; }
+/* A peca segue a forma do material do kit: logo da casa, faixa do programa,
+   QR no meio e passo a passo no pe. So a logo e a linha mudam de casa. */
+.cc-peca { border-radius: 14px; padding: 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; text-align: center; border: 3px solid var(--vermelho); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.cc-peca-logo { display: grid; place-items: center; min-height: 54px; width: 100%; }
+.cc-peca-logo img { max-height: 54px; max-width: 150px; object-fit: contain; }
+.cc-peca-logo b { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.cc-peca-faixa { display: block; width: 100%; background: var(--vermelho-forte); color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 15px; font-weight: 800; }
+.cc-peca-apoio { font-size: 15px; font-weight: 600; }
+.cc-peca-qr { background: var(--papel); color: var(--tinta); font-size: 11px; font-weight: 800; text-align: center; line-height: 1.2; border: 2px solid var(--linha); border-radius: 10px; padding: 22px 26px; }
+.cc-peca-passos { list-style: none; display: flex; gap: 8px; margin: 2px 0 0; padding: 0; width: 100%; }
+.cc-peca-passos li { flex: 1; font-size: 10px; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cc-peca-passos b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; font-size: 10px; }
+.cc-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* O degrau da ficha: etiqueta de texto, nunca so cor — e o contorno que marca,
+   para o degrau continuar legivel em impressao e em tela sem cor. */
+.cc-degrau { display: inline-block; border: 1px solid var(--linha); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta2); }

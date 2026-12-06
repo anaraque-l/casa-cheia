@@ -1,1 +1,0 @@
-export { TelaBoasVindas } from './TelaBoasVindas'

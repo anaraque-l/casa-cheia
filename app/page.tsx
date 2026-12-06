@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { TelaBoasVindas } from '@/componentes/telas/TelaBoasVindas'
+import { TelaEntrada } from '@/componentes/telas/TelaEntrada'
 
 export const metadata: Metadata = {
-  title: 'Casa Cheia | Quanta gente nova o Comer Fora trouxe pro seu salão',
+  title: 'Casa Cheia | Toda segunda, três ações pra encher o salão',
   description:
-    'Não quantos apareceram: quantos não viriam sem o benefício, com o nível de evidência ao lado de cada número. Case com dados sintéticos.',
+    'A IA lê o seu Comer Fora, acha onde a casa perde gente e prepara a ação. Você aprova, ajusta ou recusa. Case com dados sintéticos.',
 }
 
 export default function Pagina() {
-  return <TelaBoasVindas />
+  return <TelaEntrada />
 }
