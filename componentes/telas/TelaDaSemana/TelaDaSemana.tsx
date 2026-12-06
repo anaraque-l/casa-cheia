@@ -43,9 +43,11 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
       <main className="cc-envelope cc-corpo">
         <div>
           <h2>
-            {casa.cartoes.length === 3
-              ? 'Três ações pra esta semana'
-              : 'As ações possíveis nesta semana'}
+            {casa.cartoes.length === 0
+              ? 'Nada pra mexer nesta semana'
+              : casa.cartoes.length === 3
+                ? 'Três ações pra esta semana'
+                : 'As ações possíveis nesta semana'}
           </h2>
           <p className="cc-sub">
             Nada sai sem o seu ok. Cupom e mensagem você manda pelo próprio Comer Fora.
@@ -87,6 +89,24 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               </ul>
               <p className="cc-sub">
                 Enquanto isso, a tela não mostra veredito. Dado curto não vira conclusão.
+              </p>
+            </section>
+          </div>
+        ) : null}
+
+        {casa.cartoes.length === 0 ? (
+          <div className="cc-moldura">
+            <section className="cc-cartao" aria-labelledby="sem-frente">
+              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <h3 id="sem-frente">Nenhuma frente passou da régua esta semana</h3>
+              <p>
+                Nenhuma das contas desta semana ficou acima do que o motor exige para
+                propor mexer na casa. Semana sem ação é resultado, não falha: o Casa Cheia
+                prefere ficar quieto a inventar uma frente. A casa segue como está e o
+                Comer Fora continua ligado.
+              </p>
+              <p className="cc-sub">
+                Regra: a tabela de frentes da §4.7 da spec pode eleger de nenhuma a três.
               </p>
             </section>
           </div>
