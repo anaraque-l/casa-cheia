@@ -31,6 +31,20 @@ describe('a base de fichas', () => {
     }
   })
 
+  it('só as fichas de conduta são transversais, e toda F-HUM é uma delas', () => {
+    for (const f of FICHAS) {
+      expect(f.transversal, `ficha ${f.id}`).toBe(f.id.startsWith('F-HUM-'))
+    }
+    expect(FICHAS.filter((f) => f.transversal).length).toBeGreaterThan(0)
+  })
+
+  it('toda frente tem ao menos uma ficha de evidência, não só conduta', () => {
+    for (const fr of TODAS_AS_FRENTES) {
+      const evidencias = FICHAS.filter((f) => !f.transversal && f.frente.includes(fr))
+      expect(evidencias.length, `frente ${fr} só tem ficha de conduta`).toBeGreaterThan(0)
+    }
+  })
+
   it('toda ficha tem data de revisão no formato AAAA-MM-DD', () => {
     for (const f of FICHAS) expect(f.revisarEm).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
