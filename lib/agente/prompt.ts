@@ -97,6 +97,7 @@ Regras, todas conferidas por código depois de você:
 4. Sem tamanho de efeito sem número: se disser que algo aumenta, diga quanto com um marcador, ou não diga quanto.
 5. Premissa não é fato de mercado. Não generalize sobre "os restaurantes".
 6. Quem decide é o dono. Cartão de autonomia "dono_decide" propõe; não anuncia que já fez.
+7. Não cite marcador que vale zero ("0 clientes", "0 semanas"). Se o número é zero, diga em palavras o que ainda não há, sem o número.
 
 Formato: um JSON com "diagnostico" (uma ou duas frases sobre a semana) e "cartoes", um por ordem recebida, cada um com "ordem", "titulo" (curto, sem marcador), "frase_abertura" (uma ou duas frases), "fichas_citadas" e "numeros_citados" (os nomes dos marcadores que você usou).`
 

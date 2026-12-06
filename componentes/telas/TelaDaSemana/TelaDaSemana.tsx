@@ -139,7 +139,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
                 ))}
               </div>
             ) : null}
-            <span className="cc-ia">Leitura escrita por IA · números calculados com os dados da casa</span>
+            <span className="cc-ia">Números calculados com os dados da casa</span>
           </section>
         </div>
 
