@@ -63,8 +63,8 @@ export function CartaoDaAcao({
         <p>{cartao.fraseAbertura}</p>
         <span className="cc-ia">
           {cartao.autonomia === 'ia_sozinha'
-            ? 'Sugestão escrita por IA · revise antes de usar'
-            : 'Sugestão escrita por IA · números calculados com os dados da casa · a decisão é sua'}
+            ? 'Sugestão da Casinha, a IA do Casa Cheia · revise antes de usar'
+            : 'Sugestão da Casinha, a IA do Casa Cheia · números da sua casa · a decisão é sua'}
         </span>
 
         <details className="cc-detalhe">

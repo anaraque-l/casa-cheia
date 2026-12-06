@@ -91,7 +91,7 @@ export function SaibaMais({ casaId, cartao, oportunidade, fichas, piorCaso }: Sa
                   </ul>
                 ) : null}
                 <p className="cc-sub">
-                  Sugestão escrita por IA, com números calculados a partir de dados simulados de
+                  Sugestão da Casinha, a IA do Casa Cheia, com números calculados a partir de dados simulados de
                   uma casa de exemplo.
                 </p>
               </div>

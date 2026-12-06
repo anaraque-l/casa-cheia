@@ -85,7 +85,7 @@ export async function cadastrarCasa(
     `insert into beneficio
        (restaurante_id, tipo, dias_semana, periodo, teto_resgates_semana,
         total_selos, selos_boas_vindas, custo_unitario, validade_dias, ativo)
-     values ($1, 'cartela', '[0,1,2,3,4,5,6]'::jsonb, 'dia_todo', 40, 10, 0, 0, 90, true)`,
+     values ($1, 'cartela', '[0,1,2,3,4,5,6]'::jsonb, 'dia_todo', 40, 6, 0, 0, 90, true)`,
     [id]
   )
 
