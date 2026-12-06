@@ -41,7 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 # casa cheia
-/drizzle/meta
+# O diario do drizzle-kit (drizzle/meta) ENTRA no repositorio: sem ele nao ha
+# migration incremental, e quem ja tem banco no ar fica sem caminho de
+# atualizacao. Preso por tests/db/migrations.test.ts.
 /evals/placar.json
 /evals/saidas
 
