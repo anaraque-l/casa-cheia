@@ -64,12 +64,13 @@ describe('cartela para a tela', () => {
 })
 
 describe('entrada', () => {
-  it('lista as três casas com o tempo de casa que o banco tem', async () => {
+  it('lista as quatro casas com o tempo de casa que o banco tem', async () => {
     const lista = await casasParaEntrada(db)
     expect(Object.fromEntries(lista.map((c) => [c.slug, c.semanasDeUso]))).toEqual({
       'bistro-da-vila': 13,
       'cafe-da-praca': 1,
-      'cantina-do-bairro': 6
+      'cantina-do-bairro': 6,
+      'pizzaria-do-largo': 16
     })
   })
 

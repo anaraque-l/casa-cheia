@@ -1,4 +1,4 @@
-// As três casas de exemplo da §5 da spec, em fixture tipada.
+// As quatro casas de exemplo da §5 da spec, em fixture tipada.
 //
 // [INFERÊNCIA] O gerador sintético (`scripts/gerar-casas.ts`, bloco N3) é da
 // frente do motor e ainda não entrou. Até ele entrar, os números abaixo são os
@@ -247,7 +247,61 @@ const bistro: CasaDeExemplo = {
   ),
 }
 
-export const CASAS_DE_EXEMPLO: readonly CasaDeExemplo[] = [cantina, cafe, bistro]
+const pizzaria: CasaDeExemplo = {
+  id: 'pizzaria-do-largo',
+  nome: 'Pizzaria do Largo',
+  iniciais: 'PL',
+  estado: 'meses de Comer Fora, com benefício que se paga',
+  resumo:
+    'Quatro meses de uso e o benefício do jantar de meio de semana já se pagou, medido contra quem não recebeu. É a casa em que tudo deu certo.',
+  semanaRotulo: 'semana de 07/12',
+  diagnostico:
+    'O benefício ligado já deixou dinheiro a mais na casa. Vale manter. Peça ao garçom para lembrar da cartela na hora da conta: é essa visita que fecha o prêmio.',
+  destaques: [
+    {
+      chave: 'resultado_valor_final',
+      leitura: 'O que o benefício ligado já deixou a mais na casa, comparando quem recebeu com quem não recebeu.',
+      alerta: false,
+    },
+    {
+      chave: 'cartela_a_um_do_premio',
+      leitura: 'Clientes que fecham a cartela com mais uma visita.',
+      alerta: false,
+    },
+    {
+      chave: 'cartela_ativos',
+      leitura: 'Gente que já conhece a casa e pode voltar.',
+      alerta: false,
+    },
+  ],
+  aindaNaoSei: [],
+  cartoes: [
+    {
+      ordem: 1,
+      frente: 'cartela',
+      etiqueta: 'Cartela',
+      variante: 'perto_do_premio',
+      autonomia: 'dono_decide',
+      tituloDoCartao: 'Clientes perto do prêmio',
+      fraseAbertura:
+        'Há clientes a um selo de fechar a cartela. Um lembrete pelo Comer Fora agora pode ajudar a fechar a cartela antes de o selo vencer.',
+      regraDoMotor:
+        'Quem está a um selo do prêmio tende a voltar em intervalo mais curto. O lembrete só sai com o seu ok.',
+      fichasCitadas: [],
+      numerosCitados: ['cartela_a_um_do_premio'],
+      chavePiorCaso: null,
+      destinoDoAjuste: 'cartela',
+    },
+  ],
+  numeros: dicionario(
+    nomear('casa_meses_de_uso', 4, 'contagem', 0, 'meses de Comer Fora'),
+    nomear('resultado_valor_final', 4055.52, 'BRL', 2, 'o que a ação deixou na casa'),
+    nomear('cartela_a_um_do_premio', 34, 'contagem', 0, 'clientes a um selo do prêmio'),
+    nomear('cartela_ativos', 343, 'contagem', 0, 'clientes com cartela começada'),
+  ),
+}
+
+export const CASAS_DE_EXEMPLO: readonly CasaDeExemplo[] = [cantina, cafe, bistro, pizzaria]
 
 /** O que a lista de casas da tela de entrada mostra de cada casa. */
 export type CasaNaEntrada = {
@@ -280,4 +334,5 @@ export const CHAVE_DO_ESTADO: Readonly<Record<string, string>> = {
   'cantina-do-bairro': 'casa_semanas_de_uso',
   'cafe-da-praca': 'casa_semanas_de_uso',
   'bistro-da-vila': 'casa_meses_de_uso',
+  'pizzaria-do-largo': 'casa_meses_de_uso',
 }

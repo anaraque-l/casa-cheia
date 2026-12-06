@@ -10,7 +10,7 @@ import type { CasaNaEntrada } from '@/mocks/casas'
 
 /**
  * Tela 1: boas-vindas, entrada simulada pelo Portal do Parceiro, permissão de
- * escopo e as três casas de exemplo (spec §5, §8.1 e §9).
+ * escopo e as quatro casas de exemplo (spec §5, §8.1 e §9).
  *
  * Por que a permissão só aparece depois de "Entrar": a ordem importa. A §8.1
  * diz que o dono entra pelo Portal e **depois** permite o escopo; mostrar as
@@ -123,31 +123,25 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
             </div>
           ) : null}
 
-          <details className="cc-detalhe">
-            <summary>Primeira vez? Complete a casa em 1 minuto</summary>
-            <div className="cc-campos" style={{ marginTop: 8 }}>
-              <label className="cc-campo">
-                Ticket médio (R$)
-                <input type="number" inputMode="decimal" min={1} defaultValue={70} />
-              </label>
-              <label className="cc-campo">
-                Margem do prato (%)
-                <input type="number" inputMode="decimal" min={1} max={100} defaultValue={30} />
-              </label>
+          <div className="cc-conta" style={{ marginTop: 12 }}>
+            <strong>Quer ver com a sua casa?</strong>
+            <span>
+              Conecte a sua casa com quatro campos: nome, ticket, margem e dias do benefício.
+              Fica salvo, você vê o que foi salvo e apaga quando quiser.
+            </span>
+            <div className="cc-linha-botoes" style={{ marginTop: 6 }}>
+              <Link className="cc-btn cc-btn--cheio" href="/conectar">
+                Conectar minha casa
+              </Link>
             </div>
-            <p style={{ marginTop: 8 }}>
-              São os dois números que o Casa Cheia não tem como ler do Comer Fora, e sem
-              eles a conta do benefício não fecha. Nome, cidade, cartela e benefícios já
-              vêm do Comer Fora. Neste case, são gerados, e a tela avisa.
-            </p>
-          </details>
+          </div>
         </Moldura>
 
         <Moldura rotuladoPor="exemplos">
           <h3 id="exemplos">Ou entre numa casa de exemplo</h3>
           <p className="cc-sub">
-            Três casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
-            arranque frio ao resultado medido.
+            Quatro casas sintéticas, escolhidas por estado: elas cobrem o laço inteiro, do
+            arranque frio ao benefício que já se pagou. Abrem sem conectar nada.
           </p>
           <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
             <ListaDeCasas casas={casas} permitiu={permitiu} />

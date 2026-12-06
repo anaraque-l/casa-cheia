@@ -448,3 +448,21 @@ export const permissao = pgTable('permissao', {
   concedidaEm: timestamp('concedida_em', { withTimezone: true }).notNull().defaultNow(),
   revogadaEm: timestamp('revogada_em', { withTimezone: true })
 })
+
+/**
+ * 12. avaliacao_semana: a resposta do dono a "as sugestões ajudaram?". Guarda
+ * só a opção marcada e quando. O texto livre de "o que faltou" não tem coluna
+ * (F5): ele não sai da tela. Nem IP, nem nome, nem sessão.
+ */
+export const utilidadeEnum = pgEnum('utilidade', ['ajudou', 'em_parte', 'nao_ajudou'])
+
+export const avaliacaoSemana = pgTable('avaliacao_semana', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  restauranteId: uuid('restaurante_id').notNull()
+    .references(() => restaurante.id, { onDelete: 'cascade' }),
+  semanaIso: text('semana_iso').notNull(),
+  utilidade: utilidadeEnum('utilidade').notNull(),
+  respondidaEm: timestamp('respondida_em', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  check('ck_avaliacao_semana_iso', sql`${t.semanaIso} ~ '^[0-9]{4}-W[0-9]{2}$'`)
+])

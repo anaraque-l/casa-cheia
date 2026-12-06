@@ -30,22 +30,43 @@ const ABAS = [
  * O "Login simulado neste case" fica no cabeçalho, e não só na tela de entrada:
  * quem abrir o link direto numa tela interna precisa ver que isso é simulação.
  */
+function iniciaisDe(nome: string): string {
+  return nome
+    .split(/\s+/)
+    .filter((p) => p.length > 2)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('')
+}
+
 export function CabecaDaCasa({ casaId, onde, ativa }: CabecaDaCasaProps) {
+  // `onde` chega como "Nome da casa · semana de 07/12": o nome vai para o
+  // selo da casa conectada, o resto fica ao lado dele.
+  const [nome, ...resto] = onde.split(' · ')
   return (
     <>
       <div className="cc-cabeca">
         <span className="cc-marca">Casa Cheia</span>
-        <span className="cc-onde">{onde}</span>
         <span className="cc-simulado">Login simulado neste case</span>
         {/*
-         * A saída fica ao lado do aviso de login simulado, e não escondida num
-         * menu: quem entrou por um login tem que poder sair por onde entrou.
-         * Voltar para `/` derruba a permissão de escopo junto, porque ela vive
-         * na tela de entrada — sair é sair de tudo, não só trocar de casa.
+         * A saída fica à vista, e não escondida num menu: quem entrou por um
+         * login tem que poder sair por onde entrou. Voltar para `/` derruba a
+         * permissão de escopo junto, porque ela vive na tela de entrada.
          */}
         <Link href="/" className="cc-sair">
-          Sair do Portal simulado
+          Sair
         </Link>
+      </div>
+      <div className="cc-conectada">
+        <span className="cc-conectada-icone" aria-hidden="true">
+          {iniciaisDe(nome)}
+        </span>
+        <span className="cc-conectada-texto">
+          <b>{nome}</b>
+          <span>
+            Conectada pelo Portal do Parceiro{resto.length > 0 ? ` · ${resto.join(' · ')}` : ''}
+          </span>
+        </span>
       </div>
       <nav>
         <ul className="cc-abas" aria-label="Seções do Casa Cheia">

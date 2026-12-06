@@ -160,8 +160,13 @@
 .cc-tabela-troca th, .cc-tabela-troca td { border-bottom: 1px solid var(--linha-neutra); padding: 8px 10px; text-align: left; }
 
 /* sair do login simulado: fica no cabeçalho, ao lado do aviso de simulação */
-.cc-cabeca .cc-sair { font-size: 14px; font-weight: 700; color: var(--vermelho-texto); text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
-.cc-cabeca .cc-sair:hover { color: var(--vinho); }
+.cc-cabeca .cc-sair { font-size: 14px; font-weight: 700; color: var(--papel); background: var(--vermelho-forte); border-radius: 8px; padding: 8px 18px; text-decoration: none; }
+.cc-cabeca .cc-sair:hover { background: var(--vinho); color: var(--papel); }
+.cc-conectada { display: flex; align-items: center; gap: 12px; padding: 14px 24px 4px; }
+.cc-conectada-icone { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--vermelho-forte); color: var(--papel); font-weight: 800; font-size: 15px; flex: none; }
+.cc-conectada-texto { display: flex; flex-direction: column; line-height: 1.25; }
+.cc-conectada-texto b { font-size: 16px; }
+.cc-conectada-texto span { font-size: 13px; color: var(--tinta2); }
 
 /* tela 4: mapa de check-ins por turno */
 .cc-mapa { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
