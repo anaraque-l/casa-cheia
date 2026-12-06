@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { CartaoDaAcao } from '@/componentes/semana/CartaoDaAcao'
 import { Indicador } from '@/componentes/semana/Indicador'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { fichasDoCartao } from '@/logica/fichas-do-cartao'
 import type { CasaDeExemplo } from '@/contratos/semana'
+import { CHAVE_MINHA_CASA, PREFIXO_DA_CASA_CRIADA } from '@/logica/casa-criada'
 import {
   decidirNoBanco,
   desfazerNoBanco,
@@ -35,6 +37,7 @@ import {
  * e quem abre depois não deve encontrar a decisão de quem clicou antes.
  */
 export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
+  const router = useRouter()
   // Só o que ainda não veio do banco: o clique em andamento, a confirmação
   // armada, ou a decisão guardada na tela quando não há banco.
   const [locais, setLocais] = useState<Record<number, EstadoDaDecisao>>({})
@@ -73,6 +76,10 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
     iniciar(async () => {
       await recomecarNoBanco()
       setLocais({})
+      // A casa criada na entrada some com o recomeço: quem estava nela volta
+      // para a entrada, e o atalho guardado na aba deixa de valer.
+      sessionStorage.removeItem(CHAVE_MINHA_CASA)
+      if (casa.id.startsWith(PREFIXO_DA_CASA_CRIADA)) router.push('/')
     })
   }
 
@@ -227,7 +234,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               Recomeçar demonstração
             </button>
             <span className="cc-sub">
-              Volta as ações desta semana para “sem decisão”, para quem abrir o link depois.
+              Volta as ações desta semana para “sem decisão” e apaga as casas criadas na
+              entrada, para quem abrir o link depois.
             </span>
           </div>
         ) : null}

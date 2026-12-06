@@ -1,0 +1,89 @@
+// tests/db/cadastro.test.ts — a casa que a banca cria na tela de entrada
+//
+// Roda no PGlite, sem rede: a casa nasce com permissão e cartela, a primeira
+// semana sai no reserva, e o "recomeçar" apaga só o que foi criado.
+
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { PGlite } from '@electric-sql/pglite'
+import { aplicarMigrations, semearCasas } from '../../scripts/seed'
+import { casaPorSlug, listarCasas } from '../../lib/db/leitura'
+import {
+  apagarCasasCriadas,
+  cadastrarCasa,
+  conferirCadastro,
+  ErroDeCadastro,
+  PREFIXO_DA_CASA_CRIADA,
+} from '../../lib/db/cadastro'
+import { inicioDoEditor, semanaParaTela } from '../../lib/db/telas'
+
+const SEMANA = '2026-W49'
+const HOJE = '2026-12-06'
+let db: PGlite
+
+beforeAll(async () => {
+  db = new PGlite()
+  await aplicarMigrations(db)
+  await semearCasas(db)
+}, 60_000)
+
+afterAll(async () => {
+  await db.close()
+})
+
+describe('conferirCadastro', () => {
+  it('limpa espaços e arredonda', () => {
+    expect(conferirCadastro({ nome: '  Bar   do Zé ', ticket: 45.678, margemPct: 32.4 })).toEqual({
+      nome: 'Bar do Zé',
+      ticket: 45.68,
+      margemPct: 32,
+    })
+  })
+
+  it.each([
+    [{ nome: 'A', ticket: 50, margemPct: 30 }],
+    [{ nome: 'Bar 21 98765-4321', ticket: 50, margemPct: 30 }],
+    [{ nome: 'contato@bar.com', ticket: 50, margemPct: 30 }],
+    [{ nome: 'Bar', ticket: 0, margemPct: 30 }],
+    [{ nome: 'Bar', ticket: 50, margemPct: 0 }],
+    [{ nome: 'Bar', ticket: 50, margemPct: 101 }],
+    [{ nome: 'Bar', ticket: Number.NaN, margemPct: 30 }],
+  ])('recusa %j', (d) => {
+    expect(() => conferirCadastro(d)).toThrow(ErroDeCadastro)
+  })
+})
+
+describe('cadastrarCasa', () => {
+  it('cria a casa com permissão, ticket e margem, e grava a primeira semana', async () => {
+    const slug = await cadastrarCasa(db, { nome: 'Bar da Esquina', ticket: 55, margemPct: 28 }, SEMANA, HOJE)
+    expect(slug.startsWith(PREFIXO_DA_CASA_CRIADA)).toBe(true)
+
+    const casa = (await casaPorSlug(db, slug))!
+    expect(casa.nome).toBe('Bar da Esquina')
+    expect(casa.permissaoAtiva).toBe(true)
+    expect(inicioDoEditor(casa)).toEqual({ ticket: 55, margemPct: 28 })
+
+    const semana = await semanaParaTela(db, casa, SEMANA)
+    expect(semana.cartoes.length).toBeGreaterThan(0)
+    expect(semana.aindaNaoSei.length).toBeGreaterThan(0)
+  })
+
+  it('não grava nada quando o nome traz dado pessoal', async () => {
+    const antes = (await listarCasas(db)).length
+    await expect(
+      cadastrarCasa(db, { nome: 'Bar 123.456.789-09', ticket: 50, margemPct: 30 }, SEMANA, HOJE)
+    ).rejects.toThrow(ErroDeCadastro)
+    expect((await listarCasas(db)).length).toBe(antes)
+  })
+
+  it('apagarCasasCriadas leva as casas novas e deixa as três de exemplo', async () => {
+    await cadastrarCasa(db, { nome: 'Outra Casa', ticket: 80, margemPct: 35 }, SEMANA, HOJE)
+    expect(await apagarCasasCriadas(db)).toBe(2)
+    const slugs = (await listarCasas(db)).map((c) => c.slug).sort()
+    expect(slugs).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro'])
+    const acoes = await db.query<{ n: number }>(
+      `select count(*)::int as n from acao a join restaurante r on r.id = a.restaurante_id
+        where r.id_portal like 'portal-nova-%'`
+    )
+    expect(acoes.rows[0].n).toBe(0)
+  })
+})

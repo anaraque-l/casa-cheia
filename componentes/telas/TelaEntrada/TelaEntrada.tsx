@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, use, useState } from 'react'
+import { Suspense, use, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Heroi } from '@/componentes/semana/Heroi'
 import { Moldura } from '@/componentes/semana/Moldura'
@@ -38,6 +38,12 @@ const PASSOS = [
 export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
   const [entrou, setEntrou] = useState(false)
   const [permitiu, setPermitiu] = useState(false)
+  // Depois de entrar, o botão some e vira aviso. O foco vai para a permissão,
+  // que é o próximo passo, em vez de cair no topo da página.
+  const permissao = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (entrou) permissao.current?.focus()
+  }, [entrou])
 
   return (
     <div className="cc-tela">
@@ -62,20 +68,33 @@ export function TelaEntrada({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
             simulado, nenhum dado pessoal é pedido e a casa é identificada por um número
             interno.
           </p>
-          <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-            <button
-              className="cc-btn cc-btn--cheio"
-              type="button"
-              onClick={() => setEntrou(true)}
-              aria-expanded={entrou}
-              aria-controls="permissao"
-            >
-              {entrou ? 'Conta do Portal conectada (simulação)' : 'Entrar com o Portal do Parceiro'}
-            </button>
-          </div>
+          {entrou ? (
+            <p className="cc-etiqueta cc-etiqueta--verde">
+              ✓ Conta do Portal conectada (simulação)
+            </p>
+          ) : (
+            <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
+              <button
+                className="cc-btn cc-btn--cheio"
+                type="button"
+                onClick={() => setEntrou(true)}
+                aria-expanded={false}
+                aria-controls="permissao"
+              >
+                Entrar com o Portal do Parceiro
+              </button>
+            </div>
+          )}
 
           {entrou ? (
-            <div className="cc-conta" id="permissao" aria-labelledby="permissao-titulo">
+            <div
+              className="cc-conta"
+              id="permissao"
+              aria-labelledby="permissao-titulo"
+              role="region"
+              tabIndex={-1}
+              ref={permissao}
+            >
               <strong id="permissao-titulo">
                 Agora você permite o que o Casa Cheia lê
               </strong>

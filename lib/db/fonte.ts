@@ -11,6 +11,7 @@
 import { connection } from 'next/server'
 import { clienteNeon } from './cliente'
 import { casaPorSlug, type CasaLida, type ExecutorLeitura } from './leitura'
+import { PREFIXO_DA_CASA_CRIADA } from '../../logica/casa-criada'
 import {
   casasParaEntrada,
   cartelaParaTela,
@@ -52,7 +53,10 @@ export async function casasDaEntrada(): Promise<CasaNaEntrada[]> {
     const i = CASAS_DE_EXEMPLO.findIndex((c) => c.id === slug)
     return i === -1 ? CASAS_DE_EXEMPLO.length : i
   }
-  return [...listadas]
+  // As casas que a banca cria na entrada não são exemplo: cada pessoa abre a
+  // sua pelo próprio cadastro, e a lista não mostra a casa dos outros.
+  return listadas
+    .filter((c) => !c.slug.startsWith(PREFIXO_DA_CASA_CRIADA))
     .sort((a, b) => posicao(a.slug) - posicao(b.slug))
     .map((c) => {
       const texto = CASAS_DE_EXEMPLO.find((x) => x.id === c.slug)
