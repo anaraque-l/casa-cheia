@@ -2,9 +2,30 @@
 
 Escrito em 05/12/2026, em modo de análise. **Nenhum arquivo de código foi criado ou alterado, nenhuma migration rodou, nenhum deploy foi feito.** Este documento não altera nenhum outro documento do projeto.
 
+> ## ⚠️ Aviso de validade, escrito em 05/12/2026, à noite
+>
+> **A spec foi reestruturada depois desta auditoria** (commit `06e51b4`), e o produto deixou de
+> ter o sorteio de turnos como motor: agora é **a semana do Comer Fora**, com três ações por
+> segunda-feira e medida por grupo de controle de cliente. Com isso, **a numeração de seções
+> citada nas §1 a §10 deste documento é a da spec antiga** e não resolve mais no arquivo atual.
+>
+> O que fazer com cada parte:
+>
+> | Seção daqui | Vale ainda? |
+> |---|---|
+> | §1 (modelo de dados), §2 (regras), §5 (arquitetura), §6 (migrations), §7 (testes), §8 (riscos) | **Vale o diagnóstico**, com a numeração traduzida pela tabela da §12.1 |
+> | §3 (indicadores) | Vale para os indicadores do módulo opcional; **faltam os cinco indicadores novos**, que estão na §12.3 |
+> | §4 (contratos da API) | **Superada.** As rotas da §9 da spec nova são páginas do App Router, não as sete rotas propostas aqui. Ver §12.4 |
+> | §9 (contratos com o Lovable) | **Superada em parte.** O front não vem mais do Lovable: ele é construído neste repositório, por outra sessão. Ver §12.5 |
+> | §10 (o que corre em paralelo) | **Executada.** O que ela previu está construído; o placar está na §12.2 |
+>
+> **A §12, no fim do arquivo, é a parte atual.** Ela traz o mapa de seções, o que foi construído
+> com número e commit, as lacunas que fecharam com dado medido e as que continuam abertas,
+> declaradas uma a uma. Quando este documento e a §12 discordarem, **a §12 vence**.
+
 ## Como ler
 
-**A fonte de verdade é a `docs/spec-implementacao-casa-cheia.md`.** O escopo (`docs/escopo-mvp-casa-cheia.md`) fecha o produto; a spec manda na construção e já resolveu os quatro choques entre os dois (§9 da spec). A `docs/stack-recomendada.md` vale para custo, proteção da chave e setup — **a §4.1 dela, com a árvore de pastas, está superada** e é citada aqui só para avisar disso.
+**A fonte de verdade é a `docs/spec-implementacao-casa-cheia.md`.** O escopo (`docs/escopo-mvp-casa-cheia.md`) fecha o produto; a spec manda na construção e já resolveu os quatro choques entre os dois (§9 da spec antiga, §1.1 e §1.3 da atual). A `docs/stack-recomendada.md` vale para custo, proteção da chave e setup — **a §4.1 dela, com a árvore de pastas, está superada** e é citada aqui só para avisar disso.
 
 **As etiquetas são as do projeto**, e este documento acrescenta nenhuma:
 
@@ -22,7 +43,12 @@ Escrito em 05/12/2026, em modo de análise. **Nenhum arquivo de código foi cria
 
 ### 1.1 O que já está decidido, e não se discute aqui
 
-Cinco tabelas de domínio mais uma operacional, pela §2 da spec, com a decisão da §9.2 de 05/12: `restaurante`, `contagem_diaria`, `sorteio_turno`, `leitura`, `recomendacao`, mais `uso_api`. O §9 do escopo, com dez tabelas, **é texto superado e ninguém o confere contra o schema** (§9.2 da spec, parágrafo "O que isso obriga"). A perda do campo `baixado` de `material` foi aceita de propósito.
+> **Superado em parte pela spec nova:** são **doze tabelas**, não seis. As seis novas da §3.2 da
+> spec atual (`beneficio`, `selos_distribuicao`, `checkin_turno`, `acao`, `resultado_controle`,
+> `permissao`) entraram no commit `a1c8a6b`, e `sorteio_turno` passou a servir só o módulo
+> opcional do Apêndice A. O resto desta seção continua valendo. Ver §12.2.
+
+Cinco tabelas de domínio mais uma operacional, pela §2 da spec antiga, com a decisão da §9.2 de 05/12: `restaurante`, `contagem_diaria`, `sorteio_turno`, `leitura`, `recomendacao`, mais `uso_api`. O §9 do escopo, com dez tabelas, **é texto superado e ninguém o confere contra o schema** (§9.2 da spec, parágrafo "O que isso obriga"). A perda do campo `baixado` de `material` foi aceita de propósito.
 
 O schema em Drizzle está escrito na íntegra na §2.2 da spec, com colunas, enums, índices e `check`. **Esta auditoria não o repete** — repetir schema em dois documentos é criar duas fontes de verdade, e a §9.2 acabou de resolver exatamente esse problema. O que vem abaixo é o que falta, o que é frágil e o que precisa de atenção na hora de escrever o arquivo.
 
@@ -127,6 +153,11 @@ Três grupos, sempre **contagem agregada, nunca pessoa** (§5 do escopo; §7 bar
 
 ## 3. Indicadores
 
+> **Incompleta diante da spec nova.** Os indicadores desta seção continuam certos, mas são os do
+> módulo que virou opcional. Os **cinco indicadores do produto atual** — conta do benefício,
+> cartela, mapa de horários, grupo de controle e valor final — estão implementados e medidos na
+> §12.3.
+
 Cada linha traz fórmula, entrada, limite e **o que é observado, estimado ou não disponível**. Observado = sai de linha gravada. Estimado = depende de parâmetro que o dono informa ou que vem de padrão. Não disponível = não existe no MVP.
 
 | Indicador | Fórmula | Entradas | Natureza do dado | Limite |
@@ -160,6 +191,10 @@ Isto é divergência entre documentos, não erro de ninguém, e vale decidir com
 ---
 
 ## 4. Contratos da API
+
+> **Superada.** A spec nova resolve a lacuna que esta seção apontava, e resolve de outro jeito: a
+> §9 dela define **páginas do App Router** com Server Actions, não as sete rotas REST propostas
+> abaixo. Leia esta seção como o diagnóstico da lacuna, não como o contrato. Ver §12.4.
 
 **Aviso que vale para a seção inteira: nenhum documento do projeto define endpoint, método ou payload.** Os dois únicos caminhos citados em algum lugar são `app/api/recomendar/route.ts` (§4.1 da stack, numa árvore superada) e `app/api/mcp/route.ts` (§8.1 da spec). **Tudo abaixo é proposta desta auditoria** [INFERÊNCIA], derivada do fluxo da §7 do escopo e das barreiras da §7 da spec. Nada aqui foi decidido.
 
@@ -281,6 +316,10 @@ Três coisas precisam acontecer, nesta ordem, e nenhuma delas é trabalho de hoj
 
 ### 6.2 O seed dos dez
 
+> **Superado:** o seed são **três casas** (§5 da spec nova), não dez, e está em
+> `scripts/gerar-casas.ts` + `scripts/seed.ts`, commit `fe0fd7c` e `a1c8a6b`. A exigência de
+> determinismo que esta seção defende foi mantida inteira. Ver §12.2.
+
 Dez restaurantes, doze semanas, seed fixa, efeito plantado — positivo, nulo ou só canibalização (§11 do escopo). Quatro regras, e três delas são critério de aceitação de bloco:
 
 1. **Ao menos um dos dez fecha `inconclusivo`, preso pela semente**, não deixado ao acaso (bloco 3).
@@ -364,6 +403,11 @@ Três candidatos, e **os três são decisões já tomadas que valem a pena**; fi
 
 ## 9. Contratos que precisarão ser comparados com os que o Lovable gerar
 
+> **Superada em parte.** O front não vem mais de fora: ele é escrito **neste repositório**, por
+> uma sessão paralela, com as páginas da §9 da spec nova. A comparação de contratos que esta
+> seção desenha deixa de ser conciliação de dois mundos e vira o que a §12.5 descreve: o back
+> publica tipos e funções, o front importa.
+
 Esta é a lista de conferência, campo a campo, para o dia do acoplamento. **A regra: o nome do back vence**, porque é ele que já está na spec e no banco — mas quando o front tiver razão, mudar o back é mais barato antes do bloco 4 do que depois.
 
 | Contrato | Onde está no back | Onde está no front | Situação |
@@ -384,6 +428,10 @@ Esta é a lista de conferência, campo a campo, para o dia do acoplamento. **A r
 ---
 
 ## 10. O que dá para construir em paralelo ao Lovable
+
+> **Executada.** As três frentes que esta seção disse que corriam sozinhas correram: motor,
+> gerador de dados e banco estão construídos e verdes. O placar, com commit e número medido,
+> está na §12.2.
 
 A pergunta foi: existe outra frente que ande ao mesmo tempo? **Existe, e é quase todo o backend.** O front que está sendo gerado não faz chamada de rede, recebe tudo por `props` e vive de mocks (§1 do prompt) — ou seja, **ele não depende do back para ficar pronto, e o back não depende dele para ficar pronto.** O acoplamento é o único ponto de encontro, e ele é o último.
 
@@ -504,3 +552,118 @@ que a tira de prontidão existe para demonstrar.
 então o erro do C4 é meu — mas o arquivo é da raiz e outra sessão já foi
 acionada sobre ele. Duas sessões editando o mesmo arquivo é justamente o
 estrago que se quer evitar, então fica combinado antes de ser feito.
+
+---
+
+## 12. Reconciliação com a spec reestruturada, escrita em 05/12/2026, à noite
+
+Esta seção é posterior às §1–§11 e **vence sobre elas**. Ela existe porque a spec foi
+reestruturada no commit `06e51b4` e o produto mudou de eixo: saiu o sorteio de turnos como motor,
+entrou **a semana do Comer Fora** — três ações por segunda-feira, benefício que precisa se pagar e
+medida por grupo de controle de cliente. Tudo que as seções acima dizem sobre *desenho* continua
+valendo; o que elas dizem sobre *numeração de seção da spec* e sobre *o que ainda falta construir*
+não vale mais.
+
+### 12.1 Mapa de seções: o que esta auditoria cita → onde está hoje
+
+| Citado acima como | Na spec atual | Observação |
+|---|---|---|
+| §2.2 (schema em Drizzle) | §3.2 | Cresceu de seis para doze tabelas |
+| §2.3 (invariantes de banco) | §3.3 | Nove invariantes, todas com teste em PGlite |
+| §3.x (indicadores) | §4.2 a §4.7 | Outro conjunto de indicadores; ver §12.3 |
+| §4.2 (alavancas A1–A6) | §4.7 (frentes da semana) | Cinco frentes, três escolhidas por semana |
+| §5 (script com `--modelo`) | §6 | Camada de IA, ainda não construída |
+| §6.1 (teto diário) | §7 | Travas |
+| §7 (barreiras de privacidade) | §8 | Sete barreiras, mesmo espírito |
+| §9 (choques escopo × spec) | §1.1 e §1.3 | — |
+| §9 (contratos de front) | §9 | Agora são páginas do App Router |
+| §3.9 (margem) | Apêndice A | Módulo opcional, preservado |
+
+### 12.2 O que foi construído, com commit e número medido
+
+| Marco | O que entrou | Commit |
+|---|---|---|
+| N1 | `lib/motor/beneficio.ts`, `cartela.ts`, `horarios.ts` | `dcae3da` |
+| N2 | `lib/motor/controle.ts`, `semana.ts` | `716036c` |
+| N3 | `scripts/gerar-casas.ts` e o eval E1 dentro do `npm test` | `fe0fd7c` |
+| N4 | Seis tabelas novas, migration, `scripts/seed.ts`, `revogarPermissao` | `a1c8a6b` |
+
+**Números medidos, não estimados:** `npm test` = **217 testes verdes em 17 arquivos**;
+`npx tsc --noEmit` limpo; `npm run lint` com um aviso **anterior** a este trabalho (`Medida` não
+usado em `tests/motor/margem.test.ts`). O eval E1 roda mil casas com semente fixa e mede
+**cobertura de 90,6%** (906 de 1000), dentro da faixa de 87% a 93% que a §10 da spec exige. A
+Cantina do Bairro reproduz a distribuição de selos da §5 (61/38/22/15/12 = 148 ativos) e o mapa de
+horários da §4.3.
+
+**Doze tabelas**, e não seis: as seis originais mais `beneficio`, `selos_distribuicao`,
+`checkin_turno`, `acao`, `resultado_controle` e `permissao`. **Nenhuma delas tem coluna de
+cliente, nome, e-mail ou telefone** — a barreira que a §8 da spec manda guardar é estrutural, não
+uma regra de código que alguém possa esquecer.
+
+### 12.3 Os cinco indicadores do produto atual, que a §3 acima não tinha
+
+| Indicador | Onde | Fórmula, em uma linha |
+|---|---|---|
+| Se o benefício se paga | `beneficio.ts` | `f ≥ c / g`, com `g = max(ticket, mínimo) × margem`, arredondado **para cima** em "N de cada 10" |
+| Pior e melhor caso da semana | `beneficio.ts` | pior `= −T·c`; melhor `= T·(g−c)`; sem piso em zero |
+| Leitura da cartela | `cartela.ts` | ativos, a um do prêmio, e a troca `novo = min(max(⌈selos×novoTotal÷antigoTotal⌉, novoTotal−faltavam), novoTotal−1)` |
+| Mapa de horários | `horarios.ts` | vazio quando a média de check-ins < 0,5 × mediana das catorze faixas; menos de três semanas devolve "ainda não sei" |
+| Grupo de controle | `controle.ts` | intervalo de 90% da diferença de duas proporções (`z = 1,6449`), mínimo de 30 elegíveis; veredito só quando o intervalo inteiro cai de um lado do equilíbrio |
+
+**Lacunas da §3 e da §1.3 que fecharam com dado:** F2 (origem dos quatro custos da margem) e F3
+(prato da recompensa, meta da cartela, selo inicial) deixaram de ser lacuna — a tabela `beneficio`
+da §3.2 carrega tipo, valor, teto, mínimo de pedido e o rateio da cartela em coluna própria, com
+`check` de banco. A armadilha do `numeric` que devolve string está resolvida na origem: todas as
+colunas numéricas foram declaradas com `mode: 'number'`, e os testes em PGlite provam que o que
+chega ao motor é `number`. A dúvida da §1.4 sobre a forma do segundo parâmetro de `pgTable` foi
+conferida contra o `drizzle-orm` instalado: a forma de objeto está **depreciada** na `0.45.4`, e o
+schema usa a forma de array.
+
+### 12.4 Sobre a §4: por que as sete rotas não foram escritas
+
+A spec nova resolve a lacuna de contratos de outro jeito. As telas da §9 são páginas do App Router
+com Server Actions; não há camada REST entre tela e banco, então as sete rotas propostas na §4
+seriam uma terceira fonte de verdade. **O diagnóstico da §4 continua certo e a proposta dela não
+deve ser implementada.** O que vale dela: os princípios da §4.1 e o tratamento de erro por classe
+da §4.4, que seguem aplicáveis às Server Actions.
+
+### 12.5 Sobre a §9: o front mudou de lugar
+
+O front não vem do Lovable: ele é escrito **neste repositório**, por uma sessão paralela, em outra
+árvore de trabalho. A conciliação que a §9 desenha vira uma regra simples: o back publica tipos
+(`lib/motor/tipos.ts`, com `TipoBeneficio`, `Periodo` e o dicionário `NOMES_DE_NUMERO`) e funções
+puras; o front importa. **Toda função pública do motor devolve `Record<string, NumeroNomeado>`**, e
+nenhuma chave existe sem nome em `NOMES_DE_NUMERO` — é esse dicionário, e não um contrato escrito à
+parte, que impede a tela inventar número.
+
+### 12.6 As três inferências registradas no código
+
+Nenhuma delas tem documento que a decida; as três estão marcadas com `[INFERÊNCIA]` no arquivo em
+que vivem, e as três são baratas de reverter:
+
+1. **`semanasAcumuladas` padrão 1** em `controle.ts`. Nenhum documento diz quantas semanas o
+   intervalo acumula quando o chamador não informa.
+2. **Lista vazia de frentes é resultado legítimo** em `semana.ts` — "não mexer esta semana" é uma
+   resposta, não um erro. A spec não diz o que fazer quando nenhuma frente é elegível.
+3. **O perfil das três casas é declarado, não sorteado** em `gerar-casas.ts`. Os números da §5 são
+   parâmetros do gerador; sortear até bater seria caro e não determinístico de verdade.
+
+### 12.7 O que continua aberto, declarado
+
+Estas não fecharam, e **não fecham com dado que exista hoje**:
+
+- **O adaptador `drizzle-orm/pglite` segue sem exercício.** Os testes de invariante rodam a
+  migration real em PGlite com SQL cru, o que prova o schema; não prova a ponte do Drizzle para o
+  PGlite. Fecha quando a primeira Server Action ler pelo Drizzle.
+- **N5 a N10 não existem.** Camada de IA (fichas, citações, `MODELO_AGENTE`), travas, páginas e os
+  evals E2 a E6 são trabalho não começado. Nada do que está verde depende deles.
+- **F5 (texto livre do dono)** continua sem coluna e sem decisão. A spec cita os lugares em que
+  texto do dono entra, mas nenhum documento diz onde ele é guardado — ou se é.
+- **F4 (teto global diário)** segue valendo como escrito na §1.3: `uso_api` conta por IP, e o teto
+  global precisa de uma linha de seed com `ip_hash` reservado. Não foi feito.
+- **`drizzle/meta` está no `.gitignore`**, então o `drizzle-kit` não tem diário e regenera sempre
+  um `0000_*.sql` completo. Por isso a migration desta semana substituiu a anterior em vez de somar
+  a ela. **Enquanto `meta` não for versionado, não existe migration incremental neste projeto** —
+  o que é aceitável antes do primeiro deploy e deixa de ser no dia seguinte a ele.
+- **L2** (os dois indicadores da validação 3B.3) e **C8** (a §4.1 da stack como texto superado)
+  continuam exatamente como a §11.3 os deixou.
