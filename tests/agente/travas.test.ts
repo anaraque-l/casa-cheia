@@ -4,16 +4,12 @@
 // agente e de novo antes de gravar) e, quando dá, o banco barra também
 // (check constraint da migration 0002). Um teste para cada.
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { PGlite } from '@electric-sql/pglite'
+import { describe, it, expect } from 'vitest'
 import { conferirResposta } from '../../lib/agente/agente'
 import { textoReserva } from '../../lib/agente/reserva'
 import { travasDoCartao, vereditoSemDado } from '../../lib/agente/travas'
-import { lerDadosDaCasa, montarSemana } from '../../lib/agente/semana-da-casa'
+import { montarSemana } from '../../lib/agente/semana-da-casa'
 import { nomear } from '../../lib/motor/numeros'
-import { SEMANAS_ABAIXO_PARA_PARAR } from '../../lib/motor/semana'
-import { aplicarMigrations, semearCasas, SEMANA_DO_SEED } from '../../scripts/seed'
-import { casaPorSlug } from '../../lib/db/leitura'
 import { casasDeExemplo, HOJE } from './semana-de-exemplo'
 
 const casas = casasDeExemplo()
@@ -101,50 +97,6 @@ describe('§7.2 — dado curto não dá veredito', () => {
   })
 })
 
-describe('no banco (PGlite)', () => {
-  let db: PGlite
-  beforeAll(async () => {
-    db = new PGlite()
-    await aplicarMigrations(db)
-    await semearCasas(db)
-  })
-  afterAll(async () => {
-    await db.close()
-  })
-
-  async function inserir(campos: { autonomia: string; beneficio: string | null; fonte: string; modelo: string | null }) {
-    const casa = await casaPorSlug(db, 'cantina-do-bairro')
-    return db.query(
-      `insert into acao (restaurante_id, semana_iso, ordem, frente, autonomia, beneficio_proposto,
-                         frase_abertura, fichas_citadas, numeros_citados, numeros, fonte_texto, versao_prompt, modelo)
-       values ($1, '2030-W01', 1, 'cartela', $2, $3::jsonb, 'frase', '[]', '[]', '{}', $4, 'teste', $5)`,
-      [casa!.id, campos.autonomia, campos.beneficio, campos.fonte, campos.modelo]
-    )
-  }
-
-  it('benefício proposto em cartão da IA é barrado pelo banco', async () => {
-    await expect(
-      inserir({ autonomia: 'ia_sozinha', beneficio: '{"tipo":"cartela"}', fonte: 'reserva', modelo: null })
-    ).rejects.toThrow(/ck_autonomia_beneficio/)
-  })
-
-  it('texto do modelo sem modelo, ou reserva com modelo, é barrado pelo banco', async () => {
-    await expect(inserir({ autonomia: 'dono_decide', beneficio: null, fonte: 'modelo', modelo: null })).rejects.toThrow(
-      /ck_modelo_da_fonte/
-    )
-    await expect(
-      inserir({ autonomia: 'dono_decide', beneficio: null, fonte: 'reserva', modelo: 'modelo-de-teste' })
-    ).rejects.toThrow(/ck_modelo_da_fonte/)
-  })
-
-  it('o Bistrô, abaixo do equilíbrio no histórico do banco, para a frente e vai para o retorno', async () => {
-    const casa = (await casaPorSlug(db, 'bistro-da-vila'))!
-    const dados = await lerDadosDaCasa(db, casa, SEMANA_DO_SEED)
-    const { leitura, eleitas } = montarSemana(dados, HOJE)
-    const medido = leitura.beneficios.find((b) => b.semanasAbaixoDoEquilibrio >= SEMANAS_ABAIXO_PARA_PARAR)
-    expect(medido).toBeDefined()
-    expect(eleitas.map((e) => e.frente)).toContain('retorno')
-    // E o mesmo vale lendo do gerador, sem banco.
-    expect(montarSemana(casas.bistro, HOJE).eleitas.map((e) => e.frente)).toEqual(eleitas.map((e) => e.frente))
-  })
-})
+// As travas no banco (check constraints da 0002 e a parada do Bistrô lida do
+// histórico) estão em pre-calcular.test.ts, que já sobe um PGlite: um banco a
+// mais em paralelo estourava o tempo dos testes de tests/db.
