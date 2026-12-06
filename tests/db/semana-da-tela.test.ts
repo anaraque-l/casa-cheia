@@ -84,10 +84,10 @@ describe('semana para a tela', () => {
     expect(semanas['cantina-do-bairro'].aindaNaoSei).toEqual([])
   })
 
-  it('a faixa de abertura tem no máximo três números, todos do dicionário e nenhum zerado', () => {
+  it('a faixa de abertura tem no máximo seis números, todos do dicionário e nenhum zerado', () => {
     for (const s of Object.values(semanas)) {
       expect(s.destaques!.length).toBeGreaterThan(0)
-      expect(s.destaques!.length).toBeLessThanOrEqual(3)
+      expect(s.destaques!.length).toBeLessThanOrEqual(6)
       for (const d of s.destaques!) expect(s.numeros[d.chave].valor).not.toBe(0)
     }
     const bistro = semanas['bistro-da-vila'].destaques!
@@ -110,7 +110,21 @@ describe('diagnóstico para o dono', () => {
       diagnosticoParaODono(
         'Esta semana há três frentes para você olhar. Os números vêm das contas do motor sobre os dados da casa, e nada sai sem a sua aprovação.'
       )
-    ).toBe('Esta semana há três ações para você olhar.')
+    ).toBe('')
+  })
+
+  it('a semana abre com uma chamada que cita o prêmio e o garçom', () => {
+    const cantina = semanas['cantina-do-bairro'].diagnostico
+    expect(cantina).toMatch(/a uma visita de ganhar/)
+    expect(cantina).toMatch(/garçom/)
+    expect(cantina).not.toMatch(/para você olhar/)
+    expect(semanas['bistro-da-vila'].diagnostico).toMatch(/^O benefício ligado está custando mais do que traz/)
+  })
+
+  it('a casa no começo não diz que é cedo depois de ter horários', () => {
+    const chaves = semanas['cantina-do-bairro'].destaques!.map((d) => d.chave)
+    expect(chaves).not.toContain('casa_semanas_de_uso')
+    expect(chaves).toContain('cartela_uma_visita')
   })
 })
 

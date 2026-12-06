@@ -21,6 +21,8 @@ import type { AcaoMedida } from '../../mocks/resultados'
 import type { CartaoDaSemana, CasaDeExemplo, Destaque, AindaNaoSei } from '../../contratos/semana'
 import type { Variante } from '../agente/prompt'
 import { lerHorarios } from '../motor/horarios'
+import { contaDoBeneficio } from '../motor/beneficio'
+import { estimarF, valorFinal } from '../motor/controle'
 import { SEMANAS_MINIMAS_DE_MAPA } from '../motor/padroes'
 import {
   lerAcoesDaSemana,
@@ -298,6 +300,8 @@ export function diagnosticoParaODono(texto: string): string {
   const frases = texto.match(/[^.!?]+[.!?]+/g) ?? [texto]
   return frases
     .filter((f) => !/\bmotor\b|\bspec\b|\bF-[A-Z]+-\d{2}\b/i.test(f))
+    // A contagem de ações já está no título da tela; a chamada da semana diz o que fazer.
+    .filter((f) => !/para você olhar/.test(f))
     .map((f) => f.replace(/\bfrentes\b/g, 'ações').replace(/\bfrente\b/g, 'ação'))
     .join('')
     .trim()
@@ -326,16 +330,66 @@ export function cartaoParaTela(a: AcaoLida): CartaoDaSemana {
 }
 
 /**
+ * A primeira frase da semana: o que fazer agora, com o prêmio que o cliente
+ * ganha e quem fala dele na mesa. Montada dos números da casa, como o resto
+ * desta camada: nenhum número é digitado aqui, só o `formatado` do motor.
+ */
+export function chamadaDaSemana(numeros: Record<string, NumeroNomeado>, recompensa: string | null): string {
+  const premio = recompensa ? `ganhar ${artigo(recompensa)}` : 'fechar a cartela'
+  const partes: string[] = []
+  const resultado = numeros['resultado_valor_final']
+  if (resultado && resultado.valor < 0) {
+    partes.push(
+      'O benefício ligado está custando mais do que traz. A sugestão é trocá-lo por trazer de volta quem já veio.'
+    )
+  } else if (resultado && resultado.valor > 0) {
+    partes.push(`O benefício ligado já deixou ${resultado.formatado} a mais na casa. Vale manter.`)
+  }
+  const perto = numeros['cartela_a_um_do_premio']
+  const vazios = numeros['horarios_vazios_contagem']
+  if (perto && perto.valor > 0) {
+    partes.push(
+      `${perto.formatado} clientes estão a uma visita de ${premio}. Peça ao garçom para lembrar da cartela na hora da conta: é essa visita que fecha o prêmio.`
+    )
+  } else if (vazios && vazios.valor > 0) {
+    partes.push(
+      `${vazios.formatado} horários da semana estão vazios. Peça ao garçom para contar do benefício a quem pedir a conta: é o convite para voltar nesses dias.`
+    )
+  } else {
+    partes.push(
+      `Peça ao garçom para oferecer a cartela em toda mesa, contando que dá para ${premio}: cada cliente que começa agora é quem volta nas próximas semanas.`
+    )
+  }
+  return partes.join(' ')
+}
+
+function artigo(recompensa: string): string {
+  const r = recompensa.trim()
+  if (/^(um|uma|o|a|os|as)\s/i.test(r)) return r
+  const primeira = r.split(/\s+/)[0]
+  return /a$|ão$|dade$|gem$/i.test(primeira) ? `uma ${r}` : `um ${r}`
+}
+
+/**
  * Os poucos números que abrem a semana, na ordem em que pesam para o dono.
  * Contagem zerada não entra: "0 clientes perto do prêmio" não diz nada.
  */
-const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta'> & {
+const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta' | 'leitura'> & {
+  leitura: string | ((n: NumeroNomeado) => string)
   alerta: (n: NumeroNomeado) => boolean
 })[] = [
   {
     chave: 'resultado_valor_final',
-    leitura: 'O que o benefício ligado deixou na casa até aqui, comparando quem recebeu com quem não recebeu.',
+    leitura: (n) =>
+      n.valor < 0
+        ? 'O benefício ligado custou mais do que trouxe, comparando quem recebeu com quem não recebeu. A sugestão é trocar por trazer de volta quem já veio.'
+        : 'O que o benefício ligado já deixou a mais na casa, comparando quem recebeu com quem não recebeu.',
     alerta: (n) => n.valor < 0
+  },
+  {
+    chave: 'controle_visitas_a_mais',
+    leitura: 'Visitas que não teriam acontecido sem o benefício, medidas contra quem não recebeu.',
+    alerta: () => false
   },
   {
     chave: 'horarios_vazios_contagem',
@@ -345,6 +399,16 @@ const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta'> & {
   {
     chave: 'cartela_a_um_do_premio',
     leitura: 'Clientes que fecham a cartela com mais uma visita.',
+    alerta: () => false
+  },
+  {
+    chave: 'cartela_vencendo_7_dias',
+    leitura: 'Selos que vencem nos próximos 7 dias. Uma mensagem 1:1 pelo CRM do Comer Fora lembra antes de o cliente perder.',
+    alerta: () => false
+  },
+  {
+    chave: 'cartela_uma_visita',
+    leitura: 'Vieram uma vez só. Uma mensagem 1:1 de boas-vindas pelo CRM do Comer Fora puxa a segunda visita.',
     alerta: () => false
   },
   {
@@ -364,14 +428,17 @@ const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta'> & {
   }
 ]
 
-const MAXIMO_DE_DESTAQUES = 3
+const MAXIMO_DE_DESTAQUES = 6
 
 export function destaquesDaSemana(numeros: Record<string, NumeroNomeado>): Destaque[] {
   const saida: Destaque[] = []
   for (const c of CANDIDATOS_A_DESTAQUE) {
     const n = numeros[c.chave]
     if (!n || n.valor === 0) continue
-    saida.push({ chave: c.chave, leitura: c.leitura, alerta: c.alerta(n) })
+    // "Ainda é cedo" só vale enquanto o mapa de horários ainda não decide.
+    if (c.chave === 'casa_semanas_de_uso' && !(numeros['horarios_semanas_faltantes']?.valor > 0)) continue
+    const leitura = typeof c.leitura === 'function' ? c.leitura(n) : c.leitura
+    saida.push({ chave: c.chave, leitura, alerta: c.alerta(n) })
     if (saida.length === MAXIMO_DE_DESTAQUES) break
   }
   return saida
@@ -384,6 +451,7 @@ export async function semanaParaTela(
 ): Promise<SemanaDaTela> {
   const acoes = await lerAcoesDaSemana(db, casa.id, semana)
   const horarios = await lerHorariosDaCasa(db, casa.id, semana)
+  const cartela = await lerCartelaDaCasa(db, casa.id, semana)
 
   const numeros: Record<string, NumeroNomeado> = {}
   for (const a of acoes) {
@@ -393,6 +461,39 @@ export async function semanaParaTela(
   }
   const tempo = tempoDeCasa(horarios.semanas)
   numeros[tempo.nome] = tempo
+
+  // O resultado medido entra na semana mesmo quando nenhuma ação desta semana
+  // fala dele: a casa em que o benefício dá certo também precisa ver isso.
+  if (!numeros['resultado_valor_final']) {
+    const [medida] = await resultadosParaTela(db, casa)
+    if (medida) {
+      const conta = contaDoBeneficio(medida.beneficio)
+      const est = estimarF(medida.controle)
+      const final = valorFinal(
+        est.visitasAMais,
+        conta.numeros['beneficio_ganho_por_visita'].valor,
+        medida.controle.resgates,
+        conta.numeros['beneficio_custo_por_resgate'].valor
+      )
+      // Só o resultado que já se pagou sobe para a semana; a perda medida
+      // aparece como alerta só quando a própria ação da semana a traz.
+      if ((final.numeros['resultado_valor_final']?.valor ?? 0) > 0) {
+        Object.assign(numeros, est.numeros, final.numeros)
+      }
+    }
+  }
+
+  // CRM 1:1: quem pode receber uma mensagem individual esta semana. Só entra
+  // contagem que a distribuição de selos já guarda; nada por cliente.
+  if (cartela) {
+    numeros['cartela_vencendo_7_dias'] = nomear(
+      'cartela_vencendo_7_dias', cartela.vencendoEm7Dias, 'contagem', 0, 'clientes com selo vencendo em 7 dias'
+    )
+    const umaVisita = cartela.distribuicao.find((d) => d.selos === 1)?.clientes ?? 0
+    numeros['cartela_uma_visita'] = nomear(
+      'cartela_uma_visita', umaVisita, 'contagem', 0, 'clientes que vieram uma vez só'
+    )
+  }
 
   // A leitura de horários só decide com semanas bastantes; antes disso a tela
   // diz quantas faltam, com o número do motor.
@@ -412,7 +513,10 @@ export async function semanaParaTela(
 
   const destaques = destaquesDaSemana(numeros)
   return {
-    diagnostico: diagnosticoParaODono(acoes[0]?.diagnostico ?? ''),
+    diagnostico: [
+      chamadaDaSemana(numeros, cartela?.recompensa ?? null),
+      diagnosticoParaODono(acoes[0]?.diagnostico ?? '')
+    ].filter(Boolean).join(' '),
     cartoes: acoes.map(cartaoParaTela),
     destaques,
     aindaNaoSei,

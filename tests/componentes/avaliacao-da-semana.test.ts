@@ -1,6 +1,6 @@
 // A pergunta da semana passada: quem vê, o que pede e o que promete.
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { nomear } from '../../lib/motor/numeros'
@@ -10,6 +10,9 @@ import {
   respostaAoDono,
   perguntaDaAvaliacao,
 } from '../../logica/avaliacao-da-semana'
+// A Server Action não roda aqui: o teste só renderiza o formulário.
+vi.mock('../../app/acoes-do-dono', () => ({ responderAvaliacao: vi.fn() }))
+
 import { AvaliacaoDaSemana } from '../../componentes/semana/AvaliacaoDaSemana/AvaliacaoDaSemana'
 
 const semanas = (n: number) => ({
@@ -60,8 +63,8 @@ describe('a pergunta na tela', () => {
     expect(html.match(/type="radio"/g)).toHaveLength(3)
   })
 
-  it('diz antes do botão que nada é gravado, e o botão espera uma resposta', () => {
-    const aviso = html.indexOf('não é gravada')
+  it('diz antes do botão o que é salvo e o que não é, e o botão espera uma resposta', () => {
+    const aviso = html.indexOf('Salvamos só a opção marcada. O texto do campo não é guardado.')
     const botao = html.indexOf('type="submit"')
     expect(aviso).toBeGreaterThan(-1)
     expect(aviso).toBeLessThan(botao)

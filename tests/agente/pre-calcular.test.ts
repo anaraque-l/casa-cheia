@@ -124,7 +124,7 @@ describe('travas no banco', () => {
 describe('preCalcular', () => {
   it('por padrão, só reserva: nenhuma chamada e nenhum modelo gravado', async () => {
     const rel = await preCalcular(db, { hoje: HOJE })
-    expect(rel.map((r) => r.slug).sort()).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro'])
+    expect(rel.map((r) => r.slug).sort()).toEqual(['bistro-da-vila', 'cafe-da-praca', 'cantina-do-bairro', 'pizzaria-do-largo'])
     for (const r of rel) expect(r.saida?.chamadasAoModelo ?? 0).toBe(0)
 
     const linhas = await acoes()
@@ -235,5 +235,12 @@ describe('preCalcular', () => {
     await revogarPermissao(db, cafe!.id)
     const rel = await preCalcular(db, { hoje: HOJE })
     expect(rel.map((r) => r.slug)).not.toContain('cafe-da-praca')
+  })
+})
+
+describe('preCalcular só de uma casa', () => {
+  it('com slugs, só a casa pedida entra no relatório', async () => {
+    const rel = await preCalcular(db, { hoje: HOJE, escrever: false, slugs: ['pizzaria-do-largo'] })
+    expect(rel.map((r) => r.slug)).toEqual(['pizzaria-do-largo'])
   })
 })

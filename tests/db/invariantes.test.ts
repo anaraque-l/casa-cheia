@@ -227,8 +227,8 @@ describe('§3.3: revogar a permissão apaga os dados da casa', () => {
   })
 })
 
-describe('o seed das três casas', () => {
-  it('semeia as três casas com os agregados, e é idempotente', async () => {
+describe('o seed das quatro casas', () => {
+  it('semeia as quatro casas com os agregados, e é idempotente', async () => {
     const limpo = new PGlite()
     await aplicarMigrations(limpo)
     await semearCasas(limpo)
@@ -240,7 +240,8 @@ describe('o seed das três casas', () => {
     expect(casas.rows.map((c) => c.id_portal)).toEqual([
       'portal-bistro-da-vila',
       'portal-cafe-da-praca',
-      'portal-cantina-do-bairro'
+      'portal-cantina-do-bairro',
+      'portal-pizzaria-do-largo'
     ])
     for (const c of casas.rows) expect(c.n).toBe(1)
 
