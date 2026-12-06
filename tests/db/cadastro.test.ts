@@ -68,6 +68,17 @@ describe('cadastrarCasa', () => {
     expect(semana.aindaNaoSei.length).toBeGreaterThan(0)
   })
 
+  it('a cartela nasce com 6 selos, o padrão do Comer Fora, como as casas de exemplo', async () => {
+    const slug = await cadastrarCasa(db, { nome: 'Bar do Selo', ticket: 40, margemPct: 30 }, SEMANA, HOJE)
+    const r = await db.query<{ total_selos: number; selos_boas_vindas: number }>(
+      `select b.total_selos, b.selos_boas_vindas from beneficio b
+         join restaurante r on r.id = b.restaurante_id
+        where r.id_portal = $1 and b.tipo = 'cartela'`,
+      ['portal-' + slug]
+    )
+    expect(r.rows).toEqual([{ total_selos: 6, selos_boas_vindas: 0 }])
+  })
+
   it('não grava nada quando o nome traz dado pessoal', async () => {
     const antes = (await listarCasas(db)).length
     await expect(
@@ -94,7 +105,9 @@ describe('cadastrarCasa', () => {
       .filter((s) => !s.startsWith(PREFIXO_DA_CASA_CRIADA))
       .sort()
     await cadastrarCasa(db, { nome: 'Outra Casa', ticket: 80, margemPct: 35 }, SEMANA, HOJE)
-    expect(await apagarCasasCriadas(db)).toBe(2)
+    const criadas = (await listarCasas(db)).filter((c) => c.slug.startsWith(PREFIXO_DA_CASA_CRIADA))
+    expect(criadas.length).toBeGreaterThanOrEqual(2)
+    expect(await apagarCasasCriadas(db)).toBe(criadas.length)
     const slugs = (await listarCasas(db)).map((c) => c.slug).sort()
     expect(slugs).toEqual(exemplos)
     expect(exemplos.length).toBeGreaterThanOrEqual(3)
