@@ -125,7 +125,12 @@
 .cc-cupom-pe { background: #b0154a; font-size: 12.5px; text-align: center; padding: 8px; }
 
 /* rodape obrigatorio, em toda tela */
-.cc-rodape-case { text-align: center; font-size: 13px; color: var(--tinta2); padding: 24px 20px 40px; margin-top: auto; border-top: 1px dashed var(--linha); }
+.cc-rodape { margin-top: auto; border-top: 1px dashed var(--linha); }
+.cc-rodape-case { text-align: center; font-size: 13px; color: var(--tinta2); padding: 0 20px 40px; }
+/* As travas ficam fechadas: valem em toda tela, mas nao sao o assunto de nenhuma. */
+.cc-travas { max-width: 760px; margin: 0 auto; padding: 20px 20px 10px; font-size: 14px; }
+.cc-travas > summary { cursor: pointer; font-weight: 700; color: var(--vermelho-texto); min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cc-travas ul { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; color: var(--tinta2); line-height: 1.45; }
 
 @media (max-width: 60rem) {
   .cc-grade2, .cc-grade3, .cc-passos, .cc-campos { grid-template-columns: 1fr; }
@@ -170,9 +175,16 @@
 /* tela 6: kit da semana */
 .cc-grupo { border: 0; padding: 0; margin: 0 0 14px; }
 .cc-grupo legend { font-size: 14px; font-weight: 700; padding: 0 0 6px; }
-.cc-peca { border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; max-width: 100%; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
-.cc-peca-casa { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; opacity: .9; }
-.cc-peca-chamada { font-size: 26px; font-weight: 800; line-height: 1.15; }
+/* A peca segue a forma do material do kit: logo da casa, faixa do programa,
+   QR no meio e passo a passo no pe. So a logo e a linha mudam de casa. */
+.cc-peca { border-radius: 14px; padding: 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; text-align: center; border: 3px solid var(--vermelho); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.cc-peca-logo { display: grid; place-items: center; min-height: 54px; width: 100%; }
+.cc-peca-logo img { max-height: 54px; max-width: 150px; object-fit: contain; }
+.cc-peca-logo b { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.cc-peca-faixa { display: block; width: 100%; background: var(--vermelho-forte); color: #ffffff; border-radius: 999px; padding: 8px 12px; font-size: 15px; font-weight: 800; }
 .cc-peca-apoio { font-size: 15px; font-weight: 600; }
-.cc-peca-qr { align-self: flex-start; margin-top: 6px; background: var(--papel); color: var(--tinta); font-size: 11px; font-weight: 800; text-align: center; line-height: 1.2; border-radius: 10px; padding: 14px 10px; }
+.cc-peca-qr { background: var(--papel); color: var(--tinta); font-size: 11px; font-weight: 800; text-align: center; line-height: 1.2; border: 2px solid var(--linha); border-radius: 10px; padding: 22px 26px; }
+.cc-peca-passos { list-style: none; display: flex; gap: 8px; margin: 2px 0 0; padding: 0; width: 100%; }
+.cc-peca-passos li { flex: 1; font-size: 10px; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cc-peca-passos b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; font-size: 10px; }
 .cc-btn[disabled] { opacity: .5; cursor: not-allowed; }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import { filtrarTextoLivre } from '@/lib/privacidade/texto-livre'
@@ -27,32 +27,53 @@ function conferir(texto: string): Achado[] {
 /**
  * Tela 6: o kit da semana (spec §9).
  *
- * **Quem escolhe o desenho é o dono, e só entre opções fechadas.** O Casa
- * Cheia escreve o texto a partir da ação que o dono aprovou e sugere uma
- * combinação, mas não inventa layout, não gera imagem e não cria QR. Três
- * razões, nesta ordem:
+ * **A peça já nasce pronta, e o que o dono personaliza é a logo da casa.**
+ * Essa decisão vem de olhar as peças que as casas de fato usam no Comer Fora:
+ * display de acrílico na mesa e cartaz no balcão, todos com a mesma estrutura
+ * — faixa da marca em cima, QR no meio, passo a passo embaixo — e a única
+ * coisa que muda de casa para casa é a logo no topo. Então a tela segue essa
+ * forma em vez de inventar outra:
  *
- * 1. A peça é do kit do Comer Fora, e o QR é o oficial. Uma peça desenhada
- *    livremente sai da identidade do programa e vira material que a casa não
- *    pode usar — e o dono só descobre na hora de imprimir.
- * 2. Desenho gerado na hora não tem como ser conferido pelo motor. Tudo nesta
- *    tela ou é escolha do dono, ou é texto que veio de uma ação aprovada por
- *    ele; nada aparece sem passar por um dos dois.
- * 3. Contraste é acessibilidade, não gosto. As paletas abaixo são as da
- *    proposta, já conferidas; um gerador de cor livre quebraria isso sem
- *    aviso.
- *
- * O "pedir uma sugestão" existe e é o papel da IA aqui: ela propõe a
- * combinação, o dono vê a peça mudar e aceita ou mexe. Nada é impresso
- * sozinho.
+ * 1. A estrutura é fixa (`FAIXA`, QR, passos). Não é escolha de gosto: é o que
+ *    faz o cliente reconhecer a peça de longe e saber que ali se pede pelo
+ *    app. Peça fora da identidade do programa é peça que a casa não pode usar,
+ *    e o dono só descobriria na hora de imprimir.
+ * 2. A logo é do dono, e fica **só neste navegador**: ela entra por
+ *    `URL.createObjectURL` para a prévia e nada é enviado nem guardado. Sem
+ *    logo a peça continua completa — é o default, e imprime assim mesmo.
+ * 3. O que a IA faz aqui é escolher a versão e escrever a linha a partir da
+ *    ação que o dono aprovou. Ela não desenha, não gera imagem e não cria QR:
+ *    desenho gerado na hora não tem como ser conferido pelo motor, e contraste
+ *    é acessibilidade, não gosto.
  */
 
-type Paleta = 'vermelho' | 'vinho' | 'creme'
+/** A faixa da peça do kit. Texto fixo: é a parte que não é da casa, é do programa. */
+const FAIXA = 'Peça aqui pelo Comer Fora'
 
-const PALETAS: Readonly<Record<Paleta, { rotulo: string; fundo: string; tinta: string }>> = {
-  vermelho: { rotulo: 'Vermelho do Comer Fora', fundo: 'var(--vermelho)', tinta: '#ffffff' },
-  vinho: { rotulo: 'Vinho', fundo: 'var(--vinho)', tinta: '#ffffff' },
-  creme: { rotulo: 'Creme', fundo: 'var(--creme)', tinta: 'var(--vermelho-texto)' },
+/** Os três passos impressos no pé da peça, como no material do kit. */
+const PASSOS = [
+  'Aponte a câmera para o QR Code',
+  'Escolha o que quiser no cardápio',
+  'Faça o check-in e ganhe selo',
+] as const
+
+type Versao = 'clara' | 'cheia'
+
+const VERSOES: Readonly<
+  Record<Versao, { rotulo: string; onde: string; fundo: string; tinta: string }>
+> = {
+  clara: {
+    rotulo: 'Clara',
+    onde: 'a do display de acrílico, para a mesa',
+    fundo: 'var(--papel)',
+    tinta: 'var(--tinta)',
+  },
+  cheia: {
+    rotulo: 'Vermelha',
+    onde: 'a cheia, que se enxerga do outro lado do salão',
+    fundo: 'var(--vermelho)',
+    tinta: '#ffffff',
+  },
 }
 
 type Formato = 'mesa' | 'cartaz'
@@ -63,38 +84,42 @@ const FORMATOS: Readonly<Record<Formato, { rotulo: string; medida: string; largu
     cartaz: { rotulo: 'Cartaz de parede', medida: 'A4, para o balcão', largura: 360 },
   }
 
-/** A sugestão da IA: combinação, nunca desenho novo. */
-const SUGESTAO = { paleta: 'vermelho' as Paleta, formato: 'mesa' as Formato }
-
 export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
   // O texto vem da ação de salão da semana, que é a que gera peça. Sem ela, a
-  // tela não inventa chamada: diz que não há peça a montar ainda.
+  // tela não inventa chamada: fica a linha do programa, que serve sempre.
   const acaoDeSalao = casa.cartoes.find((cartao) => cartao.frente === 'salao')
   const acaoDeCartela = casa.cartoes.find((cartao) => cartao.frente === 'cartela')
 
-  const [paleta, setPaleta] = useState<Paleta>('vermelho')
+  // A sugestão da IA: versão e formato, nunca desenho novo. Ação de salão pede
+  // peça que se vê de longe; sem ela, o display de mesa é o que o kit já traz.
+  const sugestao = acaoDeSalao
+    ? { versao: 'cheia' as Versao, formato: 'cartaz' as Formato }
+    : { versao: 'clara' as Versao, formato: 'mesa' as Formato }
+
+  const [versao, setVersao] = useState<Versao>('clara')
   const [formato, setFormato] = useState<Formato>('mesa')
-  const [chamada, setChamada] = useState(
-    acaoDeSalao ? acaoDeSalao.tituloDoCartao : 'Peça da semana'
+  const [logo, setLogo] = useState<string | null>(null)
+  const [linha, setLinha] = useState(
+    acaoDeSalao
+      ? acaoDeSalao.tituloDoCartao
+      : acaoDeCartela
+        ? 'Sua cartela começa na primeira visita'
+        : 'Peça pelo app aqui na mesa'
   )
-  const [apoio, setApoio] = useState(
-    acaoDeCartela
-      ? 'Primeira vez aqui? Sua cartela já começa com selos.'
-      : 'Faça o check-in pelo Comer Fora e comece a sua cartela.'
-  )
-  const [frasePraEquipe, setFrasePraEquipe] = useState(
-    'Já fez o check-in? Hoje vale selo.'
-  )
+  const [frasePraEquipe, setFrasePraEquipe] = useState('Já fez o check-in? Hoje vale selo.')
   const [aceitouSugestao, setAceitouSugestao] = useState(false)
 
-  const cores = PALETAS[paleta]
+  // A logo vive num object URL enquanto a tela está aberta, e some junto com
+  // ela. Nada sai do navegador: o Casa Cheia não guarda arquivo da casa.
+  useEffect(() => {
+    if (!logo) return
+    return () => URL.revokeObjectURL(logo)
+  }, [logo])
+
+  const cores = VERSOES[versao]
   const medida = FORMATOS[formato]
 
-  const achados = [
-    ...conferir(chamada),
-    ...conferir(apoio),
-    ...conferir(frasePraEquipe),
-  ]
+  const achados = [...conferir(linha), ...conferir(frasePraEquipe)]
   const temDadoPessoal = achados.length > 0
 
   return (
@@ -106,10 +131,11 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
       />
       <main className="cc-envelope cc-corpo">
         <div>
-          <h2>A peça sai da ação, não do zero</h2>
+          <h2>A peça já está pronta — falta a sua logo</h2>
           <p className="cc-sub">
-            O texto vem da ação que você aprovou. O QR é sempre o oficial do seu kit do
-            Comer Fora — o Casa Cheia não cria QR nem imprime nada sozinho.
+            A faixa, o QR e o passo a passo são os do kit do Comer Fora e não mudam: é
+            assim que o cliente reconhece a peça. O que é da casa é a logo e a linha da
+            ação que você aprovou.
           </p>
         </div>
 
@@ -119,25 +145,40 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
               <h3 id="previa">Como a peça vai ficar</h3>
               <div
                 className="cc-peca"
-                style={{
-                  background: cores.fundo,
-                  color: cores.tinta,
-                  width: medida.largura,
-                }}
+                style={{ background: cores.fundo, color: cores.tinta, width: medida.largura }}
                 role="img"
-                aria-label={`Prévia da peça: ${chamada}. ${apoio} Com o QR oficial do kit. ${medida.rotulo}, ${cores.rotulo}.`}
+                aria-label={`Prévia da peça: faixa “${FAIXA}”, ${
+                  logo ? 'a logo da casa' : 'o nome da casa'
+                } no topo, a linha “${linha}”, o QR oficial do kit e os três passos. Versão ${cores.rotulo.toLowerCase()}, ${medida.rotulo.toLowerCase()}.`}
               >
-                <b className="cc-peca-casa">{casa.nome}</b>
-                <strong className="cc-peca-chamada">{chamada}</strong>
-                <span className="cc-peca-apoio">{apoio}</span>
+                <span className="cc-peca-logo" aria-hidden="true">
+                  {logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={logo} alt="" />
+                  ) : (
+                    <b>{casa.nome}</b>
+                  )}
+                </span>
+                <strong className="cc-peca-faixa" aria-hidden="true">
+                  {FAIXA}
+                </strong>
                 <span className="cc-peca-qr" aria-hidden="true">
                   QR oficial
                   <br />
                   do seu kit
                 </span>
+                <span className="cc-peca-apoio">{linha}</span>
+                <ol className="cc-peca-passos" aria-hidden="true">
+                  {PASSOS.map((passo, i) => (
+                    <li key={passo}>
+                      <b>{i + 1}</b>
+                      {passo}
+                    </li>
+                  ))}
+                </ol>
               </div>
               <p className="cc-sub">
-                {medida.rotulo} · {medida.medida} · {cores.rotulo}
+                {medida.rotulo} · {medida.medida} · versão {cores.rotulo.toLowerCase()}
               </p>
               {temDadoPessoal ? (
                 <div className="cc-conta" role="alert">
@@ -182,22 +223,51 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
 
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="ajustes">
-              <h3 id="ajustes">O que você escolhe</h3>
+              <h3 id="ajustes">O que é da sua casa</h3>
 
               <fieldset className="cc-grupo">
-                <legend>Cor da peça</legend>
+                <legend>Logo da casa</legend>
+                <label className="cc-campo">
+                  <span>Arquivo de imagem (PNG, JPG ou SVG)</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml"
+                    onChange={(e) => {
+                      const arquivo = e.target.files?.[0]
+                      setLogo(arquivo ? URL.createObjectURL(arquivo) : null)
+                    }}
+                  />
+                </label>
+                <p className="cc-sub">
+                  {logo
+                    ? 'A logo entrou na prévia. Ela fica só neste navegador: nada é enviado nem guardado.'
+                    : 'Sem logo a peça sai com o nome da casa e funciona do mesmo jeito — é assim que ela já está.'}
+                </p>
+                {logo ? (
+                  <button
+                    type="button"
+                    className="cc-btn cc-btn--vazio"
+                    onClick={() => setLogo(null)}
+                  >
+                    Tirar a logo
+                  </button>
+                ) : null}
+              </fieldset>
+
+              <fieldset className="cc-grupo">
+                <legend>Versão</legend>
                 <div className="cc-dias">
-                  {(Object.keys(PALETAS) as Paleta[]).map((chave) => (
+                  {(Object.keys(VERSOES) as Versao[]).map((chave) => (
                     <button
                       key={chave}
                       type="button"
-                      aria-pressed={paleta === chave}
-                      onClick={() => setPaleta(chave)}
+                      aria-pressed={versao === chave}
+                      onClick={() => setVersao(chave)}
                     >
                       <span className="cc-marca-dia" aria-hidden="true">
-                        {paleta === chave ? '✓' : '×'}
+                        {versao === chave ? '✓' : '×'}
                       </span>
-                      {PALETAS[chave].rotulo}
+                      {VERSOES[chave].rotulo}
                     </button>
                   ))}
                 </div>
@@ -224,25 +294,16 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
 
               <div className="cc-campos">
                 <label className="cc-campo">
-                  <span>Chamada</span>
+                  <span>A linha da sua ação</span>
                   <input
                     type="text"
-                    value={chamada}
+                    value={linha}
                     maxLength={60}
-                    onChange={(e) => setChamada(e.target.value)}
+                    onChange={(e) => setLinha(e.target.value)}
                   />
                 </label>
                 <label className="cc-campo">
-                  <span>Linha de apoio</span>
-                  <input
-                    type="text"
-                    value={apoio}
-                    maxLength={80}
-                    onChange={(e) => setApoio(e.target.value)}
-                  />
-                </label>
-                <label className="cc-campo">
-                  <span>Frase para a equipe</span>
+                  <span>Frase para a equipe (vai no verso)</span>
                   <input
                     type="text"
                     value={frasePraEquipe}
@@ -255,17 +316,21 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
               <div className="cc-conta">
                 <strong>Sugestão do Casa Cheia</strong>
                 <span>
-                  Para esta semana, {PALETAS[SUGESTAO.paleta].rotulo.toLowerCase()} no{' '}
-                  {FORMATOS[SUGESTAO.formato].rotulo.toLowerCase()}: é a peça que o kit já
-                  traz pronta, e a que a equipe reconhece de longe. A escolha continua sua.
+                  Para esta semana, a versão {VERSOES[sugestao.versao].rotulo.toLowerCase()} no{' '}
+                  {FORMATOS[sugestao.formato].rotulo.toLowerCase()}:{' '}
+                  {VERSOES[sugestao.versao].onde}
+                  {acaoDeSalao
+                    ? ', e a ação desta semana é de salão'
+                    : ', e é a peça que o kit já traz pronta'}
+                  . A escolha continua sua.
                 </span>
                 <div className="cc-linha-botoes">
                   <button
                     type="button"
                     className="cc-btn cc-btn--vazio"
                     onClick={() => {
-                      setPaleta(SUGESTAO.paleta)
-                      setFormato(SUGESTAO.formato)
+                      setVersao(sugestao.versao)
+                      setFormato(sugestao.formato)
                       setAceitouSugestao(true)
                     }}
                   >
@@ -287,25 +352,23 @@ export function TelaDoKit({ casa }: { casa: CasaDeExemplo }) {
             <h3 id="oque">O que vai na peça, e o que o Casa Cheia não faz</h3>
             <ul className="cc-lista-limpa">
               <li>
-                O texto vem{' '}
+                A faixa <b>“{FAIXA}”</b>, o QR e os três passos são do kit do Comer Fora e
+                não mudam. <b>O Casa Cheia não cria QR</b> e não gera imagem de prato.
+              </li>
+              <li>
+                A logo é sua e fica só neste navegador — ela não é enviada, não é guardada e
+                some quando você fecha a tela. Sem ela a peça já está pronta.
+              </li>
+              <li>
+                A linha vem{' '}
                 {acaoDeSalao
                   ? 'da ação de salão desta semana, que você aprova na tela da semana'
                   : 'de você: esta casa ainda não tem ação de salão nesta semana'}
-                . Prato e foto são do seu cardápio.
-              </li>
-              <li>
-                O QR é sempre o oficial do kit do Comer Fora. <b>O Casa Cheia não cria QR</b>{' '}
-                e não gera imagem de prato.
+                .
               </li>
               <li>
                 Frase para a equipe: <b>“{frasePraEquipe}”</b> — vai no verso, para quem
                 atende lembrar do selo.
-              </li>
-              <li>
-                A cor e o formato são escolha sua, entre as opções do kit. O Casa Cheia
-                sugere uma combinação e aplica se você mandar; ele não redesenha a peça
-                sozinho, porque peça fora da identidade do programa é peça que você não pode
-                usar.
               </li>
             </ul>
           </section>
