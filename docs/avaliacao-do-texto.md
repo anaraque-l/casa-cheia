@@ -50,6 +50,23 @@ tom do dono 8,6; sem promessa nem jargão 10,0. **Uma casa de cinco passou na r�
 **O que ainda separa o texto da régua:** frase longa com duas ideias, que derruba a clareza, e o
 cartão de horários da cantina, onde o texto ainda explica o horário fraco de um jeito difícil de seguir.
 
+### O texto que está no ar, e a v8
+
+O texto das casas de exemplo foi gerado com a v7, o modelo médio e o juiz. O limite de uso da API
+acabou no meio da geração. Ficaram com texto do modelo o bistrô (8,2, pior critério 6) e o café (7,2,
+pior critério 5). A cantina e a pizzaria ficaram com o texto reserva, que passa pelas mesmas travas.
+Nenhum chegou a 9.
+
+A v8 ataca o que o juiz repetiu nessas notas:
+
+- o diagnóstico abre pelo recado de maior peso, em uma ou duas frases curtas;
+- o cartão de troca do benefício usa uma medida só, a meta em "de cada 10", sem "um quarto" ao lado;
+- o cartão fecha dizendo o que acontece quando o dono aceita, e não "se fizer sentido";
+- dois cartões não pedem a mesma coisa ao garçom;
+- a mensagem ao cliente perto do prêmio vem com o conteúdo sugerido.
+
+O texto reserva seguiu as mesmas regras. **A v8 ainda não tem nota:** ela depende de a API voltar.
+
 ## A escolha do modelo, e o custo
 
 Escritor: o modelo médio. Juiz: o modelo mais forte. A combinação deu a maior nota, e o custo não

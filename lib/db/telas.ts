@@ -405,12 +405,12 @@ const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta' | 'leitura'> & {
   },
   {
     chave: 'cartela_vencendo_7_dias',
-    leitura: 'Selos que vencem nos próximos 7 dias. Uma mensagem 1:1 pelo CRM do Comer Fora lembra antes de o cliente perder.',
+    leitura: 'Selos que vencem nos próximos 7 dias. Uma mensagem pelo app do Comer Fora lembra antes de o cliente perder.',
     alerta: () => false
   },
   {
     chave: 'cartela_uma_visita',
-    leitura: 'Vieram uma vez só. Uma mensagem 1:1 de boas-vindas pelo CRM do Comer Fora puxa a segunda visita.',
+    leitura: 'Vieram uma vez só. Uma mensagem de boas-vindas pelo app do Comer Fora puxa a segunda visita.',
     alerta: () => false
   },
   {

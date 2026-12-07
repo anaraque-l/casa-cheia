@@ -79,7 +79,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Quem está perto do prêmio tende a voltar antes. Mande uma mensagem a eles pelo app do Comer Fora e peça ao garçom para lembrar da cartela na hora da conta.',
+            'Quem está perto do prêmio tende a voltar antes. Mande a eles pelo app do Comer Fora: "Falta só um selo para o seu prêmio". Na hora da conta, o garçom lembra da cartela a quem já tem.',
         },
       ])
       return { titulo: 'Clientes perto do prêmio', frase: r.texto, numeros: r.numeros }
@@ -93,7 +93,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Se o cliente já sair da primeira visita com um selo, ele tende a seguir até o prêmio. Ninguém fica mais longe do prêmio do que já está. Se fizer sentido, aceite este cartão.',
+            'Um selo de presente logo no início, além do da visita, tende a fazer o cliente seguir até o prêmio. Ninguém fica mais longe do prêmio do que já está. Aceite este cartão e o cliente já sai da primeira visita com esse selo.',
         },
       ])
       return { titulo: 'Primeira visita já com um selo', frase: r.texto, numeros: r.numeros }
@@ -112,7 +112,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         },
         {
           exige: [],
-          texto: 'Se fizer sentido, aceite este cartão. Você pode ajustar ou recusar.',
+          texto: 'Aceite este cartão para ligar o cupom só nesses horários. Você pode ajustar ou recusar.',
         },
       ])
       return { titulo: 'Cupom nos horários fracos', frase: r.texto, numeros: r.numeros }
@@ -121,7 +121,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
       return {
         titulo: 'Divulgar o benefício na mesa',
         frase:
-          'Quem já está na mesa talvez ainda não conheça o benefício. Peça ao garçom para contar na hora da conta. O display do Comer Fora fica pronto para você revisar e imprimir.',
+          'Quem ainda não tem cartela talvez não conheça o benefício. Peça ao garçom para contar a essa pessoa na hora da conta. O display do Comer Fora fica pronto para você revisar e imprimir.',
         numeros: [],
       }
     case 'retorno': {
@@ -144,7 +144,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Vale trocar por outro, como uma mensagem pelo app do Comer Fora para quem já veio. Se fizer sentido, aceite este cartão.',
+            'Vale trocar por outro, como uma mensagem pelo app do Comer Fora para quem já veio. Aceite este cartão e escolha no app o benefício que entra no lugar.',
         },
       ])
       return { titulo: 'Trocar o benefício atual', frase: r.texto, numeros: r.numeros }
