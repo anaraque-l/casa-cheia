@@ -407,7 +407,7 @@ export const acao = pgTable('acao', {
   versaoMotor: text('versao_motor'),
   hashEntrada: text('hash_entrada'),
   decisao: decisaoEnum('decisao').notNull().default('pendente'),
-  ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
+  ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg> | Record<string, unknown>>(),  // cartela ou benefício; forma conferida em decisao.ts
   decididaEm: timestamp('decidida_em', { withTimezone: true }),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [

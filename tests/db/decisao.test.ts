@@ -139,6 +139,42 @@ describe('decidirAcao', () => {
     expect((await acao(cafe, 1)).decisao).toBe('pendente')
   })
 
+  it('o benefício inteiro do editor também é um ajuste, conferido campo a campo', async () => {
+    const cupom = {
+      tipo: 'cupom', valor: 15, minimoPedido: 60, tetoResgatesSemana: 30,
+      validadeDias: 28, periodo: 'jantar', diasSemana: [2, 3]
+    }
+    const invalidos: unknown[] = [
+      { ...cupom, tipo: 'cartela' },              // cartela tem o seu próprio ajuste
+      { ...cupom, valor: 0 },                     // benefício de graça não é benefício
+      { ...cupom, diasSemana: [] },               // nenhum dia
+      { ...cupom, diasSemana: [2, 2] },           // dia repetido
+      { ...cupom, diasSemana: [7] },              // dia que não existe
+      { ...cupom, periodo: 'madrugada' },
+      { ...cupom, tetoResgatesSemana: 2.5 },
+      { ...cupom, metaCartela: 8 },               // cartela e cupom misturados
+      { tipo: 'cupom', valor: 15 }                // benefício pela metade
+    ]
+    for (const ajuste of invalidos) {
+      const r = await decidirAcao(db, {
+        restauranteId: cafe, semanaIso: SEMANA_DO_SEED, ordem: 1, decisao: 'ajustada', ajuste
+      })
+      expect(r.gravou, JSON.stringify(ajuste)).toBe(false)
+    }
+    expect((await acao(cafe, 1)).decisao).toBe('pendente')
+
+    const r = await decidirAcao(db, {
+      restauranteId: cafe, semanaIso: SEMANA_DO_SEED, ordem: 1, decisao: 'ajustada', ajuste: cupom
+    })
+    expect(r.gravou).toBe(true)
+    const a = await acao(cafe, 1)
+    expect(a.decisao).toBe('ajustada')
+    expect((await todasAsAcoes()).find((x) => x.id === a.id)!.ajuste_do_dono).toEqual(cupom)
+
+    // Volta a pendente, para os testes seguintes encontrarem o Café como estava.
+    expect(await desfazerDecisao(db, { restauranteId: cafe, semanaIso: SEMANA_DO_SEED, ordem: 1 })).toBe(true)
+  })
+
   it('pedido malformado ou ação que não existe não grava nada', async () => {
     const antes = await todasAsAcoes()
     expect(
