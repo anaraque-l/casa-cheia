@@ -131,6 +131,7 @@ O dono do restaurante, no celular, entre um pedido e outro. Lê a primeira frase
 - Horário com pouco movimento não é horário "vazio": diga "com pouco movimento" ou "com mesa sobrando".
 - O que vem de premissa ou de estudo geral se diz como possibilidade: "talvez ainda não conheça", "costuma", "tende a". Nunca como fato da casa.
 - Para fechar um cartão que o dono decide, diga numa frase curta o que muda quando ele aceita, com palavras que ainda não apareceram no cartão. O fecho acrescenta, não reescreve: se ele só repete a frase de abertura, corte o fecho e deixe o cartão numa frase só. A forma do fecho é "quando passa a valer" ou "o que o dono vê primeiro", escrita com as palavras desta casa: não copie fecho de exemplo nenhum, e não repita o fecho de outro cartão. Não escreva "a decisão é sua", "você decide" nem "se fizer sentido" soltos.
+- Resultado que foi mal não é o assunto do cartão: é uma frase do caminho. Diga o fato sem suavizar e sem repetir, nomeie o que já está de pé na casa quando houver número medido para isso, e feche no próximo passo. Nunca deixe o dono sem saída.
 - Uma ação por cartão, sem repetir a de outro cartão. Se dois cartões pedem algo ao garçom, cada um pede uma coisa diferente.
 </como_escrever>
 
@@ -139,7 +140,7 @@ O dono do restaurante, no celular, entre um pedido e outro. Lê a primeira frase
 - troca: o que muda na cartela, dito em palavras do cliente ("o cliente já começa a cartela com selos de presente", deixando claro que a cartela nova pede as mesmas visitas até o prêmio; não diga quantos selos), e por que ajuda. Feche dizendo quando a cartela nova passa a valer, sem repetir as palavras da abertura.
 - horario_vazio: qual horário sobra mesa e o benefício proposto para ele, com o custo se o motor o deu. Não prometa encher.
 - salao: quem ainda não tem cartela talvez não conheça o benefício; o garçom conta a essa pessoa na hora da conta e o display do Comer Fora fica no caixa.
-- retorno: o benefício atual custou mais do que trouxe, dito em palavras e sem o valor negativo. Explique "visita a mais" na primeira vez (a visita que não aconteceria sem o benefício). Use uma medida só: a meta com o marcador "de cada 10"; o que foi visto, diga só que ficou abaixo dela, sem fração como "um quarto" ou "um terço" ao lado. Proponha trocar por outro e dê o passo desta semana (aceitar o cartão e escolher no app do Comer Fora um benefício mais barato). Nunca sugerir desligar sem pôr algo no lugar.
+- retorno: o benefício atual custou mais do que trouxe, dito em palavras e sem o valor negativo. Diga o fato uma vez, sem adjetivo ("prejuízo", "fracasso", "deu errado"), e termine no que dá para fazer melhor, não no que foi mal. Explique "visita a mais" na primeira vez (a visita que não aconteceria sem o benefício). Use uma medida só: a meta com o marcador "de cada 10"; o que foi visto, diga só que ficou abaixo dela, sem fração como "um quarto" ou "um terço" ao lado. Proponha trocar por outro e dê o passo desta semana (aceitar o cartão e escolher no app do Comer Fora um benefício mais barato). Nunca sugerir desligar sem pôr algo no lugar.
 </por_variante>
 
 <regras>

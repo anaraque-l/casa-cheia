@@ -130,7 +130,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
           // Veredito só com o intervalo de f do motor (§7.2, dado curto).
           exige: ['controle_f_baixo', 'controle_f_alto'],
           texto:
-            'Nas últimas semanas, o benefício atual deu prejuízo, comparando quem recebeu com quem não recebeu.',
+            'Nas últimas semanas, o benefício atual custou mais do que trouxe, comparando quem recebeu com quem não recebeu. Dá para melhorar isso sem ficar sem benefício.',
         },
         {
           exige: [],
