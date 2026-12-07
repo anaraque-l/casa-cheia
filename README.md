@@ -2,7 +2,7 @@
 
 **"Quanta gente nova o Comer Fora trouxe para o meu salão — em reais, e com que margem de erro."**
 
-Protótipo de case. Não é produto oficial.
+Protótipo técnico, com dados sintéticos. Não é produto oficial.
 
 ---
 
@@ -19,7 +19,7 @@ Protótipo de case. Não é produto oficial.
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
 **812 testes em 56 arquivos**, na última medição (PR #67, 07/12). O limite nas escritas públicas entrou e está no ar. O que
-ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
+ainda não está de pé são as avaliações contra a URL publicada e a tag do último deploy bom. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
@@ -29,7 +29,7 @@ há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele n�
 
 ## Como avaliar isto em cinco minutos
 
-O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em ordem de leitura.
+Cinco perguntas, e onde cada uma está respondida, em ordem de leitura.
 
 | O que você quer ver | Onde está | Em uma frase |
 |---|---|---|
@@ -57,7 +57,7 @@ sempre mostra um número. Este prefere calar a boca.
 O desafio escolhido é fazer o dono do restaurante entrar no Comer Fora, divulgar no salão e ter mais
 retorno com isso, com controle dos números em poucos passos.
 
-Os números de partida do briefing são **fictícios**, e estão marcados como tal em todo o repositório.
+Os números de partida do desafio são **fictícios**, e estão marcados como tal em todo o repositório.
 Eles não provam nada; eles dizem o que o iFood quer discutir.
 
 | Número de partida | Rótulo |
@@ -77,7 +77,7 @@ O que **não** é fictício, e sustenta o diagnóstico:
 
 ### A pergunta que o diagnóstico realmente responde
 
-A leitura fácil é "falta material de divulgação". A nossa é outra, e é a tese deste case:
+A leitura fácil é "falta material de divulgação". A nossa é outra, e é a tese deste projeto:
 
 > **O dono não divulga porque não consegue provar que funciona — e o jeito mais simples de medir,
 > antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
@@ -109,7 +109,7 @@ Discover e Define do Double Diamond, completos, em
 por uma:
 
 `[FATO]` fonte pública · `[FICTÍCIO]` número de partida
-do briefing · `[OBS-ANA]` observado por mim no app, com data · `[INFERÊNCIA]` deduzido · `[HIPÓTESE]`
+do desafio · `[OBS-ANA]` observado por mim no app, com data · `[INFERÊNCIA]` deduzido · `[HIPÓTESE]`
 suposto, a validar · `[LACUNA]` **não foi possível confirmar**
 
 | O que foi pesquisado | O que trouxe |
@@ -262,7 +262,7 @@ Cada ficha também declara **de onde ela vem e o que a substitui**:
 |---|---|---|
 | `ja_medimos` | 2 | O nosso motor já produz esse número para esta casa. A ficha é só o ponto de partida enquanto não há semanas |
 | `com_mais_dado` | 5 | Vira medida assim que a casa acumular histórico |
-| `nunca_e_dado` | 8 | Regra de plataforma, conduta de produto ou premissa do briefing. Nenhum volume de dado transforma isso em medida |
+| `nunca_e_dado` | 8 | Regra de plataforma, conduta de produto ou premissa de partida. Nenhum volume de dado transforma isso em medida |
 
 Essa contagem é um teste, não uma estimativa. Ela responde a pergunta "por que não trocar tudo por
 banco?": **8 das 15 fichas nunca viram dado**, e as outras 7 são o degrau frio da escada de evidência,
@@ -289,7 +289,7 @@ Depois da trava, a frase passa por um segundo leitor, em
 |---|---|
 | `promessa` | "garante", "sempre", "com certeza", "100%" — linguagem que promete resultado |
 | `magnitude_sem_medida` | "dobra", "dispara", "muito mais" numa frase **sem nenhum número do motor** |
-| `premissa_como_fato` | "a maioria dos restaurantes…" apoiado numa ficha que é premissa do briefing |
+| `premissa_como_fato` | "a maioria dos restaurantes…" apoiado numa ficha que é premissa de partida |
 | `sem_lastro` | A frase só cita fichas de conduta ou premissa, nenhuma que sustente a frente |
 | `ganho_sem_medida` | "trouxe", "aumentou", "rendeu" ao lado de número que não é **medido** contra o grupo que não recebeu |
 
@@ -379,8 +379,8 @@ O modelo nunca aparece literal no código: é a variável `MODELO_AGENTE`, e há
 repositório procurando nome de modelo escrito à mão. A casa nova usa o modelo barato ao vivo; as três
 casas de exemplo são pré-calculadas uma vez e servidas do banco a custo zero.
 
-**A IA não lê imagem em lugar nenhum.** O briefing avisa que uma conversa com IA, sozinha, não é
-produto — o aviso é contra o chat solto, não a favor de visão computacional.
+**A IA não lê imagem em lugar nenhum.** Uma conversa com IA, sozinha, não é produto; a resposta a
+isso é tirar a IA do chat solto e pô-la dentro do laço, não acrescentar visão computacional.
 
 ---
 
@@ -393,7 +393,7 @@ benefício base da casa continua ligado para todos. Quem sorteia é o Comer Fora
 vê quem ficou de fora**: não há como ele tratar o grupo de controle de outro jeito.
 
 No MVP o sorteio é simulado no gerador sintético. Pedir isso ao iFood é o pedido de integração mais
-importante da apresentação, e está na lista de riscos da spec.
+importante do projeto, e está na lista de riscos da spec.
 
 ```
 visitas a mais = (taxa dos tratados − taxa do controle) × elegíveis tratados
@@ -447,7 +447,7 @@ grupo de controle por cliente passou a dar uma resposta melhor com menos exigên
 
 ## 6. Visão de negócio
 
-O case pede um número que mostre que funcionou, para o iFood e para quem usa. Um número só não
+O produto precisa de um número que mostre que funcionou, para o iFood e para quem usa. Um número só não
 basta: a retenção do plano chega tarde demais para guiar o produto, e um número de uso diz que o
 software foi aberto, não que o restaurante ganhou. Por isso a medida tem três camadas, cada uma com
 o seu ritmo, e **cada KPI tem um contrapeso** que impede de ganhar do jeito errado.
@@ -460,7 +460,7 @@ adesão ao Comer Fora → divulgação no salão → check-in → cliente volta 
         └──────────────── casas que ficam e mostram resultado trazem as próximas ────────────────┘
 ```
 
-As premissas do briefing (§1) dizem onde está a alavanca: a maioria dos parceiros ainda é só
+As premissas de partida (§1) dizem onde está a alavanca: a maioria dos parceiros ainda é só
 delivery, poucos divulgam no salão, e a meta é dobrar os usuários ativos do Comer Fora. Todas
 fictícias; o desenho abaixo vale com qualquer número no lugar delas.
 
@@ -503,7 +503,7 @@ métrica do produto: ela chega meses depois, mistura preço, estação e concorr
 mudar na semana. Para atribuir a permanência ao produto, o jeito honesto é o mesmo do resto: liberar
 o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `[HIPÓTESE]`
 
-**A métrica do case, e a prova do negócio.** O case parte de "só 20% divulgam no salão"
+**A métrica do desafio, e a prova do negócio.** O desafio parte de "só 20% divulgam no salão"
 `[FICTÍCIO]`. A norte mede se a casa ganhou cliente; a parte das casas com divulgação no salão
 **verificada** é o número que o iFood acompanha. A tese de que uma move a outra se testa com o mesmo
 sorteio: casas que recebem o Casa Cheia agora contra casas que recebem oito semanas depois, e quantas
@@ -546,8 +546,7 @@ uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.
 
 ## 7. Como isto foi construído
 
-O briefing pede um slide de processo com **prompts, APIs e riscos**. O caminho inteiro está versionado
-aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
+O processo, com **prompts, APIs e riscos**. O caminho inteiro está versionado aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 
 ### O caminho, em ordem
 
@@ -559,7 +558,7 @@ aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 | A primeira proposta | O copiloto de salão com sorteio de turnos, os cortes e por que foi substituído | [`docs/historico/proposta-anterior/`](docs/historico/proposta-anterior/README.md) |
 | A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`docs/produto/decisao-final.md`](docs/produto/decisao-final.md) |
 | Spec de implementação | Blocos, schema, assinaturas, invariantes | [`docs/engenharia/spec-implementacao-casa-cheia.md`](docs/engenharia/spec-implementacao-casa-cheia.md) |
-| Como medir o sucesso | A norte, a métrica do case, a prova do negócio, contrapesos e LGPD | [`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md) |
+| Como medir o sucesso | A norte, a métrica do desafio, a prova do negócio, contrapesos e LGPD | [`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md) |
 | O texto da semana | A régua do juiz e o que a nota não prova | [`docs/engenharia/avaliacao-do-texto.md`](docs/engenharia/avaliacao-do-texto.md) |
 
 **A spec foi reescrita no meio do caminho**, quando o sorteio de turnos deixou de ser o motor do
@@ -591,7 +590,7 @@ Três camadas, e a fronteira entre elas é deliberada:
 
 `npm test` **não toca a rede nem a chave**, por construção: `tests/setup/sem-rede.ts` troca
 `globalThis.fetch` por uma função que lança. As avaliações que precisam do modelo real rodam
-separadas, e a rodada que vale para a apresentação é contra a URL pública.
+separadas, e a rodada que vale é contra a URL pública.
 
 ### Riscos, e o que foi feito sobre cada um
 
@@ -607,7 +606,7 @@ separadas, e a rodada que vale para a apresentação é contra a URL pública.
 | **Estouro de custo da API** | Teto de gasto no workspace, pré-cálculo das casas de exemplo, modelo barato em produção |
 | **Chave vazando para o navegador** | A chave só existe no servidor; nada leva o prefixo `NEXT_PUBLIC_` |
 | **LGPD** | Nenhum dado pessoal entra no banco; sete barreiras com um teste cada |
-| **O link cair depois da entrega** | Tag de congelamento apontando para o último deploy bom |
+| **Um deploy novo derrubar o link** | Tag apontando para o último deploy bom, para voltar a ele |
 
 ### Privacidade: sete barreiras, cada uma com teste
 
@@ -763,11 +762,11 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 
 **O que falta:** as avaliações contra a URL publicada, o texto escrito pelo modelo em duas das
 quatro casas de exemplo (cantina e pizzaria estão no texto reserva, que passa pelas mesmas travas) e a
-tag de congelamento.
+tag do último deploy bom.
 
-### A ordem de corte, decidida antes da madrugada
+### A ordem de corte
 
-Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
+Se o escopo precisar encolher, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
 vira imagem estática; a tela de decisão vira link para a `docs/produto/decisao-final.md`; e o agente ao vivo para
 casa nova cai no reserva.
 
@@ -787,9 +786,9 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 | `GET /api/saude` com a Neon de verdade | 07/12/2026 | Na prévia do PR: 200, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, e a versão do prompt no ar |
 | `GET /api/saude` no link publicado | 07/12/2026 | Depois da promoção: 200, `no-store`, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, `gemini-2.5-flash`, prompt `semana-n6-v9` |
 | Uma escrita pelo link, ponta a ponta | 07/12/2026 | Tentada em produção: a trava barrou com "Muitas tentativas agora", e o log disse `teto_do_ip` — o sal e o contador na Neon estão vivos. A escrita em si segue sem prova: são 3 cadastros por endereço por dia, e o deste já estava gasto |
-| Limite de gasto do provedor, abaixo do crédito | — | Pendente, e é da Ana: fica na conta Google que emitiu a chave, fora da Vercel. Chave do plano gratuito não tem gasto a limitar; chave de projeto com faturamento tem orçamento no faturamento do projeto |
+| Limite de gasto do provedor, abaixo do crédito | — | Pendente: fica na conta Google que emitiu a chave, fora da Vercel. Chave do plano gratuito não tem gasto a limitar; chave de projeto com faturamento tem orçamento no faturamento do projeto |
 | Recarga automática de crédito desligada | — | Pendente, na mesma conta |
-| A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
+| A tag aponta para o último deploy bom | — | Pendente |
 
 ---
 
@@ -803,11 +802,11 @@ Esta seção não é rodapé. Ela é parte do produto: as mesmas linhas aparecem
 3. **Os números de partida são fictícios** e não medem o mercado.
 4. **O grupo de controle depende do iFood.** No MVP ele é simulado no gerador sintético. Sem o sorteio
    acontecendo dentro do Comer Fora, a medida não existe — e esse é o pedido de integração mais
-   importante da apresentação.
+   importante do projeto.
 5. **O grupo de controle mede a ação extra, não a pessoa.** Ele responde se o cupom ou a mensagem
    trouxe gente a mais, não se o convite funcionou para quem o recebeu.
 6. **Oito das quinze fichas nunca viram dado.** São regra de plataforma, conduta de produto e premissa
-   do briefing. Elas carregam o próprio limite escrito, e o revisor barra quem as trata como fato.
+   de partida. Elas carregam o próprio limite escrito, e o revisor barra quem as trata como fato.
 7. **Nem todo benefício do Comer Fora foi observado.** O que não foi está marcado como risco na spec,
    com plano B escrito.
 8. **Não há integração com PDV nem com o caixa.** A entrada são agregados.
@@ -823,7 +822,3 @@ cada objetivo: entender o produto, construir, ou discutir uma decisão. A pasta 
 `pesquisa/`, `produto/`, `engenharia/` e `historico/`; o que está em `historico/` é registro do
 processo e não vale como especificação.
 
----
-
-**Congelamento: 07/12/2026.** Depois da tag `demo-07-12` nada é tocado, e o link precisa sobreviver
-sozinho por tempo indeterminado.
