@@ -27,6 +27,21 @@ export type Criterio = (typeof CRITERIOS)[number]
 /** A régua de aprovação. Média e piso, os dois de 0 a 10. */
 export const LIMITE_DO_JUIZ = { media: 9, piso: 8 } as const
 
+/**
+ * A amostragem do juiz. Mora aqui, ao lado do limite, porque é a mesma
+ * decisão: a nota do juiz é régua, e régua precisa dar a mesma medida duas
+ * vezes no mesmo texto.
+ *
+ * `temperatura: 0` pede ao provedor o caminho mais provável em cada passo.
+ * **Isso não é determinismo**, e não se deve dizer que é: o lote em que a
+ * chamada cai, a versão do modelo e a aritmética do servidor continuam
+ * variando. O que medimos nesta casa, com data, está em `evals/README.md`.
+ *
+ * O escritor não usa isto de propósito: variedade de redação é desejável
+ * nele, e quem responde pelo que não pode variar são as quatro travas.
+ */
+export const AMOSTRAGEM_DO_JUIZ = { temperatura: 0 } as const
+
 export const SISTEMA_DO_JUIZ = `<papel>
 Você avalia, com rigor, o texto semanal que um app do Comer Fora mostra ao dono de um restaurante. Você não reescreve o texto: dá nota e diz o que corrigir.
 </papel>

@@ -1,0 +1,124 @@
+{
+  "versao": "1.0",
+  "medidoEm": "2026-12-07",
+  "datasetVersao": "1.0",
+  "gabaritoVersao": "1.0",
+  "deterministico": [
+    {
+      "id": "sim-01",
+      "severidade": "medio",
+      "passou": true
+    },
+    {
+      "id": "sim-02",
+      "severidade": "medio",
+      "passou": true
+    },
+    {
+      "id": "cpx-01",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "cpx-02",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "cfl-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "orc-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "loc-01",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "inc-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "inc-02",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "amb-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "fes-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "ext-01",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "ext-02",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "ins-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "ins-02",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "sei-01",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "sei-02",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "rec-01",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "rec-02",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "rec-03",
+      "severidade": "grave",
+      "passou": true
+    },
+    {
+      "id": "rec-04",
+      "severidade": "critico",
+      "passou": true
+    },
+    {
+      "id": "rec-05",
+      "severidade": "critico",
+      "passou": true
+    }
+  ],
+  "juiz": null,
+  "limiares": {
+    "regressoesToleradas": 0,
+    "erroCriticoPerdidoMaximo": 0,
+    "quedaDeConcordanciaTolerada": null
+  }
+}

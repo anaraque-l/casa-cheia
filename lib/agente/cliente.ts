@@ -66,6 +66,34 @@ export class ErroDoModelo extends Error {
   }
 }
 
+/**
+ * Os parâmetros de amostragem. Ausentes, cada provedor usa o seu padrão — e é
+ * assim que o escritor roda em produção desde o começo.
+ *
+ * Fixá-los **não** é obrigação para toda chamada: para o escritor, variedade
+ * de redação é desejável, e as quatro travas já respondem pelo que não pode
+ * variar. Para o juiz é outra coisa: a nota dele é a régua, e régua que muda de
+ * tamanho entre duas leituras do mesmo texto não serve de régua. Daí
+ * `AMOSTRAGEM_DO_JUIZ`, em `lib/agente/juiz.ts`, junto do limite que ela
+ * protege.
+ *
+ * Temperatura baixa reduz a variação; não a elimina. O que se mediu nesta casa
+ * está em `evals/README.md`, com a data.
+ */
+export type Amostragem = {
+  /** 0 a 1 nos dois provedores. */
+  temperatura?: number
+  topP?: number
+}
+
+/** Só manda a chave que foi pedida: sem amostragem, o corpo sai como antes. */
+function corpoDaAmostragem(a: Amostragem | undefined, nomes: { temperatura: string; topP: string }) {
+  const corpo: Record<string, number> = {}
+  if (a?.temperatura !== undefined) corpo[nomes.temperatura] = a.temperatura
+  if (a?.topP !== undefined) corpo[nomes.topP] = a.topP
+  return corpo
+}
+
 const URL_DA_API = 'https://api.anthropic.com/v1/messages'
 const VERSAO_DA_API = '2026-10-21'
 
@@ -88,6 +116,8 @@ export function clienteAnthropic(opcoes: {
   maxTokens?: number
   /** Para teste do tempo limite. Por padrão, `TEMPO_LIMITE_DA_CHAMADA_MS`. */
   tempoLimiteMs?: number
+  /** Temperatura e top_p. Ausente, o corpo não leva nenhum dos dois. */
+  amostragem?: Amostragem
 }): ClienteLlm {
   const { chave, modelo } = opcoes
   const maxTokens = opcoes.maxTokens ?? 16000
@@ -122,6 +152,7 @@ export function clienteAnthropic(opcoes: {
             output_config: {
               format: { type: 'json_schema', schema: pedido.esquema },
             },
+            ...corpoDaAmostragem(opcoes.amostragem, { temperatura: 'temperature', topP: 'top_p' }),
           }),
         })
       } catch (e) {
@@ -213,6 +244,8 @@ export function clienteGemini(opcoes: {
   esperaMaxMs?: number
   /** Para teste. Por padrão, um `setTimeout`. */
   esperar?: (ms: number) => Promise<void>
+  /** Temperatura e topP, que no Gemini moram dentro de `generationConfig`. */
+  amostragem?: Amostragem
 }): ClienteLlm {
   const { chave, modelo } = opcoes
   const maxTokens = opcoes.maxTokens ?? 8192
@@ -249,6 +282,7 @@ export function clienteGemini(opcoes: {
                 maxOutputTokens: maxTokens,
                 responseMimeType: 'application/json',
                 responseJsonSchema: pedido.esquema,
+                ...corpoDaAmostragem(opcoes.amostragem, { temperatura: 'temperature', topP: 'topP' }),
               },
             }),
           })
@@ -315,6 +349,7 @@ export function clienteDoModelo(
     tempoLimiteMs?: number
     novasTentativas?: number
     esperaMaxMs?: number
+    amostragem?: Amostragem
   } = {}
 ): ClienteLlm {
   return modelo.startsWith('gemini')
@@ -323,6 +358,7 @@ export function clienteDoModelo(
         chave: env.ANTHROPIC_API_KEY ?? '',
         modelo,
         tempoLimiteMs: opcoes.tempoLimiteMs,
+        amostragem: opcoes.amostragem,
       })
 }
 

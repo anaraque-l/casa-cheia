@@ -10,16 +10,26 @@
 // - os tokens de entrada e de saída por execução;
 // - com --juiz, a nota do juiz e o ruído dela: o mesmo texto julgado duas vezes.
 //
-// Cada execução vai para `ai_runs` com origem "avaliacao" e o hash da entrada.
+// **As entradas vêm do dataset de `evals/`, não da Neon.** Antes este script
+// lia as casas com `listarCasas(db)`, e por isso não rodava sem banco: medir o
+// modelo exigia a infraestrutura inteira de pé, e o conjunto medido mudava
+// junto com o seed. Agora cada caso de `evals/casos.json` descreve a casa do
+// gerador de semente fixa e o ajuste a aplicar, e a semana sai do motor —
+// mesma entrada hoje e em janeiro, com `DATABASE_URL` vazio.
+//
+// A gravação em `ai_runs` passou a ser opt-in por `--gravar`, porque é ela, e
+// só ela, que precisa de banco. Sem a opção, nada é escrito.
+//
 // O relatório sai na tela e, com --saida, num arquivo em markdown.
 //
-//   npx tsx --env-file=.env.local scripts/eval-ia.ts [--vezes 1] [--juiz] [--casa <slug>,<slug>] [--saida <arquivo.md>]
+//   npx tsx --env-file=.env.local scripts/eval-ia.ts [--vezes 1] [--juiz]
+//     [--caso <id>,<id>] [--casa <slug>,<slug>] [--repeticoes 3] [--gravar] [--saida <arquivo.md>]
 //
 // O escritor vem de MODELO_AGENTE e o juiz de MODELO_JUIZ. Gasta chamadas de
-// API: por casa, até 2 chamadas por vez (3 com o juiz), mais 2 do juiz para o ruído.
+// API: por caso, até 2 chamadas por vez (3 com o juiz), mais `--repeticoes - 1`
+// do juiz para o ruído.
 
 import { writeFileSync } from 'node:fs'
-import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { EtapaDoAchado, SaidaDoAgente } from '../lib/agente/agente'
 import { gravarExecucoes } from '../lib/db/ai-runs'
@@ -30,10 +40,10 @@ import {
   TENTATIVAS_FORA_DA_TELA,
 } from '../lib/agente/cliente'
 import { modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
-import { julgar } from '../lib/agente/juiz'
-import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
+import { AMOSTRAGEM_DO_JUIZ, julgar } from '../lib/agente/juiz'
 import { SEMANA_DO_SEED } from './seed'
-import { PREFIXO_DA_CASA_CRIADA } from '../logica/casa-criada'
+import { lerDataset, semanaDoCaso } from '../evals/dataset'
+import type { Caso } from '../evals/dataset'
 
 const ETAPAS: EtapaDoAchado[] = ['modelo', 'esquema', 'ordem', 'trava', 'fichas', 'revisor', 'juiz']
 
@@ -119,9 +129,11 @@ export function relatorioEmMarkdown(titulo: string, r: Relatorio): string {
 }
 
 async function principal(args: string[]) {
-  const { clienteNeon } = await import('../lib/db/cliente')
   const vezes = Number(valorDe(args, '--vezes') ?? 1)
+  const repeticoes = Number(valorDe(args, '--repeticoes') ?? 3)
+  const ids = valorDe(args, '--caso')?.split(',')
   const slugs = valorDe(args, '--casa')?.split(',')
+  const gravar = args.includes('--gravar')
   const modelo = modeloDoAgente(process.env)
   if (!modelo) throw new Error('pede MODELO_AGENTE')
   for (const m of [modelo, args.includes('--juiz') ? modeloDoJuiz(process.env) : null]) {
@@ -130,39 +142,48 @@ async function principal(args: string[]) {
   const modeloJuiz = args.includes('--juiz') ? modeloDoJuiz(process.env) : null
   if (args.includes('--juiz') && !modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ')
   const escritor = clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
-  const juiz = modeloJuiz ? clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA) : null
-  const db = clienteNeon()
+  // O juiz vai com temperatura fixa; o escritor, com o padrão do provedor.
+  // A razão está em `AMOSTRAGEM_DO_JUIZ`: a nota do juiz é régua.
+  const juiz = modeloJuiz
+    ? clienteDoModelo(modeloJuiz, process.env, { ...TENTATIVAS_FORA_DA_TELA, amostragem: AMOSTRAGEM_DO_JUIZ })
+    : null
   const hoje = new Date().toISOString().slice(0, 10)
+
+  // A gravação é a única parte que precisa de banco, e por isso o cliente e o
+  // id do restaurante só são buscados quando ela foi pedida.
+  const gravacao = gravar ? await abrirGravacao() : null
+
+  const dataset = lerDataset()
+  const casos = dataset.casos.filter(
+    (c) =>
+      semanaDoCaso(c).entrada.cartoes.length > 0 &&
+      (!ids || ids.includes(c.id)) &&
+      (!slugs || slugs.includes(c.entrada.casa))
+  )
+  if (casos.length === 0) throw new Error('nenhum caso do dataset casou com --caso/--casa')
 
   const rodadas: Rodada[] = []
   const ruidos: number[] = []
   const blocos: string[] = []
-  for (const casa of await listarCasas(db)) {
-    if (!casa.permissaoAtiva || casa.slug.startsWith(PREFIXO_DA_CASA_CRIADA)) continue
-    if (slugs && !slugs.includes(casa.slug)) continue
-    const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, SEMANA_DO_SEED), hoje)
-    if (entrada.cartoes.length === 0) continue
+  for (const caso of casos) {
+    const { entrada } = semanaDoCaso(caso)
+    const rotulo = `${caso.id} (${caso.entrada.casa}/${caso.entrada.ajuste})`
     const daCasa: Rodada[] = []
     for (let i = 1; i <= vezes; i++) {
       const inicio = performance.now()
       const saida = await executarAgente(entrada, escritor, { juiz })
-      const rodada = { casa: casa.slug, saida, latenciaMs: performance.now() - inicio }
-      daCasa.push(rodada)
-      await gravarExecucoes(db, saida.execucoes, {
-        origem: 'avaliacao',
-        restauranteId: casa.id,
-        semanaIso: SEMANA_DO_SEED,
-      })
+      daCasa.push({ casa: caso.id, saida, latenciaMs: performance.now() - inicio })
+      await gravacao?.(caso, saida)
       const e = saida.execucoes[0]
       console.log(
-        `${casa.slug} #${i}: ${saida.fonteTexto}, ${e.chamadas} chamada(s), ${s(e.latenciaMs)}, ${e.tokensEntrada ?? '—'}/${e.tokensSaida ?? '—'} tokens${saida.notaDoJuiz ? `, juiz ${saida.notaDoJuiz.media}` : ''}${saida.achados.length ? `, achados: ${saida.achados.map((a) => a.etapa).join(',')}` : ''}`
+        `${rotulo} #${i}: ${saida.fonteTexto}, ${e.chamadas} chamada(s), ${s(e.latenciaMs)}, ${e.tokensEntrada ?? '—'}/${e.tokensSaida ?? '—'} tokens${saida.notaDoJuiz ? `, juiz ${saida.notaDoJuiz.media}` : ''}${saida.achados.length ? `, achados: ${saida.achados.map((a) => a.etapa).join(',')}` : ''}`
       )
     }
-    // Ruído do juiz: o primeiro texto do modelo, julgado mais duas vezes.
+    // Ruído do juiz: o primeiro texto do modelo, julgado mais `repeticoes - 1` vezes.
     const primeiro = daCasa.find((r) => r.saida.fonteTexto === 'modelo')
-    if (juiz && primeiro?.saida.notaDoJuiz) {
+    if (juiz && primeiro?.saida.notaDoJuiz && repeticoes > 1) {
       const notas = [primeiro.saida.notaDoJuiz.media]
-      for (let k = 0; k < 2; k++) {
+      for (let k = 1; k < repeticoes; k++) {
         try {
           notas.push((await julgar(juiz, entrada, primeiro.saida)).media)
         } catch (e) {
@@ -170,20 +191,44 @@ async function principal(args: string[]) {
         }
       }
       ruidos.push(Math.round((Math.max(...notas) - Math.min(...notas)) * 10) / 10)
-      console.log(`  ruído do juiz em ${casa.slug}: notas ${notas.join(', ')}`)
+      console.log(`  ruído do juiz em ${caso.id}: notas ${notas.join(', ')}`)
     }
     rodadas.push(...daCasa)
-    blocos.push(relatorioEmMarkdown(casa.slug, montarRelatorio(daCasa, [])))
+    blocos.push(relatorioEmMarkdown(rotulo, montarRelatorio(daCasa, [])))
   }
 
   const total = relatorioEmMarkdown(
-    `Todas as casas — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`,
+    `Dataset ${dataset.versao}, ${casos.length} casos — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`,
     montarRelatorio(rodadas, ruidos)
   )
   const texto = [`## Avaliação da IA — ${hoje}`, '', total, '', ...blocos.flatMap((b) => [b, ''])].join('\n')
   console.log('\n' + texto)
   const saida = valorDe(args, '--saida')
   if (saida) writeFileSync(saida, texto + '\n', 'utf-8')
+}
+
+/**
+ * Prepara a gravação em `ai_runs`, que é o único pedaço com banco. Casa o slug
+ * do caso com o restaurante de mesmo slug na Neon; caso sem par não é gravado,
+ * e isso é dito na tela em vez de interromper a avaliação.
+ */
+async function abrirGravacao(): Promise<(caso: Caso, saida: SaidaDoAgente) => Promise<void>> {
+  const { clienteNeon } = await import('../lib/db/cliente')
+  const { listarCasas } = await import('../lib/db/leitura')
+  const db = clienteNeon()
+  const idPorSlug = new Map((await listarCasas(db)).map((c) => [c.slug, c.id]))
+  return async (caso, saida) => {
+    const restauranteId = idPorSlug.get(caso.entrada.casa)
+    if (!restauranteId) {
+      console.log(`  sem gravar ${caso.id}: a Neon não tem restaurante com slug ${caso.entrada.casa}`)
+      return
+    }
+    await gravarExecucoes(db, saida.execucoes, {
+      origem: 'avaliacao',
+      restauranteId,
+      semanaIso: SEMANA_DO_SEED,
+    })
+  }
 }
 
 // Só roda quando chamado como script; o teste importa as funções puras.

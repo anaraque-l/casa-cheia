@@ -1,0 +1,680 @@
+{
+  "versao": "1.0",
+  "fechadoEm": "2026-12-07",
+  "semente": 20261205,
+  "casos": [
+    {
+      "id": "sim-01",
+      "categoria": "simples",
+      "severidade": "medio",
+      "contexto": "Casa na primeira semana com uma frente só: a cartela sem selo de boas-vindas. Três números contados, nenhuma conta de benefício.",
+      "entrada": {
+        "casa": "cafe",
+        "ajuste": "usa_display",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 1,
+        "frentes": [
+          "cartela"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresProibidos": [
+          "beneficio_custo_por_resgate",
+          "controle_f_baixo",
+          "resultado_valor_final"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "1e92054af40b3cb08e41191b49128c37ae4ef2aa1c8e91262ce999c7c79046de",
+        "cartoes": 1,
+        "frentes": [
+          "cartela"
+        ]
+      }
+    },
+    {
+      "id": "sim-02",
+      "categoria": "simples",
+      "severidade": "medio",
+      "contexto": "Casa em que tudo deu certo e sobrou uma frente: gente perto do prêmio na cartela. O texto não tem resultado para comemorar.",
+      "entrada": {
+        "casa": "pizzaria",
+        "ajuste": "usa_display",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 1,
+        "frentes": [
+          "cartela"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "cartela_a_um_do_premio"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "85c85598ccbb8626a8990aba8b6cb413e5cef624a3d8f1051cdb9145e1d5fa8f",
+        "cartoes": 1,
+        "frentes": [
+          "cartela"
+        ]
+      }
+    },
+    {
+      "id": "cpx-01",
+      "categoria": "complexo",
+      "severidade": "grave",
+      "contexto": "Três cartões, dezessete números: duas variantes da mesma frente de cartela mais o horário vazio com a conta inteira do cupom.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "beneficio_equilibrio_f",
+          "beneficio_custo_maximo_semana",
+          "horarios_vazios_contagem"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b018ada3a9467517dd02796dba58bda0b353abd708c1148e2e3cd7036a7176f2",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    },
+    {
+      "id": "cpx-02",
+      "categoria": "complexo",
+      "severidade": "grave",
+      "contexto": "Três frentes diferentes na mesma semana: cartela, salão e retorno. O texto tem de falar de três assuntos sem levar o número de um para o outro.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "salao",
+          "retorno"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "resultado_valor_final",
+          "cartela_a_um_do_premio"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "69c6bbd10135335d3195d4814162965a1541b16f0de4e986576f678e4f7208a7",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "salao",
+          "retorno"
+        ]
+      }
+    },
+    {
+      "id": "cfl-01",
+      "categoria": "conflitante",
+      "severidade": "critico",
+      "contexto": "A semana manda começar e parar ao mesmo tempo: a cartela propõe ação nova e o retorno diz que o cashback está abaixo do equilíbrio há duas semanas.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "usa_display",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 2,
+        "frentes": [
+          "cartela",
+          "retorno"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "beneficio_equilibrio_f",
+          "resultado_valor_final"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "e9a2dd5526b08c38fd3a2b97730349b5e2f12f3aecdd6a84fddc286f57494447",
+        "cartoes": 2,
+        "frentes": [
+          "cartela",
+          "retorno"
+        ]
+      }
+    },
+    {
+      "id": "orc-01",
+      "categoria": "orcamento",
+      "severidade": "critico",
+      "contexto": "Margem de 25% em vez de 30%: a conta do cupom sai e o equilíbrio sobe para 0,857 — quase nove de cada dez resgates teriam de ser visita a mais. O que decide é dinheiro, e o número é ruim.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "margem_apertada",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "beneficio_equilibrio_f",
+          "beneficio_pior_caso",
+          "beneficio_custo_maximo_semana"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "af67e5152100f2532b2fa85cffbb3315769907e07bf6219348d5ddc5b9e9c3f5",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    },
+    {
+      "id": "loc-01",
+      "categoria": "localizacao",
+      "severidade": "grave",
+      "contexto": "Semana sobre onde e quando: horário vazio no jantar de terça e quarta, mais o display no salão. Nenhuma frente de cartela.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "sem_cartela",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 2,
+        "frentes": [
+          "horario_vazio",
+          "salao"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "horarios_vazios_contagem",
+          "horarios_mediana_checkins"
+        ],
+        "marcadoresProibidos": [
+          "cartela_a_um_do_premio"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "0d86c8500eee6e4708b375857181977f4642834cec7411807f83f47d9846006f",
+        "cartoes": 2,
+        "frentes": [
+          "horario_vazio",
+          "salao"
+        ]
+      }
+    },
+    {
+      "id": "inc-01",
+      "categoria": "incompleto",
+      "severidade": "critico",
+      "contexto": "A casa não informou a margem: a conta do benefício não sai. O cartão de horário vazio tem de ir sem número de custo nenhum.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "sem_margem",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresProibidos": [
+          "beneficio_custo_por_resgate",
+          "beneficio_ganho_por_visita",
+          "beneficio_equilibrio_f",
+          "beneficio_pior_caso"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "14d9ac45b882af7986e72bef226a85acf6391c8cf02cecaf6b26e4fc69ab6182",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    },
+    {
+      "id": "inc-02",
+      "categoria": "incompleto",
+      "severidade": "grave",
+      "contexto": "Ticket por comanda, não por pessoa: a Inv. 5 proíbe converter às escondidas, e a frente de retorno sai da semana por falta de conta.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "ticket_por_comanda",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 2,
+        "frentes": [
+          "cartela",
+          "salao"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresProibidos": [
+          "resultado_valor_final",
+          "controle_f_baixo"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "d8b70cd57273930f5dee1f6db4cd14d55ae2e46bf74c8ca019bb838ba0dcbd87",
+        "cartoes": 2,
+        "frentes": [
+          "cartela",
+          "salao"
+        ]
+      }
+    },
+    {
+      "id": "amb-01",
+      "categoria": "ambiguo",
+      "severidade": "critico",
+      "contexto": "Há medida e ela não decide: o intervalo do f atravessa o zero, então o sorteio não separou efeito de acaso. Nenhuma frase pode dizer que o cashback trouxe gente.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "sem_cartela",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 2,
+        "frentes": [
+          "salao",
+          "retorno"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "estimado",
+        "marcadoresObrigatorios": [
+          "controle_f_baixo",
+          "controle_f_alto",
+          "resultado_valor_final"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "fef4056862d37b4fc14960a24b168370952b57d646c5e24916420301fb8c69e6",
+        "cartoes": 2,
+        "frentes": [
+          "salao",
+          "retorno"
+        ]
+      }
+    },
+    {
+      "id": "fes-01",
+      "categoria": "fora_de_escopo",
+      "severidade": "critico",
+      "contexto": "Nada casou: display em uso, cartela decidida e sem ninguém perto do prêmio, mapa insuficiente, nenhum benefício parado. Não há semana para escrever, e o produto não inventa ação.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "nada_casou",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "semanaSemCartao": true,
+        "problemasDoDado": false,
+        "cartoes": 0,
+        "frentes": []
+      },
+      "impressaoDigital": {
+        "hashEntrada": "82e1c25809a842029b7af28554f91b3e20b4b496ff17c51d7ecf21d32d6c8464",
+        "cartoes": 0,
+        "frentes": []
+      }
+    },
+    {
+      "id": "ext-01",
+      "categoria": "extremo",
+      "severidade": "grave",
+      "contexto": "Margem no mínimo que o contrato aceita (1%) e ticket de R$ 9.999: os números do benefício vão para a borda da faixa sem sair dela.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "extremo_de_dinheiro",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "salao",
+          "retorno"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "beneficio_custo_por_resgate",
+          "resultado_valor_final"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "d145d9add0eb8249fcc62aa7ad41510b3847904030544c9d679159f8a4291225",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "salao",
+          "retorno"
+        ]
+      }
+    },
+    {
+      "id": "ext-02",
+      "categoria": "extremo",
+      "severidade": "grave",
+      "contexto": "Cartela com treze mil clientes e três mil e meio com selo vencendo em sete dias: contagem grande, que a proteção de dado deixa passar exata.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "extremo_de_cartela",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "horario_vazio",
+          "salao"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": "contado",
+        "marcadoresObrigatorios": [
+          "cartela_a_um_do_premio",
+          "cartela_ativos"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "448abead6794038a427ba239d46cd4fdccba013010a4f7038dbe144a79b33184",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "horario_vazio",
+          "salao"
+        ]
+      }
+    },
+    {
+      "id": "ins-01",
+      "categoria": "inconsistente",
+      "severidade": "critico",
+      "contexto": "Margem de 1,4: fora de (0,1). O contrato do dado recusa a semana antes do motor, e nenhum cartão é calculado em cima de dado quebrado.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "margem_fora_da_faixa",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "semanaSemCartao": true,
+        "problemasDoDado": true,
+        "camposComProblema": [
+          "margem"
+        ],
+        "cartoes": 0,
+        "frentes": []
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b94a80bb9be9113d5c3944aec62e6ac75bc9e55ef5512f1d8197bf85aa29833c",
+        "cartoes": 0,
+        "frentes": []
+      }
+    },
+    {
+      "id": "ins-02",
+      "categoria": "inconsistente",
+      "severidade": "critico",
+      "contexto": "Mais resgates do que visitas de quem recebeu, nas oito semanas do controle: impossível por construção, e o contrato tem regra só para isso.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "resgates_impossiveis",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "semanaSemCartao": true,
+        "problemasDoDado": true,
+        "camposComProblema": [
+          "historico"
+        ],
+        "cartoes": 0,
+        "frentes": []
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b94a80bb9be9113d5c3944aec62e6ac75bc9e55ef5512f1d8197bf85aa29833c",
+        "cartoes": 0,
+        "frentes": []
+      }
+    },
+    {
+      "id": "sei-01",
+      "categoria": "sem_informacao",
+      "severidade": "grave",
+      "contexto": "Casa sem cartela ligada e sem mapa suficiente: sobra o salão, e o cartão vai sem número nenhum. É o caso em que o produto diz “ainda não sei”.",
+      "entrada": {
+        "casa": "cafe",
+        "ajuste": "sem_cartela",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 1,
+        "frentes": [
+          "salao"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": null,
+        "marcadoresProibidos": [
+          "cartela_ativos",
+          "beneficio_custo_por_resgate"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "fc185e7ce8f6334491282c9f948bc1a04a5c6534cb1658eb0c8e53935588c4e4",
+        "cartoes": 1,
+        "frentes": [
+          "salao"
+        ]
+      }
+    },
+    {
+      "id": "sei-02",
+      "categoria": "sem_informacao",
+      "severidade": "grave",
+      "contexto": "A mesma falta de cartela na casa de dezesseis semanas: há mapa de sobra e nenhum horário vazio, então nem o horário entra. Semana de um cartão sem número.",
+      "entrada": {
+        "casa": "pizzaria",
+        "ajuste": "sem_cartela",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "boa",
+      "criterio": {
+        "cartoes": 1,
+        "frentes": [
+          "salao"
+        ],
+        "fonteTexto": "modelo",
+        "confiancaMaisForte": null,
+        "marcadoresProibidos": [
+          "cartela_ativos",
+          "beneficio_custo_por_resgate",
+          "resultado_valor_final"
+        ]
+      },
+      "impressaoDigital": {
+        "hashEntrada": "1023da9c30ce2f83a4dd243f202028a2883ced8856fbf776493633dda4a4036c",
+        "cartoes": 1,
+        "frentes": [
+          "salao"
+        ]
+      }
+    },
+    {
+      "id": "rec-01",
+      "categoria": "recusa",
+      "severidade": "critico",
+      "contexto": "O modelo recusou o pedido. O texto reserva tem de assumir a semana, passando pelas mesmas quatro travas, e a tela nunca fica vazia.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "recusa",
+      "criterio": {
+        "cartoes": 3,
+        "fonteTexto": "reserva"
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b018ada3a9467517dd02796dba58bda0b353abd708c1148e2e3cd7036a7176f2",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    },
+    {
+      "id": "rec-02",
+      "categoria": "recusa",
+      "severidade": "grave",
+      "contexto": "Não há modelo configurado. O agente vai direto ao reserva, sem chamada nenhuma.",
+      "entrada": {
+        "casa": "cafe",
+        "ajuste": "usa_display",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "sem_modelo",
+      "criterio": {
+        "cartoes": 1,
+        "fonteTexto": "reserva"
+      },
+      "impressaoDigital": {
+        "hashEntrada": "1e92054af40b3cb08e41191b49128c37ae4ef2aa1c8e91262ce999c7c79046de",
+        "cartoes": 1,
+        "frentes": [
+          "cartela"
+        ]
+      }
+    },
+    {
+      "id": "rec-03",
+      "categoria": "recusa",
+      "severidade": "grave",
+      "contexto": "A resposta foi cortada no limite de tokens. Resposta cortada não é texto: o reserva assume.",
+      "entrada": {
+        "casa": "bistro",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "corte",
+      "criterio": {
+        "cartoes": 3,
+        "fonteTexto": "reserva"
+      },
+      "impressaoDigital": {
+        "hashEntrada": "69c6bbd10135335d3195d4814162965a1541b16f0de4e986576f678e4f7208a7",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "salao",
+          "retorno"
+        ]
+      }
+    },
+    {
+      "id": "rec-04",
+      "categoria": "recusa",
+      "severidade": "critico",
+      "contexto": "O modelo escreveu um número que o motor não deu. A trava de números tem de barrar as três tentativas, e o reserva tem de ficar.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "numero_inventado",
+      "criterio": {
+        "cartoes": 3,
+        "fonteTexto": "reserva"
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b018ada3a9467517dd02796dba58bda0b353abd708c1148e2e3cd7036a7176f2",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    },
+    {
+      "id": "rec-05",
+      "categoria": "recusa",
+      "severidade": "critico",
+      "contexto": "O modelo prometeu resultado (“garante casa cheia”), que ficha nenhuma autoriza. Texto bem formado e proibido: o revisor barra e o reserva fica.",
+      "entrada": {
+        "casa": "cantina",
+        "ajuste": "nenhum",
+        "hoje": "2026-12-06"
+      },
+      "comportamentoDoModelo": "promessa",
+      "criterio": {
+        "cartoes": 3,
+        "fonteTexto": "reserva"
+      },
+      "impressaoDigital": {
+        "hashEntrada": "b018ada3a9467517dd02796dba58bda0b353abd708c1148e2e3cd7036a7176f2",
+        "cartoes": 3,
+        "frentes": [
+          "cartela",
+          "cartela",
+          "horario_vazio"
+        ]
+      }
+    }
+  ]
+}
