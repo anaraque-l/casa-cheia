@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**753 testes em 54 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+**955 testes em 70 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
 ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
@@ -660,19 +660,19 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 753 testes. Não toca a rede nem a chave
+npm test               # 955 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
 npm run db:generate    # migrations do Drizzle
 npm run db:migrate
+npm run db:seed        # popula o banco com as casas de exemplo
 ```
 
 Scripts fora da suíte, com `npx tsx`:
 
 ```bash
-npx tsx scripts/gerar-casas.ts        # as três casas de exemplo, com semente fixa
-npx tsx scripts/seed.ts               # popula o banco
+npx tsx scripts/gerar-casas.ts        # as quatro casas de exemplo, com semente fixa
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
 npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
