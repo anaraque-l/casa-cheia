@@ -42,6 +42,11 @@ export function RodapeDoCase() {
             “ainda não sei” em vez de dar um número.
           </li>
           <li>
+            <b>Diz quem escreve.</b> O texto da semana vem de um modelo de IA do Google
+            (Gemini), que recebe só números somados. No plano gratuito desta demonstração,
+            o Google pode usar o pedido para melhorar os produtos dele.
+          </li>
+          <li>
             <b>Não pede nem guarda dado pessoal.</b> Não pergunta o nome do restaurante,
             e a casa que você cria some em 7 dias, ou antes, com &quot;Apagar meus
             dados&quot;. O seu endereço de internet vira um código que muda a cada dia.

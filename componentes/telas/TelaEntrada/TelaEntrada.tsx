@@ -353,6 +353,12 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
             semana. O nome do restaurante não é pedido nem guardado.
           </span>
           <span>
+            <b>Quem escreve:</b> o texto da semana é escrito por um modelo de IA do Google
+            (Gemini). Ele recebe só os números somados da semana, nunca um nome. Nesta
+            demonstração usamos o plano gratuito, em que o Google pode usar o pedido para
+            melhorar os produtos dele.
+          </span>
+          <span>
             <b>Seu endereço (IP):</b> não é guardado. Só um código dele, que muda a cada
             dia, conta quantas vezes você usou o link, e é apagado no dia seguinte.
           </span>
