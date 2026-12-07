@@ -34,7 +34,13 @@ case · `[CÓDIGO]` conferido no repositório · `[SIMULAÇÃO]` conta própria,
    sorteio e comparar quantas passam a divulgar (§5.1). É o experimento que decide se o iFood
    escala o produto.
 6. **O iFood ganha na mensalidade, e ela se decide no 4º mês.** O Comer Fora cobra R$ 99 por mês,
-   com os três primeiros meses isentos `[FATO-IFOOD]` (pesquisa, §2.3). A prova do negócio passa a
+   com os três primeiros meses isentos `[FATO-IFOOD]` (pesquisa, §2.3; reconferido em 07/12/2026 no
+   [blog de parceiros do iFood](https://blog-parceiros.ifood.com.br/comer-fora/), que diz também que
+   não há comissão sobre o pedido do salão — só a mensalidade). Reforço achado na mesma conferência:
+   um executivo do iFood declara que a proposta **não visa receita direta sobre cada reserva**
+   ([Exame](https://exame.com/negocios/do-delivery-ao-salao-como-o-ifood-quer-ocupar-mesas-vazias-em-restaurantes/)).
+   Se não há take rate por reserva, a mensalidade não é *uma* receita do Comer Fora: é a receita. O
+   que torna a casa que paga o 4º mês o resultado certo, e não uma escolha entre várias. A prova do negócio passa a
    ter como resultado principal **a casa que paga a 1ª mensalidade**.
 7. **Cliente novo não se mede pela lista da casa.** A ação que sai pelo CRM só alcança quem já está
    na lista, ou seja, quem já é cliente: "clientes novos a mais" seria zero por construção. A
@@ -436,6 +442,21 @@ números de uma mesma tela para pegar essa diferença; é trabalho aberto `[LACU
 - **A definição de "divulga no salão" do case não é conhecida.** A §4.2 propõe uma; a linha de base
   de 20% `[FICTÍCIO]` pode não ser comparável.
 - **A janela de retorno de 30 dias é convenção**, sem base na literatura lida `[LACUNA]`.
+  Busca de 07/12/2026 atrás de base externa: **não há pesquisa revisada por pares** sobre a janela.
+  O que existe é material de fornecedor de software de restaurante, e ele se contradiz na própria
+  pergunta — retorno em 30 dias fica em 25–30% na Regulr, 36% na Bloom Intelligence e 39,5% na
+  Rewardly, com definições diferentes (qualquer retorno × membro de programa de fidelidade). Nenhum
+  vira `[FATO]`, que neste repositório exige pesquisa publicada com autor e ano.
+  **O que as fontes têm em comum, e só isso se aproveita:** o intervalo entre a 1ª e a 2ª visita se
+  concentra em **10 a 18 dias** em três delas, medidas de jeitos diferentes. Isso não valida o
+  número 30, mas sustenta a direção: uma janela de 30 dias fica **depois** da massa dos retornos, e
+  erra para o lado de capturar demais, não de cortar cedo. Para a norte, que é diferença entre
+  tratados e controle, cortar tarde custa sensibilidade; cortar cedo custa o efeito inteiro.
+  **A janela segue sendo escolha de produto, não fato** — e a hora de fixá-la é com o dado real da
+  casa: a 1ª leitura da distribuição de intervalo entre visitas substitui esta linha.
+  Fontes: [Regulr](https://regulr.ai/for/restaurants/repeat-visit-program),
+  [Bloom Intelligence](https://bloomintelligence.com/blog/restaurant-benchmarks/),
+  [Rewardly](https://rewardly.me/blog/customer-retention-rate-by-industry) — todas comerciais.
 - **Os tamanhos de amostra supõem taxas de base** entre 20% e 45%. Com o dado real, refazer.
 - **A troca de delivery por salão** pode ser grande ou nula. Não há dado público `[LACUNA]`.
 - **A taxa de pagamento no 4º mês não é pública.** Os tamanhos da §5.1 são hipóteses.
