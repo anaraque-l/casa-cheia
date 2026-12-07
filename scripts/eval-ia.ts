@@ -23,7 +23,12 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { EtapaDoAchado, SaidaDoAgente } from '../lib/agente/agente'
 import { gravarExecucoes } from '../lib/db/ai-runs'
-import { chaveQueOModeloPede, clienteDoModelo, TEMPO_LIMITE_DA_CHAMADA_MS } from '../lib/agente/cliente'
+import {
+  chaveQueOModeloPede,
+  clienteDoModelo,
+  TEMPO_LIMITE_DA_CHAMADA_MS,
+  TENTATIVAS_FORA_DA_TELA,
+} from '../lib/agente/cliente'
 import { modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
 import { julgar } from '../lib/agente/juiz'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
@@ -124,8 +129,8 @@ async function principal(args: string[]) {
   }
   const modeloJuiz = args.includes('--juiz') ? modeloDoJuiz(process.env) : null
   if (args.includes('--juiz') && !modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ')
-  const escritor = clienteDoModelo(modelo)
-  const juiz = modeloJuiz ? clienteDoModelo(modeloJuiz) : null
+  const escritor = clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
+  const juiz = modeloJuiz ? clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA) : null
   const db = clienteNeon()
   const hoje = new Date().toISOString().slice(0, 10)
 
@@ -143,9 +148,15 @@ async function principal(args: string[]) {
       const saida = await executarAgente(entrada, escritor, { juiz })
       const rodada = { casa: casa.slug, saida, latenciaMs: performance.now() - inicio }
       daCasa.push(rodada)
-      await gravarExecucoes(db, saida.execucoes, { origem: 'avaliacao', restauranteId: casa.id, semanaIso: SEMANA_DO_SEED })
+      await gravarExecucoes(db, saida.execucoes, {
+        origem: 'avaliacao',
+        restauranteId: casa.id,
+        semanaIso: SEMANA_DO_SEED,
+      })
       const e = saida.execucoes[0]
-      console.log(`${casa.slug} #${i}: ${saida.fonteTexto}, ${e.chamadas} chamada(s), ${s(e.latenciaMs)}, ${e.tokensEntrada ?? '—'}/${e.tokensSaida ?? '—'} tokens${saida.notaDoJuiz ? `, juiz ${saida.notaDoJuiz.media}` : ''}${saida.achados.length ? `, achados: ${saida.achados.map((a) => a.etapa).join(',')}` : ''}`)
+      console.log(
+        `${casa.slug} #${i}: ${saida.fonteTexto}, ${e.chamadas} chamada(s), ${s(e.latenciaMs)}, ${e.tokensEntrada ?? '—'}/${e.tokensSaida ?? '—'} tokens${saida.notaDoJuiz ? `, juiz ${saida.notaDoJuiz.media}` : ''}${saida.achados.length ? `, achados: ${saida.achados.map((a) => a.etapa).join(',')}` : ''}`
+      )
     }
     // Ruído do juiz: o primeiro texto do modelo, julgado mais duas vezes.
     const primeiro = daCasa.find((r) => r.saida.fonteTexto === 'modelo')
@@ -165,7 +176,10 @@ async function principal(args: string[]) {
     blocos.push(relatorioEmMarkdown(casa.slug, montarRelatorio(daCasa, [])))
   }
 
-  const total = relatorioEmMarkdown(`Todas as casas — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`, montarRelatorio(rodadas, ruidos))
+  const total = relatorioEmMarkdown(
+    `Todas as casas — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`,
+    montarRelatorio(rodadas, ruidos)
+  )
   const texto = [`## Avaliação da IA — ${hoje}`, '', total, '', ...blocos.flatMap((b) => [b, ''])].join('\n')
   console.log('\n' + texto)
   const saida = valorDe(args, '--saida')
