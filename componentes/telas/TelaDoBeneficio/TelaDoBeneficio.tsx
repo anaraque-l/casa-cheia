@@ -291,7 +291,9 @@ export function TelaDoBeneficio({
               iniciais={casa.iniciais}
               regra={`${
                 periodo === 'almoco' ? 'Almoço' : periodo === 'jantar' ? 'Jantar' : 'O dia todo'
-              } nos dias indicados · Mín. R$ ${formatarPtBr(minimoUsado, 2)} · ${formatarPtBr(validadeUsada, 0)} dias`}
+              } nos dias indicados · Mín. R$ ${formatarPtBr(minimoUsado, 2)} · ${formatarPtBr(validadeUsada, 0)} ${
+                validadeUsada === 1 ? 'dia' : 'dias'
+              }`}
               dias={
                 diasEscolhidos.length > 0
                   ? diasEscolhidos.map((d) => d.curto).join(' e ')
