@@ -2,7 +2,7 @@
 
 **"Quanta gente nova o Comer Fora trouxe para o meu salão — em reais, e com que margem de erro."**
 
-Protótipo de case para o processo seletivo **iFood GenAI 2027, trilha AI Builder**. Não é produto
+Protótipo de case **iFood GenAI 2027, trilha AI Builder**. Não é produto
 oficial do iFood.
 
 ---
