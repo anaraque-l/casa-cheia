@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**745 testes em 53 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+**753 testes em 54 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
 ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
@@ -650,7 +650,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 745 testes. Não toca a rede nem a chave
+npm test               # 753 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -674,7 +674,17 @@ Quatro variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE`, a chave do prove
 fica fechada: é o desenho do guarda em `lib/privacidade/guarda-escrita.ts`. A conferência das quatro
 roda na partida do servidor, em [`instrumentation.ts`](instrumentation.ts): faltando qualquer uma, o
 servidor não atende, com a variável nomeada no erro. É melhor que servir um link navegável com todo
-botão mudo. Uma opcional,
+botão mudo. E dá para conferir de fora, sem entrar em painel nenhum:
+
+```bash
+curl -s https://casa-cheia-ebon.vercel.app/api/saude
+```
+
+A rota [`app/api/saude/route.ts`](app/api/saude/route.ts) responde 200 quando as quatro variáveis
+existem e o banco responde, e 503 quando falta alguma, dizendo **qual**. Ela diz se cada variável
+existe, nunca o valor de nenhuma; não escreve nada e não chama o modelo, então não custa chamada de
+API. Traz também a versão do prompt e a do motor, que é o que torna um texto da semana rastreável. Uma
+opcional,
 `MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
 `gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
 (`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo
@@ -720,6 +730,8 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 |---|---|---|
 | Deploy abre em navegador sem sessão | 07/12/2026 | A entrada e `/casa/cantina-do-bairro` leem do banco, sem erro de console |
 | As variáveis do link existem em produção | 07/12/2026 | `DATABASE_URL`, `MODELO_AGENTE`, `GEMINI_API_KEY` e `SAL_LIMITE_USO` presentes, e o deploy no ar é posterior a todas |
+| A partida falha quando falta variável | 07/12/2026 | `next start` com o ambiente vazio: `Failed to prepare server`, as três nomeadas, e HTTP 500 em `/` |
+| `GET /api/saude` responde o estado | 07/12/2026 | 503 com `banco.respondeu: false` e as quatro variáveis em `true`, sem vazar valor nenhum |
 | Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
 | Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
 | Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
