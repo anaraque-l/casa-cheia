@@ -47,7 +47,7 @@ sempre mostra um número. Este prefere calar a boca.
 
 ## O deck do case, slide a slide
 
-O envio tem nove páginas, feitas para serem defendidas em oito minutos com a demo ao vivo dentro.
+O envio tem dez páginas, feitas para serem defendidas em oito minutos com a demo ao vivo dentro.
 Cada página é um recorte. **O material extra não é um segundo arquivo: é esta página**, que abre
 cada assunto por inteiro, com a origem de cada número ao lado dele.
 
@@ -56,18 +56,23 @@ cada assunto por inteiro, com a origem de cada número ao lado dele.
 | 1 | Capa | — |
 | 2 | Sumário — oito minutos, com a demo dentro | — |
 | 3 | O desafio — a mesa vazia que ninguém vê | [§1](#1-o-problema) e [§2](#2-a-pesquisa) |
-| 4 | Como funciona — três telas, do sinal à publicação | [§3](#3-a-resposta) |
-| 5 | Fim da demo — o que ficou verde, e o que não ficou | [Estado da construção](#estado-da-construção) e [Conferências manuais](#conferências-manuais) |
-| 6 | Para quem, e como medir | [§5](#5-a-medição-é-o-produto) e [§6](#6-visão-de-negócio) |
-| 7 | Processo · prompts — como o prompt do escritor evoluiu | [Sobre os prompts](#sobre-os-prompts) e [§4](#4-onde-a-ia-entra-e-onde-ela-não-entra) |
-| 8 | Processo · APIs e riscos — o que escolhi, e o que pode dar errado | [Stack](#stack) e [Riscos, e o que foi feito sobre cada um](#riscos-e-o-que-foi-feito-sobre-cada-um) |
-| 9 | Processo · a conexão — a decisão aprovada sai por uma API, e volta medida | [A conexão com o Comer Fora é simulada, e o laço fecha](#a-conexão-com-o-comer-fora-é-simulada-e-o-laço-fecha) |
+| 4 | Fim da demo — o que ficou verde, e o que não ficou | [Estado da construção](#estado-da-construção) e [Conferências manuais](#conferências-manuais) |
+| 5 | Para quem, e como medir | [§5](#5-a-medição-é-o-produto) e [§6](#6-visão-de-negócio) |
+| 6 | Processo · prompts — como o prompt do escritor evoluiu | [Sobre os prompts](#sobre-os-prompts) |
+| 7 | O escritor e o juiz — papel, medição, nossos testes, a saída | [§4](#4-onde-a-ia-entra-e-onde-ela-não-entra) e [Como o teste separa o nosso código do modelo](#como-o-teste-separa-o-nosso-código-do-modelo) |
+| 8 | Processo · APIs — o que escolhi, e por quê | [Stack](#stack) |
+| 9 | Riscos, por camada — IA, código, negócio e dados | [Riscos, e o que foi feito sobre cada um](#riscos-e-o-que-foi-feito-sobre-cada-um), [Privacidade: sete barreiras, cada uma com teste](#privacidade-sete-barreiras-cada-uma-com-teste) e [§9](#9-o-que-este-produto-não-sabe) |
+| 10 | A conexão — a decisão aprovada sai por uma API, e volta medida | [A conexão com o Comer Fora é simulada, e o laço fecha](#a-conexão-com-o-comer-fora-é-simulada-e-o-laço-fecha) |
 
-**O que ficou de fora do envio, e vive aqui.** O apêndice: as travas do escritor uma a uma, como o
-teste separa o nosso código do modelo, as sete barreiras de privacidade, a conta dos testes do dia e
-as quatro casas de exemplo. Está em [§4](#4-onde-a-ia-entra-e-onde-ela-não-entra),
-[§7](#7-como-isto-foi-construído) e [§8](#8-técnico) — e o que o produto **não** sabe está em
-[§9](#9-o-que-este-produto-não-sabe), escrito por extenso, não em rodapé.
+A página 3 do deck original — as três telas, do sinal à publicação — saiu do envio porque a demo ao
+vivo mostra as mesmas telas melhor do que uma imagem delas. Quem lê sem a demo encontra a mesma
+coisa em [§3](#3-a-resposta).
+
+**O que ficou de fora do envio, e vive aqui.** O apêndice: as travas do escritor uma a uma, as sete
+barreiras de privacidade com o teste de cada uma, a conta dos testes do dia e as quatro casas de
+exemplo. Está em [§4](#4-onde-a-ia-entra-e-onde-ela-não-entra), [§7](#7-como-isto-foi-construído) e
+[§8](#8-técnico) — e o que o produto **não** sabe está em [§9](#9-o-que-este-produto-não-sabe),
+escrito por extenso, não em rodapé.
 
 ---
 
