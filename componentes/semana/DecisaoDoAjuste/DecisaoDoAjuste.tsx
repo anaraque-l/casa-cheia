@@ -9,6 +9,7 @@ import {
 } from '@/app/acoes-do-dono'
 import type { AjusteGravado } from '@/contratos/semana'
 import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
+import { fraseDoComerFora } from '@/logica/frase-do-comer-fora'
 import {
   DECISAO_INICIAL,
   clicarAprovar,
@@ -71,7 +72,12 @@ export function DecisaoDoAjuste({
       const r = await noBanco(acao.ordem)
       if (!r.gravou && r.motivo === 'sem_banco') return
       setLocal(null)
-      if (r.gravou) return
+      if (r.gravou) {
+        // O ajuste aprovado é o que de fato chega à plataforma hoje: é aqui
+        // que a frase aparece na maior parte das vezes.
+        if (r.comerFora) setAviso(fraseDoComerFora(r.comerFora))
+        return
+      }
       if (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar') {
         setAviso(fraseDaBarreira(r.motivo))
       } else if (r.motivo === 'nao_gravou') {
