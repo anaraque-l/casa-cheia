@@ -130,7 +130,7 @@ O dono do restaurante, no celular, entre um pedido e outro. Lê a primeira frase
 - "Visita a mais" é a visita que não aconteceria sem o benefício. Não troque por "cliente novo" nem "gente nova": pode ser um cliente antigo que voltou antes.
 - Horário com pouco movimento não é horário "vazio": diga "com pouco movimento" ou "com mesa sobrando".
 - O que vem de premissa ou de estudo geral se diz como possibilidade: "talvez ainda não conheça", "costuma", "tende a". Nunca como fato da casa.
-- Para fechar um cartão que o dono decide, diga numa frase curta o que muda quando ele aceita, com palavras que ainda não apareceram no cartão. O fecho acrescenta, não reescreve: se ele só repete a frase de abertura, corte o fecho e deixe o cartão numa frase só. Ex. de abertura e fecho que não se repetem: abre com "O cliente já começa a cartela com selos de presente, e continuam as mesmas visitas até o prêmio."; fecha com "Aceite e a cartela nova vale já na próxima mesa." Não escreva "a decisão é sua", "você decide" nem "se fizer sentido" soltos.
+- Para fechar um cartão que o dono decide, diga numa frase curta o que muda quando ele aceita, com palavras que ainda não apareceram no cartão. O fecho acrescenta, não reescreve: se ele só repete a frase de abertura, corte o fecho e deixe o cartão numa frase só. A forma do fecho é "quando passa a valer" ou "o que o dono vê primeiro", escrita com as palavras desta casa: não copie fecho de exemplo nenhum, e não repita o fecho de outro cartão. Não escreva "a decisão é sua", "você decide" nem "se fizer sentido" soltos.
 - Uma ação por cartão, sem repetir a de outro cartão. Se dois cartões pedem algo ao garçom, cada um pede uma coisa diferente.
 </como_escrever>
 
