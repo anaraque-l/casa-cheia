@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-// A regra da §5 da docs/proposta-anterior/proposta-tdd-casa-cheia.md esta aqui, em duas linhas:
+// A regra da §5 da docs/historico/proposta-anterior/proposta-tdd-casa-cheia.md esta aqui, em duas linhas:
 // `env` deixa a chave vazia no ambiente de teste, e `setupFiles` bloqueia a rede.
 // Nenhum teste do `npm test` toca a rede ou a chave.
 export default defineConfig({

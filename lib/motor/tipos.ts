@@ -2,14 +2,14 @@
 //
 // Os tipos de base do motor, e o contrato que a tela consome.
 //
-// Fonte da verdade: docs/spec-implementacao-casa-cheia.md §3.1 (tipos),
+// Fonte da verdade: docs/engenharia/spec-implementacao-casa-cheia.md §3.1 (tipos),
 // §3.10 (`SaidaLeitura`) e §3.11 (`Prontidao`, `Bloqueio`).
 //
 // **Este arquivo é o lado do backend do contrato.** O front, que vive no
 // repositório do Lovable, declara o seu próprio `src/contratos/leitura.ts`
-// a partir da §5 e da §17.2 do `docs/proposta-anterior/prompt-lovable-front.md`. Os dois precisam
+// a partir da §5 e da §17.2 do `docs/historico/proposta-anterior/prompt-lovable-front.md`. Os dois precisam
 // ser comparados campo a campo antes do acoplamento — a lista do que comparar
-// está na §9 do docs/proposta-anterior/BACKEND_DESIGN_REVIEW.md. Foi exatamente a falta desse
+// está na §9 do docs/historico/proposta-anterior/BACKEND_DESIGN_REVIEW.md. Foi exatamente a falta desse
 // confronto que produziu as divergências C4, C5 e C6.
 
 // ---------------------------------------------------------------------------

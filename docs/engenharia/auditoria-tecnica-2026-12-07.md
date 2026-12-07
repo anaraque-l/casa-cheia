@@ -66,7 +66,7 @@ tokens e latência; limite de escrita do link; telas lendo a Neon; E1 de calibra
 de cobertura) e E3 de citações (bateria adversária com captura 100% e falso positivo zero).
 
 **Implementado, mas não validado depois da última mudança:** escritor e juiz com o **Gemini**. O
-provedor virou Gemini em 07/12 (crédito da Anthropic acabou) e `docs/avaliacao-do-texto.md` diz, ele
+provedor virou Gemini em 07/12 (crédito da Anthropic acabou) e `docs/engenharia/avaliacao-do-texto.md` diz, ele
 mesmo, que as notas da tabela não foram refeitas. As notas que existem são do Claude, na v7.
 
 **Só na bancada:** o juiz, como acima.
@@ -137,7 +137,7 @@ negativo. Em particular, não há o caso que o pedido nomeia: texto bem escrito 
 
 **B3 · O ruído do juiz é medido, mas não fica.** `scripts/eval-ia.ts:161-174` julga o mesmo texto
 três vezes e guarda o maior intervalo. O número aparece no relatório da rodada e em uma frase do
-`docs/avaliacao-do-texto.md` ("pode variar alguns décimos"); não há valor registrado, série histórica
+`docs/engenharia/avaliacao-do-texto.md` ("pode variar alguns décimos"); não há valor registrado, série histórica
 nem limiar.
 
 **B4 · Nenhum parâmetro de amostragem é fixado.** Os dois clientes montam o corpo da chamada sem
@@ -160,7 +160,7 @@ O README é o que a banca lê. Cada linha abaixo é verificável.
 | README, Estado da construção | falta "o limite nas escritas públicas" | feito, e já está em `main` |
 | README §8 | "três variáveis de ambiente" | quatro, com `SAL_LIMITE_USO` |
 | README, Conferências manuais | cinco linhas, todas "—" | nenhuma registrada |
-| README §4 vs `docs/avaliacao-do-texto.md` | N6 verde com o juiz | o texto no ar tem 8,2 e 7,2, piso 6 e 5 — abaixo da régua do próprio código (média 9, piso 8) |
+| README §4 vs `docs/engenharia/avaliacao-do-texto.md` | N6 verde com o juiz | o texto no ar tem 8,2 e 7,2, piso 6 e 5 — abaixo da régua do próprio código (média 9, piso 8) |
 
 ### D · Entrega e git (hoje é o congelamento)
 
@@ -197,13 +197,13 @@ um visitante — ela fica só no caminho de desenvolvimento, que é para o que f
 ### F · A prova de fora, que não existia (criada em 07/12)
 
 A auditoria não tinha como provar, sem entrar no painel da Vercel, que o que está no ar está
-configurado. `GET /api/saude` ([`app/api/saude/route.ts`](../app/api/saude/route.ts), a única rota do
+configurado. `GET /api/saude` ([`app/api/saude/route.ts`](../../app/api/saude/route.ts), a única rota do
 projeto) responde isso: 200 quando as quatro variáveis existem e o banco responde, 503 quando falta
 alguma, dizendo qual. Lê, nunca escreve, não chama o modelo e não devolve o valor de variável nenhuma
 — um teste confere que o valor não aparece em lugar nenhum da resposta, nem na mensagem de erro do
 banco, que volta só com o nome do erro porque a do driver carrega host e usuário.
 
-A conta mora em [`lib/saude.ts`](../lib/saude.ts), com o ambiente e o executor por parâmetro, como o
+A conta mora em [`lib/saude.ts`](../../lib/saude.ts), com o ambiente e o executor por parâmetro, como o
 relógio e a semente no motor: por isso os oito casos de `tests/saude/saude.test.ts` rodam contra o
 PGlite, sem rede e sem chave.
 
@@ -241,7 +241,7 @@ de entrada.
 
 Barrado, aqui, é a resposta certa, e prova mais do que uma escrita teria provado. O teto de
 `cadastro` é de 3 por visitante por dia (`LIMITES_DE_ESCRITA`, em
-[`lib/privacidade/guarda-escrita.ts`](../lib/privacidade/guarda-escrita.ts)) e já estava gasto neste
+[`lib/privacidade/guarda-escrita.ts`](../../lib/privacidade/guarda-escrita.ts)) e já estava gasto neste
 endereço. Para o contador responder `teto_do_ip` foi preciso que o sal existisse, que o HMAC do
 endereço fosse calculado e que `uso_api` fosse lida e escrita na Neon de produção: faltando o sal, o
 motivo seria `fora_do_ar`, e a frase seria outra. É a confirmação de que a trava do link está viva em
@@ -252,7 +252,7 @@ cadastro hoje. As duas saídas são da Ana — outro endereço (celular fora do 
 
 Há, porém, um vestígio medido de que o caminho da escrita já rodou em produção: a saúde responde
 `casas: 5`, e o gerador cria **quatro** casas de exemplo
-([`scripts/gerar-casas.ts`](../scripts/gerar-casas.ts)). A quinta é uma casa criada pela tela, com o
+([`scripts/gerar-casas.ts`](../../scripts/gerar-casas.ts)). A quinta é uma casa criada pela tela, com o
 prefixo `nova-`. O slug tem quatro bytes aleatórios e só abre com o cookie do navegador que a criou,
 então esta auditoria não a abre — e é isso que se espera dela.
 
@@ -264,7 +264,7 @@ no código, mas vale saber antes de pedir para a banca cadastrar a casa dela.
 
 **1. A nota do juiz refeita com o Gemini.** Continua com as notas do Claude: bistrô 8,2 com pior
 critério 6, café 7,2 com pior critério 5, ambos abaixo da régua `media: 9` / `piso: 8`. Refazer é
-rodar [`scripts/avaliar-textos.ts`](../scripts/avaliar-textos.ts), que pede `GEMINI_API_KEY` e
+rodar [`scripts/avaliar-textos.ts`](../../scripts/avaliar-textos.ts), que pede `GEMINI_API_KEY` e
 `DATABASE_URL` no processo. O `.env.local` dos três worktrees tem **0 byte**, e a chave do Gemini
 existe só nos ambientes `production` e `preview` da Vercel — não há `development`. Então falta um
 comando da Ana, que é dela porque escreve segredo no disco:

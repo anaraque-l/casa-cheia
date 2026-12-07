@@ -2,7 +2,7 @@
 //
 // Prova: o relatorio diz o que falta, e nunca o valor do que existe.
 // Nao prova: que a Neon responde. Isso so a URL publicada mede, e a medicao
-// esta registrada em docs/auditoria-tecnica-2026-12-07.md com a data.
+// esta registrada em docs/engenharia/auditoria-tecnica-2026-12-07.md com a data.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'

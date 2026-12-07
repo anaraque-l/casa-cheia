@@ -685,12 +685,12 @@ Este documento cobre Discover e Define. As fases seguintes estão escritas em ou
 - **O caminho inteiro, em Double Diamond:** [`double-diamond.md`](double-diamond.md). Inclui as três
   oportunidades (O1 para o restaurante, escolhida; O2 e O3 para o consumidor), a primeira proposta e
   a troca.
-- **A decisão de produto:** [`decisao-final.md`](decisao-final.md), a semana do Comer Fora.
-- **Como construir:** [`spec-implementacao-casa-cheia.md`](spec-implementacao-casa-cheia.md).
-- **Como medir o sucesso:** [`metricas-de-sucesso.md`](metricas-de-sucesso.md). Substitui o rascunho
+- **A decisão de produto:** [`decisao-final.md`](../produto/decisao-final.md), a semana do Comer Fora.
+- **Como construir:** [`spec-implementacao-casa-cheia.md`](../engenharia/spec-implementacao-casa-cheia.md).
+- **Como medir o sucesso:** [`metricas-de-sucesso.md`](../produto/metricas-de-sucesso.md). Substitui o rascunho
   de métricas que estava aqui; mantém a margem incremental, a parte do benefício que vai para quem
   já era cliente e a receita no turno de pico vizinho como contrapesos.
-- **A primeira proposta, como registro:** [`proposta-anterior/`](proposta-anterior/README.md).
+- **A primeira proposta, como registro:** [`proposta-anterior/`](../historico/proposta-anterior/README.md).
 
 O que daqui segue valendo para as fases seguintes: as validações da §8.3, que continuam por fazer, e
 os riscos já identificados (número inventado pela IA, recomendação que destrói margem, dado sintético

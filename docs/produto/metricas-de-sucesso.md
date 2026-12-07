@@ -88,7 +88,7 @@ cap. 7, sobre métrica de avaliação geral e métricas de proteção):
 
 **O que está forte e fica.** A escolha de visita nova e retorno como o centro da medida tem base:
 nos estudos de promoção em restaurante, são os dois números ligados a promoção lucrativa, e o gasto
-do cliente não é `[FATO, EUA]`, em [`validacao-3B3-indicadores.md`](validacao-3B3-indicadores.md),
+do cliente não é `[FATO, EUA]`, em [`validacao-3B3-indicadores.md`](../pesquisa/validacao-3B3-indicadores.md),
 E1 e E2. A regra de que todo KPI tem contrapeso também é prática consolidada `[FATO]` (Kohavi et al.,
 2020). E a lista do que **não** é métrica (recomendações geradas, cartões abertos) está certa.
 
@@ -493,4 +493,4 @@ sobre 4.000 casas cada. A largura média do intervalo de `f` foi 0,60, 0,43 e 0,
 - Sweeney, L. *k-anonymity: a model for protecting privacy*. International Journal of Uncertainty,
   Fuzziness and Knowledge-Based Systems 10(5), 2002.
 - As fontes de restaurante (Dholakia; Kimes; Thompson) estão em
-  [`validacao-3B3-indicadores.md`](validacao-3B3-indicadores.md).
+  [`validacao-3B3-indicadores.md`](../pesquisa/validacao-3B3-indicadores.md).

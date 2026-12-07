@@ -10,7 +10,7 @@ Nenhum dado vem de restaurante real nem do iFood.
 ## A régua
 
 Um segundo modelo, o juiz, lê o texto com os números do motor ao lado e dá nota de 0 a 10 em cinco
-critérios. A régua está em [`lib/agente/juiz.ts`](../lib/agente/juiz.ts).
+critérios. A régua está em [`lib/agente/juiz.ts`](../../lib/agente/juiz.ts).
 
 | Critério | A pergunta |
 |---|---|

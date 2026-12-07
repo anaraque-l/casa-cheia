@@ -6,7 +6,7 @@ import './globals.css'
  * Inter e substituicao declarada: a familia do iFood e proprietaria e nao esta
  * disponivel. Mesma classificacao, mesma altura-x alta e com algarismo tabular,
  * que a grade de turnos exige. Uma familia so, hierarquia por tamanho e peso.
- * Ver design-system-casa-cheia.md secao 5.
+ * Ver docs/produto/design-system-casa-cheia.md secao 5.
  */
 const inter = Inter({
   subsets: ['latin'],

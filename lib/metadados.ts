@@ -1,1 +1,0 @@
-export function metadados(titulo: string, descricao: string) { return {meta:[{title:`${titulo} | Casa Cheia`},{name:'description',content:descricao},{property:'og:title',content:`${titulo} | Casa Cheia`},{property:'og:description',content:descricao},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]} }

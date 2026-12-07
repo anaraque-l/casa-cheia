@@ -21,8 +21,8 @@ Duas seções do repositório proíbem o que este documento faz:
 
 | Onde | O que diz |
 |---|---|
-| `docs/proposta-anterior/escopo-mvp-casa-cheia.md` §14 | "Sem logo nem identidade visual do iFood; 'Comer Fora' aparece só como contexto do produto." |
-| `docs/proposta-anterior/prompt-lovable-front.md` §14 | "Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood. (…) Em particular, não use vermelho como cor de marca." |
+| `docs/historico/proposta-anterior/escopo-mvp-casa-cheia.md` §14 | "Sem logo nem identidade visual do iFood; 'Comer Fora' aparece só como contexto do produto." |
+| `docs/historico/proposta-anterior/prompt-lovable-front.md` §14 | "Nenhum logotipo, cor de marca, tipografia de marca ou elemento de identidade visual do iFood. (…) Em particular, não use vermelho como cor de marca." |
 
 A instrução de usar a identidade é posterior e explícita, com o enquadramento
 "como um case usa: sem se passar por comunicação oficial". **Ela vale.** As duas
@@ -796,7 +796,7 @@ Nada abaixo é editável por quem escreveu este arquivo. Vai para quem é dono.
 
 | Arquivo | O que está errado |
 |---|---|
-| `docs/proposta-anterior/escopo-mvp-casa-cheia.md` §14 | Proíbe a identidade visual do iFood, que agora é a decisão. Precisa de ajuste ou de aviso de superseded |
-| `docs/proposta-anterior/prompt-lovable-front.md` §14 | Idem, com a proibição explícita do vermelho |
-| `docs/proposta-anterior/escopo-mvp-casa-cheia.md` §8 | Lista `gerar_material` como ferramenta do agente. A spec §8.1 tem três, todas de leitura, e há teste que falha se o agente ganhar ferramenta de escrita. A §9 tem aviso de superseded; a §8 não tem |
-| `docs/proposta-anterior/prompt-lovable-front.md` §17.1 | O título diz "três restaurantes **com nome**" e a primeira frase diz "com o nome", mas o corpo três linhas abaixo diz que os nomes não foram escolhidos |
+| `docs/historico/proposta-anterior/escopo-mvp-casa-cheia.md` §14 | Proíbe a identidade visual do iFood, que agora é a decisão. Precisa de ajuste ou de aviso de superseded |
+| `docs/historico/proposta-anterior/prompt-lovable-front.md` §14 | Idem, com a proibição explícita do vermelho |
+| `docs/historico/proposta-anterior/escopo-mvp-casa-cheia.md` §8 | Lista `gerar_material` como ferramenta do agente. A spec §8.1 tem três, todas de leitura, e há teste que falha se o agente ganhar ferramenta de escrita. A §9 tem aviso de superseded; a §8 não tem |
+| `docs/historico/proposta-anterior/prompt-lovable-front.md` §17.1 | O título diz "três restaurantes **com nome**" e a primeira frase diz "com o nome", mas o corpo três linhas abaixo diz que os nomes não foram escolhidos |
