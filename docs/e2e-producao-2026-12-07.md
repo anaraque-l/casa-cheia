@@ -102,22 +102,60 @@ HTTP contra produção. A precedência completa, do lado de fora para dentro, é
   → 400 (corpo não é JSON) → 409 (chave já usada) → 422 (pedido inválido)
 ```
 
-**O caminho feliz assinado não foi medido aqui**, e de propósito: ele exige assinar com o
-segredo, e o valor do segredo não passa pelo agente. Ele está provado por teste
-determinístico em `tests/comer-fora/laco-completo.test.ts`.
+**O caminho feliz assinado foi medido pela sessão da API**, não nesta bateria: assinar exige
+o segredo, e o valor não passa por este agente. Medições dela, logo depois do redeploy:
 
-### 3.3 Uma propriedade do simulador, registrada
+| Caso | Medido |
+| --- | --- |
+| `POST /acoes` válido | **201**, `acao_88b0294f76f9`, janela de 7 dias |
+| o **mesmo corpo** de novo | **200**, `repetida: true`, **mesmo id** |
+| benefício de 80 | **201** com `status: "recusada"` e o motivo em português |
+| `GET /acoes/acao_88b0294f76f9` | **200**, ação inteira |
+| `DELETE /acoes` | **405** |
 
-`POST /api/comer-fora/acoes` **não autentica quem chama**: o segredo ali serve para assinar
-o pacote de eventos de saída, não para barrar a entrada (`app/api/comer-fora/acoes/route.ts`,
-onde o único portão é o `segredoDoAmbiente` do §3.1). Quem souber a URL consegue publicar
-uma ação no simulador. `/eventos` é diferente — esse exige a assinatura HMAC.
+A segunda linha é a idempotência confirmada fora do teste. A quarta foi **reconferida nesta
+sessão**, de forma independente: `GET` devolveu 200 com `status: "no_ar"` — ou seja, o
+estado em memória sobreviveu **entre invocações**. Isso é evidência, não garantia: foram
+chamadas seguidas e a Vercel reaproveitou a instância. **Não inverte o §6**, e o `GET` segue
+fora do roteiro ao vivo.
 
-Isso **não é defeito do produto** e não foi tratado como tal: o alcance é o estado em
-memória do simulador, que morre com o processo, não guarda dado pessoal e não escreve no
-banco. A escrita do produto é outra porta — a server action, que passa pelo limite de uso
-do link. Fica registrado porque é pergunta que uma banca técnica faz, e é melhor ter a
-resposta pronta do que ser pega por ela.
+O laço completo continua provado por teste determinístico em
+`tests/comer-fora/laco-completo.test.ts`.
+
+### 3.3 Uma assimetria não declarada no contrato do simulador
+
+`POST /api/comer-fora/acoes` **não autentica quem chama**: o segredo ali serve para derivar
+o id e assinar o pacote de eventos de saída, não para barrar a entrada
+(`app/api/comer-fora/acoes/route.ts`, onde o único portão é o `segredoDoAmbiente` do §3.1).
+Quem souber a URL consegue publicar uma ação no simulador. `/eventos` é diferente — esse
+exige a assinatura HMAC, e a confere antes de ler o corpo.
+
+**Não chamar isso de "propriedade conhecida".** Seria dar a entender decisão pesada e
+tomada, e não foi: a spec explica por que o **id** sai de HMAC (§6), para não ser adivinhável
+a partir do slug, e isso protege leitura. Sobre proteger **escrita** não há linha nenhuma, em
+lugar nenhum. É assimetria não declarada, e quem a encontra primeiro devia ser a autora, não
+a banca.
+
+**Por que ela existe de verdade, e aí deixa de parecer descuido.** O segredo é compartilhado
+entre os dois lados do mesmo simulador. `/acoes` conferindo assinatura provaria apenas que
+quem chamou leu o mesmo `.env` — autenticação de integração é justamente o que um simulador
+não consegue encenar com credencial que ele próprio distribui. Numa integração real quem
+autentica é a plataforma, com credencial que ela emite e que o Casa Cheia nunca escolhe.
+Isso é limite de escopo do simulador, e vale dito em voz alta.
+
+**A contenção, provada e não afirmada.** O alcance é um `Map` em memória que morre com o
+processo: sem dado pessoal, sem escrita no banco e sem chamada de saída (spec §10, nenhuma
+rota faz chamada externa). O pior caso real é ação de enfeite num armazém que some sozinho.
+A escrita do produto é outra porta — a server action, com `comLimiteDoLink`.
+
+Os dois lados estão presos em `tests/comer-fora/assimetria-do-contrato.test.ts`: o que
+`/eventos` garante, e o limite de `/acoes` como **caracterização**, com instrução escrita de
+apagar aquele bloco se alguém fechar a porta, em vez de fazer o código caber no teste.
+
+**Se for para fechar**, é simétrico e barato: o mesmo `conferirAssinatura` e o mesmo
+cabeçalho `x-comer-fora-assinatura` de `/eventos`, aplicados em `/acoes` antes do parse, com
+o `fio.ts` passando a assinar o que manda. Dez linhas, zero migration. **Não feito**, por ser
+o dia do congelamento: como achado declarado vale mais do que como correção às pressas.
 
 ## 4. Saúde
 
