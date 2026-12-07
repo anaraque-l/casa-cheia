@@ -64,7 +64,7 @@ export async function cadastrarNoBanco(
 ): Promise<RespostaDoCadastro> {
   if (!process.env.DATABASE_URL) return { criou: false, motivo: 'sem_banco' }
   if (aceite !== true) {
-    return { criou: false, motivo: 'invalido', mensagem: 'Marque que permite a leitura para continuar.' }
+    return { criou: false, motivo: 'invalido', mensagem: 'Marque a permissão para continuar.' }
   }
   try {
     const dados = conferirCadastro({ nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) })

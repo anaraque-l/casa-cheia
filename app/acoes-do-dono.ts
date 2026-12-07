@@ -18,12 +18,14 @@
 // a resposta diz por quê (`muitas_tentativas` ou `fora_do_ar`); a tela mostra
 // uma frase curta, sem erro.
 
+import { cookies } from 'next/headers'
 import { refresh } from 'next/cache'
 import { clienteNeon } from '@/lib/db/cliente'
 import { casaPorSlug } from '@/lib/db/leitura'
 import { decidirAcao, desfazerDecisao, recomecarDemonstracao, type Decisao } from '@/lib/db/decisao'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
-import { apagarCasasCriadas } from '@/lib/db/cadastro'
+import { apagarCasaCriada } from '@/lib/db/cadastro'
+import { COOKIE_MINHA_CASA } from '@/logica/casa-criada'
 import { gravarAvaliacao } from '@/lib/db/avaliacao'
 import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
 import type { MotivoDaBarreira } from '@/lib/privacidade/frase-da-barreira'
@@ -85,16 +87,20 @@ export async function ajustarNoBanco(slug: string, ordem: number, ajuste: unknow
 
 /**
  * O botão "recomeçar demonstração": a semana das telas volta a pendente nas
- * casas de exemplo, e as casas criadas na entrada são apagadas.
+ * casas de exemplo, e a casa criada **neste navegador** é apagada, com o
+ * cookie dela. A casa que outra pessoa criou fica: só quem a criou a apaga.
  */
 export async function recomecarNoBanco(): Promise<RespostaDaDecisao> {
   if (!process.env.DATABASE_URL) return { gravou: false, motivo: 'sem_banco' }
   const db = clienteNeon()
+  const loja = await cookies()
+  const minha = loja.get(COOKIE_MINHA_CASA)?.value
   const p = await comLimiteDoLink('recomecar', async () => {
-    await apagarCasasCriadas(db)
+    if (minha) await apagarCasaCriada(db, minha)
     await recomecarDemonstracao(db, SEMANA_DAS_TELAS)
   })
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
+  if (minha) loja.delete(COOKIE_MINHA_CASA)
   refresh()
   return { gravou: true }
 }

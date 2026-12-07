@@ -122,6 +122,8 @@ describe('decidirAcao', () => {
       { metaCartela: 5, seloInicial: 5 },         // selo inicial fecha a cartela
       { metaCartela: 8, desconto: 50 },           // campo que o BeneficioCfg não tem
       { metaCartela: '8' },                       // texto no lugar de número
+      { pratoRecompensaId: 'Zé 21 98765-4321' },  // texto livre no lugar do id do prato
+      { pratoRecompensaId: '' },                  // id vazio
       'metaCartela=8'
     ]
     for (const ajuste of invalidos) {

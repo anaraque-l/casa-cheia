@@ -12,7 +12,7 @@ export const PREFIXO_DA_CASA_CRIADA = 'nova-'
  */
 export const COOKIE_MINHA_CASA = 'casa-cheia-minha-casa'
 
-/** Uma semana: a casa criada some com o "recomeçar" antes disso, na prática. */
+/** Uma semana. O "recomeçar" e o "Apagar meus dados" apagam a casa e o cookie antes disso. */
 export const VALIDADE_DO_COOKIE_EM_SEGUNDOS = 7 * 24 * 60 * 60
 
 export function ehCasaCriada(slug: string): boolean {
