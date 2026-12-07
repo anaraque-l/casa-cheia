@@ -89,6 +89,9 @@
 .cc-btn--leve { background: transparent; border-color: var(--linha-neutra); color: var(--tinta); }
 .cc-btn[disabled] { opacity: 0.55; cursor: default; }
 .cc-linha-botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+/* Os botões repartem a linha em vez de um deles sobrar sozinho na linha de baixo:
+   dois cartões lado a lado, um com "Ajustar" e outro sem, ficam alinhados. */
+.cc-linha-botoes > .cc-btn { flex: 1 1 0; min-width: max-content; }
 
 /* etiquetas, caixa de conta, bloco da IA */
 .cc-etiqueta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; width: max-content; }
@@ -260,6 +263,9 @@
 .cc-logins { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
 .cc-login { background: var(--creme); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; min-width: 0; }
 .cc-login .cc-btn { width: 100%; justify-content: center; text-align: center; }
+/* O "Entrar" fica colado no pé do cartão. Sem isto ele sobe junto com o texto,
+   e duas casas com resumos de tamanhos diferentes desalinham lado a lado. */
+.cc-login > .cc-btn:last-child { margin-top: auto; }
 .cc-login--minha { box-shadow: inset 0 0 0 2px var(--vermelho-forte); }
 .cc-login--nova { background: #fff; box-shadow: inset 0 0 0 2px var(--linha); }
 .cc-login-topo { display: flex; align-items: center; gap: 12px; }
