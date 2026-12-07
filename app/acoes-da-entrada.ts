@@ -30,6 +30,7 @@ import {
   chaveQueOModeloPede,
   clienteDoModelo,
   TEMPO_LIMITE_NO_LINK_MS,
+  TENTATIVAS_NO_LINK,
   type ClienteLlm,
 } from '@/lib/agente/cliente'
 import { modeloDoAgente } from '@/lib/agente/config'
@@ -43,7 +44,7 @@ function clienteDoLink(): ClienteLlm | null {
   try {
     const modelo = modeloDoAgente()
     if (!modelo || !process.env[chaveQueOModeloPede(modelo)]) return null
-    return clienteDoModelo(modelo, process.env, { tempoLimiteMs: TEMPO_LIMITE_NO_LINK_MS })
+    return clienteDoModelo(modelo, process.env, { tempoLimiteMs: TEMPO_LIMITE_NO_LINK_MS, ...TENTATIVAS_NO_LINK })
   } catch {
     return null
   }

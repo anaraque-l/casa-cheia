@@ -7,7 +7,13 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { clienteAnthropic, clienteGemini, clienteDoModelo, chaveQueOModeloPede, ErroDoModelo } from '../../lib/agente/cliente'
+import {
+  clienteAnthropic,
+  clienteGemini,
+  clienteDoModelo,
+  chaveQueOModeloPede,
+  ErroDoModelo,
+} from '../../lib/agente/cliente'
 import { montarPedido } from '../../lib/agente/prompt'
 import { montarSemana } from '../../lib/agente/semana-da-casa'
 import { gerarCasas } from '../../scripts/gerar-casas'
@@ -32,7 +38,13 @@ const ok = (corpo: unknown) => new Response(JSON.stringify(corpo), { status: 200
 describe('clienteAnthropic', () => {
   it('monta o pedido com chave, versão, modelo e saída estruturada', async () => {
     const { buscar, chamadas } = buscarFalso(() =>
-      ok({ content: [{ type: 'text', text: '{"a":' }, { type: 'text', text: '1}' }], stop_reason: 'end_turn' })
+      ok({
+        content: [
+          { type: 'text', text: '{"a":' },
+          { type: 'text', text: '1}' },
+        ],
+        stop_reason: 'end_turn',
+      })
     )
     const c = clienteAnthropic({ chave: 'chave-de-teste', modelo: 'modelo-de-teste', buscar })
     expect(await c.responder(pedido)).toBe('{"a":1}')
@@ -71,7 +83,11 @@ describe('clienteAnthropic', () => {
 
   it('conta os tokens da última chamada que respondeu', async () => {
     const { buscar } = buscarFalso(() =>
-      ok({ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn', usage: { input_tokens: 4100, output_tokens: 900 } })
+      ok({
+        content: [{ type: 'text', text: '{}' }],
+        stop_reason: 'end_turn',
+        usage: { input_tokens: 4100, output_tokens: 900 },
+      })
     )
     const c = clienteAnthropic({ chave: 'k', modelo: 'modelo-de-teste', buscar })
     expect(c.ultimoUso?.()).toBeNull()
@@ -131,7 +147,9 @@ describe('clienteGemini', () => {
   it('deixa de fora o raciocínio do modelo e conta os tokens com ele', async () => {
     const { buscar } = buscarFalso(() =>
       ok({
-        candidates: [{ content: { parts: [{ text: 'pensando', thought: true }, { text: '{}' }] }, finishReason: 'STOP' }],
+        candidates: [
+          { content: { parts: [{ text: 'pensando', thought: true }, { text: '{}' }] }, finishReason: 'STOP' },
+        ],
         usageMetadata: { promptTokenCount: 4100, candidatesTokenCount: 700, thoughtsTokenCount: 200 },
       })
     )
@@ -146,15 +164,95 @@ describe('clienteGemini', () => {
     ['rede', 'k', () => Promise.reject(new Error('ECONNRESET')), 'rede', null],
     ['bloqueio do pedido', 'k', () => ok({ promptFeedback: { blockReason: 'SAFETY' } }), 'recusa', null],
     ['recusa', 'k', () => ok({ candidates: [{ finishReason: 'SAFETY' }] }), 'recusa', null],
-    ['corte', 'k', () => ok({ candidates: [{ content: { parts: [{ text: '{' }] }, finishReason: 'MAX_TOKENS' }] }), 'corte', null],
+    [
+      'corte',
+      'k',
+      () => ok({ candidates: [{ content: { parts: [{ text: '{' }] }, finishReason: 'MAX_TOKENS' }] }),
+      'corte',
+      null,
+    ],
     ['sem texto', 'k', () => ok({ candidates: [] }), 'formato', null],
     ['corpo que não é JSON', 'k', () => new Response('<html>', { status: 200 }), 'formato', null],
   ] as const)('%s vira ErroDoModelo do tipo certo', async (_, chave, r, tipo, status) => {
     const { buscar } = buscarFalso(r)
-    const erro = await clienteGemini({ chave, modelo: 'modelo-de-teste', buscar }).responder(pedido).catch((e) => e)
+    const erro = await clienteGemini({ chave, modelo: 'modelo-de-teste', buscar })
+      .responder(pedido)
+      .catch((e) => e)
     expect(erro).toBeInstanceOf(ErroDoModelo)
     expect(erro.tipo).toBe(tipo)
     expect(erro.status).toBe(status)
+  })
+
+  it('sem pedir, não tenta de novo: 503 vira erro na hora', async () => {
+    const { buscar, chamadas } = buscarFalso(() => new Response('sobrecarga', { status: 503 }))
+    const erro = await clienteGemini({ chave: 'k', modelo: 'modelo-de-teste', buscar })
+      .responder(pedido)
+      .catch((e) => e)
+    expect(erro.status).toBe(503)
+    expect(chamadas).toHaveLength(1)
+  })
+
+  it('com novas tentativas, espera e tenta de novo no 503 e no 429, e respeita o teto da espera', async () => {
+    const fila = [
+      new Response('{"error":{"code":503}}', { status: 503 }),
+      new Response('{"error":{"details":[{"retryDelay":"37s"}]}}', { status: 429 }),
+      resposta('{"ok":true}'),
+    ]
+    const { buscar, chamadas } = buscarFalso(() => fila.shift()!)
+    const esperas: number[] = []
+    const c = clienteGemini({
+      chave: 'k',
+      modelo: 'modelo-de-teste',
+      buscar,
+      novasTentativas: 3,
+      esperaMaxMs: 10_000,
+      esperar: async (ms) => void esperas.push(ms),
+    })
+    expect(await c.responder(pedido)).toBe('{"ok":true}')
+    expect(chamadas).toHaveLength(3)
+    // 503 sem espera pedida: o teto. 429 pede 37 s: corta no teto.
+    expect(esperas).toEqual([10_000, 10_000])
+  })
+
+  it('a espera pedida pelo Google vale quando cabe no teto', async () => {
+    const fila = [new Response('{"retryDelay": "1.5s"}', { status: 429 }), resposta('{}')]
+    const { buscar } = buscarFalso(() => fila.shift()!)
+    const esperas: number[] = []
+    const c = clienteGemini({
+      chave: 'k',
+      modelo: 'm',
+      buscar,
+      novasTentativas: 1,
+      esperaMaxMs: 60_000,
+      esperar: async (ms) => void esperas.push(ms),
+    })
+    await c.responder(pedido)
+    expect(esperas).toEqual([1500])
+  })
+
+  it('acabadas as novas tentativas, o erro volta, e outro erro HTTP nunca é tentado de novo', async () => {
+    const { buscar, chamadas } = buscarFalso(() => new Response('cota', { status: 429 }))
+    const c = clienteGemini({ chave: 'k', modelo: 'm', buscar, novasTentativas: 2, esperar: async () => {} })
+    expect((await c.responder(pedido).catch((e) => e)).status).toBe(429)
+    expect(chamadas).toHaveLength(3)
+    const b400 = buscarFalso(() => new Response('ruim', { status: 400 }))
+    const c400 = clienteGemini({
+      chave: 'k',
+      modelo: 'm',
+      buscar: b400.buscar,
+      novasTentativas: 2,
+      esperar: async () => {},
+    })
+    expect((await c400.responder(pedido).catch((e) => e)).status).toBe(400)
+    expect(b400.chamadas).toHaveLength(1)
+  })
+
+  it('no link, a nova tentativa é uma só e curta: a espera toda cabe no que a pessoa aguenta', async () => {
+    const { TENTATIVAS_NO_LINK, TEMPO_LIMITE_NO_LINK_MS } = await import('../../lib/agente/cliente')
+    expect(TENTATIVAS_NO_LINK.novasTentativas).toBe(1)
+    // Duas tentativas do agente, cada uma com até duas chamadas e uma espera.
+    const pior = 2 * (2 * TEMPO_LIMITE_NO_LINK_MS + TENTATIVAS_NO_LINK.esperaMaxMs)
+    expect(pior).toBeLessThanOrEqual(90_000)
   })
 
   it('regra de latência vale igual para o Gemini', async () => {

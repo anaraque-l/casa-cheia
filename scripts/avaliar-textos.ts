@@ -19,7 +19,7 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { ExecucaoDeIa } from '../lib/agente/agente'
 import { gravarExecucoes, resumirExecucoes } from '../lib/db/ai-runs'
-import { chaveQueOModeloPede, clienteDoModelo } from '../lib/agente/cliente'
+import { chaveQueOModeloPede, clienteDoModelo, TENTATIVAS_FORA_DA_TELA } from '../lib/agente/cliente'
 import { CRITERIOS, julgar } from '../lib/agente/juiz'
 import type { Veredito } from '../lib/agente/juiz'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
@@ -37,7 +37,7 @@ async function principal(args: string[]) {
   if (!process.env[chaveQueOModeloPede(modeloJuiz)]) throw new Error(`pede ${chaveQueOModeloPede(modeloJuiz)}`)
   const escritores = ['reserva', ...(valorDe(args, '--escritores')?.split(',') ?? [])]
   const slugs = valorDe(args, '--casa')?.split(',')
-  const juiz = clienteDoModelo(modeloJuiz)
+  const juiz = clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA)
   const db = clienteNeon()
   const hoje = new Date().toISOString().slice(0, 10)
 
@@ -50,7 +50,7 @@ async function principal(args: string[]) {
     for (const escritor of escritores) {
       // "modelo+juiz": o escritor roda com o juiz no laço, como no pré-cálculo com --juiz.
       const [modelo, comJuiz] = escritor.split('+')
-      const cliente = modelo === 'reserva' ? null : clienteDoModelo(modelo)
+      const cliente = modelo === 'reserva' ? null : clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
       const saida = await executarAgente(entrada, cliente, { juiz: comJuiz ? juiz : null })
       const inicio = performance.now()
       const v = await julgar(juiz, entrada, saida)

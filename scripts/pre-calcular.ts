@@ -30,7 +30,7 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { SaidaDoAgente } from '../lib/agente/agente'
 import type { ClienteLlm } from '../lib/agente/cliente'
-import { chaveQueOModeloPede, clienteDoModelo } from '../lib/agente/cliente'
+import { chaveQueOModeloPede, clienteDoModelo, TENTATIVAS_FORA_DA_TELA } from '../lib/agente/cliente'
 import { VERSAO_MOTOR, VERSAO_PROMPT, modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
 import { gravarSemana } from '../lib/agente/gravar'
 import { gravarExecucoes } from '../lib/db/ai-runs'
@@ -127,14 +127,14 @@ async function principal(args: string[]): Promise<void> {
     if (!process.env[chaveQueOModeloPede(modelo)]) {
       throw new Error(`--modelo pede ${chaveQueOModeloPede(modelo)} no ambiente`)
     }
-    cliente = clienteDoModelo(modelo)
+    cliente = clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
   }
   // O juiz só entra junto com o modelo: o reserva é texto fixo, sem o que corrigir.
   let juiz: ClienteLlm | null = null
   const modeloJuiz = modeloDoJuiz()
   if (cliente && args.includes('--juiz')) {
     if (!modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ no ambiente')
-    juiz = clienteDoModelo(modeloJuiz)
+    juiz = clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA)
   }
   const escrever = args.includes('--escrever')
   const db = clienteNeon()

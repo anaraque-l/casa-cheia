@@ -13,7 +13,10 @@
 // ferramentas ou streaming, o certo é trocar por `@anthropic-ai/sdk`.
 
 /** Uma mensagem da conversa, já no papel da API. */
-export type MensagemDoPedido = { papel: 'usuario' | 'assistente'; texto: string }
+export type MensagemDoPedido = {
+  papel: 'usuario' | 'assistente'
+  texto: string
+}
 
 /** O que o agente pede. Nada aqui é dado da casa além do que o motor calculou. */
 export type PedidoAoModelo = {
@@ -116,7 +119,9 @@ export function clienteAnthropic(opcoes: {
               role: m.papel === 'usuario' ? 'user' : 'assistant',
               content: m.texto,
             })),
-            output_config: { format: { type: 'json_schema', schema: pedido.esquema } },
+            output_config: {
+              format: { type: 'json_schema', schema: pedido.esquema },
+            },
           }),
         })
       } catch (e) {
@@ -162,9 +167,22 @@ const URL_DO_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
 
 type ParteDoGemini = { text?: string; thought?: boolean }
 type CorpoDoGemini = {
-  candidates?: { content?: { parts?: ParteDoGemini[] }; finishReason?: string }[]
+  candidates?: {
+    content?: { parts?: ParteDoGemini[] }
+    finishReason?: string
+  }[]
   promptFeedback?: { blockReason?: string }
-  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number }
+  usageMetadata?: {
+    promptTokenCount?: number
+    candidatesTokenCount?: number
+    thoughtsTokenCount?: number
+  }
+}
+
+/** A espera que o Google pede no corpo do 429 (`"retryDelay": "37s"`), em ms. */
+function esperaPedida(detalhe: string): number | null {
+  const m = /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(detalhe)
+  return m ? Math.ceil(Number(m[1]) * 1000) : null
 }
 
 /** Motivos de parada do Gemini que são o modelo se recusando, não uma falha de rede. */
@@ -184,9 +202,23 @@ export function clienteGemini(opcoes: {
   buscar?: typeof fetch
   maxTokens?: number
   tempoLimiteMs?: number
+  /**
+   * Quantas vezes tentar de novo quando o Google responde 503 (modelo
+   * sobrecarregado) ou 429 (cota do minuto). Por padrão, nenhuma: vale a regra
+   * do agente, que vai direto para o reserva. Os scripts que rodam fora da
+   * tela pedem mais; o link pede uma, curta.
+   */
+  novasTentativas?: number
+  /** O máximo que se espera antes de tentar de novo. O Google às vezes diz quanto esperar. */
+  esperaMaxMs?: number
+  /** Para teste. Por padrão, um `setTimeout`. */
+  esperar?: (ms: number) => Promise<void>
 }): ClienteLlm {
   const { chave, modelo } = opcoes
   const maxTokens = opcoes.maxTokens ?? 8192
+  const novasTentativas = opcoes.novasTentativas ?? 0
+  const esperaMaxMs = opcoes.esperaMaxMs ?? 2000
+  const esperar = opcoes.esperar ?? ((ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)))
   const tempoLimiteMs = opcoes.tempoLimiteMs ?? TEMPO_LIMITE_DA_CHAMADA_MS
   let uso: UsoDoModelo | null = null
 
@@ -197,35 +229,49 @@ export function clienteGemini(opcoes: {
       if (!chave) throw new ErroDoModelo('sem_chave', 'GEMINI_API_KEY vazia')
       const buscar = opcoes.buscar ?? globalThis.fetch
 
-      let resposta: Response
-      try {
-        resposta = await buscar(`${URL_DO_GEMINI}/${encodeURIComponent(modelo)}:generateContent`, {
-          method: 'POST',
-          signal: AbortSignal.timeout(tempoLimiteMs),
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: pedido.sistema }] },
-            contents: pedido.mensagens.map((m) => ({
-              role: m.papel === 'usuario' ? 'user' : 'model',
-              parts: [{ text: m.texto }],
-            })),
-            generationConfig: {
-              maxOutputTokens: maxTokens,
-              responseMimeType: 'application/json',
-              responseJsonSchema: pedido.esquema,
+      let resposta!: Response
+      for (let tentativa = 0; ; tentativa++) {
+        try {
+          resposta = await buscar(`${URL_DO_GEMINI}/${encodeURIComponent(modelo)}:generateContent`, {
+            method: 'POST',
+            signal: AbortSignal.timeout(tempoLimiteMs),
+            headers: {
+              'content-type': 'application/json',
+              'x-goog-api-key': chave,
             },
-          }),
-        })
-      } catch (e) {
-        if ((e as Error).name === 'TimeoutError' || (e as Error).name === 'AbortError') {
-          throw new ErroDoModelo('tempo', `a API não respondeu em ${tempoLimiteMs} ms`)
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: pedido.sistema }] },
+              contents: pedido.mensagens.map((m) => ({
+                role: m.papel === 'usuario' ? 'user' : 'model',
+                parts: [{ text: m.texto }],
+              })),
+              generationConfig: {
+                maxOutputTokens: maxTokens,
+                responseMimeType: 'application/json',
+                responseJsonSchema: pedido.esquema,
+              },
+            }),
+          })
+        } catch (e) {
+          if ((e as Error).name === 'TimeoutError' || (e as Error).name === 'AbortError') {
+            throw new ErroDoModelo('tempo', `a API não respondeu em ${tempoLimiteMs} ms`)
+          }
+          throw new ErroDoModelo('rede', `falha de rede: ${(e as Error).message}`)
         }
-        throw new ErroDoModelo('rede', `falha de rede: ${(e as Error).message}`)
-      }
 
-      if (!resposta.ok) {
-        const detalhe = await resposta.text().catch(() => '')
-        throw new ErroDoModelo('http', `a API respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`, resposta.status)
+        if (!resposta.ok) {
+          const detalhe = await resposta.text().catch(() => '')
+          if ((resposta.status === 503 || resposta.status === 429) && tentativa < novasTentativas) {
+            await esperar(Math.min(esperaPedida(detalhe) ?? esperaMaxMs, esperaMaxMs))
+            continue
+          }
+          throw new ErroDoModelo(
+            'http',
+            `a API respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`,
+            resposta.status
+          )
+        }
+        break
       }
 
       let corpo: CorpoDoGemini
@@ -265,12 +311,36 @@ export function clienteGemini(opcoes: {
 export function clienteDoModelo(
   modelo: string,
   env: Record<string, string | undefined> = process.env,
-  opcoes: { tempoLimiteMs?: number } = {}
+  opcoes: {
+    tempoLimiteMs?: number
+    novasTentativas?: number
+    esperaMaxMs?: number
+  } = {}
 ): ClienteLlm {
   return modelo.startsWith('gemini')
     ? clienteGemini({ chave: env.GEMINI_API_KEY ?? '', modelo, ...opcoes })
-    : clienteAnthropic({ chave: env.ANTHROPIC_API_KEY ?? '', modelo, ...opcoes })
+    : clienteAnthropic({
+        chave: env.ANTHROPIC_API_KEY ?? '',
+        modelo,
+        tempoLimiteMs: opcoes.tempoLimiteMs,
+      })
 }
+
+/**
+ * Para os scripts que rodam fora da tela (pré-cálculo e avaliação): a cota
+ * gratuita do Gemini é por minuto, e esperar um pouco custa menos que perder a
+ * rodada para o reserva.
+ */
+export const TENTATIVAS_FORA_DA_TELA = {
+  novasTentativas: 3,
+  esperaMaxMs: 60_000,
+} as const
+
+/** Para o link: uma nova tentativa, curta, porque há alguém esperando. */
+export const TENTATIVAS_NO_LINK = {
+  novasTentativas: 1,
+  esperaMaxMs: 2_000,
+} as const
 
 /**
  * O tempo limite de cada chamada quando a casa nova é criada pelo link. Quem
