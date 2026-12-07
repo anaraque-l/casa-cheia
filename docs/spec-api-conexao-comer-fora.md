@@ -285,7 +285,10 @@ Três barreiras, nenhuma delas de confiança:
    naquele arquivo: **nome de pessoa passa**, e a defesa contra nome é não haver campo para ele
    `[CÓDIGO]`.
 
-O `SEGREDO_COMER_FORA` é a chave do HMAC. Ele **não** entra em `lib/ambiente.ts`: faltando, as rotas
+O `SEGREDO_COMER_FORA` é a chave do HMAC. **O valor é escolhido por quem opera a
+demonstração: qualquer texto com 16 caracteres ou mais.** Não é credencial do iFood, e não existe
+uma a pedir — o simulador é nosso dos dois lados, e o segredo só serve para as duas pontas deste
+repositório assinarem a mesma coisa `[CÓDIGO]`. Ele **não** entra em `lib/ambiente.ts`: faltando, as rotas
 respondem 503 com `simulador_sem_segredo` e nada mais acontece — o resto da aplicação sobe igual,
 porque esta API é um anexo da demonstração e não uma dependência das telas `[CÓDIGO]`. Nenhuma
 mensagem de erro repete o segredo, a assinatura esperada ou qualquer trecho deles.
