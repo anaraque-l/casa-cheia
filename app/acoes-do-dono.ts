@@ -33,9 +33,16 @@ import { COOKIE_MINHA_CASA } from '@/logica/casa-criada'
 import { gravarAvaliacao } from '@/lib/db/avaliacao'
 import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
 import type { MotivoDaBarreira } from '@/lib/privacidade/frase-da-barreira'
+import { estadoDaPublicacao, type PublicacaoNaTela } from '@/logica/frase-do-comer-fora'
 
 export type RespostaDaDecisao =
-  | { gravou: true }
+  /**
+   * `comerFora` só vem quando a ação chegou mesmo à plataforma simulada: a
+   * tela usa isso para dizer ao dono, em uma linha, que a aprovação dele saiu
+   * da tela. Ausente é silêncio, não erro — a decisão está gravada do mesmo
+   * jeito.
+   */
+  | { gravou: true; comerFora?: PublicacaoNaTela }
   | { gravou: false; motivo: 'sem_banco' | 'casa_inexistente' | 'nao_gravou' | MotivoDaBarreira }
 
 async function casaDoBanco(slug: string) {
@@ -55,6 +62,9 @@ async function casaDoBanco(slug: string) {
  * aprovação exatamente como estava. Sem `SEGREDO_COMER_FORA` ela nem lê o
  * banco.
  *
+ * O que ela devolve é só a frase da tela: `null` quando não houve publicação
+ * nenhuma, por qualquer motivo.
+ *
  * Hoje a maior parte dos cartões não publica, e isso está medido: o cartão da
  * semana é gravado sem parâmetro operacional nenhum, então só o **ajuste** do
  * dono tem o que a plataforma pediria. O porquê está em
@@ -67,16 +77,16 @@ async function publicarNoComerFora(
   ordem: number,
   decisao: Decisao,
   ajuste: unknown
-): Promise<void> {
+): Promise<PublicacaoNaTela | null> {
   const segredo = segredoDoAmbiente(process.env)
-  if (!segredo.tem) return
+  if (!segredo.tem) return null
 
   try {
     const acoes = await lerAcoesDaSemana(db, casaId, SEMANA_DAS_TELAS)
     const acao = acoes.find((a) => a.ordem === ordem)
-    if (!acao) return
+    if (!acao) return null
 
-    await publicarDecisao(
+    const relato = await publicarDecisao(
       { repositorio: repositorioDoProcesso(), segredo: segredo.valor, agora: new Date() },
       {
         slug,
@@ -87,9 +97,11 @@ async function publicarNoComerFora(
         semanaIso: SEMANA_DAS_TELAS,
       }
     )
+    return estadoDaPublicacao(relato)
   } catch {
     // O fio é um anexo da demonstração. Nada do que acontece nele pode chegar
     // à tela do dono, que já teve a decisão gravada.
+    return null
   }
 }
 
@@ -103,9 +115,12 @@ export async function decidirNoBanco(slug: string, ordem: number, decisao: Decis
     decidirAcao(r.db, { restauranteId: r.casa.id, semanaIso: SEMANA_DAS_TELAS, ordem, decisao })
   )
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
-  if (p.resultado.gravou) await publicarNoComerFora(r.db, r.casa.id, slug, ordem, decisao, null)
+  const comerFora = p.resultado.gravou
+    ? await publicarNoComerFora(r.db, r.casa.id, slug, ordem, decisao, null)
+    : null
   refresh()
-  return p.resultado.gravou ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
+  if (!p.resultado.gravou) return { gravou: false, motivo: 'nao_gravou' }
+  return comerFora ? { gravou: true, comerFora } : { gravou: true }
 }
 
 export async function desfazerNoBanco(slug: string, ordem: number): Promise<RespostaDaDecisao> {
@@ -133,9 +148,12 @@ export async function ajustarNoBanco(slug: string, ordem: number, ajuste: unknow
     decidirAcao(r.db, { restauranteId: r.casa.id, semanaIso: SEMANA_DAS_TELAS, ordem, decisao: 'ajustada', ajuste })
   )
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
-  if (p.resultado.gravou) await publicarNoComerFora(r.db, r.casa.id, slug, ordem, 'ajustada', ajuste)
+  const comerFora = p.resultado.gravou
+    ? await publicarNoComerFora(r.db, r.casa.id, slug, ordem, 'ajustada', ajuste)
+    : null
   refresh()
-  return p.resultado.gravou ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
+  if (!p.resultado.gravou) return { gravou: false, motivo: 'nao_gravou' }
+  return comerFora ? { gravou: true, comerFora } : { gravou: true }
 }
 
 /**
