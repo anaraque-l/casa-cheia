@@ -96,7 +96,10 @@ ajustar, recusar, avaliar, recomeçar, cadastrar a sua casa). É o critério "so
 briefing inteiro. Falta ainda a prova de uma escrita de ponta a ponta pelo link: a configuração está
 certa e não há erro registrado, mas nenhum clique de gravação foi feito em produção.
 
-**A2 · A chave do provedor também fica fora da checagem, e a falta dela é silenciosa.**
+**A2 · A chave do provedor também fica fora da checagem, e a falta dela é silenciosa.** **FECHADO.**
+A chave entrou no schema de partida, e o `catch` vazio virou três avisos que nomeiam o motivo (sem
+modelo, modelo malformado, sem a chave que o modelo pede) — só o nome da variável, nunca o valor. A
+descrição original segue abaixo.
 `app/acoes-da-entrada.ts:43-51` devolve `null` dentro de um `catch` vazio: sem modelo ou sem chave, a
 casa nova nasce com o texto reserva e nada na tela diz isso. É o comportamento desejado (a tela nunca
 fica vazia), mas o único rastro é a linha em `ai_runs`.
@@ -105,6 +108,18 @@ fica vazia), mas o único rastro é a linha em `ai_runs`.
 `tests/setup/sem-rede.ts:7` zeram `ANTHROPIC_API_KEY`; o provedor ativo desde 07/12 é o Gemini, e
 `GEMINI_API_KEY` não é zerada em nenhum dos dois. A rede continua bloqueada (camada 2), então não há
 risco de gasto — o que ficou falso é o invariante escrito, não a proteção.
+
+**A4 · A checagem de partida existia e não rodava.** `lerAmbiente` é citada em 13 lugares do
+repositório, e **todos** são `lib/ambiente.ts` ou `tests/ambiente/variaveis.test.ts`. Nenhum arquivo
+do app a chama: `lib/agente/config.ts` usa só `EsquemaAmbiente.shape.MODELO_AGENTE`. O comentário no
+topo do arquivo diz que ele existe "por um motivo só: o app não pode subir mudo com variável
+faltando", e era exatamente isso que acontecia. Esse achado é mais grave que a parte de código do A1,
+porque explica por que A1, A2 e qualquer variável futura passam sem aviso: **não havia partida para
+falhar.** Medido com `git grep -n lerAmbiente`, e fechado no mesmo PR que este relatório antecede: um
+`instrumentation.ts` na raiz chama `lerAmbiente()` em `register`, que o Next roda uma vez por
+instância do servidor e antes do primeiro pedido. Provado nos dois sentidos: `npm run build` com o
+ambiente vazio continua verde (o `register` não roda no build), e `next start` com o ambiente vazio
+responde **500** em vez de servir o link com os botões mudos.
 
 ### B · O framework de avaliação (o que o pedido quer e ainda não existe)
 
@@ -170,9 +185,37 @@ assim seria o próximo merge desfazer a edição sem avisar.
 ### E · Menores
 
 **E1** `npm run lint`: um aviso em `tests/motor/margem.test.ts:9` (`Medida` importado e não usado).
+**FECHADO**, e não calando o aviso: o caso de teste cujo nome promete recusar "clientes a mais como
+`Medida`" passava um objeto sem tipo. Agora ele é tipado como `Medida`, o import serve, e o teste
+prova o que o nome dele diz.
 **E2** `lib/db/fonte.ts:34-41`: sem `DATABASE_URL` as telas servem a fixture e avisam só no log do
 servidor — em produção seria uma tela convincente com dado de mentira. Mitigado porque, **com**
-`DATABASE_URL`, erro de consulta sobe em vez de cair na fixture.
+`DATABASE_URL`, erro de consulta sobe em vez de cair na fixture. **Mitigado de vez pelo
+`instrumentation.ts`:** sem `DATABASE_URL` o servidor não sobe, então a fixture não tem como chegar a
+um visitante — ela fica só no caminho de desenvolvimento, que é para o que foi feita.
+
+### F · A prova de fora, que não existia (criada em 07/12)
+
+A auditoria não tinha como provar, sem entrar no painel da Vercel, que o que está no ar está
+configurado. `GET /api/saude` ([`app/api/saude/route.ts`](../app/api/saude/route.ts), a única rota do
+projeto) responde isso: 200 quando as quatro variáveis existem e o banco responde, 503 quando falta
+alguma, dizendo qual. Lê, nunca escreve, não chama o modelo e não devolve o valor de variável nenhuma
+— um teste confere que o valor não aparece em lugar nenhum da resposta, nem na mensagem de erro do
+banco, que volta só com o nome do erro porque a do driver carrega host e usuário.
+
+A conta mora em [`lib/saude.ts`](../lib/saude.ts), com o ambiente e o executor por parâmetro, como o
+relógio e a semente no motor: por isso os oito casos de `tests/saude/saude.test.ts` rodam contra o
+PGlite, sem rede e sem chave.
+
+Medido por HTTP, com servidor de verdade e valores de teste: **503**, `cache-control: no-store`, as
+quatro variáveis em `true`, `banco: { respondeu: false, erro: 'NeonDbError' }` — o nome do erro e nada
+do endereço do banco.
+
+E medido também na prévia do PR, que é o ambiente que reproduz produção, com a Neon de verdade:
+**200**, `cache-control: no-store`, as quatro variáveis em `true`, `banco: { respondeu: true, casas: 5 }`,
+`modelo: 'gemini-2.5-flash'`, `versaoPrompt: 'semana-n6-v9'`, `versaoMotor: 'motor-2026-12-06'`. É a
+primeira vez na auditoria que a configuração do que está no ar, o banco e a versão do prompt foram
+conferidos de fora, por uma resposta pública, sem abrir painel nenhum.
 
 ## 4. Prioridades propostas (ETAPA B)
 

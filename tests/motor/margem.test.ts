@@ -58,7 +58,10 @@ describe('§3.9, Inv. 2: a unidade do dinheiro', () => {
   })
 
   it('clientes a mais como Medida, em vez de número em pessoa, também lança', () => {
-    const emComanda = { valor: 3, unidade: 'comanda' } as unknown as number
+    // Tipado como `Medida` de proposito: o nome do teste promete que a
+    // recusa e de uma medida com unidade, e nao de um objeto qualquer.
+    const medida: Medida = { valor: 3, unidade: 'comanda' }
+    const emComanda = medida as unknown as number
     expect(() =>
       calcularMargem({
         clientesAMais: emComanda,
