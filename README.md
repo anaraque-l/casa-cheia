@@ -2,7 +2,7 @@
 
 **"Quanta gente nova o Comer Fora trouxe para o meu salão — em reais, e com que margem de erro."**
 
-Protótipo de case para o processo seletivo **iFood GenAI 2027, trilha AI Builder**. Não é produto
+Protótipo de case **iFood GenAI 2027, trilha AI Builder**. Não é produto
 oficial do iFood.
 
 ---
@@ -18,10 +18,10 @@ oficial do iFood.
 
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
-**Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**720 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
-avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
-a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
+**Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
+**738 testes em 53 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
+[Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
 há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele não prova o efeito.
@@ -315,6 +315,13 @@ A régua é a mesma no script de avaliação, [`scripts/avaliar-textos.ts`](scri
 que compara escritores sem gravar nada. O resultado, com os limites dele, está em
 [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md). **Nota de juiz mostra que o texto ficou
 melhor; não mostra que ele ajuda o dono.** Isso só o piloto mede.
+
+**A régua ainda não foi batida nas casas de exemplo, e o README não esconde isso.** Esgotadas as
+tentativas, o agente publica o candidato de maior nota entre os que passaram nas quatro travas, e não
+só o que bateu a régua do juiz ([`lib/agente/agente.ts`](lib/agente/agente.ts), linha 444). Hoje o
+bistrô está com média 8,2 e pior critério 6, o café com 7,2 e pior critério 5 — abaixo da média 9 e do
+piso 8. A cantina e a pizzaria ficaram com o texto reserva. A régua decide a reprovação e a nova
+tentativa; ela não é condição para publicar. As notas também ainda não foram refeitas com o Gemini.
 
 ### Observabilidade do agente
 
@@ -643,7 +650,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 720 testes. Não toca a rede nem a chave
+npm test               # 738 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -662,7 +669,9 @@ npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --
 npx tsx --env-file=.env.local scripts/eval-ia.ts --juiz --saida avaliacao.md                # avaliação da IA com o modelo real, uma vez por casa
 ```
 
-Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e a chave do provedor. Uma opcional,
+Quatro variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE`, a chave do provedor e
+`SAL_LIMITE_USO`, que embaralha o endereço de quem escreve pelo link. Sem o sal, toda escrita pública
+fica fechada: é o desenho do guarda em `lib/privacidade/guarda-escrita.ts`. Uma opcional,
 `MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
 `gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
 (`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo
@@ -683,12 +692,12 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
 | **N6 · Agente** | ✅ Esquema, trava de números, revisor, juiz do texto com rubrica, até três tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
 | **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
-| **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
-| **N9 · Proteger o link** | ✓ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
+| **N8 · Travas e telas estáticas** | ✅ Travas no código e no banco feitas; a tela do kit existe |
+| **N9 · Proteger o link** | ✅ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
-**O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto
-escrito pelo modelo nas casas de exemplo (hoje é o texto reserva, que passa pelas mesmas travas) e a
+**O que falta:** as avaliações contra a URL publicada, o texto escrito pelo modelo em duas das
+quatro casas de exemplo (cantina e pizzaria estão no texto reserva, que passa pelas mesmas travas) e a
 tag de congelamento.
 
 ### A ordem de corte, decidida antes da madrugada
@@ -706,11 +715,12 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 
 | Conferência | Feita em | Resultado |
 |---|---|---|
-| Deploy abre numa aba anônima | — | — |
-| Limite de gasto configurado no workspace, abaixo do crédito | — | — |
-| A chave em uso pertence a esse workspace | — | — |
-| Recarga automática de crédito desligada | — | — |
-| A tag de congelamento aponta para o último deploy bom | — | — |
+| Deploy abre em navegador sem sessão | 07/12/2026 | A entrada e `/casa/cantina-do-bairro` leem do banco, sem erro de console |
+| As variáveis do link existem em produção | 07/12/2026 | `DATABASE_URL`, `MODELO_AGENTE`, `GEMINI_API_KEY` e `SAL_LIMITE_USO` presentes, e o deploy no ar é posterior a todas |
+| Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
+| Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
+| Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
+| A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
 
 ---
 

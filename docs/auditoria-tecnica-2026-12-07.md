@@ -16,9 +16,12 @@ Toda afirmação daqui saiu de um comando ou de um arquivo, nomeados em cada lin
 | Produção | `https://casa-cheia-ebon.vercel.app` aberto no navegador: entrada e `/casa/cantina-do-bairro` carregam do banco, **nenhum erro de console** |
 | Branches e PRs | `git for-each-ref`, `gh pr list` |
 
-**O que não consegui medir, e por quê:** as variáveis de ambiente da Vercel. Não existe `.vercel/`
-nesta máquina (o projeto está ligado pelo GitHub, não pela CLI) e o conector da Vercel não está
-autorizado nesta sessão. Isso deixa o achado **A1** em aberto — e ele é o mais grave da lista.
+**Medido depois, com o conector da Vercel ligado (07/12, à tarde):** as variáveis de ambiente do
+projeto `casa-cheia` e as datas dos deploys de produção. Isso fechou o achado **A1**, que era o mais
+grave da lista, e abriu o **D4**.
+
+**O que continua sem medição:** os logs de execução além de uma hora — o plano Hobby não os retém — e
+o painel do provedor do modelo (limite de gasto, recarga automática), que não fica na Vercel.
 
 ## 1. A arquitetura real
 
@@ -79,14 +82,19 @@ avaliações contra a URL publicada (N10, declarado como `○`).
 ### A · Ambiente e produção
 
 **A1 · `SAL_LIMITE_USO` é obrigatória para toda escrita pública e não está em lugar nenhum da
-checagem de partida.** `lib/privacidade/guarda-escrita.ts:79-82`: sem sal, a escrita é barrada com
+checagem de partida.** **FECHADO em 07/12 quanto à produção, mantido quanto ao código.** No ambiente
+de produção do projeto `casa-cheia` a variável existe desde 06/12 18:52 UTC, a `GEMINI_API_KEY` desde
+07/12 08:00 UTC, e o deploy que está no ar (`main` d662175) é de 07/12 08:10 UTC — posterior às duas.
+`get_runtime_errors` não acusa nenhum erro de execução nas últimas 24 horas. O risco de "link no ar
+com todo botão mudo" não está acontecendo. O que sobra do achado é a fragilidade do código, tratada no
+P1: um deploy futuro sem a variável voltaria a subir calado. A descrição original segue abaixo. `lib/privacidade/guarda-escrita.ts:79-82`: sem sal, a escrita é barrada com
 `fora_do_ar`, por desenho ("falta de configuração fecha a porta"). `lib/ambiente.ts:28-38` exige
 `DATABASE_URL` e `MODELO_AGENTE` e **não** exige o sal. O README §8 diz "três variáveis de ambiente"
 e não o cita. `origin/main` — o que está no ar — **já tem o guarda**. Consequência se a variável não
 estiver na Vercel: o link abre, lê e navega normalmente, e **todo botão falha calado** (aprovar,
 ajustar, recusar, avaliar, recomeçar, cadastrar a sua casa). É o critério "solução funcionando" do
-briefing inteiro. **Não consegui conferir o ambiente da Vercel** — precisa de um olhar no painel ou de
-um clique no link.
+briefing inteiro. Falta ainda a prova de uma escrita de ponta a ponta pelo link: a configuração está
+certa e não há erro registrado, mas nenhum clique de gravação foi feito em produção.
 
 **A2 · A chave do provedor também fica fora da checagem, e a falta dela é silenciosa.**
 `app/acoes-da-entrada.ts:43-51` devolve `null` dentro de um `catch` vazio: sem modelo ou sem chave, a
@@ -152,6 +160,13 @@ worktree novo por causa disso.
 **D3 · O PR #55 já faz parte do que o pedido chama de FASE 3.2:** 45 casos de escritor com cliente
 falso e `scripts/medir-escritor.ts`. Não deve ser reescrito.
 
+**D4 · Um commit nasceu direto na `main` e não voltou para a `develop`.** `d662175`, "Update README
+for clarity and formatting", de 07/12 05:10 BRT, tira "para o processo seletivo" da linha 5 do README.
+É uma linha, é da autora do projeto e não muda comportamento, mas a `main` passa a ter conteúdo que a
+`develop` não tem — e é a `main` que está no ar. Não dá conflito no #53, porque a `develop` não tocou
+essa linha; a correção é trazer a redação dela para a `develop`, o que este PR faz. O custo de deixar
+assim seria o próximo merge desfazer a edição sem avisar.
+
 ### E · Menores
 
 **E1** `npm run lint`: um aviso em `tests/motor/margem.test.ts:9` (`Medida` importado e não usado).
@@ -164,10 +179,11 @@ servidor — em produção seria uma tela convincente com dado de mentira. Mitig
 A ordem leva em conta que o congelamento é **hoje** e que nada abaixo de P2 muda o que a banca vê.
 
 **P0 — conferir e corrigir hoje, minutos cada**
-1. Conferir `SAL_LIMITE_USO` e a chave do provedor no ambiente de produção da Vercel, e provar uma
-   escrita no link (aprovar um cartão e desfazer). Sem isso, A1 continua em aberto.
-2. Acertar as cinco linhas do README da §C. É o documento que a banca lê.
-3. Decidir o #53: o link publicado está atrás da `develop`.
+1. ~~Conferir `SAL_LIMITE_USO` e a chave do provedor no ambiente de produção da Vercel.~~ **Feito em
+   07/12:** as duas existem e o deploy no ar é posterior a elas. Resta provar uma escrita no link.
+2. Acertar as linhas do README da §C. É o documento que a banca lê. **Feito em 07/12**, com a régua do
+   juiz e a tabela de conferências manuais incluídas.
+3. Decidir o #53: o link publicado está atrás da `develop` em 9 commits.
 
 **P1 — pequeno, cabe antes do congelamento**
 4. `EsquemaAmbiente` passa a exigir `SAL_LIMITE_USO` e a chave do provedor: o app falha ao subir em
@@ -189,5 +205,6 @@ A ordem leva em conta que o congelamento é **hoje** e que nada abaixo de P2 mud
 
 - Não alterou código, configuração nem dado de produção.
 - Não escreveu nada no link publicado: a prova de escrita em A1 depende de autorização.
+- Não decifrou nenhum valor de variável de ambiente: leu os nomes, os ambientes e as datas.
 - Não rodou avaliação contra o modelo real: gasta chamada de API e o crédito já acabou uma vez.
 - Não reescreveu os PRs abertos.
