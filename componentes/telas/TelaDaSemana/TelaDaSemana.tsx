@@ -25,6 +25,7 @@ import {
   type EstadoDaDecisao,
 } from '@/logica/decisao-da-acao'
 import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
+import { fraseDoComerFora } from '@/logica/frase-do-comer-fora'
 
 /**
  * Tela 2: a semana da casa (spec §9).
@@ -67,7 +68,12 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
       const r = await noBanco()
       if (!r.gravou && r.motivo === 'sem_banco') return
       marcar(ordem, null)
-      if (r.gravou) return
+      if (r.gravou) {
+        // A aprovação saiu da tela e virou ação na plataforma: o dono vê isso
+        // em uma linha. Sem publicação, nada é dito.
+        if (r.comerFora) setAviso(fraseDoComerFora(r.comerFora))
+        return
+      }
       if (r.motivo === 'muitas_tentativas' || r.motivo === 'fora_do_ar') {
         setAviso(fraseDaBarreira(r.motivo))
       } else {
