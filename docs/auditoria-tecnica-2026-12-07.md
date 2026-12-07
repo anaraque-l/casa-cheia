@@ -211,6 +211,12 @@ Medido por HTTP, com servidor de verdade e valores de teste: **503**, `cache-con
 quatro variáveis em `true`, `banco: { respondeu: false, erro: 'NeonDbError' }` — o nome do erro e nada
 do endereço do banco.
 
+E medido também na prévia do PR, que é o ambiente que reproduz produção, com a Neon de verdade:
+**200**, `cache-control: no-store`, as quatro variáveis em `true`, `banco: { respondeu: true, casas: 5 }`,
+`modelo: 'gemini-2.5-flash'`, `versaoPrompt: 'semana-n6-v9'`, `versaoMotor: 'motor-2026-12-06'`. É a
+primeira vez na auditoria que a configuração do que está no ar, o banco e a versão do prompt foram
+conferidos de fora, por uma resposta pública, sem abrir painel nenhum.
+
 ## 4. Prioridades propostas (ETAPA B)
 
 A ordem leva em conta que o congelamento é **hoje** e que nada abaixo de P2 muda o que a banca vê.

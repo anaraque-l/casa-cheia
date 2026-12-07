@@ -732,6 +732,7 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 | As variáveis do link existem em produção | 07/12/2026 | `DATABASE_URL`, `MODELO_AGENTE`, `GEMINI_API_KEY` e `SAL_LIMITE_USO` presentes, e o deploy no ar é posterior a todas |
 | A partida falha quando falta variável | 07/12/2026 | `next start` com o ambiente vazio: `Failed to prepare server`, as três nomeadas, e HTTP 500 em `/` |
 | `GET /api/saude` responde o estado | 07/12/2026 | 503 com `banco.respondeu: false` e as quatro variáveis em `true`, sem vazar valor nenhum |
+| `GET /api/saude` com a Neon de verdade | 07/12/2026 | Na prévia do PR: 200, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, e a versão do prompt no ar |
 | Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
 | Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
 | Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
