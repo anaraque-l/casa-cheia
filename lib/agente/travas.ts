@@ -58,6 +58,59 @@ export function vereditoSemDado(texto: string, numeros: Record<string, NumeroNom
   return VEREDITO.filter((v) => t.includes(v))
 }
 
+/**
+ * Quantas palavras seguidas, repetidas entre o fecho e o que veio antes,
+ * contam como o fecho reescrevendo a abertura.
+ *
+ * Sete. O defeito medido em produção em 07/12/2026 repetiu dez palavras
+ * seguidas ("o cliente já começa a cartela com selos de presente"), então
+ * sete pega com folga. Abaixo disso começam as repetições honestas do
+ * português — "peça ao garçom para lembrar da cartela" tem sete e pode
+ * aparecer duas vezes sem ser defeito, mas o fecho é só a última frase, e
+ * repetir uma ação inteira ali já é reescrever.
+ */
+export const PALAVRAS_DE_REPETICAO = 7
+
+/** As palavras da frase, sem pontuação nem marcador, para comparar. */
+function palavras(texto: string): string[] {
+  return normalizar(texto)
+    .replace(/\{\{[^}]*\}\}/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+}
+
+/**
+ * O fecho que só reescreve a abertura, medido em produção em 07/12/2026: o
+ * cartão abria com "o cliente já começa a cartela com selos de presente" e
+ * fechava com a mesma frase depois de "Aceite este cartão e". Era o prompt
+ * que mandava, nos dois lugares; o prompt mudou, e esta trava é quem
+ * garante, porque pedir ao modelo não garante nada.
+ *
+ * Compara só a última frase com as anteriores, que é a forma do defeito, em
+ * vez de procurar repetição em qualquer lugar: assim um eco curto e honesto
+ * no meio do texto não reprova o cartão inteiro.
+ *
+ * Devolve o trecho repetido, para o motivo dizer qual é, ou `null`.
+ */
+export function fechoRepeteAbertura(texto: string): string | null {
+  const frases = texto
+    .split(/(?<=[.!?])\s+/)
+    .map((f) => f.trim())
+    .filter(Boolean)
+  if (frases.length < 2) return null
+  const fecho = palavras(frases[frases.length - 1])
+  const antes = palavras(frases.slice(0, -1).join(' '))
+  const n = PALAVRAS_DE_REPETICAO
+  for (let i = 0; i + n <= fecho.length; i++) {
+    const trecho = fecho.slice(i, i + n)
+    for (let j = 0; j + n <= antes.length; j++) {
+      if (trecho.every((palavra, k) => palavra === antes[j + k])) return trecho.join(' ')
+    }
+  }
+  return null
+}
+
 /** As travas do cartão. Devolve um motivo por violação; lista vazia é aprovado. */
 export function travasDoCartao(c: CartaoParaTravar): string[] {
   const motivos: string[] = []
@@ -91,6 +144,13 @@ export function travasDoCartao(c: CartaoParaTravar): string[] {
   const texto = `${c.titulo} ${c.fraseComMarcador}`
   if (texto.includes('{{beneficio_melhor_caso}}') && !texto.includes('{{beneficio_pior_caso}}')) {
     motivos.push('o texto cita o melhor caso sem o pior caso ao lado')
+  }
+
+  // O fecho que só reescreve a abertura. Reprovar aqui faz o escritor tentar
+  // de novo e, se insistir, cair no reserva — texto repetido não chega ao dono.
+  const repetido = fechoRepeteAbertura(c.fraseComMarcador)
+  if (repetido) {
+    motivos.push(`o fecho repete a abertura: "${repetido}"`)
   }
 
   // §7.2 — dado curto: sem veredito do motor, o texto não dá veredito.
