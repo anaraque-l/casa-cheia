@@ -119,19 +119,19 @@
     "medidoEm": "2026-12-07",
     "modelo": "gemini-3.5-flash",
     "amostragem": "temperatura 0",
-    "repeticoes": 1,
-    "casosJulgados": 4,
+    "repeticoes": 3,
+    "casosJulgados": 5,
     "concordancia": 4,
-    "erroMedioDaMedia": 1.45,
-    "falsoPositivo": 0,
+    "erroMedioDaMedia": 1.84,
+    "falsoPositivo": 1,
     "falsoNegativo": 0,
     "erroCriticoPerdido": 0,
-    "ruidoMaximo": null,
-    "ruidoMedio": null
+    "ruidoMaximo": 1.2,
+    "ruidoMedio": 0.4
   },
   "limiares": {
     "regressoesToleradas": 0,
     "erroCriticoPerdidoMaximo": 0,
-    "quedaDeConcordanciaTolerada": null
+    "quedaDeConcordanciaTolerada": 1
   }
 }

@@ -27,7 +27,8 @@
 // metade do valor do gabarito.
 //
 // A nota de referência é por critério; **quem aprova continua sendo o código**
-// (`LIMITE_DO_JUIZ`), aqui como em produção: o gabarito guarda as cinco notas
+// (`aprovadoPelaRegua`), aqui como em produção, pela mesma função: o gabarito
+// guarda as cinco notas
 // e a justificativa, nunca o booleano.
 
 import { z } from 'zod'
@@ -35,7 +36,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { conferirResposta } from '../lib/agente/agente'
 import type { CartaoPronto } from '../lib/agente/agente'
-import { CRITERIOS, LIMITE_DO_JUIZ } from '../lib/agente/juiz'
+import { aprovadoPelaRegua, CRITERIOS, type Criterio } from '../lib/agente/juiz'
 import type { Criterio as CriterioDoJuiz, Veredito } from '../lib/agente/juiz'
 import type { EntradaDoAgente } from '../lib/agente/prompt'
 import { textoReserva } from '../lib/agente/reserva'
@@ -146,7 +147,8 @@ export function vereditoDeReferencia(caso: CasoDoGabarito): Pick<Veredito, 'medi
   const valores = CRITERIOS.map((c) => caso.referencia.criterios[c])
   const media = Math.round((valores.reduce((a, b) => a + b, 0) / valores.length) * 10) / 10
   const piso = Math.min(...valores)
-  return { media, piso, aprovado: media >= LIMITE_DO_JUIZ.media && piso >= LIMITE_DO_JUIZ.piso }
+  const notas = Object.fromEntries(CRITERIOS.map((c) => [c, caso.referencia.criterios[c]])) as Record<Criterio, number>
+  return { media, piso, aprovado: aprovadoPelaRegua(notas, media) }
 }
 
 /**

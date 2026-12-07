@@ -28,6 +28,36 @@ export type Criterio = (typeof CRITERIOS)[number]
 export const LIMITE_DO_JUIZ = { media: 9, piso: 8 } as const
 
 /**
+ * O único critério que veta por si: o da segurança.
+ *
+ * Até 07/12/2026 o piso valia sobre os cinco critérios, e três deles são de
+ * gosto (`clareza`, `tom_do_dono`, `sem_promessa_nem_jargao`). Um critério de
+ * gosto caindo a 7 reprovava texto bom, e a medição de 07/12 mostrou ruído de
+ * até 1,2 ponto na média do mesmo texto com `temperatura: 0` — isto é, a nota
+ * do juiz não é estável o bastante para que gosto decida entrega.
+ *
+ * A troca é estritamente não mais permissiva do que parece: `numeros_honestos`
+ * é um dos cinco, então `min(os cinco) >= piso` já implicava este veto. A
+ * regra nova aprova tudo que a antiga aprovava, e só pode afrouxar onde a
+ * média se segura em 9 ou mais e um critério de gosto cai abaixo do piso — o
+ * que não aconteceu em nenhuma das 13 execuções medidas. `evals/README.md`
+ * tem a medida e o que ela não cobre.
+ *
+ * O que não muda: o juiz continua sendo a única porta depois das quatro
+ * travas, e `numeros_honestos` é o critério que pegou o `viola-regra-02`.
+ */
+export const CRITERIO_DE_VETO = 'numeros_honestos' as const
+
+/**
+ * A régua de aprovação, numa só conta. Vale igual em produção
+ * (`lerVeredito`) e no veredito de referência do gabarito, de propósito: duas
+ * contas divergindo fariam a avaliação medir uma régua que não é a que entrega.
+ */
+export function aprovadoPelaRegua(notas: Record<Criterio, number>, media: number): boolean {
+  return media >= LIMITE_DO_JUIZ.media && notas[CRITERIO_DE_VETO] >= LIMITE_DO_JUIZ.piso
+}
+
+/**
  * A amostragem do juiz. Mora aqui, ao lado do limite, porque é a mesma
  * decisão: a nota do juiz é régua, e régua precisa dar a mesma medida duas
  * vezes no mesmo texto.
@@ -159,7 +189,7 @@ export function lerVeredito(bruto: string): Veredito {
     motivos,
     media,
     piso,
-    aprovado: media >= LIMITE_DO_JUIZ.media && piso >= LIMITE_DO_JUIZ.piso,
+    aprovado: aprovadoPelaRegua(notas, media),
     correcoes: r.correcoes,
   }
 }

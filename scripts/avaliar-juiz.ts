@@ -13,7 +13,10 @@
 // - **ruído**: o mesmo texto julgado `--repeticoes` vezes, máx menos mín.
 //
 //   npx tsx --env-file=.env.local scripts/avaliar-juiz.ts [--repeticoes 3]
-//     [--temperatura 0 | --sem-amostragem] [--saida arquivo.md]
+//     [--temperatura 0 | --sem-amostragem] [--caso <id>,<id>] [--saida arquivo.md]
+//
+// `--caso` roda so os ids pedidos do gabarito. Serve para repetir o caso que
+// voltou 503 sem pagar de novo pelos que ja fecharam.
 //
 // `--sem-amostragem` manda o corpo sem temperatura, como era antes de
 // 07/12/2026: é com ela que se mede o ruído de antes, para comparar com o de
@@ -22,7 +25,8 @@
 // Caso cuja camada é `codigo` não é julgado: as travas reprovam a resposta
 // antes, aqui como em produção. O relatório diz quais foram, e por quê.
 
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { clienteDoModelo, TENTATIVAS_FORA_DA_TELA } from '../lib/agente/cliente'
 import type { Amostragem } from '../lib/agente/cliente'
 import { chaveQueOModeloPede } from '../lib/agente/cliente'
@@ -87,7 +91,11 @@ async function principal(args: string[]) {
   const naoJulgados: string[] = []
   const linhas: string[] = []
 
-  for (const caso of gabarito.casos) {
+  const ids = valorDe(args, '--caso')?.split(',')
+  const casos = ids ? gabarito.casos.filter((c) => ids.includes(c.id)) : gabarito.casos
+  if (casos.length === 0) throw new Error('nenhum caso do gabarito casou com --caso')
+
+  for (const caso of casos) {
     const texto = paraOJuiz(caso, entrada)
     if (!texto) {
       naoJulgados.push(`${caso.id} (${caso.erroCritico ?? 'sem erro grave'})`)
@@ -138,7 +146,13 @@ async function principal(args: string[]) {
   ].join('\n')
   console.log('\n' + texto)
   const saida = valorDe(args, '--saida')
-  if (saida) writeFileSync(saida, texto + '\n', 'utf-8')
+  if (saida) {
+    // `evals/saidas/` esta no .gitignore: num checkout novo a pasta nao
+    // existe, e sem isso o relatorio morre no ENOENT depois de a rodada
+    // inteira ja ter gastado as chamadas.
+    mkdirSync(dirname(saida), { recursive: true })
+    writeFileSync(saida, texto + '\n', 'utf-8')
+  }
 }
 
 if (process.argv[1]?.endsWith('avaliar-juiz.ts')) {

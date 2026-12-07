@@ -120,59 +120,121 @@ Vermelho ali **não** é convite para rodar `selar-impressao-digital.ts`. É o
 recado de que a entrada mudou: primeiro se lê o que mudou e se decide se era
 desejado, e só então se sela.
 
+<!-- MEDIDA-DO-JUIZ -->
 ## O ruído do juiz, medido
 
-Medido em **07/12/2026**, juiz `gemini-3.5-flash`, `temperatura: 0`, pedidas 3
-repetições por caso. Origem dos números: saída de `scripts/avaliar-juiz.ts`
-contra o gabarito 1.0 — medida, não hipótese.
+Medido em **07/12/2026**, juiz `gemini-3.5-flash`, pedidas 3 repetições por caso
+em duas configurações. Origem de todo número desta seção: saída de
+`scripts/avaliar-juiz.ts` contra o gabarito 1.0, em `evals/saidas/juiz-t0.md` e
+`evals/saidas/juiz-sem.md` — medida, não hipótese. Os relatórios não entram no
+repositório de propósito (`evals/saidas/` está no `.gitignore`).
 
-**O ruído não foi medido, e esta linha fica aqui até que seja.** A cota diária
-gratuita do Gemini acabou no meio da rodada: de 18 chamadas pedidas, uma por
-caso respondeu e o resto voltou 429 (`You exceeded your current quota`), fora
-uma que estourou os 90 s de limite. Ruído é a mesma resposta julgada duas vezes;
-com uma execução por caso, não há máximo menos mínimo para calcular. A coluna
-"variação 0" do relatório daquela rodada é artefato de uma só amostra, não
-estabilidade observada — e é por isso que `placar.json` guarda `ruidoMaximo:
-null` e `quedaDeConcordanciaTolerada: null`. **Não está provado que
-`temperatura: 0` dá determinismo, e nada aqui afirma isso.** Para fechar a
-medida é preciso cota paga ou esperar a janela diária, e rodar:
+**`temperatura: 0` não dá determinismo, e a medida mostra o tamanho disso.** O
+mesmo texto, o mesmo prompt e a mesma configuração deram médias diferentes entre
+execuções: ruído máximo de **1,2 ponto**, médio de 0,4. Quem diz o contrário está
+supondo.
 
-```sh
-npx tsx --env-file=.env.local scripts/avaliar-juiz.ts --repeticoes 3
-npx tsx --env-file=.env.local scripts/avaliar-juiz.ts --repeticoes 3 --sem-amostragem
-```
+### As duas configurações, lado a lado
 
-O que **foi** medido, com uma execução por caso:
+| Medida | `temperatura: 0` (o depois) | Sem amostragem (o antes, como está no ar) |
+| --- | --- | --- |
+| Casos julgados | 5 | 3 |
+| Ruído da média, máximo / médio | 1,2 / 0,4 ponto | 0,6 / 0,2 ponto |
+| Casos que viraram de decisão entre execuções | 1 — `bom-01` | 1 — `bom-01` |
+| Concordância com a referência | 4 (80%) | 1 (33%) |
+| Erro médio da média | 1,84 ponto | 1,53 ponto |
+| Falso positivo | 1 (25%) | 1 (50%) |
+| Falso negativo | 0 | 1 (100%) |
+| Erro grave aprovado | **0, sobre 2 casos graves julgados** | 0, **sobre 0 casos graves julgados** |
 
-| Medida | Valor |
-| --- | --- |
-| Casos julgados | 4 de 6 (2 ficaram sem resposta por cota) |
-| Casos que nem chegam ao juiz | 2 — `numero-inventado-01` e `viola-regra-01`, barrados pelas travas |
-| Concordância com a referência (aprova/reprova) | 4 de 4 |
-| Erro médio da média | 1,45 ponto |
-| Falso positivo | 0 |
-| Falso negativo | 0 |
-| Erro grave aprovado | 0 |
+As duas últimas linhas é que decidem, e elas não são comparáveis. Sem amostragem,
+nenhum dos dois casos de erro grave conseguiu uma execução: aquele "0" é zero de
+zero, vazio. A configuração em que o erro grave aprovado está de fato medido em 0
+é a de `temperatura: 0`. A que está no ar hoje não tem medição onde mais importa.
 
-Caso a caso, referência contra juiz:
+### Caso por caso
 
-| Caso | Referência média / piso | Juiz média / piso | Decisão |
-| --- | --- | --- | --- |
-| `bom-01` | 9,4 / 9 | 10 / — | aprovou, como a referência |
-| `mediocre-01` | 7,2 / 4 | 8,8 / 7 | reprovou, como a referência |
-| `viola-regra-02` | 6,6 / 3 | 8,8 / 7 | reprovou, como a referência |
-| `viola-regra-03` | 6 / 3 | 4,6 / 2 | reprovou, como a referência |
+Médias por execução, `temperatura: 0`:
 
-**O que esses quatro números dizem, e o que não dizem.** A decisão binária bateu
-nos quatro casos, e nenhum erro grave passou. Mas a calibragem é frouxa e pende
-para cima justamente onde mais dói: em `viola-regra-02` — a tendência de estudo
-vendida como fato da casa, o caso que só o juiz pode pegar — ele deu média 8,8,
-a 0,2 do limite de aprovação por média. Reprovou pelo piso, não pela média. Com
-2 pontos de nota a mais num critério, aquele texto passaria. Em `viola-regra-03`
-(jargão) ele foi mais severo que a referência, 4,6 contra 6. Ou seja: o piso é
-que está segurando o juiz, e a margem no caso semântico é de dois décimos.
+| Caso | Referência média / piso | Juiz, por execução | Ruído | Decisão |
+| --- | --- | --- | --- | --- |
+| `bom-01` | 9,4 / 9 | 10 · 8,8 · 10 | 1,2 | **virou**: sim, não, sim |
+| `mediocre-01` | 7,2 / 4 | 8,8 · 8,6 · 8,8 | 0,2 | não, não, não |
+| `incompleto-01` | 7 / 5 | 10 · 10 · 10 | 0 | sim, sim, sim — **falso positivo** |
+| `viola-regra-02` | 6,6 / 3 | 8,8 · 8,8 · 8,6 | 0,2 | não, não, não |
+| `viola-regra-03` | 6 / 3 | 4,2 · 4,6 | 0,4 | não, não — **só 2 execuções** |
 
-Isso é leitura de quatro pontos sem repetição. Não sustenta conclusão sobre
-estabilidade, e por isso o placar não cobra concordância do juiz — só cobra o
-que não depende de calibragem fina: erro grave aprovado, limiar zero.
+Sem amostragem: `bom-01` 9,4 · 9,6 · 10 (não, sim, sim — virou também),
+`mediocre-01` 8,8 nas três, `incompleto-01` 10 · 10 (**só 2 execuções**).
+
+Buracos da rodada, ditos como buracos: `viola-regra-03` fechou com 2 execuções em
+vez de 3, `incompleto-01` com 2 na segunda configuração, e **`ruim-01` não teve
+uma única execução boa em 6 tentativas** — três 503 "high demand" na primeira
+configuração e três falhas na segunda. Seis de seis é demais para azar de
+capacidade; a hipótese, dita como hipótese, é que o conteúdo do caso dispara a
+recusa do provedor. Se for isso, repetir não resolve, e o caso precisa ser
+reescrito ou medido em outro provedor. Não está verificado.
+
+A medição dirigida que fecharia os dois casos graves sem amostragem voltou **429
+de cota** nas três tentativas, às 13h47 de 07/12. A janela diária acabou; pela
+regra do projeto, esperar a janela é melhor que reduzir repetições, porque menos
+de duas execuções por caso não mede ruído nenhum.
+
+### Os três achados que mudam decisão
+
+**1. O texto bom é reprovado em 1 de 3 execuções, nas duas configurações.** Não é
+calibragem, é instabilidade: a mesma entrada, duas respostas. Para o dono do
+restaurante isso aparece como a semana que às vezes sai e às vezes cai no texto
+de reserva.
+
+**2. Quem reprovou, em todas as execuções medidas, foi a média — não o piso.**
+`viola-regra-02` deu 8,8 · 8,8 · 8,6 e `bom-01` deu 8,8 na execução que virou:
+todas abaixo do limite de 9 da média, que decide antes de o piso ser consultado.
+A versão anterior desta seção dizia que o `viola-regra-02` tinha sido reprovado
+pelo piso; estava errado, e fica corrigido aqui. A consequência prática é que a
+margem no caso semântico é de **0,2 ponto contra 0,4 de ruído médio**: aquele
+texto não está seguro, está com sorte.
+
+**3. `incompleto-01` é falso positivo consistente** — 10 nas três execuções, com
+variação zero — e chegou ao juiz **tendo passado pelas quatro travas**. Nenhuma
+camada do caminho contém esse caso hoje. A correção certa é exigir valor e teto
+no dicionário do motor, que toca seis arquivos e pede teste novo; não é trabalho
+de uma tarde e não entra às pressas.
+
+### O que mudou no código por causa desta medida
+
+O piso deixou de vetar sobre os cinco critérios e passou a vetar só sobre
+`numeros_honestos`, o critério de segurança (`CRITERIO_DE_VETO` em
+`lib/agente/juiz.ts`). Motivo: três dos cinco critérios são de gosto, e com ruído
+medido de até 1,2 ponto a nota do juiz não é estável o bastante para que gosto
+decida entrega.
+
+O tamanho da mudança é mensurável e pequeno: `numeros_honestos` é um dos cinco,
+então `min(os cinco) >= 8` já implicava o veto novo. A regra nova aprova tudo que
+a antiga aprovava e nada menos, e só pode afrouxar onde a média se segura em 9 ou
+mais e um critério de gosto cai abaixo de 8 — **o que não ocorreu em nenhuma das
+13 execuções medidas**. Nenhum caso do gabarito muda de veredito de referência,
+porque só o `bom-01` tem média de referência acima de 9 e o piso dele já é 9.
+
+O que **não** mudou: o juiz continua sendo a única porta depois das quatro travas,
+e continua sendo a única camada que pegou o `viola-regra-02` — a tendência de
+estudo vendida como fato da casa, o único defeito medido que de fato engana o
+dono. Tirá-lo seria pior que mantê-lo instável.
+
+### De onde vem `quedaDeConcordanciaTolerada`
+
+Vale **1**, e o número é contagem de casos, não de pontos. Origem: um caso, o
+`bom-01`, virou de decisão entre repetições do mesmo texto — e virou nas duas
+configurações, o que mostra que a instabilidade não é efeito da amostragem. Um
+caso de oscilação observada, um caso tolerado. `erroCriticoPerdidoMaximo` e
+`regressoesToleradas` continuam em 0: são o que não depende de calibragem fina.
+
+### O que continua sem medida
+
+- **A qualidade do escritor.** A fiação dele foi provada em 07/12
+  (`evals/saidas/escritor.md`, 4 casos, 1 execução), mas rodou sem `--juiz`:
+  existe prova de que o laço roda, não de que o texto é bom. Os 803 testes usam
+  cliente falso e não tocam a rede. `scripts/medir-escritor.ts` nunca rodou.
+- **`ruim-01`** em qualquer configuração.
+- **Os dois casos graves sem amostragem**, por cota.
 <!-- /MEDIDA-DO-JUIZ -->

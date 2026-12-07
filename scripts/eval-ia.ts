@@ -29,7 +29,8 @@
 // API: por caso, até 2 chamadas por vez (3 com o juiz), mais `--repeticoes - 1`
 // do juiz para o ruído.
 
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { executarAgente } from '../lib/agente/agente'
 import type { EtapaDoAchado, SaidaDoAgente } from '../lib/agente/agente'
 import { gravarExecucoes } from '../lib/db/ai-runs'
@@ -204,7 +205,13 @@ async function principal(args: string[]) {
   const texto = [`## Avaliação da IA — ${hoje}`, '', total, '', ...blocos.flatMap((b) => [b, ''])].join('\n')
   console.log('\n' + texto)
   const saida = valorDe(args, '--saida')
-  if (saida) writeFileSync(saida, texto + '\n', 'utf-8')
+  if (saida) {
+    // `evals/saidas/` esta no .gitignore: num checkout novo a pasta nao
+    // existe, e sem isso o relatorio morre no ENOENT depois de a rodada
+    // inteira ja ter gastado as chamadas.
+    mkdirSync(dirname(saida), { recursive: true })
+    writeFileSync(saida, texto + '\n', 'utf-8')
+  }
 }
 
 /**
