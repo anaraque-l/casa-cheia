@@ -723,6 +723,38 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 quatro casas de exemplo (cantina e pizzaria estão no texto reserva, que passa pelas mesmas travas) e a
 tag de congelamento.
 
+### A conexão com o Comer Fora é simulada, e o laço fecha
+
+O botão que o dono aperta não morre no banco. A decisão aprovada sai por uma API de conexão — três
+rotas em `app/api/comer-fora/` — que faz o papel do Comer Fora com contrato de verdade, para o laço
+do produto fechar de ponta a ponta.
+
+**Ela não fala com nenhum sistema do iFood, e não existe uma API real a pedir.** Nenhuma rota faz
+chamada de saída. O contrato inteiro, com o que é simulado e o que seria real de cada lado, está em
+[`docs/spec-api-conexao-comer-fora.md`](docs/spec-api-conexao-comer-fora.md).
+
+| Rota | O que faz |
+|---|---|
+| `POST /api/comer-fora/acoes` | Publica a ação aprovada. O id sai de HMAC do próprio pedido, então repetir a chamada devolve a mesma ação em vez de criar outra |
+| `GET /api/comer-fora/acoes/<id>` | O estado da ação, derivado do relógio |
+| `POST /api/comer-fora/eventos` | O caminho de volta, assinado, e sempre agregado por dia e turno — não existe campo para pessoa em schema nenhum desta API |
+
+Quando a publicação acontece, o dono lê uma linha na tela: publicada, já valendo de antes, ou
+recusada com o motivo. Quando não houve publicação nenhuma, a tela fica calada — silêncio, não erro,
+e a decisão fica gravada do mesmo jeito.
+
+**O que ela não resolve, e está medido:**
+
+- **A maior parte dos cartões não publica.** O cartão da semana é gravado sem parâmetro operacional
+  nenhum, então só o **ajuste** do dono tem o que a plataforma pediria. As recusas são honestas, com
+  motivo nomeado, em vez de número inventado.
+- **O estado é do processo, não do banco.** Publicar e consultar podem cair em instâncias
+  diferentes, e aí a consulta não acha. Medido nos dois sentidos em 07/12/2026, abaixo. Fechar isso
+  pede tabela e migration, que não entraram.
+- **A rota que publica não autentica quem chama.** O segredo ali assina a saída; ele não barra a
+  entrada. O alcance é o estado do simulador, que morre com o processo: sem dado pessoal, sem
+  escrita no banco, sem chamada de saída.
+
 ### A ordem de corte, decidida antes da madrugada
 
 Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
@@ -747,6 +779,12 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 | Uma escrita pelo link, ponta a ponta | 07/12/2026 | Tentada em produção: a trava barrou com "Muitas tentativas agora", e o log disse `teto_do_ip` — o sal e o contador na Neon estão vivos. A escrita em si segue sem prova: são 3 cadastros por endereço por dia, e o deste já estava gasto |
 | Limite de gasto do provedor, abaixo do crédito | — | Pendente, e é da Ana: fica na conta Google que emitiu a chave, fora da Vercel. Chave do plano gratuito não tem gasto a limitar; chave de projeto com faturamento tem orçamento no faturamento do projeto |
 | Recarga automática de crédito desligada | — | Pendente, na mesma conta |
+| O laço com o Comer Fora, inteiro, em produção | 07/12/2026 | Publicou, assinou o pacote de volta e recebeu: os dois turnos enviados (120+110, 31+27, 40+36, 8+7, 11+10) voltaram somados como 230/58/76/15/21, no formato que o histórico do produto usa. Números sintéticos, enviados pela própria conferência |
+| As quatro formas de assinatura do caminho de volta | 07/12/2026 | Ausente, malformada e bem formada mas errada: 401 em cada uma, sem repetir o segredo na mensagem. Válida: 200 |
+| Cliques simultâneos na mesma ação | 07/12/2026 | Seis publicações disparadas ao mesmo tempo com a mesma chave: um id só, nenhuma ação duplicada — mas as seis se disseram a primeira. A frase na tela pode repetir; a ação, não |
+| O estado do simulador não é compartilhado entre instâncias | 07/12/2026 | A consulta logo depois das seis publicações: 404. Numa sequência calma, antes, a mesma consulta deu 200. É por isso que a consulta não entra na demonstração ao vivo |
+| Corpo acima do limite da plataforma | 07/12/2026 | 6 MB: 413 da Vercel, antes de chegar no código deste repositório |
+| O dono aprovando pela tela, com a frase da publicação | — | Não exercitado. O laço está provado pela API e por teste determinístico; pela tela, não |
 | A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
 
 ---
