@@ -5,7 +5,7 @@
 // tabelas, foi superada em 05/12/2026 e não vale aqui.
 //
 // O que este arquivo acrescenta à §2.2 da spec, e por quê, está registrado em
-// BACKEND_DESIGN_REVIEW.md §1.3 (lacunas F1..F5) e §8 (riscos C1..C8, R1..R4).
+// docs/proposta-anterior/BACKEND_DESIGN_REVIEW.md §1.3 (lacunas F1..F5) e §8 (riscos C1..C8, R1..R4).
 // Em resumo: `restaurante.beneficio`, `contagem_diaria.recompensas_liberadas` e
 // `recomendacao.modelo`. Nenhuma tabela nova.
 
@@ -71,7 +71,7 @@ export type PratoCfg = {
 /**
  * Configuração do benefício do programa, por restaurante.
  *
- * Fecha a lacuna C3 do BACKEND_DESIGN_REVIEW: a regra da cartela e o custo do
+ * Fecha a lacuna C3 do docs/proposta-anterior/BACKEND_DESIGN_REVIEW.md: a regra da cartela e o custo do
  * dois-por-um estavam descritos em prosa no escopo e não tinham onde morar.
  * Fica num jsonb de `restaurante`, e não em tabela nova, porque a decisão §9.2
  * de 05/12 acabou de cortar dez tabelas para cinco.
