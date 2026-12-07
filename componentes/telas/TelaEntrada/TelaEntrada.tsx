@@ -8,7 +8,6 @@ import { Moldura } from '@/componentes/semana/Moldura'
 import { Passos } from '@/componentes/semana/Passos'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
 import type { CasaNaEntrada } from '@/mocks/casas'
-import { filtrarTextoLivre } from '@/lib/privacidade/texto-livre'
 import { apagarMinhaCasa, cadastrarNoBanco } from '@/app/acoes-da-entrada'
 import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 
@@ -17,12 +16,12 @@ import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
  *
  * Cada casa é um cartão de login, com as iniciais e o nome do lugar, e entra
  * direto. As de exemplo usam dados simulados. Quem chega pela primeira vez
- * cadastra a própria casa com sugestões já preenchidas: só o nome, o ticket e
- * a margem, sem e-mail, senha, telefone ou documento.
+ * cadastra a própria casa com sugestões já preenchidas: só o ticket e a
+ * margem, sem nome, e-mail, senha, telefone ou documento.
  *
  * O aceite da leitura é uma caixa que a pessoa marca, separada do botão de
  * entrar: aceite empacotado no login é o que a tela de limites critica. A casa
- * criada fica salva só neste navegador (cookie do servidor), e "Apagar meus
+ * criada fica neste navegador (cookie do servidor) por 7 dias, e "Apagar meus
  * dados" a remove do banco com tudo o que é dela.
  */
 const PASSOS = [
@@ -41,7 +40,7 @@ const PASSOS = [
 ] as const
 
 /** Sugestões do cadastro. A pessoa troca o que quiser antes de entrar. */
-const SUGESTAO = { nome: 'Restaurante da Esquina', ticket: '70', margem: '30' }
+const SUGESTAO = { ticket: '70', margem: '30' }
 
 export type MinhaCasaNaEntrada = { id: string; nome: string } | null
 
@@ -50,16 +49,6 @@ export function iniciais(nome: string): string {
   const palavras = nome.trim().split(/\s+/).filter((p) => p.length > 2 || /^[A-ZÀ-Ú0-9]/.test(p))
   const letras = (palavras.length > 0 ? palavras : [nome.trim()]).slice(0, 2).map((p) => p[0] ?? '')
   return letras.join('').toUpperCase()
-}
-
-/** O que o nome não pode ter. `null` quando passa. A conferência vale de novo no servidor. */
-function problemaNoNome(nome: string): string | null {
-  const limpo = nome.trim()
-  if (limpo.length < 2 || limpo.length > 60) return 'Escreva o nome do restaurante, com 2 a 60 letras.'
-  if (filtrarTextoLivre(limpo).achados.length > 0) {
-    return 'Use só o nome do restaurante, sem telefone, e-mail ou documento.'
-  }
-  return null
 }
 
 export function TelaEntrada({
@@ -92,7 +81,7 @@ export function TelaEntrada({
           <h3 id="entrar">Escolha a casa e entre</h3>
           <p className="cc-sub">
             Cada casa entra direto, sem senha. As de exemplo usam dados simulados, e a sua
-            fica salva só neste navegador.
+            fica neste navegador e é apagada em 7 dias.
           </p>
           {apagada ? (
             <p className="cc-etiqueta cc-etiqueta--verde" role="status">
@@ -275,10 +264,9 @@ function ApagarMeusDados({ aoApagar }: { aoApagar: () => void }) {
   )
 }
 
-/** O cadastro da primeira vez: nome, ticket, margem e o aceite da leitura. */
+/** O cadastro da primeira vez: ticket, margem e o aceite. Nome não se pede. */
 function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
   const router = useRouter()
-  const [nome, setNome] = useState(SUGESTAO.nome)
   const [ticket, setTicket] = useState(SUGESTAO.ticket)
   const [margem, setMargem] = useState(SUGESTAO.margem)
   const [aceite, setAceite] = useState(false)
@@ -294,13 +282,11 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault()
-    const problema = problemaNoNome(nome)
-    if (problema) return setErro(problema)
     if (!aceite) return setErro('Marque a permissão para continuar.')
     setErro(null)
     setCriando(true)
     try {
-      const r = await cadastrarNoBanco(nome, Number(ticket), Number(margem), aceite)
+      const r = await cadastrarNoBanco(Number(ticket), Number(margem), aceite)
       if (r.criou) {
         router.push(`/casa/${r.slug}`)
         return
@@ -322,21 +308,12 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
     <div id="primeira-vez" ref={regiao} tabIndex={-1} role="region" aria-labelledby="primeira-vez-titulo">
       <h3 id="primeira-vez-titulo">Primeira vez: cadastre a sua casa</h3>
       <p className="cc-sub">
-        Só o que o Casa Cheia não tem como ler do Comer Fora. Nada de e-mail, senha,
-        telefone ou documento.
+        Só o que o Casa Cheia não tem como ler do Comer Fora. Nada de nome, e-mail,
+        senha, telefone ou documento: a sua casa aparece como &quot;Sua casa&quot; com
+        um código.
       </p>
       <form onSubmit={entrar} noValidate>
         <div className="cc-campos">
-          <label className="cc-campo">
-            Nome do restaurante
-            <input
-              type="text"
-              autoComplete="organization"
-              maxLength={60}
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-            />
-          </label>
           <label className="cc-campo">
             Ticket médio por pessoa (R$)
             <input
@@ -372,15 +349,26 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
             aparece como &quot;menos de 5&quot;.
           </span>
           <span>
-            <b>Guarda:</b> o nome da casa, o ticket e a margem que você digitou, junto com as
-            ações da semana.
+            <b>Guarda:</b> o ticket e a margem que você digitou, junto com as ações da
+            semana. O nome do restaurante não é pedido nem guardado.
+          </span>
+          <span>
+            <b>Seu endereço (IP):</b> não é guardado. Só um código dele, que muda a cada
+            dia, conta quantas vezes você usou o link, e é apagado no dia seguinte.
+          </span>
+          <span>
+            <b>Limite:</b> por dia, até 3 casas criadas, 60 decisões e 3 recomeços por
+            visitante, e 50 casas no total. Passou disso, a tela avisa e você volta amanhã.
+          </span>
+          <span>
+            <b>Prazo:</b> a casa fica guardada por 7 dias e depois é apagada sozinha.
           </span>
           <span>
             <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
           </span>
           <span>
-            <b>Apagar:</b> &quot;Apagar meus dados&quot;, na entrada, tira a casa e tudo o que
-            é dela.
+            <b>Apagar antes:</b> &quot;Apagar meus dados&quot;, na entrada, tira a casa e
+            tudo o que é dela, inclusive o registro das execuções da IA.
           </span>
           <span>
             <b>Neste case:</b> os números da casa vêm de um simulador. Nenhum dado real do
@@ -388,7 +376,7 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
           </span>
           <label className="cc-aceite">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
-            Permito que o Casa Cheia guarde o que eu digitei e leia os números somados da
+            Permito que o Casa Cheia guarde o ticket e a margem que eu digitei e leia os números somados da
             minha casa.
           </label>
         </div>

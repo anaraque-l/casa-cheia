@@ -42,9 +42,12 @@ export function RodapeDoCase() {
             “ainda não sei” em vez de dar um número.
           </li>
           <li>
-            <b>Não guarda dado pessoal.</b> CPF, CNPJ, e-mail e telefone no texto livre
-            são recusados antes de virar peça — e o Casa Cheia não apaga o trecho por
-            você, porque a peça tem que sair dizendo o que você quis dizer.
+            <b>Não pede nem guarda dado pessoal.</b> Não pergunta o nome do restaurante,
+            e a casa que você cria some em 7 dias, ou antes, com &quot;Apagar meus
+            dados&quot;. O seu endereço de internet vira um código que muda a cada dia.
+            CPF, CNPJ, e-mail e telefone no texto livre são recusados antes de virar
+            peça — e o Casa Cheia não apaga o trecho por você, porque a peça tem que
+            sair dizendo o que você quis dizer.
           </li>
           <li>
             <b>Não gera QR, nem imagem de prato, nem peça fora da identidade do

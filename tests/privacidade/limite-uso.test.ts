@@ -157,6 +157,29 @@ describe('registrarChamada', () => {
   })
 })
 
+describe('o dia dentro do hash: não dá para ligar as visitas da mesma pessoa', () => {
+  it('o mesmo IP tem hash diferente em cada dia, e os dias passados são apagados', async () => {
+    await registrarChamada(db, { ip: '203.0.113.7', dia: '2026-12-05', sal: SAL, escopo: 'decisao' })
+    const ontem = (await db.select().from(schema.usoApi)).filter((l) => l.dia === '2026-12-05')
+    const hashDeOntem = ontem.find((l) => !l.ipHash.startsWith('GLOBAL'))!.ipHash
+
+    await registrarChamada(db, { ip: '203.0.113.7', dia: '2026-12-06', sal: SAL, escopo: 'decisao' })
+    const linhas = await db.select().from(schema.usoApi)
+    // o dia anterior saiu inteiro, com o hash que ligaria as duas visitas
+    expect(linhas.every((l) => l.dia === '2026-12-06')).toBe(true)
+    const hashDeHoje = linhas.find((l) => !l.ipHash.startsWith('GLOBAL'))!.ipHash
+    expect(hashDeHoje).not.toBe(hashDeOntem)
+    expect(linhas.map((l) => l.ipHash)).not.toContain(hashDeOntem)
+  })
+
+  it('no mesmo dia o IP continua sendo contado como o mesmo visitante', async () => {
+    const origem = { ip: '203.0.113.7', dia: DIA, sal: SAL, escopo: 'decisao' }
+    await registrarChamada(db, origem)
+    const v = await registrarChamada(db, origem)
+    expect(v.chamadasDoIp).toBe(2)
+  })
+})
+
 describe('lerUso: a tela precisa saber quanto sobrou sem gastar uma chamada', () => {
   it('conta sem incrementar', async () => {
     await registrarChamada(db, { ip: '203.0.113.7', dia: DIA, sal: SAL })
