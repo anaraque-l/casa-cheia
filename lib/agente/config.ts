@@ -12,7 +12,7 @@ import { EsquemaAmbiente } from '../ambiente'
  * Sobe a cada mudança no texto do sistema, no formato do pedido ou nos
  * modelos do texto reserva.
  */
-export const VERSAO_PROMPT = 'semana-n6-v7'
+export const VERSAO_PROMPT = 'semana-n6-v8'
 
 /**
  * A versão do motor que elegeu as frentes e calculou os números. Vai para

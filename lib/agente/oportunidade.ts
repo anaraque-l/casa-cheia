@@ -74,7 +74,7 @@ const TEXTO: Readonly<Record<Variante, TextoFixo>> = {
     porQueImporta:
       'Cliente perto do prêmio volta mais rápido para fechar a cartela, e quem resgata tende a começar outra. ' +
       'Lembrar essas pessoas agora custa pouco e usa um benefício que a casa já paga.',
-    acao: 'Mandar pelo CRM do Comer Fora um lembrete para quem está a um selo do prêmio ou com selo perto de vencer.',
+    acao: 'Mandar pelo app do Comer Fora um lembrete para quem está a um selo do prêmio ou com selo perto de vencer.',
     comoMedir: {
       metrica: 'Visitas de quem recebeu o lembrete, contra quem não recebeu',
       metodo: 'Grupo de controle sorteado entre os clientes elegíveis, comparado semana a semana',
