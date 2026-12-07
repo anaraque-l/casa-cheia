@@ -130,17 +130,15 @@ function texto(cartao: CartaoDaEntrada): Texto {
           // Veredito só com o intervalo de f do motor (§7.2, dado curto).
           exige: ['controle_f_baixo', 'controle_f_alto'],
           texto:
-            'O benefício atual custou mais do que compensou por semanas seguidas, comparando quem recebeu com quem não recebeu. Por isso ele não volta a ser proposto.',
+            'Nas últimas semanas, o benefício atual deu prejuízo, comparando quem recebeu com quem não recebeu.',
         },
         {
           exige: [],
           semEles: ['controle_f_baixo'],
           texto: 'O benefício atual não volta a ser proposto enquanto o resultado dele não melhorar.',
         },
-        {
-          exige: ['resultado_valor_final'],
-          texto: 'Até aqui ele deixou {{resultado_valor_final}} na casa.',
-        },
+        // O valor final aqui é negativo, e valor negativo não vai para a frase
+        // (mesma regra do prompt): fica no "Entender esta ação".
         {
           exige: [],
           texto:
