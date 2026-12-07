@@ -21,10 +21,12 @@ afterAll(async () => {
 const escritor: ExecucaoDeIa = {
   agente: 'escritor', modelo: 'modelo-a', versaoPrompt: 'v-teste', latenciaMs: 1200.4,
   status: 'sucesso', chamadas: 2, notaMedia: null, detalhe: 'cartão 1 (trava): número cru',
+  hashEntrada: 'abc123', tokensEntrada: 4100, tokensSaida: 900,
 }
 const juiz: ExecucaoDeIa = {
   agente: 'juiz', modelo: 'modelo-b', versaoPrompt: 'v-teste', latenciaMs: 800,
   status: 'sucesso', chamadas: 1, notaMedia: 8.6, detalhe: 'x'.repeat(900),
+  hashEntrada: 'abc123', tokensEntrada: null, tokensSaida: null,
 }
 
 describe('ai_runs', () => {
@@ -44,9 +46,22 @@ describe('ai_runs', () => {
       `select column_name from information_schema.columns where table_name = 'ai_runs' order by column_name`
     )
     expect(colunas.rows.map((c) => c.column_name)).toEqual([
-      'agente', 'chamadas', 'criado_em', 'detalhe', 'id', 'latencia_ms', 'modelo', 'nota_media',
-      'origem', 'restaurante_id', 'semana_iso', 'status', 'versao_prompt',
+      'agente', 'chamadas', 'criado_em', 'detalhe', 'hash_entrada', 'id', 'latencia_ms', 'modelo',
+      'nota_media', 'origem', 'restaurante_id', 'semana_iso', 'status', 'tokens_entrada', 'tokens_saida',
+      'versao_prompt',
     ])
+  })
+
+  it('guarda o hash da entrada e os tokens, e aceita origem cadastro', async () => {
+    await gravarExecucoes(db, [escritor], { origem: 'cadastro' })
+    const r = await db.query<{ hash_entrada: string; tokens_entrada: number; tokens_saida: number }>(
+      `select hash_entrada, tokens_entrada, tokens_saida from ai_runs where origem = 'cadastro'`
+    )
+    expect(r.rows[0]).toEqual({ hash_entrada: 'abc123', tokens_entrada: 4100, tokens_saida: 900 })
+  })
+
+  it('recusa token negativo', async () => {
+    await expect(gravarExecucoes(db, [{ ...escritor, tokensSaida: -1 }], { origem: 'avaliacao' })).rejects.toThrow()
   })
 
   it('recusa status fora da lista e semana fora do formato', async () => {

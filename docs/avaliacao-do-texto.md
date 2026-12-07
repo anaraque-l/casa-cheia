@@ -69,11 +69,22 @@ O texto reserva seguiu as mesmas regras. **A v8 ainda não tem nota:** ela depen
 
 ## A escolha do modelo, e o custo
 
-Escritor: o modelo médio. Juiz: o modelo mais forte. A combinação deu a maior nota, e o custo não
-pesa porque **o texto é pré-calculado uma vez por semana**, fora da tela: o link publicado nunca chama
-o modelo. Uma semana das cinco casas, com até três tentativas e o juiz em cada uma, custa centavos de
-dólar pela tabela de preço pública da Anthropic. O modelo é variável de ambiente (`MODELO_AGENTE` e
-`MODELO_JUIZ`), então trocar não pede código novo.
+**Desde 07/12/2026 o provedor é o Gemini, na camada gratuita**, porque o crédito da Anthropic acabou.
+Escritor `gemini-2.5-flash`, juiz `gemini-3.5-flash`. A escolha foi medida na máquina, na semana do Café
+de exemplo (dados sintéticos): o 2.5 Flash escreveu em cerca de 2 segundos e passou nas travas; o 3.5
+Flash levou cerca de 25 segundos, porque raciocina antes, e ficou para o juiz, que roda fora da tela. O
+Pro não entra na camada gratuita. As notas da tabela acima ainda não foram refeitas com o Gemini.
+
+Nas rodadas acima, com o Claude: escritor o modelo médio, juiz o modelo mais forte. As casas de
+exemplo têm **o texto pré-calculado uma vez por semana**, fora da tela. A casa nova criada no link chama
+o modelo uma vez, atrás do limite de escritas do link, com tempo limite de 20 segundos e o reserva se
+ele falhar. O que gastou o crédito da API não foi a semana das casas: foram as rodadas de avaliação,
+com várias versões do prompt, vários escritores e o juiz mais forte lendo cada texto, todas no mesmo
+dia. Por isso a avaliação agora roda uma vez por casa, a não ser que se peça mais com `--vezes`.
+
+O modelo é variável de ambiente (`MODELO_AGENTE` e `MODELO_JUIZ`), e o provedor sai do nome dele: um
+modelo `gemini-…` usa o Gemini, os outros a Anthropic. Trocar de provedor não pede código novo. As
+notas das rodadas acima são do Claude; com outro modelo, elas valem só depois de rodar de novo.
 
 Cada chamada fica registrada na tabela `ai_runs`, com o agente, o modelo, a versão do prompt, a
 latência e o status. O README explica em "Observabilidade do agente".

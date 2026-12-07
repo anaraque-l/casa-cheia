@@ -16,6 +16,9 @@ import {
   PREFIXO_DA_CASA_CRIADA,
 } from '../../lib/db/cadastro'
 import { inicioDoEditor, semanaParaTela } from '../../lib/db/telas'
+import { lerDadosDaCasa, montarSemana } from '../../lib/agente/semana-da-casa'
+import { ErroDoModelo } from '../../lib/agente/cliente'
+import { clienteFalso, MODELO_DE_TESTE, respostaBoa } from '../agente/clientes-falsos'
 
 const SEMANA = '2026-W49'
 const HOJE = '2026-12-06'
@@ -66,6 +69,57 @@ describe('cadastrarCasa', () => {
     const semana = await semanaParaTela(db, casa, SEMANA)
     expect(semana.cartoes.length).toBeGreaterThan(0)
     expect(semana.aindaNaoSei.length).toBeGreaterThan(0)
+  })
+
+  it('com o modelo, a primeira semana da casa nova sai escrita por ele e fica em ai_runs', async () => {
+    // O cliente falso monta a resposta da própria entrada da casa, lida do banco
+    // no meio do cadastro: é o que o modelo de verdade recebe.
+    const cliente = {
+      modelo: MODELO_DE_TESTE,
+      async responder() {
+        const casa = (await listarCasas(db)).find((c) => c.nome === 'Casa da IA')!
+        const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, SEMANA), HOJE)
+        return respostaBoa(entrada)
+      },
+    }
+    const slug = await cadastrarCasa(db, { nome: 'Casa da IA', ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
+    const casa = (await casaPorSlug(db, slug))!
+    const acoes = await db.query<{ titulo: string; fonte_texto: string; modelo: string | null }>(
+      `select titulo, fonte_texto, modelo from acao where restaurante_id = $1 order by ordem`,
+      [casa.id]
+    )
+    expect(acoes.rows.length).toBeGreaterThan(0)
+    for (const a of acoes.rows) {
+      expect(a.titulo).toMatch(/^Escrito pelo modelo/)
+      expect(a.fonte_texto).toBe('modelo')
+      expect(a.modelo).toBe(MODELO_DE_TESTE)
+    }
+    const runs = await db.query<{ modelo: string | null; status: string; chamadas: number }>(
+      `select modelo, status, chamadas from ai_runs where origem = 'cadastro' and restaurante_id = $1`,
+      [casa.id]
+    )
+    expect(runs.rows).toEqual([{ modelo: MODELO_DE_TESTE, status: 'sucesso', chamadas: 1 }])
+  })
+
+  it('se o modelo falha, a casa nova nasce com o reserva, sem erro na tela', async () => {
+    const cliente = clienteFalso([new ErroDoModelo('tempo', 'demorou'), new ErroDoModelo('tempo', 'demorou')])
+    const slug = await cadastrarCasa(db, { nome: 'Casa Sem Resposta', ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
+    const casa = (await casaPorSlug(db, slug))!
+    const acoes = await db.query<{ fonte_texto: string }>(`select fonte_texto from acao where restaurante_id = $1`, [casa.id])
+    expect(acoes.rows.length).toBeGreaterThan(0)
+    expect(acoes.rows.every((a) => a.fonte_texto === 'reserva')).toBe(true)
+  })
+
+  it('sem cliente, a casa nova não chama o modelo, e a execução fica em ai_runs com origem cadastro', async () => {
+    const slug = await cadastrarCasa(db, { nome: 'Lanchonete do Teste', ticket: 30, margemPct: 25 }, SEMANA, HOJE)
+    const casa = (await casaPorSlug(db, slug))!
+    const r = await db.query<{ agente: string; modelo: string | null; status: string; chamadas: number; hash_entrada: string | null }>(
+      `select agente, modelo, status, chamadas, hash_entrada from ai_runs where origem = 'cadastro' and restaurante_id = $1`,
+      [casa.id]
+    )
+    expect(r.rows).toEqual([
+      { agente: 'escritor', modelo: null, status: 'fallback', chamadas: 0, hash_entrada: expect.stringMatching(/^[0-9a-f]{16,}$/) },
+    ])
   })
 
   it('a cartela nasce com 6 selos, o padrão do Comer Fora, como as casas de exemplo', async () => {

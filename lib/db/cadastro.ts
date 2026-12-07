@@ -8,7 +8,8 @@
 // nasce marcada como sintética, com a permissão registrada e uma cartela
 // ligada sem selo nenhum: é uma casa no primeiro dia de uso.
 //
-// A primeira semana sai na hora, no reserva, sem modelo e sem rede.
+// A primeira semana sai na hora: escrita pelo modelo quando a Server Action
+// passa um cliente, e no reserva quando não passa ou quando o modelo falha.
 //
 // O id da casa no Portal leva o prefixo `PREFIXO_DA_CASA_CRIADA`, e é por ele
 // que `apagarCasasCriadas` encontra o que a banca criou e as três casas de
@@ -19,7 +20,9 @@ import type { ExecutorLeitura } from './leitura'
 import { casaPorSlug, idPortalDoSlug } from './leitura'
 import { filtrarTextoLivre } from '../privacidade/texto-livre'
 import { executarAgente } from '../agente/agente'
+import type { ClienteLlm } from '../agente/cliente'
 import { gravarSemana } from '../agente/gravar'
+import { gravarExecucoes } from './ai-runs'
 import { lerDadosDaCasa, montarSemana } from '../agente/semana-da-casa'
 import { PREFIXO_DA_CASA_CRIADA } from '../../logica/casa-criada'
 
@@ -63,7 +66,8 @@ export async function cadastrarCasa(
   db: ExecutorLeitura,
   dados: DadosDoCadastro,
   semanaIso: string,
-  hoje: string
+  hoje: string,
+  cliente: ClienteLlm | null = null
 ): Promise<string> {
   const d = conferirCadastro(dados)
   const slug = `${PREFIXO_DA_CASA_CRIADA}${randomBytes(4).toString('hex')}`
@@ -93,7 +97,15 @@ export async function cadastrarCasa(
   if (!casa) throw new Error(`casa ${slug} não foi lida depois de criada`)
   const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, semanaIso), hoje)
   if (entrada.cartoes.length > 0) {
-    await gravarSemana(db, id, semanaIso, await executarAgente(entrada, null))
+    // Com cliente, o modelo escreve a primeira semana com os números que a
+    // pessoa digitou, e passa pelas mesmas travas. Sem cliente, ou se o modelo
+    // falhar, demorar ou for barrado, fica o reserva. Nos dois casos a
+    // execução vai para `ai_runs` com origem `cadastro`. O teto de quantas
+    // casas o link cria por dia (`LIMITES_DE_ESCRITA.cadastro`) é também o
+    // teto de chamadas ao modelo por este caminho.
+    const saida = await executarAgente(entrada, cliente)
+    await gravarSemana(db, id, semanaIso, saida)
+    await gravarExecucoes(db, saida.execucoes, { origem: 'cadastro', restauranteId: id, semanaIso })
   }
   return slug
 }

@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**681 testes em 50 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
+**715 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
 avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
 a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
 
@@ -328,13 +328,34 @@ Cada chamada ao modelo fica registrada na tabela `ai_runs`, em
 | `versao_prompt` | A versão do prompt, a mesma de `VERSAO_PROMPT` |
 | `latencia_ms` | O tempo da execução inteira, com as tentativas |
 | `status` | `sucesso` (ficou o texto do modelo), `fallback` (ficou o reserva) ou `erro` (o modelo falhou ou não respondeu) |
-| `origem` | `pre_calculo` ou `avaliacao`, para não misturar a semana real com o teste de escritores |
+| `origem` | `pre_calculo`, `avaliacao` ou `cadastro` (a casa nova criada no link) |
 | `chamadas`, `nota_media`, `detalhe` | Quantas tentativas, a nota do juiz e o motivo curto da falha |
+| `hash_entrada` | O mesmo hash gravado no cartão: liga a execução à semana que ela escreveu |
+| `tokens_entrada`, `tokens_saida` | Os tokens que a API contou, somados nas tentativas. Vazio quando não houve chamada |
 
 **A tabela não guarda texto nem número do restaurante**, só o que diz como o agente se comportou. Um
 teste confere a lista exata de colunas, para que ninguém acrescente o texto ali por descuido. O
 `avaliar-textos.ts` imprime ao final o resumo por agente, modelo, versão e status, com a latência média
 e a nota média.
+
+**Regra de latência:** cada chamada tem 90 segundos (`TEMPO_LIMITE_DA_CHAMADA_MS`). Passou disso,
+vira erro e o texto cai no reserva. Com três tentativas e o juiz, uma casa nunca passa de nove
+minutos, e um teste confere isso.
+
+### A avaliação da IA contra o modelo de verdade
+
+O `npm test` usa cliente falso e nunca chama a API. A avaliação com o modelo real é
+[`scripts/eval-ia.ts`](scripts/eval-ia.ts): roda o agente várias vezes em cada casa de exemplo, sem
+gravar texto na semana, e mede:
+
+- quantas vezes o texto do modelo passa nas travas e fica, e quantas cai no reserva;
+- em que etapa reprova: formato, trava de números, fichas, revisor, juiz ou erro da API;
+- a latência do escritor (p50 e p95) e se cabe na regra de latência;
+- os tokens por execução;
+- com o juiz, a nota e o ruído dela, que é o mesmo texto julgado mais duas vezes.
+
+Cada execução vai para o `ai_runs` com o hash da entrada. A conta do relatório tem teste próprio,
+com cliente falso. O resultado está em [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md).
 
 ### O reserva, e o modelo
 
@@ -613,7 +634,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 681 testes. Não toca a rede nem a chave
+npm test               # 715 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -629,10 +650,14 @@ npx tsx scripts/seed.ts               # popula o banco
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
 npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
+npx tsx --env-file=.env.local scripts/eval-ia.ts --juiz --saida avaliacao.md                # avaliação da IA com o modelo real, uma vez por casa
 ```
 
-Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e `ANTHROPIC_API_KEY`. Uma opcional,
-`MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O arquivo `.env*`
+Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e a chave do provedor. Uma opcional,
+`MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
+`gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
+(`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo
+limite e passam pelas mesmas travas. O arquivo `.env*`
 está no `.gitignore` desde o primeiro commit, e a chave nunca leva o prefixo `NEXT_PUBLIC_`.
 
 ### Estado da construção
@@ -650,7 +675,7 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N6 · Agente** | ✅ Esquema, trava de números, revisor, juiz do texto com rubrica, até três tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
 | **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
 | **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
-| **N9 · Proteger o link** | ◐ O texto é pré-calculado e o link não chama o modelo. **Falta** o limite nas escritas públicas |
+| **N9 · Proteger o link** | ✓ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
 **O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto

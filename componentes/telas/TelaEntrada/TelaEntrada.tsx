@@ -395,7 +395,7 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
         ) : null}
         <div className="cc-linha-botoes" style={{ marginTop: 10 }}>
           <button className="cc-btn cc-btn--cheio" type="submit" disabled={criando}>
-            {criando ? 'Entrando…' : 'Entrar'}
+            {criando ? 'Preparando a sua semana…' : 'Entrar'}
           </button>
           <button className="cc-btn cc-btn--leve" type="button" onClick={aoCancelar}>
             Cancelar
