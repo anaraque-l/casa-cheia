@@ -19,7 +19,7 @@ oficial.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**753 testes em 54 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+**955 testes em 70 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
 ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
@@ -40,7 +40,7 @@ O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em orde
 | **Visão de negócio** | [§6](#6-visão-de-negócio) | Uma métrica norte semanal, visitas a mais medidas contra o controle, com contrapeso em reais e KPIs do parceiro ao usuário ativo |
 | **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`DOCUMENTOS.md`](DOCUMENTOS.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
 
-**Se você só tem um minuto:** abra o link e procure uma leitura que diga *"ainda não sei"*. Um painel
+**Se você só tem um minuto:** abra o link e procure uma leitura que diga *"em análise"*. Um painel
 sempre mostra um número. Este prefere calar a boca.
 
 ---
@@ -71,7 +71,7 @@ O que **não** é fictício, e sustenta o diagnóstico:
 
 ### A pergunta que o diagnóstico realmente responde
 
-A leitura fácil é "falta material de divulgação". A nossa é outra, e é a tese deste case:
+A tese deste case é esta:
 
 > **O dono não divulga porque não consegue provar que funciona — e o jeito mais simples de medir,
 > antes vs depois, é exatamente o que não prova nada.** Antes e depois não separa o efeito do
@@ -156,7 +156,7 @@ flowchart LR
   I --> B
   E -.->|"barrado 2 vezes<br/>ou API fora"| J["Reserva<br/>template puro do motor"]
   J --> F
-  I -.->|"menos de 30 no controle"| K["AINDA NÃO SEI<br/>nenhum veredito é mostrado"]
+  I -.->|"menos de 30 no controle"| K["EM ANÁLISE<br/>nenhum veredito é mostrado"]
 ```
 
 1. **Entrada.** Login pelo Portal do Parceiro, simulado. A tela de permissão diz, em linguagem de
@@ -170,7 +170,7 @@ flowchart LR
 4. **Cartela e horários.** Distribuição de selos, quem está perto do prêmio, mapa de check-ins por dia
    e refeição, e quais horários estão vazios.
 5. **Resultados.** Valor final em reais, medido contra o grupo de controle, com o veredito **acima do
-   equilíbrio, abaixo do equilíbrio ou "ainda não sei"**.
+   equilíbrio, abaixo do equilíbrio ou "em análise"**.
 
 ### O catálogo é fechado: quatro frentes, eleitas pelo motor
 
@@ -200,7 +200,7 @@ E *"não mexa esta semana"* é uma resposta de verdade, não um erro de vazio.
 | Check-in do cliente ao chegar | **Check-in virando unidade de medida**, com a unidade — comanda ou pessoa — declarada em cada número |
 | Comparar antes e depois | **Grupo de controle por cliente**, sorteado pelo Comer Fora |
 | — | **Agente de salão que não consegue escrever um dígito**, com fichas de evidência que declaram o próprio limite |
-| — | **Valor final em reais na semana seguinte**, ou "ainda não sei" |
+| — | **Valor final em reais na semana seguinte**, ou "em análise" |
 
 ---
 
@@ -402,13 +402,13 @@ sorteio interno, e portanto **determinística** — a mesma entrada dá sempre o
 
 1. **O veredito é conservador por construção.** "Acima do equilíbrio" só quando o limite **baixo** do
    intervalo passa do equilíbrio; "abaixo" só quando o limite **alto** fica embaixo dele. Todo o resto
-   é **"ainda não sei"**.
+   é **"em análise"**.
 2. **O estimador é calibrado, e a calibragem é um teste.** A avaliação E1 roda mil casas sintéticas
    com o `f` verdadeiro plantado e confere que o intervalo de 90% o cobre entre 87% e 93% das vezes.
    Ela roda dentro do `npm test`, sem API. Um produto que mede precisa provar que o próprio medidor
    não mente.
 3. **Dado curto não vira número.** Menos de 30 elegíveis no controle e o motor devolve `f = null`, a
-   tela diz "ainda não sei", e o próprio motor informa quantas semanas já acumulou.
+   tela diz "em análise", e o próprio motor informa quantas semanas já acumulou.
 4. **A unidade é declarada, sempre.** Comanda e pessoa não são a mesma coisa. Uma casa com três
    pessoas por comanda infla o resultado em três vezes se uma for lida como a outra. Toda contagem
    declara sua unidade, o motor trabalha em pessoa, e **mostra o fator ao lado do número que gerou**.
@@ -512,7 +512,7 @@ de amostra, os contrapesos e a base legal de cada dado estão em
 - **Nenhuma casa com valor final negativo medido por duas semanas seguidas** sem a ação parar. Já é
   regra do motor.
 - **O grupo de controle custa:** 1 em 5 clientes fica sem a ação extra. Ele não cresce além disso.
-- **"Ainda não sei" é saúde, não defeito**, mas tem teto: se a maioria das leituras fica nele por
+- **"Em análise" é saúde, não defeito**, mas tem teto: se a maioria das leituras fica nele por
   muitas semanas, a medida não está servindo ao dono.
 - **Zero número escrito pela IA** e **zero dado pessoal** fora do agregado. São travas de código,
   e um caso que passe é incidente.
@@ -596,7 +596,7 @@ separadas, e a rodada que vale para a apresentação é contra a URL pública.
 | **Texto seguro, mas ruim para o dono** | O juiz do texto com rubrica de cinco critérios, aprovação calculada no código e correção devolvida ao escritor |
 | **A evidência externa envelhece** | Prazo por tipo de ficha, ficha vencida não chega ao prompt, e um conferidor fora da suíte |
 | **Recomendação que destrói margem** | Catálogo fechado de frentes, teto de resgates obrigatório, pior caso em reais antes de aprovar, segunda confirmação acima do limite |
-| **Afirmar efeito que não existe** | Veredito conservador, "ainda não sei" com dado curto, e a calibragem testada na E1 |
+| **Afirmar efeito que não existe** | Veredito conservador, "em análise" com dado curto, e a calibragem testada na E1 |
 | **Repetir uma ação que não deu certo** | Dois vereditos "abaixo do equilíbrio" seguidos tiram a ação da eleição, e a semana pergunta ao dono |
 | **Estouro de custo da API** | Teto de gasto no workspace, pré-cálculo das casas de exemplo, modelo barato em produção |
 | **Chave vazando para o navegador** | A chave só existe no servidor; nada leva o prefixo `NEXT_PUBLIC_` |
@@ -620,11 +620,11 @@ Todo dado faz o mesmo caminho, com nome e endereço em
 | Etapa | O que faz | Onde |
 |---|---|---|
 | 1. Extrair | Lê só agregados: contagem por dia e turno, cartelas por faixa de selos, grupos do sorteio | `lib/db/leitura.ts` |
-| 2. Validar | Contrato em Zod: inteiro, não negativo, faixa dentro da cartela, margem entre 0 e 1. Dado fora do contrato vira "ainda não sei", não cartão | `lib/dados/contrato.ts` |
+| 2. Validar | Contrato em Zod: inteiro, não negativo, faixa dentro da cartela, margem entre 0 e 1. Dado fora do contrato vira "em análise", não cartão | `lib/dados/contrato.ts` |
 | 3. Calcular | O motor faz a conta e dá nome a cada número | `lib/motor/` |
 | 4. Anonimizar | Contagem de clientes de 1 a 4 sai como **"menos de 5"**, sem o valor exato, na tela e no prompt | `lib/dados/protecao.ts` |
 | 5. Declarar confiança | Cada número leva o nível: medido, contado, estimado ou premissa | `lib/dados/confianca.ts` |
-| 6. Decidir quem decide | Dinheiro, evidência fraca ou "ainda não sei" mandam o cartão para o dono | `lib/agente/humano.ts` |
+| 6. Decidir quem decide | Dinheiro, evidência fraca ou "em análise" mandam o cartão para o dono | `lib/agente/humano.ts` |
 | 7. Escrever | O modelo escreve com marcadores; sem modelo, entra o texto reserva | `lib/agente/prompt.ts` |
 | 8. Travar | Esquema, trava de número, fichas e revisor | `lib/agente/` |
 | 9. Gravar | Cartão com versão do motor, versão do prompt e hash da entrada | `lib/agente/gravar.ts` |
@@ -660,19 +660,19 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 753 testes. Não toca a rede nem a chave
+npm test               # 955 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
 npm run db:generate    # migrations do Drizzle
 npm run db:migrate
+npm run db:seed        # popula o banco com as casas de exemplo
 ```
 
 Scripts fora da suíte, com `npx tsx`:
 
 ```bash
-npx tsx scripts/gerar-casas.ts        # as três casas de exemplo, com semente fixa
-npx tsx scripts/seed.ts               # popula o banco
+npx tsx scripts/gerar-casas.ts        # as quatro casas de exemplo, com semente fixa
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
 npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
@@ -729,7 +729,7 @@ Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstraçã
 vira imagem estática; a tela de decisão vira link para a `docs/decisao-final.md`; e o agente ao vivo para
 casa nova cai no reserva.
 
-**Nunca saem:** a conta do benefício, o grupo de controle com "ainda não sei", a trava de números, as
+**Nunca saem:** a conta do benefício, o grupo de controle com "em análise", a trava de números, as
 fichas com validador, o reserva, a proteção do link, e a avaliação contra a URL pública.
 
 ### Conferências manuais
