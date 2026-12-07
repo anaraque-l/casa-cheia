@@ -54,7 +54,9 @@ status decide ali, e não precisa de navegador.
 
 ## 3. As três rotas do Comer Fora
 
-`SEGREDO_COMER_FORA` ainda não está posto na Vercel, então as três respondem 503 — que é
+### 3.1 Antes do segredo (medido às 16h)
+
+`SEGREDO_COMER_FORA` ainda não estava posto na Vercel, então as três respondiam 503 — que é
 o comportamento desenhado para a ausência do segredo.
 
 | Caso | Medido |
@@ -75,6 +77,48 @@ Enquanto o segredo não estiver posto, o laço com o Comer Fora não fecha em pr
 Isso não afeta nenhuma tela: a publicação roda depois da gravação e volta sem fazer nada
 quando o segredo falta.
 
+### 3.2 Depois do segredo e do redeploy
+
+A Ana pôs `SEGREDO_COMER_FORA` na Vercel e redeployou. **A partir daí o §3.1 deixa de
+valer**, e o caminho de dentro ficou alcançável em produção pela primeira vez. Remedido:
+
+| Caso | Esperado pelo desenho | Medido |
+| --- | --- | --- |
+| `POST /acoes` com corpo que não é JSON | 400 `corpo_invalido` | **400**, "o corpo precisa ser JSON" |
+| `POST /acoes` com `{}` | 422 `pedido_invalido` | **422**, com o campo e o problema por campo |
+| `POST /eventos` sem assinatura | 401 `assinatura_invalida` | **401** |
+| `POST /eventos` sem assinatura e com corpo que não é JSON | 401, não 400 | **401** |
+| `GET /acoes/<id>` inexistente | 404 `acao_desconhecida` | **404** |
+| `GET /acoes`, `GET /eventos` | 405 | **405** |
+| `GET /api/saude` | 200 | **200** |
+
+A quarta linha é a que vale olhar: em `/eventos` a assinatura é conferida **antes** de o
+corpo ser lido, de propósito, então corpo malformado com assinatura ausente dá 401 e não
+400. Cada ramo que a sessão da API tinha descrito lendo o código está agora confirmado por
+HTTP contra produção. A precedência completa, do lado de fora para dentro, é:
+
+```
+405 (roteador do Next) → 503 (segredo ausente) → 401 (assinatura, só em /eventos)
+  → 400 (corpo não é JSON) → 409 (chave já usada) → 422 (pedido inválido)
+```
+
+**O caminho feliz assinado não foi medido aqui**, e de propósito: ele exige assinar com o
+segredo, e o valor do segredo não passa pelo agente. Ele está provado por teste
+determinístico em `tests/comer-fora/laco-completo.test.ts`.
+
+### 3.3 Uma propriedade do simulador, registrada
+
+`POST /api/comer-fora/acoes` **não autentica quem chama**: o segredo ali serve para assinar
+o pacote de eventos de saída, não para barrar a entrada (`app/api/comer-fora/acoes/route.ts`,
+onde o único portão é o `segredoDoAmbiente` do §3.1). Quem souber a URL consegue publicar
+uma ação no simulador. `/eventos` é diferente — esse exige a assinatura HMAC.
+
+Isso **não é defeito do produto** e não foi tratado como tal: o alcance é o estado em
+memória do simulador, que morre com o processo, não guarda dado pessoal e não escreve no
+banco. A escrita do produto é outra porta — a server action, que passa pelo limite de uso
+do link. Fica registrado porque é pergunta que uma banca técnica faz, e é melhor ter a
+resposta pronta do que ser pega por ela.
+
 ## 4. Saúde
 
 ```
@@ -91,8 +135,8 @@ de tabela ou texto de exceção do banco. As de 503 trazem só a frase de indisp
 
 ## 6. O que fica aberto
 
-1. **`SEGREDO_COMER_FORA` na Vercel.** Até ele existir, as três rotas ficam em 503.
-   Registro de uma confusão que vale evitar: **esse segredo não é do iFood, e não existe
+1. ~~**`SEGREDO_COMER_FORA` na Vercel.**~~ **Fechado**: a Ana pôs a variável e redeployou,
+   e o §3.2 mede o resultado. Fica o registro de uma confusão que vale evitar: **esse segredo não é do iFood, e não existe
    API real do iFood aqui.** As três rotas são um simulador escrito neste repositório — a
    nossa própria metade fingindo ser a plataforma, que é o que o briefing pede ("use dados
    públicos ou de exemplo criados por você"). O segredo é só a chave que as duas metades
