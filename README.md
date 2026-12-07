@@ -733,9 +733,10 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 | A partida falha quando falta variável | 07/12/2026 | `next start` com o ambiente vazio: `Failed to prepare server`, as três nomeadas, e HTTP 500 em `/` |
 | `GET /api/saude` responde o estado | 07/12/2026 | 503 com `banco.respondeu: false` e as quatro variáveis em `true`, sem vazar valor nenhum |
 | `GET /api/saude` com a Neon de verdade | 07/12/2026 | Na prévia do PR: 200, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, e a versão do prompt no ar |
-| Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
-| Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
-| Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
+| `GET /api/saude` no link publicado | 07/12/2026 | Depois da promoção: 200, `no-store`, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, `gemini-2.5-flash`, prompt `semana-n6-v9` |
+| Uma escrita pelo link, ponta a ponta | 07/12/2026 | Tentada em produção: a trava barrou com "Muitas tentativas agora", e o log disse `teto_do_ip` — o sal e o contador na Neon estão vivos. A escrita em si segue sem prova: são 3 cadastros por endereço por dia, e o deste já estava gasto |
+| Limite de gasto do provedor, abaixo do crédito | — | Pendente, e é da Ana: fica na conta Google que emitiu a chave, fora da Vercel. Chave do plano gratuito não tem gasto a limitar; chave de projeto com faturamento tem orçamento no faturamento do projeto |
+| Recarga automática de crédito desligada | — | Pendente, na mesma conta |
 | A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
 
 ---

@@ -217,16 +217,86 @@ E medido também na prévia do PR, que é o ambiente que reproduz produção, co
 primeira vez na auditoria que a configuração do que está no ar, o banco e a versão do prompt foram
 conferidos de fora, por uma resposta pública, sem abrir painel nenhum.
 
+E medido, por fim, **em produção**, depois da promoção do #53 (deploy `01499de`, 07/12 13:17 UTC):
+`GET https://casa-cheia-ebon.vercel.app/api/saude` responde **200**, `cache-control: no-store`,
+`x-matched-path: /api/saude`, as quatro variáveis em `true`, `banco: { respondeu: true, casas: 5 }`,
+`modelo: 'gemini-2.5-flash'`, `versaoPrompt: 'semana-n6-v9'`, `versaoMotor: 'motor-2026-12-06'`. Um 200
+aqui prova de uma vez que a checagem de partida nova rodou e passou: se faltasse qualquer uma das
+quatro, o `register` teria derrubado a instância e a resposta seria 500 em tudo, não 200 nesta rota. A
+raiz responde 200 com a tela de entrada nova.
+
+### G · A escrita pelo link, medida em produção (07/12, com autorização)
+
+Tudo o que o link escreve passa por `protegerEscrita`, e nada disso havia sido exercitado em
+produção. Com autorização, a conferência foi feita pelo link no ar, cadastrando uma casa pela tela
+de entrada.
+
+- A tela de entrada nova está no ar: a sua casa separada das quatro casas de exemplo, com o aceite
+  que diz o que fica guardado.
+- A escrita foi **barrada**, com a frase da barreira: "Muitas tentativas agora. Tente de novo mais
+  tarde."
+- O log de produção diz o motivo, e só o motivo: `[limite] cadastro barrada: teto_do_ip`
+  (13:21:25 UTC, deploy `01499de`, região gru1, domínio `casa-cheia-ebon.vercel.app`). Nenhum
+  endereço aparece no log.
+
+Barrado, aqui, é a resposta certa, e prova mais do que uma escrita teria provado. O teto de
+`cadastro` é de 3 por visitante por dia (`LIMITES_DE_ESCRITA`, em
+[`lib/privacidade/guarda-escrita.ts`](../lib/privacidade/guarda-escrita.ts)) e já estava gasto neste
+endereço. Para o contador responder `teto_do_ip` foi preciso que o sal existisse, que o HMAC do
+endereço fosse calculado e que `uso_api` fosse lida e escrita na Neon de produção: faltando o sal, o
+motivo seria `fora_do_ar`, e a frase seria outra. É a confirmação de que a trava do link está viva em
+produção — exatamente o que A1 tinha deixado em aberto.
+
+A escrita bem-sucedida continua sem prova, e a causa é o próprio teto: deste endereço não há mais
+cadastro hoje. As duas saídas são da Ana — outro endereço (celular fora do wi-fi) ou amanhã.
+
+Há, porém, um vestígio medido de que o caminho da escrita já rodou em produção: a saúde responde
+`casas: 5`, e o gerador cria **quatro** casas de exemplo
+([`scripts/gerar-casas.ts`](../scripts/gerar-casas.ts)). A quinta é uma casa criada pela tela, com o
+prefixo `nova-`. O slug tem quatro bytes aleatórios e só abre com o cookie do navegador que a criou,
+então esta auditoria não a abre — e é isso que se espera dela.
+
+**O que isso diz para o pitch:** são 3 cadastros por endereço por dia e 50 no dia inteiro. Numa sala
+com wi-fi único, a banca inteira compartilha um endereço. Não é defeito, é escolha de produto escrita
+no código, mas vale saber antes de pedir para a banca cadastrar a casa dela.
+
+### H · Os dois itens que continuam abertos, e o que trava cada um
+
+**1. A nota do juiz refeita com o Gemini.** Continua com as notas do Claude: bistrô 8,2 com pior
+critério 6, café 7,2 com pior critério 5, ambos abaixo da régua `media: 9` / `piso: 8`. Refazer é
+rodar [`scripts/avaliar-textos.ts`](../scripts/avaliar-textos.ts), que pede `GEMINI_API_KEY` e
+`DATABASE_URL` no processo. O `.env.local` dos três worktrees tem **0 byte**, e a chave do Gemini
+existe só nos ambientes `production` e `preview` da Vercel — não há `development`. Então falta um
+comando da Ana, que é dela porque escreve segredo no disco:
+
+```bash
+npx vercel env pull .env.local --environment=preview
+npx tsx --env-file=.env.local scripts/avaliar-textos.ts   --escritores gemini-2.5-flash --juiz gemini-2.5-flash --casa bistro-da-vila,cafe-da-praca
+```
+
+Custa chamada de API: por casa, até duas do escritor e uma do juiz por escritor. Enquanto não rodar,
+o README continua dizendo que a nota é do Claude — o que é verdade, e é o que importa não esconder.
+
+**2. Teto de gasto do provedor e recarga automática de crédito.** Não estão na Vercel: estão na conta
+Google que emitiu a `GEMINI_API_KEY`, e são configuração de pagamento. Onde olhar depende de qual
+chave é: chave de AI Studio no plano gratuito não tem gasto a limitar — o teto é a própria cota
+grátis, e o que acontece ao estourar é erro de cota, que o agente já trata caindo no texto reserva;
+chave de projeto do Google Cloud com faturamento tem orçamento e alerta no faturamento do projeto.
+Nos dois casos, é a Ana que mexe: esta auditoria não altera meio de pagamento nem limite de gasto de
+ninguém.
+
 ## 4. Prioridades propostas (ETAPA B)
 
 A ordem leva em conta que o congelamento é **hoje** e que nada abaixo de P2 muda o que a banca vê.
 
 **P0 — conferir e corrigir hoje, minutos cada**
 1. ~~Conferir `SAL_LIMITE_USO` e a chave do provedor no ambiente de produção da Vercel.~~ **Feito em
-   07/12:** as duas existem e o deploy no ar é posterior a elas. Resta provar uma escrita no link.
+   07/12:** as duas existem e o deploy no ar é posterior a elas. A escrita pelo link foi exercitada em
+   produção em 07/12 e a trava respondeu `teto_do_ip`: a §G conta o que isso prova e o que falta.
 2. Acertar as linhas do README da §C. É o documento que a banca lê. **Feito em 07/12**, com a régua do
    juiz e a tabela de conferências manuais incluídas.
-3. Decidir o #53: o link publicado está atrás da `develop` em 9 commits.
+3. ~~Decidir o #53: o link publicado está atrás da `develop` em 9 commits.~~ **Feito em 07/12:** #56 e
+   #57 entraram na `develop` e o #53 promoveu tudo para a `main` (`01499de`), com a saúde em 200 no ar.
 
 **P1 — pequeno, cabe antes do congelamento**
 4. `EsquemaAmbiente` passa a exigir `SAL_LIMITE_USO` e a chave do provedor: o app falha ao subir em
@@ -247,7 +317,9 @@ A ordem leva em conta que o congelamento é **hoje** e que nada abaixo de P2 mud
 ## 5. O que esta auditoria não fez, de propósito
 
 - Não alterou código, configuração nem dado de produção.
-- Não escreveu nada no link publicado: a prova de escrita em A1 depende de autorização.
+- Escreveu no link publicado **uma vez**, em 07/12, com autorização, e a trava barrou: §G. Nenhum
+  outro dado de produção foi tocado.
 - Não decifrou nenhum valor de variável de ambiente: leu os nomes, os ambientes e as datas.
-- Não rodou avaliação contra o modelo real: gasta chamada de API e o crédito já acabou uma vez.
+- Não rodou avaliação contra o modelo real: gasta chamada de API, e a chave do Gemini não existe neste
+  disco. O comando que falta está na §H.
 - Não reescreveu os PRs abertos.
