@@ -480,6 +480,8 @@ Se as visitas sobem e o valor final cai, o produto está comprando cliente com a
 | **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
 | **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
 | **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
+| **Clientes novos** | Clientes novos a mais: 1ª visita de quem viu a oferta extra na vitrine, contra quem não viu | Semanal | Repetição em 60 dias: cliente de um cupom só não é cliente | Não: o sorteio na vitrine é pedido ao iFood |
+| **1ª mensalidade** | Casas que pagam o 4º mês, quando acaba a isenção | Mensal, por coorte | Valor final mediano das casas que pagam | Não, é dado do iFood |
 | **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
 | **Usuário ativo** | Usuários do Comer Fora a mais: 1ª visita, tratados contra controle | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
 
@@ -492,8 +494,11 @@ o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `
 `[FICTÍCIO]`. A norte mede se a casa ganhou cliente; a parte das casas com divulgação no salão
 **verificada** é o número que o iFood acompanha. A tese de que uma move a outra se testa com o mesmo
 sorteio: casas que recebem o Casa Cheia agora contra casas que recebem oito semanas depois, e quantas
-passam a divulgar. O desenho, o tamanho de amostra, os contrapesos e a base legal de cada dado estão
-em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
+passam a divulgar. Como o iFood ganha na mensalidade, o resultado principal desse sorteio é a casa
+que **paga a 1ª mensalidade**, no 4º mês. E, como o CRM da casa só alcança quem já é cliente, o
+cliente novo se mede com um sorteio **na vitrine**, entre quem vê a casa no app. O desenho, o tamanho
+de amostra, os contrapesos e a base legal de cada dado estão em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
 
 ### Os contrapesos do produto inteiro
 
@@ -504,6 +509,11 @@ em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
   muitas semanas, a medida não está servindo ao dono.
 - **Zero número escrito pela IA** e **zero dado pessoal** fora do agregado. São travas de código,
   e um caso que passe é incidente.
+
+**Cada contrapeso tem contenção:** o limite, o que o produto faz sozinho quando ele é passado e quem
+decide depois. A tabela completa, com o deslocamento de clientes entre parceiros e o custo por
+check-in quando o iFood paga o benefício, está em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §6.3.
 
 **O que explicitamente não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas. São
 uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.

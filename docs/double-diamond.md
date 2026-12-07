@@ -156,9 +156,12 @@ Em [`metricas-de-sucesso.md`](metricas-de-sucesso.md):
   da soma.
 - **Métrica do case:** a parte das casas ativas com divulgação no salão **verificada** por check-in
   de origem salão, e não só declarada pelo dono.
+- **Clientes novos a mais:** medidos por um sorteio na vitrine do Comer Fora, porque o CRM da casa
+  só alcança quem já é cliente.
 - **A prova do negócio:** liberar o Casa Cheia para parte das casas por sorteio e comparar quantas
-  passam a divulgar.
-- **Contrapesos**, um por KPI, e a base legal de cada tratamento de dado na LGPD.
+  pagam a 1ª mensalidade, no 4º mês, e quantas passam a divulgar.
+- **Contrapesos com contenção:** cada um com limite, o que o produto faz sozinho e quem decide; e a
+  base legal de cada tratamento de dado na LGPD.
 
 ### 4.4 O que ainda não se sabe
 
