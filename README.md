@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**738 testes em 53 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+**745 testes em 53 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
 ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
@@ -650,7 +650,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 738 testes. Não toca a rede nem a chave
+npm test               # 745 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -671,7 +671,10 @@ npx tsx --env-file=.env.local scripts/eval-ia.ts --juiz --saida avaliacao.md    
 
 Quatro variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE`, a chave do provedor e
 `SAL_LIMITE_USO`, que embaralha o endereço de quem escreve pelo link. Sem o sal, toda escrita pública
-fica fechada: é o desenho do guarda em `lib/privacidade/guarda-escrita.ts`. Uma opcional,
+fica fechada: é o desenho do guarda em `lib/privacidade/guarda-escrita.ts`. A conferência das quatro
+roda na partida do servidor, em [`instrumentation.ts`](instrumentation.ts): faltando qualquer uma, o
+servidor não atende, com a variável nomeada no erro. É melhor que servir um link navegável com todo
+botão mudo. Uma opcional,
 `MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
 `gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
 (`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo

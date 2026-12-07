@@ -106,6 +106,18 @@ fica vazia), mas o único rastro é a linha em `ai_runs`.
 `GEMINI_API_KEY` não é zerada em nenhum dos dois. A rede continua bloqueada (camada 2), então não há
 risco de gasto — o que ficou falso é o invariante escrito, não a proteção.
 
+**A4 · A checagem de partida existia e não rodava.** `lerAmbiente` é citada em 13 lugares do
+repositório, e **todos** são `lib/ambiente.ts` ou `tests/ambiente/variaveis.test.ts`. Nenhum arquivo
+do app a chama: `lib/agente/config.ts` usa só `EsquemaAmbiente.shape.MODELO_AGENTE`. O comentário no
+topo do arquivo diz que ele existe "por um motivo só: o app não pode subir mudo com variável
+faltando", e era exatamente isso que acontecia. Esse achado é mais grave que a parte de código do A1,
+porque explica por que A1, A2 e qualquer variável futura passam sem aviso: **não havia partida para
+falhar.** Medido com `git grep -n lerAmbiente`, e fechado no mesmo PR que este relatório antecede: um
+`instrumentation.ts` na raiz chama `lerAmbiente()` em `register`, que o Next roda uma vez por
+instância do servidor e antes do primeiro pedido. Provado nos dois sentidos: `npm run build` com o
+ambiente vazio continua verde (o `register` não roda no build), e `next start` com o ambiente vazio
+responde **500** em vez de servir o link com os botões mudos.
+
 ### B · O framework de avaliação (o que o pedido quer e ainda não existe)
 
 **B1 · Não há dataset de avaliação versionado.** `evals/` tem só `.gitkeep`, e o `.gitignore`

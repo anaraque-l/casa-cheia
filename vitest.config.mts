@@ -13,7 +13,11 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 60_000,
     env: {
+      // As duas chaves, nao so a da Anthropic: desde 07/12/2026 o provedor em
+      // uso e o Gemini, e uma chave esquecida fora da lista era uma chamada
+      // real cobrada a partir de um teste.
       ANTHROPIC_API_KEY: '',
+      GEMINI_API_KEY: '',
     },
   },
 })
