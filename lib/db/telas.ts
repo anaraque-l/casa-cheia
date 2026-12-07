@@ -422,7 +422,7 @@ const CANDIDATOS_A_DESTAQUE: readonly (Omit<Destaque, 'alerta' | 'leitura'> & {
     chave: 'resultado_valor_final',
     leitura: (n) =>
       n.valor < 0
-        ? 'O benefício ligado custou mais do que trouxe, comparando quem recebeu com quem não recebeu. A sugestão é trocar por trazer de volta quem já veio.'
+        ? 'Este benefício pode render mais: comparando quem recebeu com quem não recebeu, ele custou mais do que trouxe. Que tal trocar por outro que traga de volta quem já veio?'
         : 'O que o benefício ligado já deixou a mais na casa, comparando quem recebeu com quem não recebeu.',
     alerta: (n) => n.valor < 0
   },

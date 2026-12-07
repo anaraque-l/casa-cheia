@@ -112,6 +112,8 @@
 .cc-campo input, .cc-campo select, .cc-campo textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .cc-campo input, .cc-campo select { font: inherit; font-weight: 500; font-size: 16px; min-height: 46px; border: 1.5px solid #6d6d6d; border-radius: 10px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
 .cc-campo small { font-weight: 500; color: var(--tinta2); }
+/* aviso de faixa: o texto já diz o que foi usado, a cor só reforça */
+.cc-campo small.cc-aviso { font-weight: 700; color: var(--cc-cor-aviso-texto); }
 
 /* botoes de dia: estado por aria-pressed e por marca visivel, nunca por cor */
 .cc-dias { display: flex; gap: 6px; flex-wrap: wrap; }

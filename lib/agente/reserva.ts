@@ -130,7 +130,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
           // Veredito só com o intervalo de f do motor (§7.2, dado curto).
           exige: ['controle_f_baixo', 'controle_f_alto'],
           texto:
-            'Nas últimas semanas, o benefício atual deu prejuízo, comparando quem recebeu com quem não recebeu.',
+            'Dá para o benefício render ainda mais. Nas últimas semanas, comparando quem recebeu com quem não recebeu, ele custou mais do que trouxe. Dá para melhorar isso sem ficar sem benefício.',
         },
         {
           exige: [],
@@ -142,7 +142,7 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Vale trocar por outro, como uma mensagem pelo app do Comer Fora para quem já veio. Aceite este cartão e escolha no app o benefício que entra no lugar.',
+            'Que tal trocar por outro, como uma mensagem pelo app do Comer Fora para quem já veio? Aceite este cartão e escolha no app o benefício que entra no lugar.',
         },
       ])
       return { titulo: 'Trocar o benefício atual', frase: r.texto, numeros: r.numeros }

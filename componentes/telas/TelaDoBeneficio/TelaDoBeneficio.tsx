@@ -10,6 +10,7 @@ import type { TipoBeneficio } from '@/lib/motor/tipos'
 import type { CasaDeExemplo } from '@/contratos/semana'
 import { DecisaoDoAjuste, type AcaoDoAjuste } from '@/componentes/semana/DecisaoDoAjuste'
 import { precisaDeSegundaConfirmacao } from '@/logica/decisao-da-acao'
+import { FAIXAS, avisoDaFaixa, naFaixa } from '@/logica/faixa-do-editor'
 
 const DIAS = [
   { indice: 1, curto: 'Seg', longo: 'segunda-feira' },
@@ -70,25 +71,35 @@ export function TelaDoBeneficio({
   const [margem, setMargem] = useState(inicio?.margemPct ?? 30)
   const [cenarioEm10, setCenarioEm10] = useState(5)
 
+  // O digitado é do dono; o usado é o que a conta e o cupom veem. Os dois
+  // aparecem na tela: o campo mostra o que ele escreveu e o aviso diz o que
+  // entrou na conta, porque corte em silêncio é número sem origem declarada.
+  const valorUsado = naFaixa(valor, FAIXAS.valor)
+  const minimoUsado = naFaixa(minimo, FAIXAS.minimo)
+  const tetoUsado = Math.round(naFaixa(teto, FAIXAS.teto))
+  const validadeUsada = Math.round(naFaixa(validade, FAIXAS.validade))
+  const ticketUsado = naFaixa(ticket, FAIXAS.ticket)
+  const margemUsada = naFaixa(margem, FAIXAS.margem)
+
   const conta = useMemo(() => {
     try {
       return {
         ok: true as const,
         ...contaDoBeneficio({
           tipo,
-          valor,
-          minimoPedido: minimo > 0 ? minimo : null,
-          ticket: { valor: ticket, unidade: 'pessoa' },
-          margem: margem / 100,
-          tetoSemana: Math.max(1, Math.round(teto)),
+          valor: valorUsado,
+          minimoPedido: minimoUsado > 0 ? minimoUsado : null,
+          ticket: { valor: ticketUsado, unidade: 'pessoa' },
+          margem: margemUsada / 100,
+          tetoSemana: tetoUsado,
           cenarioF: cenarioEm10 / 10,
-          custoItem: valor,
+          custoItem: valorUsado,
         }),
       }
     } catch (erro) {
       return { ok: false as const, erro: erro instanceof Error ? erro.message : 'conta inválida' }
     }
-  }, [tipo, valor, minimo, teto, ticket, margem, cenarioEm10])
+  }, [tipo, valorUsado, minimoUsado, tetoUsado, ticketUsado, margemUsada, cenarioEm10])
 
   const numeros = conta.ok ? conta.numeros : {}
   const custoPorResgate = numeros['beneficio_custo_por_resgate']?.valor ?? 0
@@ -136,31 +147,43 @@ export function TelaDoBeneficio({
                   <input
                     type="number"
                     inputMode="decimal"
-                    min={1}
+                    min={FAIXAS.valor.min}
+                    max={FAIXAS.valor.max}
                     value={valor}
                     onChange={(e) => setValor(Number(e.target.value))}
                   />
+                  {avisoDaFaixa(valor, FAIXAS.valor) && (
+                    <small className="cc-aviso">{avisoDaFaixa(valor, FAIXAS.valor)}</small>
+                  )}
                 </label>
                 <label className="cc-campo">
                   Pedido mínimo (R$)
                   <input
                     type="number"
                     inputMode="decimal"
-                    min={0}
+                    min={FAIXAS.minimo.min}
+                    max={FAIXAS.minimo.max}
                     value={minimo}
                     onChange={(e) => setMinimo(Number(e.target.value))}
                   />
+                  {avisoDaFaixa(minimo, FAIXAS.minimo) && (
+                    <small className="cc-aviso">{avisoDaFaixa(minimo, FAIXAS.minimo)}</small>
+                  )}
                 </label>
                 <label className="cc-campo">
                   Teto de resgates na semana
                   <input
                     type="number"
                     inputMode="numeric"
-                    min={1}
+                    min={FAIXAS.teto.min}
+                    max={FAIXAS.teto.max}
                     value={teto}
                     onChange={(e) => setTeto(Number(e.target.value))}
                   />
                   <small>Sem teto não dá para dizer o pior caso. Por isso ele é obrigatório.</small>
+                  {avisoDaFaixa(teto, FAIXAS.teto) && (
+                    <small className="cc-aviso">{avisoDaFaixa(teto, FAIXAS.teto)}</small>
+                  )}
                 </label>
                 <label className="cc-campo">
                   Refeição
@@ -180,10 +203,14 @@ export function TelaDoBeneficio({
                   <input
                     type="number"
                     inputMode="numeric"
-                    min={1}
+                    min={FAIXAS.validade.min}
+                    max={FAIXAS.validade.max}
                     value={validade}
                     onChange={(e) => setValidade(Number(e.target.value))}
                   />
+                  {avisoDaFaixa(validade, FAIXAS.validade) && (
+                    <small className="cc-aviso">{avisoDaFaixa(validade, FAIXAS.validade)}</small>
+                  )}
                 </label>
               </div>
 
@@ -228,22 +255,29 @@ export function TelaDoBeneficio({
                   <input
                     type="number"
                     inputMode="decimal"
-                    min={1}
+                    min={FAIXAS.ticket.min}
+                    max={FAIXAS.ticket.max}
                     value={ticket}
                     onChange={(e) => setTicket(Number(e.target.value))}
                   />
                   <small>Por pessoa. Se o seu ticket é por comanda, converta antes.</small>
+                  {avisoDaFaixa(ticket, FAIXAS.ticket) && (
+                    <small className="cc-aviso">{avisoDaFaixa(ticket, FAIXAS.ticket)}</small>
+                  )}
                 </label>
                 <label className="cc-campo">
                   Margem do prato (%)
                   <input
                     type="number"
                     inputMode="decimal"
-                    min={1}
-                    max={100}
+                    min={FAIXAS.margem.min}
+                    max={FAIXAS.margem.max}
                     value={margem}
                     onChange={(e) => setMargem(Number(e.target.value))}
                   />
+                  {avisoDaFaixa(margem, FAIXAS.margem) && (
+                    <small className="cc-aviso">{avisoDaFaixa(margem, FAIXAS.margem)}</small>
+                  )}
                 </label>
               </div>
             </section>
@@ -257,7 +291,9 @@ export function TelaDoBeneficio({
               iniciais={casa.iniciais}
               regra={`${
                 periodo === 'almoco' ? 'Almoço' : periodo === 'jantar' ? 'Jantar' : 'O dia todo'
-              } nos dias indicados · Mín. R$ ${formatarPtBr(minimo, 2)} · ${formatarPtBr(validade, 0)} dias`}
+              } nos dias indicados · Mín. R$ ${formatarPtBr(minimoUsado, 2)} · ${formatarPtBr(validadeUsada, 0)} ${
+                validadeUsada === 1 ? 'dia' : 'dias'
+              }`}
               dias={
                 diasEscolhidos.length > 0
                   ? diasEscolhidos.map((d) => d.curto).join(' e ')
@@ -284,8 +320,9 @@ export function TelaDoBeneficio({
                       </>
                     ) : (
                       <strong>
-                        Não se paga nem se todo resgate for visita a mais: cada resgate custa mais
-                        do que a casa ganha com a visita. Você decide mesmo assim.
+                        Do jeito que está, cada resgate custa mais do que a casa ganha na visita:
+                        nem se todo resgate for visita a mais ele se paga. Dá para chegar lá
+                        baixando o valor ou subindo o pedido mínimo. Você decide mesmo assim.
                       </strong>
                     )}
                   </span>
@@ -334,10 +371,10 @@ export function TelaDoBeneficio({
                   exigeSegunda={exigeSegunda}
                   montarAjuste={() => ({
                     tipo,
-                    valor,
-                    minimoPedido: minimo > 0 ? minimo : null,
-                    tetoResgatesSemana: Math.max(1, Math.round(teto)),
-                    validadeDias: Math.round(validade),
+                    valor: valorUsado,
+                    minimoPedido: minimoUsado > 0 ? minimoUsado : null,
+                    tetoResgatesSemana: tetoUsado,
+                    validadeDias: validadeUsada,
                     periodo,
                     diasSemana: dias,
                   })}
