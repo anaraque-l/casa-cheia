@@ -58,7 +58,7 @@ cada assunto por inteiro, com a origem de cada número ao lado dele.
 | 3 | O desafio — a mesa vazia que ninguém vê | [§1](#1-o-problema) e [§2](#2-a-pesquisa) |
 | 4 | Fim da demo — o que ficou verde, e o que não ficou | [Estado da construção](#estado-da-construção) e [Conferências manuais](#conferências-manuais) |
 | 5 | Para quem, e como medir | [§5](#5-a-medição-é-o-produto) |
-| 6 | O valor — o que o case pede, e o que isto agrega | [§6](#6-visão-de-negócio), [A métrica norte, olhada toda semana](#a-métrica-norte-olhada-toda-semana) e [Os KPIs do parceiro ao usuário ativo](#os-kpis-do-parceiro-ao-usuário-ativo) |
+| 6 | Valor e métricas de sucesso — o que pesa para o dono, e o que medimos por isso | [§6](#6-visão-de-negócio), [A métrica norte, olhada toda semana](#a-métrica-norte-olhada-toda-semana), [Os KPIs do parceiro ao usuário ativo](#os-kpis-do-parceiro-ao-usuário-ativo) e [Os contrapesos do produto inteiro](#os-contrapesos-do-produto-inteiro) |
 | 7 | Processo · prompts — como o prompt do escritor evoluiu | [Sobre os prompts](#sobre-os-prompts) |
 | 8 | Metodologia dos evals — linha de base, comparação de rodadas, amostragem, ajuste | [Como o teste separa o nosso código do modelo](#como-o-teste-separa-o-nosso-código-do-modelo) e [§4](#4-onde-a-ia-entra-e-onde-ela-não-entra) |
 | 9 | APIs e a conexão — o que escolhi e por quê, e o laço que fecha | [Stack](#stack) e [A conexão com o Comer Fora é simulada, e o laço fecha](#a-conexão-com-o-comer-fora-é-simulada-e-o-laço-fecha) |
