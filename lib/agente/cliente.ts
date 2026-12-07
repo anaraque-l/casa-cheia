@@ -382,9 +382,15 @@ export const TENTATIVAS_NO_LINK = {
 
 /**
  * O tempo limite de cada chamada quando a casa nova é criada pelo link. Quem
- * clicou está esperando na tela, então é bem mais curto que o do pré-cálculo:
- * com as duas tentativas do agente, a espera nunca passa de 40 segundos, e
- * passou disso a casa abre com o reserva.
+ * clicou está esperando na tela, então é bem mais curto que o do pré-cálculo,
+ * e passado o limite a casa abre com o reserva.
+ *
+ * O teto da espera é o de todas as chamadas somadas, não o de uma: com as duas
+ * tentativas do agente (`TENTATIVAS.semJuiz`) e a nova tentativa de
+ * `TENTATIVAS_NO_LINK` em cada uma, são 2 × (20 + 2 + 20) = **84 s** no pior
+ * caso. Medido em 07/12/2026 com `scripts/medir-escritor.ts`, em oito casas, o
+ * p95 real ficou em 12,4 s: o pior caso é o teto do 429 em série, não o que a
+ * pessoa espera.
  */
 export const TEMPO_LIMITE_NO_LINK_MS = 20_000
 
