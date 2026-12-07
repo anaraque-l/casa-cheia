@@ -117,7 +117,7 @@ export function TelaDaCartela({
         {!temDado ? (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="sem-cartela">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="sem-cartela">Esta casa ainda não tem cartela começada</h3>
               <p>
                 Sem cartela em andamento não há distribuição para ler, e o Casa Cheia não

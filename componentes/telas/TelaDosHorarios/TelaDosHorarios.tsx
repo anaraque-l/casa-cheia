@@ -1,5 +1,7 @@
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
+import { ListaDeDicas } from '@/componentes/semana/ListaDeDicas'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { dicasDaCasa } from '@/logica/dicas-da-casa'
 import { lerHorarios } from '@/lib/motor/horarios'
 import { DIAS, ORDEM_DA_SEMANA, PERIODOS, chaveDoTurno } from '@/mocks/horarios'
 import type { CasaDeExemplo } from '@/contratos/semana'
@@ -32,6 +34,10 @@ export function TelaDosHorarios({
 
   const vazio = new Set(leitura.vazios.map(chaveDoTurno))
   const cheio = new Set(leitura.cheios.map(chaveDoTurno))
+  const dicas = dicasDaCasa(
+    { mapaDecide: decide, turnosCheios: cheio.size, turnosFracos: vazio.size },
+    'horarios',
+  )
 
   return (
     <div className="cc-tela">
@@ -145,7 +151,7 @@ export function TelaDosHorarios({
         ) : (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="curto">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="curto">Ainda não dá para dizer qual turno está fraco</h3>
               <p>
                 O mapa precisa de três semanas de check-ins para separar turno fraco de
@@ -163,6 +169,8 @@ export function TelaDosHorarios({
             </section>
           </div>
         )}
+
+        <ListaDeDicas dicas={dicas} />
       </main>
       <RodapeDoCase />
     </div>
@@ -188,7 +196,7 @@ function SemCheckin({ casa }: { casa: CasaDeExemplo }) {
         </div>
         <div className="cc-moldura">
           <section className="cc-cartao" aria-labelledby="curto">
-            <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+            <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
             <h3 id="curto">Sua casa ainda não tem check-in no Comer Fora</h3>
             <p>
               O mapa precisa de três semanas de check-ins para separar turno fraco de
@@ -199,6 +207,10 @@ function SemCheckin({ casa }: { casa: CasaDeExemplo }) {
             </p>
           </section>
         </div>
+
+        <ListaDeDicas
+          dicas={dicasDaCasa({ mapaDecide: false, turnosCheios: 0, turnosFracos: 0 }, 'horarios')}
+        />
       </main>
       <RodapeDoCase />
     </div>

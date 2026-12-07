@@ -70,7 +70,7 @@ export function TelaDosResultados({
         {lidas.length === 0 ? (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="sem-acao">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="sem-acao">Nenhuma ação desta casa terminou ainda</h3>
               <p>
                 Resultado medido precisa de ação aprovada, tempo de rodar e um grupo que não
@@ -105,7 +105,7 @@ export function TelaDosResultados({
                             ? '✓ Pagou o que custou'
                             : julgamento === 'abaixo_do_equilibrio'
                               ? '× Não pagou o que custou'
-                              : 'Ainda não sei'}
+                              : 'Em análise'}
                         </span>
                       </div>
 
