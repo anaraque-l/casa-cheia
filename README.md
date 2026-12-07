@@ -39,6 +39,14 @@ O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em orde
 | **Visão de negócio** | [§6](#6-visão-de-negócio) | Uma métrica norte semanal, visitas a mais medidas contra o controle, com contrapeso em reais e KPIs do parceiro ao usuário ativo |
 | **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`docs/README.md`](docs/README.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
 
+**Três documentos aprofundam o que este README resume.** Não precisa procurar:
+
+| Para ver | Abra | O que tem lá |
+|---|---|---|
+| **O processo** | [`docs/pesquisa/double-diamond.md`](docs/pesquisa/double-diamond.md) | Discover, Define, Develop e Deliver, do problema ao link, com o que foi descartado em cada fase |
+| **A visão de negócio** | [`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md) | A métrica norte, os KPIs do parceiro ao usuário ativo, os contrapesos e como provar o efeito para o iFood |
+| **Os testes de IA e o do juiz** | [`evals/README.md`](evals/README.md) | O dataset de avaliação, o gabarito que mede o próprio juiz e o placar de regressão |
+
 **Se você só tem um minuto:** abra o link e procure uma leitura que diga *"ainda não sei"*. Um painel
 sempre mostra um número. Este prefere calar a boca.
 
