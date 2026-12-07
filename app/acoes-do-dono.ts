@@ -98,9 +98,24 @@ async function publicarNoComerFora(
       }
     )
     return estadoDaPublicacao(relato)
-  } catch {
+  } catch (erro) {
     // O fio é um anexo da demonstração. Nada do que acontece nele pode chegar
     // à tela do dono, que já teve a decisão gravada.
+    //
+    // Mas calar não é o mesmo que isolar: sem esta linha, uma publicação que
+    // falha em produção não deixa rastro nenhum — nem log, nem linha em
+    // `ai_runs`, nem contador — e ninguém descobre que a plataforma parou de
+    // receber. A Vercel coleta `console.error`, então o rastro custa uma linha
+    // e não toca contrato, tabela nem resposta da tela.
+    //
+    // Vai só o que identifica a publicação: casa, ordem e decisão. Nada do
+    // conteúdo do ajuste, que é texto escrito pelo dono.
+    console.error('[comer-fora] publicação falhou', {
+      slug,
+      ordem,
+      decisao,
+      erro: erro instanceof Error ? erro.message : String(erro),
+    })
     return null
   }
 }
