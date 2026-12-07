@@ -63,6 +63,9 @@ async function principal(args: string[]) {
         chamadas: 1,
         notaMedia: v.media,
         detalhe: `avaliação final de ${escritor}`,
+        hashEntrada: saida.hashEntrada,
+        tokensEntrada: juiz.ultimoUso?.()?.entrada ?? null,
+        tokensSaida: juiz.ultimoUso?.()?.saida ?? null,
       }
       await gravarExecucoes(db, [...saida.execucoes, juizFinal], { origem: 'avaliacao', restauranteId: casa.id, semanaIso: SEMANA_DO_SEED })
       linhas.push({ casa: casa.slug, escritor, v, fonte: saida.fonteTexto })

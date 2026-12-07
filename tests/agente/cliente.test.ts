@@ -69,6 +69,36 @@ describe('clienteAnthropic', () => {
     expect(erro.status).toBe(status)
   })
 
+  it('conta os tokens da última chamada que respondeu', async () => {
+    const { buscar } = buscarFalso(() =>
+      ok({ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn', usage: { input_tokens: 4100, output_tokens: 900 } })
+    )
+    const c = clienteAnthropic({ chave: 'k', modelo: 'modelo-de-teste', buscar })
+    expect(c.ultimoUso?.()).toBeNull()
+    await c.responder(pedido)
+    expect(c.ultimoUso?.()).toEqual({ entrada: 4100, saida: 900 })
+  })
+
+  it('regra de latência: chamada que passa do tempo limite vira erro "tempo"', async () => {
+    // A API que nunca responde: só o sinal de tempo limite encerra a espera.
+    const buscar = ((_: string, init: RequestInit) =>
+      new Promise<Response>((_, rejeitar) => {
+        init.signal?.addEventListener('abort', () => rejeitar(init.signal!.reason))
+      })) as unknown as typeof fetch
+    const c = clienteAnthropic({ chave: 'k', modelo: 'modelo-de-teste', buscar, tempoLimiteMs: 50 })
+    const inicio = performance.now()
+    const erro = await c.responder(pedido).catch((e) => e)
+    expect(erro).toBeInstanceOf(ErroDoModelo)
+    expect(erro.tipo).toBe('tempo')
+    expect(performance.now() - inicio).toBeLessThan(2000)
+  })
+
+  it('o tempo limite padrão cabe no pré-cálculo: até três tentativas e o juiz em menos de dez minutos', async () => {
+    const { TEMPO_LIMITE_DA_CHAMADA_MS } = await import('../../lib/agente/cliente')
+    // Três tentativas do escritor e três chamadas do juiz, no pior caso.
+    expect(TEMPO_LIMITE_DA_CHAMADA_MS * 6).toBeLessThanOrEqual(10 * 60_000)
+  })
+
   it('só o cliente conhece o endereço da API', () => {
     const pasta = join(__dirname, '../../lib/agente')
     const com = readdirSync(pasta).filter((f) =>

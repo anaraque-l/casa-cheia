@@ -68,6 +68,18 @@ describe('cadastrarCasa', () => {
     expect(semana.aindaNaoSei.length).toBeGreaterThan(0)
   })
 
+  it('a casa nova não chama o modelo, e a execução fica em ai_runs com origem cadastro', async () => {
+    const slug = await cadastrarCasa(db, { nome: 'Lanchonete do Teste', ticket: 30, margemPct: 25 }, SEMANA, HOJE)
+    const casa = (await casaPorSlug(db, slug))!
+    const r = await db.query<{ agente: string; modelo: string | null; status: string; chamadas: number; hash_entrada: string | null }>(
+      `select agente, modelo, status, chamadas, hash_entrada from ai_runs where origem = 'cadastro' and restaurante_id = $1`,
+      [casa.id]
+    )
+    expect(r.rows).toEqual([
+      { agente: 'escritor', modelo: null, status: 'fallback', chamadas: 0, hash_entrada: expect.stringMatching(/^[0-9a-f]{16,}$/) },
+    ])
+  })
+
   it('a cartela nasce com 6 selos, o padrão do Comer Fora, como as casas de exemplo', async () => {
     const slug = await cadastrarCasa(db, { nome: 'Bar do Selo', ticket: 40, margemPct: 30 }, SEMANA, HOJE)
     const r = await db.query<{ total_selos: number; selos_boas_vindas: number }>(

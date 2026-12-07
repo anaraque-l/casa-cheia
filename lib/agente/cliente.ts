@@ -23,12 +23,27 @@ export type PedidoAoModelo = {
   esquema: Record<string, unknown>
 }
 
+/** Os tokens de uma chamada, como a API os contou. */
+export type UsoDoModelo = { entrada: number; saida: number }
+
 export interface ClienteLlm {
   /** O identificador do modelo, para ir para `acao.modelo`. Vem de `MODELO_AGENTE`. */
   readonly modelo: string
   /** Devolve o texto da resposta, ainda não conferido. Lança `ErroDoModelo`. */
   responder(pedido: PedidoAoModelo): Promise<string>
+  /**
+   * Os tokens da última chamada que respondeu, para o `ai_runs`. Opcional: o
+   * cliente falso dos testes não conta token, e aí a execução grava vazio.
+   */
+  ultimoUso?(): UsoDoModelo | null
 }
+
+/**
+ * Quanto uma chamada pode demorar antes de virar erro. Passou disso, o agente
+ * cai no reserva, que passa pelas mesmas travas. É a regra de latência: o
+ * pré-cálculo de uma casa não fica preso esperando a API.
+ */
+export const TEMPO_LIMITE_DA_CHAMADA_MS = 90_000
 
 /**
  * Falha do lado do modelo, não da resposta. O agente trata todas igual: não
@@ -37,7 +52,7 @@ export interface ClienteLlm {
  * travas.
  */
 export class ErroDoModelo extends Error {
-  readonly tipo: 'sem_chave' | 'http' | 'rede' | 'recusa' | 'corte' | 'formato'
+  readonly tipo: 'sem_chave' | 'http' | 'rede' | 'tempo' | 'recusa' | 'corte' | 'formato'
   readonly status: number | null
 
   constructor(tipo: ErroDoModelo['tipo'], mensagem: string, status: number | null = null) {
@@ -52,7 +67,11 @@ const URL_DA_API = 'https://api.anthropic.com/v1/messages'
 const VERSAO_DA_API = '2026-10-21'
 
 type BlocoDaResposta = { type: string; text?: string }
-type CorpoDaResposta = { content?: BlocoDaResposta[]; stop_reason?: string }
+type CorpoDaResposta = {
+  content?: BlocoDaResposta[]
+  stop_reason?: string
+  usage?: { input_tokens?: number; output_tokens?: number }
+}
 
 /**
  * O cliente de verdade. A chave e o modelo entram por parâmetro; quem lê o
@@ -64,12 +83,17 @@ export function clienteAnthropic(opcoes: {
   /** Para teste do próprio cliente. Por padrão, o `fetch` global. */
   buscar?: typeof fetch
   maxTokens?: number
+  /** Para teste do tempo limite. Por padrão, `TEMPO_LIMITE_DA_CHAMADA_MS`. */
+  tempoLimiteMs?: number
 }): ClienteLlm {
   const { chave, modelo } = opcoes
   const maxTokens = opcoes.maxTokens ?? 16000
+  const tempoLimiteMs = opcoes.tempoLimiteMs ?? TEMPO_LIMITE_DA_CHAMADA_MS
+  let uso: UsoDoModelo | null = null
 
   return {
     modelo,
+    ultimoUso: () => uso,
     async responder(pedido: PedidoAoModelo): Promise<string> {
       if (!chave) throw new ErroDoModelo('sem_chave', 'ANTHROPIC_API_KEY vazia')
       const buscar = opcoes.buscar ?? globalThis.fetch
@@ -78,6 +102,7 @@ export function clienteAnthropic(opcoes: {
       try {
         resposta = await buscar(URL_DA_API, {
           method: 'POST',
+          signal: AbortSignal.timeout(tempoLimiteMs),
           headers: {
             'content-type': 'application/json',
             'x-api-key': chave,
@@ -95,6 +120,9 @@ export function clienteAnthropic(opcoes: {
           }),
         })
       } catch (e) {
+        if ((e as Error).name === 'TimeoutError' || (e as Error).name === 'AbortError') {
+          throw new ErroDoModelo('tempo', `a API não respondeu em ${tempoLimiteMs} ms`)
+        }
         throw new ErroDoModelo('rede', `falha de rede: ${(e as Error).message}`)
       }
 
@@ -109,6 +137,10 @@ export function clienteAnthropic(opcoes: {
         corpo = (await resposta.json()) as CorpoDaResposta
       } catch {
         throw new ErroDoModelo('formato', 'a API respondeu algo que não é JSON')
+      }
+      uso = {
+        entrada: corpo.usage?.input_tokens ?? 0,
+        saida: corpo.usage?.output_tokens ?? 0,
       }
       if (corpo.stop_reason === 'refusal') {
         throw new ErroDoModelo('recusa', 'o modelo recusou o pedido')

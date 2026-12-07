@@ -20,6 +20,7 @@ import { casaPorSlug, idPortalDoSlug } from './leitura'
 import { filtrarTextoLivre } from '../privacidade/texto-livre'
 import { executarAgente } from '../agente/agente'
 import { gravarSemana } from '../agente/gravar'
+import { gravarExecucoes } from './ai-runs'
 import { lerDadosDaCasa, montarSemana } from '../agente/semana-da-casa'
 import { PREFIXO_DA_CASA_CRIADA } from '../../logica/casa-criada'
 
@@ -93,7 +94,12 @@ export async function cadastrarCasa(
   if (!casa) throw new Error(`casa ${slug} não foi lida depois de criada`)
   const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, semanaIso), hoje)
   if (entrada.cartoes.length > 0) {
-    await gravarSemana(db, id, semanaIso, await executarAgente(entrada, null))
+    // Sem cliente: a casa nova é criada por quem abre o link público, e esse
+    // caminho não chama o modelo (não gasta a chave). O texto é o reserva, e a
+    // execução fica registrada em `ai_runs` como as outras.
+    const saida = await executarAgente(entrada, null)
+    await gravarSemana(db, id, semanaIso, saida)
+    await gravarExecucoes(db, saida.execucoes, { origem: 'cadastro', restauranteId: id, semanaIso })
   }
   return slug
 }
