@@ -27,6 +27,7 @@ etiqueta.
 | Develop | [`docs/decisao-final.md`](docs/decisao-final.md) | O que o produto é, por que ganhou do desenho anterior, as travas e os riscos declarados |
 | Develop | [`public/proposta-final.html`](public/proposta-final.html) | A tela de referência da decisão |
 | Deliver | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) | Como construir: blocos, schema, assinaturas, invariantes. Manda na construção |
+| Deliver | [`docs/spec-api-conexao-comer-fora.md`](docs/spec-api-conexao-comer-fora.md) | Como o cartão aprovado fecha o laço com o Comer Fora: as rotas, a idempotência, a assinatura e o que é simulado |
 | Deliver | [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md) | Como medir o sucesso: a norte, a métrica do case, a prova do negócio, os contrapesos, os dados e a LGPD |
 | Deliver | [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) | Se o texto da semana é bom para o dono ler: a régua do juiz, as notas e o que a nota não prova |
 

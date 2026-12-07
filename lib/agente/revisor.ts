@@ -35,7 +35,9 @@ export const MOTIVOS_DO_REVISOR = [
   'magnitude_sem_medida',
   'premissa_como_fato',
   'sem_lastro',
-  'ganho_sem_medida'
+  'ganho_sem_medida',
+  'contradicao_na_frase',
+  'concordancia'
 ] as const
 
 export type MotivoDoRevisor = (typeof MOTIVOS_DO_REVISOR)[number]
@@ -162,6 +164,152 @@ const GANHO = [
 ]
 
 /**
+ * As duas famílias abaixo conferem a frase **como frase**, e não a verdade do
+ * número. Nasceram da medição de 07/12/2026: as quatro travas aprovaram, com
+ * `achados nenhum`, um texto que se contradizia sozinho e outro com o verbo
+ * fora da concordância. Nenhuma das quatro olhava para isso.
+ *
+ * As duas são deliberadamente estreitas. A alternativa — corretor de português
+ * por lista de regras — erra mais do que acerta, e o preço do erro aqui é alto:
+ * falso positivo queima a segunda chamada e empurra a casa para o reserva. Por
+ * isso cada uma exige evidência dura antes de reprovar, e o que elas não pegam
+ * está declarado em teste.
+ */
+
+/** Palavra que nega existência. O que vem depois dela é a parte negada. */
+const NEGACAO = /\b(nenhum|nenhuma|ninguém|nenhum dos|nenhuma das)\b/gi
+
+/** Corta acento e plural para comparar substantivo com nome de marcador. */
+function raiz(palavra: string): string {
+  const semAcento = palavra
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+  return semAcento.length > 3 && semAcento.endsWith('s') ? semAcento.slice(0, -1) : semAcento
+}
+
+/** Palavra sem conteúdo: não serve para dizer que duas coisas são a mesma. */
+const VAZIAS = new Set([
+  'a', 'o', 'as', 'os', 'de', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'nos', 'nas',
+  'com', 'sem', 'por', 'para', 'um', 'uma', 'e', 'ou', 'mas', 'que', 'ainda', 'ja',
+  'nest', 'nesta', 'neste', 'se', 'ao', 'aos', 'la', 'ha', 'e'
+])
+
+function conteudo(texto: string): Set<string> {
+  const palavras = texto.toLowerCase().match(/[0-9a-zà-öø-ÿ_]+/g) ?? []
+  return new Set(
+    palavras
+      .flatMap((p) => p.split('_'))
+      .map(raiz)
+      .filter((p) => p.length > 2 && !VAZIAS.has(p))
+  )
+}
+
+/**
+ * A frase nega o que o número da própria frase afirma.
+ *
+ * Só vira achado com as três coisas juntas: uma negação de existência, um
+ * marcador na mesma frase com valor **maior que zero**, e pelo menos duas
+ * palavras de conteúdo em comum entre o trecho negado e o nome do marcador.
+ *
+ * As três são o que separa o defeito do texto certo. "Nenhum cliente começou a
+ * cartela ainda" com o marcador em zero é verdade, e passa. "Nenhum horário com
+ * pouco movimento" ao lado de um marcador de clientes fala de outra coisa, e
+ * passa. Duas palavras, e não uma, porque "cliente" sozinho aparece em quase
+ * todo marcador do produto.
+ */
+function contradicoes(
+  frase: string,
+  numeros: Readonly<Record<string, NumeroNomeado>>
+): string[] {
+  const marcadores = [...frase.matchAll(new RegExp(MARCADOR.source, 'g'))].map((m) => m[1])
+  const positivos = marcadores
+    .map((m) => numeros[m])
+    .filter((n): n is NumeroNomeado => n !== undefined && n.valor > 0)
+  if (positivos.length === 0) return []
+
+  const achados: string[] = []
+  for (const m of frase.matchAll(NEGACAO)) {
+    // O trecho negado vai da negação até o fim da oração: é o que ela nega.
+    const depois = frase.slice(m.index ?? 0).split(/[,;.]/)[0] ?? ''
+    const palavrasNegadas = conteudo(depois)
+    for (const numero of positivos) {
+      const doNumero = conteudo(`${numero.nome} ${numero.rotulo}`)
+      const comuns = [...palavrasNegadas].filter((p) => doNumero.has(p))
+      if (comuns.length >= 2) achados.push(depois.trim())
+    }
+  }
+  return achados
+}
+
+/**
+ * Sujeito no plural governando verbo no singular.
+ *
+ * Só casa quando o substantivo plural e o verbo singular estão colados, com no
+ * máximo três advérbios entre eles. É essa vizinhança curta que mantém a regra
+ * honesta: em "12 clientes a um selo do prêmio tendem a voltar" há palavras no
+ * meio que não são advérbio, e a regra não opina.
+ *
+ * **O acento não é cortado aqui, de propósito.** "tem" e "têm" só se distinguem
+ * por ele: normalizar transformaria toda concordância certa em achado.
+ *
+ * **Só opina quando o plural vem com determinante solto na frente.** É o que
+ * separa sujeito de adjunto sem precisar analisar a oração: em "Muitos
+ * clientes ainda não conheça" o sujeito é o plural, e em "Um cupom nesses
+ * horários pode trazer gente" quem rege o verbo é "um cupom". Determinante
+ * contraído com preposição ("nesses", "dos", "pelas") fica de fora da lista
+ * justamente por marcar adjunto.
+ *
+ * As duas frases acima não são exemplo inventado. Ambas vieram de texto real
+ * do produto e reprovaram em versões anteriores desta regra: a do cupom está
+ * gravada na base, medida por `evals/saidas/falso-positivo.ts` contra as 27
+ * frases já produzidas, e "a cartela de N selos começa do zero" é do próprio
+ * texto reserva, que precisa passar sempre, e apareceu rodando
+ * `scripts/medir-escritor.ts` contra a API.
+ *
+ * O preço disso é deixar passar plural sem determinante. É o lado certo para
+ * errar: quem não é pego sai como hoje, e quem é pego errado custa uma chamada
+ * a mais e empurra a casa para o reserva.
+ */
+const DETERMINANTES = [
+  'os', 'as', 'muitos', 'muitas', 'alguns', 'algumas', 'vários', 'várias',
+  'poucos', 'poucas', 'todos', 'todas', 'esses', 'essas', 'estes', 'estas',
+  'outros', 'outras', 'seus', 'suas', 'meus', 'minhas'
+]
+const PLURAIS = [
+  'clientes', 'pessoas', 'donos', 'garçons', 'visitas', 'resgates',
+  'horários', 'selos', 'cartelas', 'mesas', 'cupons'
+]
+const ADVERBIOS = ['ainda', 'não', 'já', 'também', 'sempre', 'talvez', 'só', 'apenas', 'nunca']
+const VERBOS_SINGULARES = [
+  'conhece', 'conheça', 'volta', 'tem', 'está', 'vai', 'pode', 'precisa', 'recebe',
+  'ganha', 'fecha', 'começa', 'sabe', 'quer', 'deixa', 'faz', 'fica', 'traz', 'usa'
+]
+
+function desacordos(frase: string): string[] {
+  const borda = '[^0-9a-zà-öø-ÿ]'
+  const re = new RegExp(
+    `(?:^|${borda})((?:${PLURAIS.join('|')})(?:\\s+(?:${ADVERBIOS.join('|')})){0,3}\\s+(?:${VERBOS_SINGULARES.join('|')}))(?=$|${borda})`,
+    'g'
+  )
+  const minusculo = frase.toLowerCase()
+  const achados: string[] = []
+  for (const m of minusculo.matchAll(re)) {
+    // O determinante é lido do texto, e não de um grupo opcional do próprio
+    // padrão: grupo opcional casa vazio quando o motor começa a comparar
+    // depois dele, e foi assim que "selos começa" — do texto reserva, que
+    // está certo — virou achado numa versão anterior.
+    const inicio = minusculo.indexOf(m[1], m.index ?? 0)
+    const antes = minusculo.slice(0, inicio).match(new RegExp(`(${PALAVRA})[^0-9a-zà-öø-ÿ]*$`))
+    const determinante = antes?.[1]
+    const ehNumeral = determinante !== undefined && /^[0-9]+$/.test(determinante)
+    if (!(ehNumeral || (determinante !== undefined && DETERMINANTES.includes(determinante)))) continue
+    achados.push(m[1])
+  }
+  return achados
+}
+
+/**
  * Casa a expressão como palavra inteira, sem tropeçar em acento.
  *
  * `\b` do JavaScript não conhece letra acentuada: com ele, "sem prejuízo"
@@ -242,6 +390,14 @@ export function revisarFrase(
       motivo: 'sem_lastro',
       trecho: fichasCitadas.map((f) => f.id).join(', ')
     })
+  }
+
+  // A frase como frase, e não a verdade do número: as duas últimas famílias.
+  for (const trecho of contradicoes(frase, numeros)) {
+    achados.push({ motivo: 'contradicao_na_frase', trecho })
+  }
+  for (const trecho of desacordos(frase)) {
+    achados.push({ motivo: 'concordancia', trecho })
   }
 
   return { aprovada: achados.length === 0, achados }

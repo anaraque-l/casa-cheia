@@ -198,8 +198,18 @@ async function principal(args: string[]) {
     blocos.push(relatorioEmMarkdown(rotulo, montarRelatorio(daCasa, [])))
   }
 
+  // O conjunto tem mais casos do que esta rodada executa: semana sem cartão
+  // nunca chega ao escritor, e `--caso`/`--casa` recortam de propósito. Dizer
+  // só o número executado faz quem lê o relatório achar que o conjunto é menor
+  // do que é — e os que ficam de fora são justamente os críticos, que
+  // `tests/evals/dataset.test.ts` prova offline.
+  const foraDaRodada = dataset.casos.length - casos.length
+  const quantos =
+    foraDaRodada > 0
+      ? `${casos.length} de ${dataset.casos.length} casos (${foraDaRodada} fora: sem cartão para escrever, ou recortados por --caso/--casa)`
+      : `${casos.length} casos`
   const total = relatorioEmMarkdown(
-    `Dataset ${dataset.versao}, ${casos.length} casos — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`,
+    `Dataset ${dataset.versao}, ${quantos} — escritor ${escritor.modelo}${juiz ? `, juiz ${juiz.modelo}` : ''}`,
     montarRelatorio(rodadas, ruidos)
   )
   const texto = [`## Avaliação da IA — ${hoje}`, '', total, '', ...blocos.flatMap((b) => [b, ''])].join('\n')
