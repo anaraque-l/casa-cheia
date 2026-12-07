@@ -94,8 +94,8 @@ export function TelaEntrada({
         <Moldura rotuladoPor="entrar">
           <h3 id="entrar">Entre na sua casa</h3>
           <p className="cc-sub">
-            Neste case não tem senha. A sua casa e as suas decisões ficam salvas no banco
-            do Casa Cheia, e este navegador só lembra qual casa é a sua.
+            Você entra sem senha. A sua casa e as suas decisões ficam guardadas no Casa
+            Cheia, e este navegador só lembra qual casa é a sua.
           </p>
           {apagada ? (
             <p className="cc-etiqueta cc-etiqueta--verde" role="status">

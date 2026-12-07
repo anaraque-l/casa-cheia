@@ -124,7 +124,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           </p>
           {ehCasaCriada(casa.id) ? (
             <p className="cc-etiqueta cc-etiqueta--verde" style={{ marginTop: 10 }}>
-              ✓ Sua casa e as suas decisões ficam salvas no banco do Casa Cheia.{' '}
+              ✓ Sua casa e as suas decisões ficam guardadas no Casa Cheia.{' '}
               <Link href="/#minha-casa">Apagar meus dados</Link>
             </p>
           ) : null}
