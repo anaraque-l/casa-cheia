@@ -7,6 +7,7 @@ import {
   desfazerNoBanco,
   type RespostaDaDecisao,
 } from '@/app/acoes-do-dono'
+import type { AjusteGravado } from '@/contratos/semana'
 import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
 import {
   DECISAO_INICIAL,
@@ -20,7 +21,12 @@ import {
 } from '@/logica/decisao-da-acao'
 
 /** A ação da semana que trouxe o dono até o editor, pelo botão "Ajustar". */
-export type AcaoDoAjuste = { ordem: number; decisao: Decisao }
+export type AcaoDoAjuste = {
+  ordem: number
+  decisao: Decisao
+  /** O que o dono gravou da última vez, para o editor reabrir com isso. */
+  ajuste?: AjusteGravado | null
+}
 
 /**
  * Os botões de decisão dos editores (benefício e cartela).

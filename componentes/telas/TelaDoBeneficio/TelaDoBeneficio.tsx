@@ -57,13 +57,15 @@ export function TelaDoBeneficio({
   /** A ação da semana que trouxe o dono até aqui pelo "Ajustar". */
   acao?: AcaoDoAjuste | null
 }) {
-  const [tipo, setTipo] = useState<TipoBeneficio>('cupom')
-  const [valor, setValor] = useState(15)
-  const [minimo, setMinimo] = useState(60)
-  const [teto, setTeto] = useState(30)
-  const [validade, setValidade] = useState(28)
-  const [periodo, setPeriodo] = useState<'almoco' | 'jantar' | 'dia_todo'>('jantar')
-  const [dias, setDias] = useState<number[]>([2, 3])
+  // Com ajuste gravado, o editor reabre com o que o dono montou, não com a proposta.
+  const gravado = acao?.decisao === 'ajustada' && acao.ajuste?.editor === 'beneficio' ? acao.ajuste : null
+  const [tipo, setTipo] = useState<TipoBeneficio>(gravado?.tipo ?? 'cupom')
+  const [valor, setValor] = useState(gravado?.valor ?? 15)
+  const [minimo, setMinimo] = useState(gravado ? (gravado.minimoPedido ?? 0) : 60)
+  const [teto, setTeto] = useState(gravado?.tetoResgatesSemana ?? 30)
+  const [validade, setValidade] = useState(gravado?.validadeDias ?? 28)
+  const [periodo, setPeriodo] = useState<'almoco' | 'jantar' | 'dia_todo'>(gravado?.periodo ?? 'jantar')
+  const [dias, setDias] = useState<number[]>(gravado?.diasSemana ?? [2, 3])
   const [ticket, setTicket] = useState(inicio?.ticket ?? 70)
   const [margem, setMargem] = useState(inicio?.margemPct ?? 30)
   const [cenarioEm10, setCenarioEm10] = useState(5)

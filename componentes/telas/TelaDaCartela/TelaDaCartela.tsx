@@ -32,7 +32,9 @@ export function TelaDaCartela({
   /** A ação da semana que trouxe o dono até aqui pelo "Ajustar". */
   acao?: AcaoDoAjuste | null
 }) {
-  const [proposta, setProposta] = useState<'oito' | 'cinco'>('oito')
+  // Com ajuste gravado, a tela reabre na proposta que o dono aprovou.
+  const gravado = acao?.decisao === 'ajustada' && acao.ajuste?.editor === 'cartela' ? acao.ajuste : null
+  const [proposta, setProposta] = useState<'oito' | 'cinco'>(gravado?.metaCartela === 5 ? 'cinco' : 'oito')
   const temDado = cartela.distribuicao.length > 0
   const totalNovo = proposta === 'oito' ? 8 : 5
   const selosDeBoasVindas = proposta === 'oito' ? 2 : 0
@@ -45,6 +47,56 @@ export function TelaDaCartela({
   const maior = temDado
     ? Math.max(...cartela.distribuicao.map((linha) => linha.clientes))
     : 0
+
+  // As duas propostas e a decisão valem com ou sem cartela começada: a casa
+  // nova também pode montar a cartela já com selo de presente.
+  const escolha = (
+    <>
+      <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
+        <button
+          type="button"
+          className={`cc-btn ${proposta === 'oito' ? 'cc-btn--cheio' : 'cc-btn--vazio'}`}
+          aria-pressed={proposta === 'oito'}
+          onClick={() => setProposta('oito')}
+        >
+          {proposta === 'oito' ? '✓ ' : '× '}A: 8 selos, 2 de presente
+        </button>
+        <button
+          type="button"
+          className={`cc-btn ${proposta === 'cinco' ? 'cc-btn--cheio' : 'cc-btn--vazio'}`}
+          aria-pressed={proposta === 'cinco'}
+          onClick={() => setProposta('cinco')}
+        >
+          {proposta === 'cinco' ? '✓ ' : '× '}B: baixar pra 5 selos
+        </button>
+      </div>
+
+      <div
+        className="cc-cartela-vis"
+        aria-label={`Cartela de ${formatarPtBr(totalNovo, 0)} selos, ${formatarPtBr(selosDeBoasVindas, 0)} já marcados`}
+      >
+        {Array.from({ length: totalNovo }, (_, i) => (
+          <span key={i} className={i < selosDeBoasVindas ? 'cc-dado' : ''}>
+            {i < selosDeBoasVindas ? '✓' : ''}
+          </span>
+        ))}
+      </div>
+      <p className="cc-sub">
+        {proposta === 'oito'
+          ? 'São as mesmas 6 visitas da cartela de hoje, mas o cliente começa com progresso. Se o Comer Fora não deixar dar selo de presente, esta proposta não existe e fica a B.'
+          : 'O prêmio sai a cada 5 visitas, não a cada 6: custa mais por visita. É o plano B, para o caso de o selo de presente não ser configurável.'}
+      </p>
+    </>
+  )
+  const decidir = (
+    <DecisaoDoAjuste
+      casaId={casa.id}
+      acao={acao}
+      exigeSegunda={false}
+      rotuloAprovar={`Aprovar a proposta ${proposta === 'oito' ? 'A' : 'B'}`}
+      montarAjuste={() => ({ metaCartela: totalNovo, seloInicial: selosDeBoasVindas })}
+    />
+  )
 
   return (
     <div className="cc-tela">
@@ -70,8 +122,24 @@ export function TelaDaCartela({
               <p>
                 Sem cartela em andamento não há distribuição para ler, e o Casa Cheia não
                 desenha gráfico vazio como se fosse leitura. O que dá para fazer agora é
-                montar a cartela já com selo de boas-vindas.
+                montar a cartela já com selo de presente, logo abaixo.
               </p>
+            </section>
+          </div>
+        ) : null}
+
+        {!temDado ? (
+          <div className="cc-moldura">
+            <section className="cc-cartao" aria-labelledby="montar">
+              <h3 id="montar">Duas saídas para começar a cartela</h3>
+              {escolha}
+              <div className="cc-conta">
+                <span>
+                  Ninguém tem cartela começada, então a troca não muda o selo de nenhum
+                  cliente. O aviso aos clientes sai pelo Comer Fora.
+                </span>
+              </div>
+              {decidir}
             </section>
           </div>
         ) : (
@@ -134,40 +202,7 @@ export function TelaDaCartela({
             <div className="cc-moldura">
               <section className="cc-cartao" aria-labelledby="troca">
                 <h3 id="troca">Duas saídas, e o que acontece com quem já tem selo</h3>
-                <div className="cc-linha-botoes" style={{ marginTop: 0 }}>
-                  <button
-                    type="button"
-                    className={`cc-btn ${proposta === 'oito' ? 'cc-btn--cheio' : 'cc-btn--vazio'}`}
-                    aria-pressed={proposta === 'oito'}
-                    onClick={() => setProposta('oito')}
-                  >
-                    {proposta === 'oito' ? '✓ ' : '× '}A: 8 selos, 2 de boas-vindas
-                  </button>
-                  <button
-                    type="button"
-                    className={`cc-btn ${proposta === 'cinco' ? 'cc-btn--cheio' : 'cc-btn--vazio'}`}
-                    aria-pressed={proposta === 'cinco'}
-                    onClick={() => setProposta('cinco')}
-                  >
-                    {proposta === 'cinco' ? '✓ ' : '× '}B: baixar pra 5 selos
-                  </button>
-                </div>
-
-                <div
-                  className="cc-cartela-vis"
-                  aria-label={`Cartela de ${formatarPtBr(totalNovo, 0)} selos, ${formatarPtBr(selosDeBoasVindas, 0)} já marcados`}
-                >
-                  {Array.from({ length: totalNovo }, (_, i) => (
-                    <span key={i} className={i < selosDeBoasVindas ? 'cc-dado' : ''}>
-                      {i < selosDeBoasVindas ? '✓' : ''}
-                    </span>
-                  ))}
-                </div>
-                <p className="cc-sub">
-                  {proposta === 'oito'
-                    ? 'São as mesmas 6 visitas da cartela de hoje, mas o cliente começa com progresso. Se o Comer Fora não deixar dar selo na entrada, esta proposta não existe e fica a B.'
-                    : 'O prêmio sai a cada 5 visitas, não a cada 6: custa mais por visita. É o plano B, para o caso de o selo de boas-vindas não ser configurável.'}
-                </p>
+                {escolha}
 
                 <table className="cc-tabela-troca">
                   <caption className="cc-sub" style={{ textAlign: 'left', paddingBottom: 6 }}>
@@ -215,13 +250,7 @@ export function TelaDaCartela({
                     Casa Cheia nunca propõe desligar um sem o outro.
                   </small>
                 </div>
-                <DecisaoDoAjuste
-                  casaId={casa.id}
-                  acao={acao}
-                  exigeSegunda={false}
-                  rotuloAprovar={`Aprovar a proposta ${proposta === 'oito' ? 'A' : 'B'}`}
-                  montarAjuste={() => ({ metaCartela: totalNovo, seloInicial: selosDeBoasVindas })}
-                />
+                {decidir}
               </section>
             </div>
           </div>

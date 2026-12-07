@@ -16,5 +16,7 @@ export function acaoDoAjuste(
   if (typeof doEndereco !== 'string' || !/^[1-3]$/.test(doEndereco)) return null
   const ordem = Number(doEndereco)
   const cartao = casa.cartoes.find((c) => c.ordem === ordem && c.destinoDoAjuste === editor)
-  return cartao ? { ordem, decisao: cartao.decisao ?? 'pendente' } : null
+  if (!cartao) return null
+  const ajuste = cartao.ajusteGravado?.editor === editor ? cartao.ajusteGravado : null
+  return { ordem, decisao: cartao.decisao ?? 'pendente', ajuste }
 }
