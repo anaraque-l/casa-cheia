@@ -18,7 +18,8 @@ import type { EntradaBeneficio } from '../motor/beneficio'
 import type { CartelaDaCasa } from '../../mocks/cartelas'
 import type { HorariosDaCasa } from '../../mocks/horarios'
 import type { AcaoMedida } from '../../mocks/resultados'
-import type { CartaoDaSemana, CasaDeExemplo, Destaque, AindaNaoSei } from '../../contratos/semana'
+import type { AjusteGravado, CartaoDaSemana, CasaDeExemplo, Destaque, AindaNaoSei } from '../../contratos/semana'
+import { lerAjusteGravado } from '../../logica/ajuste-gravado'
 import type { Variante } from '../agente/prompt'
 import { lerHorarios } from '../motor/horarios'
 import { contaDoBeneficio } from '../motor/beneficio'
@@ -279,11 +280,45 @@ export const MOTIVO_PARA_O_DONO: Readonly<Record<Variante, string>> = {
     'O benefício ligado ficou abaixo do ponto em que se paga por semanas seguidas. O Casa Cheia nunca sugere desligar um benefício sem pôr outro no lugar.'
 }
 
-const DESTINO_DO_AJUSTE: Readonly<Record<CartaoDaSemana['frente'], string | null>> = {
-  cartela: 'cartela',
+/**
+ * Para onde o "Ajustar" leva, por variante. O lembrete a quem está perto do
+ * prêmio é uma mensagem: não muda a cartela, e por isso não tem editor. Só a
+ * troca da cartela abre a tela da cartela.
+ */
+const DESTINO_DO_AJUSTE: Readonly<Record<Variante, 'cartela' | 'beneficio' | null>> = {
+  perto_do_premio: null,
+  troca: 'cartela',
   horario_vazio: 'beneficio',
   salao: null,
   retorno: 'beneficio'
+}
+
+/** O ticket e a margem com que o editor abre quando a casa não informou os dela. */
+const TICKET_DO_EDITOR = 70
+const MARGEM_DO_EDITOR_PCT = 30
+
+/**
+ * O pior caso do benefício que o dono ajustou, pela mesma conta e com os
+ * mesmos ticket e margem que o editor usou. Assim o cartão e o editor dizem
+ * o mesmo número. Nulo quando a conta não fecha.
+ */
+function piorCasoDoAjuste(ajuste: AjusteGravado, inicio: InicioDoEditor | null): string | null {
+  if (ajuste.editor !== 'beneficio') return null
+  try {
+    const conta = contaDoBeneficio({
+      tipo: ajuste.tipo,
+      valor: ajuste.valor,
+      minimoPedido: ajuste.minimoPedido,
+      ticket: { valor: inicio?.ticket ?? TICKET_DO_EDITOR, unidade: 'pessoa' },
+      margem: (inicio?.margemPct ?? MARGEM_DO_EDITOR_PCT) / 100,
+      tetoSemana: ajuste.tetoResgatesSemana,
+      cenarioF: CENARIO_F_INICIAL,
+      custoItem: ajuste.valor
+    })
+    return conta.numeros['beneficio_pior_caso']?.formatado ?? null
+  } catch {
+    return null
+  }
 }
 
 function varianteDe(a: AcaoLida): Variante {
@@ -309,8 +344,9 @@ export function diagnosticoParaODono(texto: string): string {
     .trim()
 }
 
-export function cartaoParaTela(a: AcaoLida): CartaoDaSemana {
+export function cartaoParaTela(a: AcaoLida, inicio: InicioDoEditor | null = null): CartaoDaSemana {
   const variante = varianteDe(a)
+  const ajuste = a.decisao === 'ajustada' ? lerAjusteGravado(a.ajusteDoDono) : null
   const numeros = a.numeros as Record<string, NumeroNomeado>
   return {
     ordem: a.ordem as CartaoDaSemana['ordem'],
@@ -326,8 +362,10 @@ export function cartaoParaTela(a: AcaoLida): CartaoDaSemana {
     // O pior caso é o de um benefício novo. No retorno, o número é do
     // benefício que já está ligado, e o cartão não propõe gastar.
     chavePiorCaso: a.frente !== 'retorno' && 'beneficio_pior_caso' in numeros ? 'beneficio_pior_caso' : null,
-    destinoDoAjuste: DESTINO_DO_AJUSTE[a.frente],
-    decisao: a.decisao
+    destinoDoAjuste: DESTINO_DO_AJUSTE[variante],
+    decisao: a.decisao,
+    ajusteGravado: ajuste,
+    piorCasoDoAjuste: ajuste ? piorCasoDoAjuste(ajuste, inicio) : null
   }
 }
 
@@ -522,7 +560,7 @@ export async function semanaParaTela(
   const chamada = chamadaDaSemana(protegidos, cartela?.recompensa ?? null)
   return {
     diagnostico: chamada || diagnosticoParaODono(acoes[0]?.diagnostico ?? ''),
-    cartoes: acoes.map(cartaoParaTela),
+    cartoes: acoes.map((a) => cartaoParaTela(a, inicioDoEditor(casa))),
     destaques,
     aindaNaoSei,
     numeros: protegidos

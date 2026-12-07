@@ -5,6 +5,7 @@ import {
   rotuloDaDecisao,
   type EstadoDaDecisao,
 } from '../../../logica/decisao-da-acao'
+import { fraseDoAjuste } from '../../../logica/ajuste-gravado'
 
 export type CartaoDaAcaoProps = {
   cartao: CartaoDaSemana
@@ -54,6 +55,10 @@ export function CartaoDaAcao({
     .map((chave) => numeros[chave])
     .filter((n): n is NumeroNomeado => Boolean(n))
   const decidida = estado.decisao !== 'pendente'
+  // Ajuste gravado: o cartão mostra o que o dono montou, e o pior caso passa a
+  // ser o dele. Ao desfazer, volta a proposta da IA.
+  const ajuste = estado.decisao === 'ajustada' ? (cartao.ajusteGravado ?? null) : null
+  const piorCasoNaTela = ajuste ? (cartao.piorCasoDoAjuste ?? null) : (piorCaso?.formatado ?? null)
 
   return (
     <div className="cc-moldura">
@@ -88,10 +93,18 @@ export function CartaoDaAcao({
           Entender esta ação
         </a>
 
-        {piorCaso ? (
+        {ajuste ? (
           <p className="cc-conta">
             <span>
-              <b>Se der errado: {piorCaso.formatado} na semana.</b> É quanto custa se todos
+              <b>{fraseDoAjuste(ajuste)}</b>
+            </span>
+          </p>
+        ) : null}
+
+        {piorCasoNaTela ? (
+          <p className="cc-conta">
+            <span>
+              <b>Se der errado: {piorCasoNaTela} na semana.</b> É quanto custa se todos
               os cupons forem usados por quem viria de qualquer jeito. É conta, não previsão.
             </span>
           </p>
