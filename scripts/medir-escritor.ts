@@ -81,7 +81,7 @@ export async function casasVariadas(): Promise<Record<string, EntradaDoAgente>> 
   for (const [nome, ticket, margemPct] of [
     ['casa-nova-do-link', 48, 31],
   ] as const) {
-    const slug = await cadastrarCasa(db, { nome: `Casa de teste ${nome}`, ticket, margemPct }, SEMANA, HOJE, null)
+    const slug = await cadastrarCasa(db, { ticket, margemPct }, SEMANA, HOJE, null)
     const casa = (await casaPorSlug(db, slug))!
     saida[nome] = montarSemana(await lerDadosDaCasa(db, casa, SEMANA), HOJE).entrada
   }

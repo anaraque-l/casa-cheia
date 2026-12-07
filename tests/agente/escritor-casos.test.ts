@@ -426,7 +426,7 @@ describe('a casa nova do link, cadastrada como a tela cadastra', () => {
   })
 
   async function entradaDaCasaNova(ticket: number, margemPct: number): Promise<EntradaDoAgente> {
-    const slug = await cadastrarCasa(db, { nome: `Casa de teste ${ticket}`, ticket, margemPct }, '2026-W49', HOJE, null)
+    const slug = await cadastrarCasa(db, { ticket, margemPct }, '2026-W49', HOJE, null)
     const casa = (await casaPorSlug(db, slug))!
     return montarSemana(await lerDadosDaCasa(db, casa, '2026-W49'), HOJE).entrada
   }
