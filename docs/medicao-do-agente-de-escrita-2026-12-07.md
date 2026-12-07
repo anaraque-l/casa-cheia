@@ -24,8 +24,9 @@ a arquitetura, em [`docs/auditoria-tecnica-2026-12-07.md`](auditoria-tecnica-202
 **O agente funciona de ponta a ponta e não erra número.** Em 27 execuções contra a API de verdade,
 hoje, nenhuma caiu no texto reserva e nenhuma inventou valor. O que ele não tem é guarda de
 **língua**: dois dos oito textos medidos no caminho do link saíram com defeito de português ou de
-coerência, e passaram pelas quatro travas com `achados nenhum`. É o único achado que a banca veria
-na tela.
+coerência, e passaram pelas quatro travas com `achados nenhum`. Era o único achado que a banca veria
+na tela, e foi fechado nesta rodada com uma quinta família de trava (§7.1) — depois de duas versões
+que reprovavam texto certo, inclusive o do reserva.
 
 ## 1. Acertividade
 
@@ -70,9 +71,17 @@ e generalização sobre premissa. Tudo isso é sobre **verdade do número**. Nen
 olha a língua, e nenhuma confere se a frase de abertura contradiz o cartão que vem embaixo. Dois em
 oito é 25% dos textos medidos hoje.
 
-**Isto não é correção de uma linha.** Uma trava nova de coerência muda comportamento perto do
-congelamento, e uma trava de português por lista de regras erraria mais do que acerta. Fica como o
-achado aberto desta medição, com a decisão na sua mão.
+**Isto foi corrigido nesta rodada**, depois de decidido construir. O revisor ganhou duas famílias,
+`contradicao_na_frase` e `concordancia`, descritas em §7.1. Ambas são deliberadamente estreitas, e o
+caminho até elas é o que vale registrar: **as duas primeiras versões reprovaram texto certo.**
+
+| Versão | Frase certa que reprovou | De onde veio | O que faltava |
+|---|---|---|---|
+| 1ª | "Um cupom nesses horários **pode** trazer gente" | gravada na base, achada por `evals/saidas/falso-positivo.ts` | quem rege o verbo é "um cupom"; "horários" está dentro de adjunto |
+| 2ª | "a cartela de N **selos começa** do zero" | do próprio `lib/agente/reserva.ts`, achada rodando contra a API | mesma coisa, e a preposição não estava colada no plural |
+
+A segunda é a mais séria das duas: o texto reserva **precisa** passar sempre, e uma trava que o
+reprova derruba a casa que já tinha caído. As duas viraram teste de regressão.
 
 ## 2. Funciona de ponta a ponta
 
@@ -163,6 +172,31 @@ Três linhas de `2026-W42` e `2026-W48` ficaram na `v1`, mas são de semanas pas
 
 ## 7. O que foi corrigido nesta rodada
 
+### 7.1 A trava de língua e de coerência
+
+`revisarFrase` ganhou duas famílias de achado, as primeiras que olham a frase como frase:
+
+- **`contradicao_na_frase`** — só reprova com as três coisas juntas: uma negação de existência, um
+  marcador na mesma frase com valor **maior que zero**, e pelo menos duas palavras de conteúdo em
+  comum entre o trecho negado e o nome do marcador. "Nenhum cliente começou a cartela" com o
+  marcador em zero é verdade e passa; "nenhum horário com pouco movimento" ao lado de um marcador de
+  clientes fala de outra coisa e passa.
+- **`concordancia`** — substantivo plural governando verbo no singular, com no máximo três advérbios
+  entre os dois, e **só quando o plural vem com determinante solto na frente** ("muitos clientes",
+  "os clientes", "34 clientes"). Determinante contraído com preposição ("nesses", "dos") marca
+  adjunto e fica de fora. O acento não é normalizado, de propósito: "tem" e "têm" só se distinguem
+  por ele.
+
+O preço escolhido é deixar passar plural sem determinante. É o lado certo para errar: falso negativo
+sai como já saía hoje, e falso positivo queima uma chamada e empurra a casa para o reserva.
+
+**Medida depois de pronta:** 0 reprovações nas 27 frases que o produto já tem gravadas, e 8 de 8
+casas com texto do modelo rodando `scripts/medir-escritor.ts` contra a API com a trava ligada — a
+mesma marca de antes dela. A única execução que precisou de duas chamadas foi barrada pela trava de
+número, não por esta.
+
+### 7.2 O resto
+
 1. As casas de produção foram regeradas na `semana-n6-v13`: os 12 cartões da semana `2026-W49`
    passaram de `semana-n6-v11` para `semana-n6-v13`, e os 3 que eram texto reserva viraram texto do
    modelo. O que `/api/saude` declara e o que a tela serve passaram a bater.
@@ -172,7 +206,9 @@ Três linhas de `2026-W42` e `2026-W48` ficaram na `v1`, mas são de semanas pas
 
 ## 8. O que fica aberto
 
-1. **Guarda de língua e de coerência** (§1.3). É o único achado que aparece na tela do dono.
-2. **Token de chamada que falhou** (§4), que hoje some.
-3. **`hash_entrada` faltando em 15 linhas** (§4).
+1. **Token de chamada que falhou** (§4), que hoje some.
+2. **`hash_entrada` faltando em 15 linhas** (§4).
+3. **O que a trava de língua não pega** (§7.1): plural sem determinante, e qualquer erro de
+   português fora das duas famílias. Fechar isso de verdade pede revisor por modelo, que é custo de
+   latência na tela do dono — decisão para depois do congelamento, não para agora.
 

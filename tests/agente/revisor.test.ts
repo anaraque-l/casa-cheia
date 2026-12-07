@@ -256,3 +256,104 @@ describe('o que o revisor NÃO pega, declarado aqui para não virar surpresa', (
     expect(r.aprovada).toBe(true)
   })
 })
+
+// As duas famílias abaixo nasceram da medição de 07/12/2026
+// (`docs/medicao-do-agente-de-escrita-2026-12-07.md`): dois dos oito textos
+// produzidos contra a API de verdade saíram defeituosos e passaram pelas
+// quatro travas com `achados nenhum`, porque as quatro conferem **verdade do
+// número** e nenhuma confere a frase como frase.
+
+describe('o revisor recusa frase que se contradiz sozinha', () => {
+  // O caso de verdade, da casa `cantina-sem-perto-do-premio`: o marcador diz
+  // 116 clientes com cartela, e a mesma frase diz que nenhum começou.
+  const comCartela = {
+    clientes_com_cartela: nomear('clientes_com_cartela', 116, 'pessoa', 0, 'clientes com cartela começada')
+  }
+
+  it('recusa negar o que o número da própria frase afirma', () => {
+    const r = revisarFrase(
+      'A casa já tem {{clientes_com_cartela}} clientes com cartela começada, mas nenhum cliente começou a cartela ainda nos horários com pouco movimento.',
+      ESTUDO,
+      comCartela
+    )
+    expect(r.aprovada).toBe(false)
+    expect(r.achados.map((a) => a.motivo)).toContain('contradicao_na_frase')
+  })
+
+  it('aprova negar coisa diferente da que o número conta', () => {
+    // "nenhum horário com pouco movimento" não contradiz "116 clientes com
+    // cartela": são duas coisas, e a frase está certa.
+    const r = revisarFrase(
+      'A casa já tem {{clientes_com_cartela}} clientes com cartela começada, e nenhum horário com pouco movimento nesta semana.',
+      ESTUDO,
+      comCartela
+    )
+    expect(r.aprovada).toBe(true)
+  })
+
+  it('aprova negar o que o número da frase conta como zero', () => {
+    // A casa do café: ninguém começou a cartela, e o número diz zero. A frase
+    // está certa, e barrá-la seria o falso positivo que mata a trava.
+    const r = revisarFrase(
+      'Nenhum cliente começou a cartela ainda, e {{clientes_com_cartela}} clientes estão na casa.',
+      ESTUDO,
+      { clientes_com_cartela: nomear('clientes_com_cartela', 0, 'pessoa', 0, 'clientes com cartela começada') }
+    )
+    expect(r.aprovada).toBe(true)
+  })
+})
+
+describe('o revisor recusa sujeito no plural com verbo no singular', () => {
+  // O caso de verdade, da casa `pizzaria`.
+  it('recusa: Muitos clientes ainda não conheça o benefício', () => {
+    const r = revisarFrase('Muitos clientes ainda não conheça o benefício.', ESTUDO)
+    expect(r.aprovada).toBe(false)
+    expect(r.achados.map((a) => a.motivo)).toContain('concordancia')
+  })
+
+  it('aprova a mesma frase com o sujeito no singular, que foi a que o prompt deu de exemplo', () => {
+    const r = revisarFrase('Quem está na mesa talvez ainda não conheça o benefício.', ESTUDO)
+    expect(r.aprovada).toBe(true)
+  })
+
+  it('aprova plural com verbo no plural, inclusive o que só o acento distingue', () => {
+    for (const frase of [
+      'Os clientes ainda não conhecem o benefício.',
+      'Muitos clientes ainda não têm cartela.',
+      '3 horários da semana ficam abaixo do movimento normal.'
+    ]) {
+      expect(revisarFrase(frase, ESTUDO).aprovada).toBe(true)
+    }
+  })
+
+  it('não reprova a frase do texto reserva, que precisa passar sempre', () => {
+    // 'a cartela de N selos começa do zero' é de lib/agente/reserva.ts e está
+    // certa: quem rege 'começa' é 'a cartela'. Uma versão anterior desta
+    // regra a reprovou, e o que mostrou isso foi scripts/medir-escritor.ts
+    // contra a API, não teste.
+    const r = revisarFrase('Hoje a cartela de {{cartela_total_selos}} selos começa do zero.', ESTUDO)
+    expect(r.achados.map((a) => a.motivo)).not.toContain('concordancia')
+  })
+
+  it('não confunde plural dentro de preposição com sujeito', () => {
+    // Esta frase está gravada na base e está certa: quem rege 'pode' é 'um
+    // cupom', não 'horários'. A primeira versão desta regra a reprovou, e foi
+    // 'evals/saidas/falso-positivo.ts' contra as 27 frases do produto que
+    // mostrou isso.
+    const r = revisarFrase(
+      'Um cupom nesses horários pode trazer gente para mesa que estaria vazia.',
+      ESTUDO
+    )
+    expect(r.achados.map((a) => a.motivo)).not.toContain('concordancia')
+  })
+
+  it('não confunde plural que é objeto da frase com sujeito', () => {
+    for (const frase of [
+      'Peça ao garçom para lembrar os clientes na hora da conta.',
+      'Mande uma mensagem para os clientes já cadastrados no app.',
+      'O cliente já começa a cartela com selos de presente.'
+    ]) {
+      expect(revisarFrase(frase, ESTUDO).aprovada).toBe(true)
+    }
+  })
+})
