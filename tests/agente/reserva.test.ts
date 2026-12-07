@@ -66,14 +66,18 @@ describe('texto reserva', () => {
     }
   })
 
-  it('o cartão de troca do Bistrô diz o prejuízo em palavras e o passo da semana', () => {
+  it('o cartão de troca do Bistrô diz o resultado em palavras, sem adjetivo, e dá o passo da semana', () => {
     const { entrada } = montarSemana(casas.bistro, HOJE)
     const r = conferirResposta(textoReserva(entrada), entrada)
     expect(r.ok).toBe(true)
     if (!r.ok) return
     const retorno = r.cartoes.find((c) => c.titulo === 'Trocar o benefício atual')
-    expect(retorno?.fraseAbertura).toMatch(/deu prejuízo/)
+    expect(retorno?.fraseAbertura).toMatch(/custou mais do que trouxe/)
     expect(retorno?.fraseAbertura).toMatch(/Aceite este cartão/)
+    // O resultado ruim é uma frase do caminho, não o assunto do cartão: o
+    // texto não rotula ("prejuízo", "deu errado") e não deixa o dono sem saída.
+    expect(retorno?.fraseAbertura).not.toMatch(/prejuí|deu errado|fracass/i)
+    expect(retorno?.fraseAbertura).toMatch(/sem ficar sem benefício/)
   })
 
   it('o diagnóstico do Café diz quantas semanas de visitas faltam', () => {
