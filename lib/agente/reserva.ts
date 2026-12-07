@@ -93,10 +93,10 @@ function texto(cartao: CartaoDaEntrada): Texto {
         {
           exige: [],
           texto:
-            'Um selo de presente logo no início, além do da visita, tende a fazer o cliente seguir até o prêmio. Ninguém fica mais longe do prêmio do que já está. Aceite este cartão e o cliente já sai da primeira visita com esse selo.',
+            'A cartela nova já começa com selos de presente e pede as mesmas visitas até o prêmio. Quem começa com progresso tende a seguir até o fim. Ninguém fica mais longe do prêmio do que já está. Aceite este cartão e o cliente já começa a cartela com selos marcados.',
         },
       ])
-      return { titulo: 'Primeira visita já com um selo', frase: r.texto, numeros: r.numeros }
+      return { titulo: 'Cartela que já começa com selos', frase: r.texto, numeros: r.numeros }
     }
     case 'horario_vazio': {
       const r = comNumeros(d, [

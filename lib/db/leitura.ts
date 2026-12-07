@@ -230,6 +230,8 @@ export type AcaoLida = {
   fonteTexto: string
   versaoPrompt: string
   decisao: 'aprovada' | 'ajustada' | 'recusada' | 'pendente'
+  /** O que o dono montou no editor, quando ajustou. A forma é conferida na tela. */
+  ajusteDoDono: unknown
   beneficioProposto: unknown
   /** O benefício que a ação ligou, quando ligou algum. */
   beneficioId: string | null
@@ -260,6 +262,7 @@ type LinhaAcao = {
   fonte_texto: string
   versao_prompt: string
   decisao: AcaoLida['decisao']
+  ajuste_do_dono: unknown
   beneficio_proposto: unknown
   beneficio_id: string | null
   titulo: string | null
@@ -273,7 +276,7 @@ type LinhaAcao = {
 const SELECT_ACAO = `
   select id, semana_iso, ordem, frente, autonomia, frase_abertura, fichas_citadas,
          numeros_citados, numeros, fonte_texto, versao_prompt, decisao,
-         beneficio_proposto, beneficio_id, titulo, diagnostico, modelo,
+         ajuste_do_dono, beneficio_proposto, beneficio_id, titulo, diagnostico, modelo,
          variante, versao_motor, hash_entrada
     from acao`
 
@@ -293,6 +296,7 @@ function acaoDaLinha(l: LinhaAcao): AcaoLida {
     fonteTexto: l.fonte_texto,
     versaoPrompt: l.versao_prompt,
     decisao: l.decisao,
+    ajusteDoDono: l.ajuste_do_dono,
     beneficioProposto: l.beneficio_proposto,
     beneficioId: l.beneficio_id,
     titulo: l.titulo,

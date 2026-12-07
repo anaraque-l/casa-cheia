@@ -69,7 +69,29 @@ export type CartaoDaSemana = {
    * tela começa pendente e guarda a decisão só enquanto está aberta.
    */
   decisao?: 'pendente' | 'aprovada' | 'ajustada' | 'recusada'
+  /**
+   * O que o dono montou no editor, quando a ação foi gravada como ajustada.
+   * O cartão mostra isso no lugar do que a IA propôs, e o editor reabre com
+   * esses valores. Ausente quando não há ajuste gravado.
+   */
+  ajusteGravado?: AjusteGravado | null
+  /** O pior caso do benefício ajustado, já formatado. Só existe com ajuste de benefício. */
+  piorCasoDoAjuste?: string | null
 }
+
+/** O ajuste do dono como ficou gravado, conferido na leitura (`logica/ajuste-gravado.ts`). */
+export type AjusteGravado =
+  | {
+      editor: 'beneficio'
+      tipo: 'cupom' | 'cashback' | 'item_gratis' | 'cortesia' | 'leve2pague1'
+      valor: number
+      minimoPedido: number | null
+      tetoResgatesSemana: number
+      validadeDias: number
+      periodo: 'almoco' | 'jantar' | 'dia_todo'
+      diasSemana: number[]
+    }
+  | { editor: 'cartela'; metaCartela: number; seloInicial: number }
 
 /**
  * Um dos poucos números que abrem a semana da casa, com a leitura dele em uma

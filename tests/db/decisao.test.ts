@@ -170,6 +170,9 @@ describe('decidirAcao', () => {
     const a = await acao(cafe, 1)
     expect(a.decisao).toBe('ajustada')
     expect((await todasAsAcoes()).find((x) => x.id === a.id)!.ajuste_do_dono).toEqual(cupom)
+    // A leitura da semana traz o ajuste de volta, para o cartão e o editor mostrarem.
+    const lida = (await lerAcoesDaSemana(db, cafe, SEMANA_DO_SEED)).find((x) => x.ordem === 1)!
+    expect(lida.ajusteDoDono).toEqual(cupom)
 
     // Volta a pendente, para os testes seguintes encontrarem o Café como estava.
     expect(await desfazerDecisao(db, { restauranteId: cafe, semanaIso: SEMANA_DO_SEED, ordem: 1 })).toBe(true)

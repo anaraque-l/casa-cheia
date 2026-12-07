@@ -6,15 +6,24 @@ import type { CasaDeExemplo } from '../../contratos/semana'
 const casa = {
   cartoes: [
     { ordem: 1, destinoDoAjuste: 'beneficio', decisao: 'pendente' },
-    { ordem: 2, destinoDoAjuste: 'cartela', decisao: 'ajustada' },
+    {
+      ordem: 2,
+      destinoDoAjuste: 'cartela',
+      decisao: 'ajustada',
+      ajusteGravado: { editor: 'cartela', metaCartela: 5, seloInicial: 0 },
+    },
     { ordem: 3, destinoDoAjuste: null },
   ],
 } as unknown as CasaDeExemplo
 
 describe('acaoDoAjuste', () => {
   it('acha a ação que leva a este editor, com a decisão gravada', () => {
-    expect(acaoDoAjuste(casa, '1', 'beneficio')).toEqual({ ordem: 1, decisao: 'pendente' })
-    expect(acaoDoAjuste(casa, '2', 'cartela')).toEqual({ ordem: 2, decisao: 'ajustada' })
+    expect(acaoDoAjuste(casa, '1', 'beneficio')).toEqual({ ordem: 1, decisao: 'pendente', ajuste: null })
+    expect(acaoDoAjuste(casa, '2', 'cartela')).toEqual({
+      ordem: 2,
+      decisao: 'ajustada',
+      ajuste: { editor: 'cartela', metaCartela: 5, seloInicial: 0 },
+    })
   })
 
   it('ação de outro editor, sem ajuste ou fora da semana abre o editor sem ação', () => {
