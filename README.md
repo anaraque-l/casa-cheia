@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**666 testes em 49 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
+**667 testes em 49 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
 avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
 a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
 
@@ -613,7 +613,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 666 testes. Não toca a rede nem a chave
+npm test               # 667 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
