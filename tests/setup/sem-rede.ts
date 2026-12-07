@@ -3,7 +3,12 @@
 // Camada 1 da §5 da proposta de TDD: a chave fica vazia no ambiente de teste.
 // Quem esquecer de injetar o cliente falso do LLM recebe erro de autenticacao,
 // que e um vermelho claro, e nao uma cobranca silenciosa.
+//
+// As duas chaves, uma por provedor. `clienteDoModelo` escolhe o provedor pelo
+// nome do modelo, e desde 07/12/2026 o modelo em uso e um `gemini-...`: zerar
+// so a da Anthropic deixava a porta do Gemini aberta.
 process.env.ANTHROPIC_API_KEY = ''
+process.env.GEMINI_API_KEY = ''
 
 // Camada 2: a rede e bloqueada. A mensagem traz a URL, que e exatamente o que se
 // quer ver no momento em que um teste tenta sair da maquina. Lanca de forma

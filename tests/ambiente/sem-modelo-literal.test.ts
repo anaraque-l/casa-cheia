@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 // sem recompilar. Nenhum identificador de modelo escrito no codigo.
 // Nao prova: nada alem do texto. E uma varredura; um identificador montado por
 // concatenacao passaria por ela. Esse limite esta na tabela do bloco 0 em
-// testes-automatizados-casa-cheia.md e vai para o slide junto com os outros.
+// docs/proposta-anterior/testes-automatizados-casa-cheia.md e vai para o slide junto com os outros.
 
 const RAIZ = fileURLToPath(new URL('../..', import.meta.url))
 

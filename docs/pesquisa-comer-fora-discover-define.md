@@ -2,7 +2,7 @@
 
 **Contexto:** produto digital para restaurantes parceiros do iFood com salão.
 **Data da pesquisa:** 05/12/2026
-**Escopo desta versão:** fases **Discover** e **Define** do Double Diamond, completas. As seções 9 a 19 ficam em aberto e só serão escritas depois da escolha do problema (ver §9).
+**Escopo desta versão:** fases **Discover** e **Define** do Double Diamond, completas. Develop e Deliver estão em `double-diamond.md` (ver §10–19).
 
 ---
 
@@ -678,19 +678,24 @@ Pergunta: um assistente do consumidor com gamificação, filtros e sugestão por
 
 ---
 
-## 10–19. Develop e Deliver (em aberto)
+## 10–19. Develop e Deliver
 
-> **Escopo fechado em 05/12/2026:** rota do restaurante, com o nome **Casa Cheia, o copiloto de salão do Comer Fora**. Escopo em `escopo-mvp-casa-cheia.md`. A pergunta "o Comer Fora se paga?" foi trocada por "quanto o Comer Fora trouxe de novo e o que fazer para trazer mais". A medição contra o controle continua, agora como meio de ajustar, e não como auditoria do produto.
+Este documento cobre Discover e Define. As fases seguintes estão escritas em outros documentos:
 
-Ficam para depois da sua decisão sobre o público e da validação da §8.3. O que já sai do Discover/Define para essas seções:
+- **O caminho inteiro, em Double Diamond:** [`double-diamond.md`](double-diamond.md). Inclui as três
+  oportunidades (O1 para o restaurante, escolhida; O2 e O3 para o consumidor), a primeira proposta e
+  a troca.
+- **A decisão de produto:** [`decisao-final.md`](decisao-final.md), a semana do Comer Fora.
+- **Como construir:** [`spec-implementacao-casa-cheia.md`](spec-implementacao-casa-cheia.md).
+- **Como medir o sucesso:** [`metricas-de-sucesso.md`](metricas-de-sucesso.md). Substitui o rascunho
+  de métricas que estava aqui; mantém a margem incremental, a parte do benefício que vai para quem
+  já era cliente e a receita no turno de pico vizinho como contrapesos.
+- **A primeira proposta, como registro:** [`proposta-anterior/`](proposta-anterior/README.md).
 
-- **§10 (três oportunidades):** O1 = assistente de benefício rentável para o restaurante (P2); O2 = descoberta por tempo e ocasião para o consumidor (P1); O3 = painel de progresso e economia do consumidor (P5). Cada uma comparada em determinístico, GenAI e híbrido.
-- **§13 (métricas, rascunho para O1):**
-  - Resultado: **margem incremental por real de benefício** no turno-alvo contra a semana-base. Conta visita de cliente novo e retorno pela cartela, desconta a recompensa rateada e o benefício dado a quem já vinha (§3B.3).
-  - Processo: % de restaurantes que publicam benefício depois da simulação.
-  - Proteção: parcela do benefício que foi para quem já era cliente; receita por assento no turno de pico vizinho (não pode cair); nota de avaliação de visitas com benefício contra sem benefício (risco Byers et al.).
-- **§17 (riscos já identificados):** LLM inventar número; recomendação que destrói margem; dado sintético lido como prova; prompt injection via texto do restaurante; LGPD no perfil de cliente.
-- **§18 (ideia de POC para O1):** 10 restaurantes sintéticos com curvas de ocupação; o motor de regra calcula cenários; o LLM explica e redige. Critério de sucesso: **0 números no texto do LLM que não existam na saída do motor**, verificado automaticamente, e avaliação cega de clareza por 3 pessoas.
+O que daqui segue valendo para as fases seguintes: as validações da §8.3, que continuam por fazer, e
+os riscos já identificados (número inventado pela IA, recomendação que destrói margem, dado sintético
+lido como prova, instrução embutida no texto do restaurante, LGPD no perfil de cliente), todos com
+trava na `decisao-final.md`, §6.
 
 ---
 
