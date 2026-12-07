@@ -44,30 +44,20 @@ next-env.d.ts
 # O diario do drizzle-kit (drizzle/meta) ENTRA no repositorio: sem ele nao ha
 # migration incremental, e quem ja tem banco no ar fica sem caminho de
 # atualizacao. Preso por tests/db/migrations.test.ts.
-# O placar de regressao (/evals/placar.json) SAIU desta lista em 07/12/2026:
-# linha de base ignorada nao compara nada, porque cada maquina teria a sua. Ele
-# e versionado de proposito, e quem o reescreve e evals/selar-placar.ts, a mao.
-# O que continua fora e a saida de rodada: relatorio de avaliacao e markdown
-# gerado, que mudam a cada chamada de modelo.
+# O placar de regressao (evals/placar.json) tambem entra, de proposito: linha
+# de base ignorada nao compara nada. Quem o reescreve e evals/selar-placar.ts.
+# Fica fora so a saida de cada rodada de avaliacao, que muda a cada chamada.
 /evals/saidas
 
-# Material de trabalho que nao entra no repositorio
-# (premissa recebida e comparacao com repositorios de terceiros)
+# Material de trabalho da Ana, que nao e entrega
 briefing-case-ifood.txt
 comparacao-cases-publicos.md
 roteiro-apresentacao-casa-cheia.md
-
-# Material de trabalho da Ana, nao e entrega
 banco-de-prompts.md
 prompt-continuacao-casa-cheia.md
-
-# Material de trabalho da Ana, nao e entrega
 prompt-continuacao-desenho.md
 prompt-continuacao-front.md
 
-# Saida de pesquisa dos agentes, nao e entrega
+# Saida de pesquisa dos agentes, que nao e entrega
 reports/
 research_notes/
-
-.vercel
-.env*

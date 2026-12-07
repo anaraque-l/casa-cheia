@@ -1,6 +1,6 @@
 # Casa Cheia: decisão final da proposta (05/12/2026)
 
-A tela de referência está em [`public/proposta-final.html`](../public/proposta-final.html). É
+A tela de referência está em [`public/proposta-final.html`](../../public/proposta-final.html). É
 proposta de front, não o front no ar. A implementação fica com quem pegar daqui: spec, back e
 front. Este arquivo diz o que foi decidido, por quê, e o que continua sem resposta.
 
@@ -8,7 +8,7 @@ front. Este arquivo diz o que foi decidido, por quê, e o que continua sem respo
 > as casas de exemplo são quatro, com a Pizzaria; cada casa tem o seu login; a casa nova chama o
 > modelo de verdade, atrás de limite de uso; o modelo é escolhido por variável de ambiente. As
 > métricas de sucesso foram revistas em [`metricas-de-sucesso.md`](metricas-de-sucesso.md), e o
-> caminho até aqui está em [`double-diamond.md`](double-diamond.md).
+> caminho até aqui está em [`double-diamond.md`](../pesquisa/double-diamond.md).
 
 ## 1. A decisão
 

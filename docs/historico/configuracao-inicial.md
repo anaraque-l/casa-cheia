@@ -1,4 +1,11 @@
-# Comece aqui
+# Configuração inicial (registro de 05/12/2026)
+
+> **Registro, não guia.** Este era o `COMECE-AQUI.md` da raiz. Ele descreve as contas e as variáveis
+> como foram planejadas em 05/12/2026, e várias coisas mudaram depois: o provedor do modelo passou a
+> ser o Gemini em 07/12 (o crédito da Anthropic acabou), o front não saiu do Lovable, as branches
+> `bloco-0-esqueleto` e `claude/*` ficaram para trás, e entrou uma quarta variável obrigatória,
+> `SAL_LIMITE_USO`. O estado atual das variáveis, de como rodar e das conferências manuais está no
+> [`README.md`](../../README.md), §8.
 
 Escrito em 05/12/2026, depois que o bloco 0 da spec entrou no repositório. Aqui está **só o que não é código**: as contas, os créditos, as chaves e as variáveis que precisam existir para os blocos seguintes rodarem. Nenhum item desta lista o Claude Code faz por você — todos pedem cartão, confirmação por e-mail ou um clique seu num painel.
 
@@ -28,7 +35,7 @@ A ordem importa: cada item usa o que o anterior produziu. Os itens 1 e 2 produze
 
 **Duas coisas para fazer nesta tela, e a segunda é a que protege o seu cartão:**
 
-- **Desligue a recarga automática** (*auto-reload*). Com ela desligada, o pior caso é o crédito acabar e o app cair no texto de reserva, que é um caminho testado. Com ela ligada, o pior caso é uma cobrança que ninguém viu chegar. Se a Anthropic liga a recarga por padrão: não confirmado pela `docs/stack-recomendada.md` (§5.1.1). Confira na tela e desligue se estiver ligada.
+- **Desligue a recarga automática** (*auto-reload*). Com ela desligada, o pior caso é o crédito acabar e o app cair no texto de reserva, que é um caminho testado. Com ela ligada, o pior caso é uma cobrança que ninguém viu chegar. Se a Anthropic liga a recarga por padrão: não confirmado pela `docs/historico/proposta-anterior/stack-recomendada.md` (§5.1.1). Confira na tela e desligue se estiver ligada.
 - **Confira o multiplicador de preço entre Haiku e Sonnet** na página de preços, antes de rodar o eval final. É esse número, não o total, que decide se a rodada de avaliação custa US$ 8 ou US$ 20 (§5 da spec).
 
 **Comprado em 05/12/2026: US$ 9,50.** A conta que cabe nesse valor, e a ordem em que ela gasta: desenvolver no Haiku ≈ US$ 2,50, eval final em Haiku e Sonnet ≈ US$ 2,00, dez leituras pré-calculadas ≈ US$ 2,00. Sobram ≈ US$ 3 para o link no ar — no Haiku, 30 dias a 10 casos novos por dia custam US$ 1,43, então dá meses.
@@ -200,11 +207,11 @@ As três primeiras dá para fazer hoje. As duas últimas são do dia 7.
 
 ## O que roda em paralelo com o Lovable, e o que precisa existir antes do bloco 4
 
-**Tudo nesta lista roda em paralelo com o Lovable.** Nenhum dos sete itens precisa de uma única tela pronta, e o Lovable não precisa de nenhuma conta desta lista: ele desenha contra dados de mentira, com os contratos que estão no `docs/proposta-anterior/prompt-lovable-front.md`. Os dois caminhos só se encontram no acoplamento, nos blocos 4 a 7.
+**Tudo nesta lista roda em paralelo com o Lovable.** Nenhum dos sete itens precisa de uma única tela pronta, e o Lovable não precisa de nenhuma conta desta lista: ele desenha contra dados de mentira, com os contratos que estão no `docs/historico/proposta-anterior/prompt-lovable-front.md`. Os dois caminhos só se encontram no acoplamento, nos blocos 4 a 7.
 
 **A ordem que eu seguiria hoje:**
 
-1. Abra o Lovable e cole o `docs/proposta-anterior/prompt-lovable-front.md`. Ele vai levar alguns minutos trabalhando sozinho.
+1. Abra o Lovable e cole o `docs/historico/proposta-anterior/prompt-lovable-front.md`. Ele vai levar alguns minutos trabalhando sozinho.
 2. Enquanto isso, faça os itens 1 a 4 desta lista: Anthropic, workspace, GitHub, Vercel. São 30 minutos e matam o risco de deploy.
 3. Volte ao Lovable, veja o que saiu, peça os ajustes.
 4. Faça os itens 5, 6 e 7: Neon, variáveis, conferência no `README`.
@@ -220,4 +227,4 @@ Não há passo 5: as três decisões da §9 já estão tomadas, e a seção acim
 
 As duas decisões que apareciam aqui, §9.2 e §9.3, saíram da lista: estão tomadas. O bloco 4 já sabe que escreve cinco tabelas e que a tela das três métricas entra nele.
 
-**O que não precisa esperar o bloco 4:** o front do Lovable. Ele pode estar pronto, desacoplado de dados e com os tipos exportados, antes de existir uma linha de banco. É exatamente para isso que o `docs/proposta-anterior/prompt-lovable-front.md` exige contrato de dados explícito — o acoplamento vira importar tipos e trocar o mock pela chamada, não reescrever componente.
+**O que não precisa esperar o bloco 4:** o front do Lovable. Ele pode estar pronto, desacoplado de dados e com os tipos exportados, antes de existir uma linha de banco. É exatamente para isso que o `docs/historico/proposta-anterior/prompt-lovable-front.md` exige contrato de dados explícito — o acoplamento vira importar tipos e trocar o mock pela chamada, não reescrever componente.

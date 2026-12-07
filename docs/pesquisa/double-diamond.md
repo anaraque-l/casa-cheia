@@ -2,8 +2,8 @@
 
 Este documento conta, em ordem, como o produto saiu do problema e chegou ao link: o que foi
 pesquisado, o que se decidiu, o que foi descartado e o que foi entregue. Cada fase aponta o
-documento que a sustenta. Quem quer só o produto lê o [`README.md`](../README.md); quem quer a
-decisão, a [`decisao-final.md`](decisao-final.md).
+documento que a sustenta. Quem quer só o produto lê o [`README.md`](../../README.md); quem quer a
+decisão, a [`decisao-final.md`](../produto/decisao-final.md).
 
 ```
    DISCOVER          DEFINE            DEVELOP            DELIVER
@@ -82,7 +82,7 @@ juntas:
 
 ### 3.2 A primeira proposta: o copiloto de salão (05/12/2026)
 
-**Documentos:** [`proposta-anterior/`](proposta-anterior/README.md).
+**Documentos:** [`proposta-anterior/`](../historico/proposta-anterior/README.md).
 
 O primeiro desenho media o display do Comer Fora sorteando **turnos** em pares: o dono tirava a peça
 em metade dos turnos e o motor dizia se valia a pena. Na revisão de gargalos, com nota de 6,6 a 7,6
@@ -109,17 +109,17 @@ sorteado pelo próprio Comer Fora, sem tirar nada de ninguém além da ação ex
 | Efeito no Comer Fora | Tira o display em metade dos turnos | Mais cupom, cartela e peça no salão |
 | Papel da IA | Explica o resultado | Lê as métricas e prepara a ação, com travas |
 
-Detalhe e veredito: [`decisao-final.md`](decisao-final.md), §7. O sorteio de turnos ficou como
+Detalhe e veredito: [`decisao-final.md`](../produto/decisao-final.md), §7. O sorteio de turnos ficou como
 módulo opcional, porque é o único jeito de medir a peça numa casa só.
 
 ---
 
 ## 4. Deliver: o que foi construído
 
-**Documentos:** [`decisao-final.md`](decisao-final.md) (o que e por quê),
-[`spec-implementacao-casa-cheia.md`](spec-implementacao-casa-cheia.md) (como),
-[`avaliacao-do-texto.md`](avaliacao-do-texto.md) (o juiz do texto),
-[`metricas-de-sucesso.md`](metricas-de-sucesso.md) (como medir o sucesso).
+**Documentos:** [`decisao-final.md`](../produto/decisao-final.md) (o que e por quê),
+[`spec-implementacao-casa-cheia.md`](../engenharia/spec-implementacao-casa-cheia.md) (como),
+[`avaliacao-do-texto.md`](../engenharia/avaliacao-do-texto.md) (o juiz do texto),
+[`metricas-de-sucesso.md`](../produto/metricas-de-sucesso.md) (como medir o sucesso).
 
 ### 4.1 O produto
 
@@ -146,11 +146,11 @@ limite de uso e com o texto reserva se ele falhar. O modelo é escolhido por var
 - **Privacidade com teste:** sete barreiras, cada uma com o seu (README, §7).
 - **O juiz do texto:** um segundo modelo dá nota de 0 a 10 ao que o agente escreveu, com os números
   do motor ao lado, e o documento diz até onde essa nota vale
-  ([`avaliacao-do-texto.md`](avaliacao-do-texto.md)).
+  ([`avaliacao-do-texto.md`](../engenharia/avaliacao-do-texto.md)).
 
 ### 4.3 Como medir o sucesso
 
-Em [`metricas-de-sucesso.md`](metricas-de-sucesso.md):
+Em [`metricas-de-sucesso.md`](../produto/metricas-de-sucesso.md):
 
 - **Norte:** visitas a mais por semana, medidas contra o grupo de controle, pelo limite baixo de 90%
   da soma.

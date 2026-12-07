@@ -2,8 +2,7 @@
 
 **"Quanta gente nova o Comer Fora trouxe para o meu salão — em reais, e com que margem de erro."**
 
-Protótipo de case **iFood GenAI 2027, trilha AI Builder**. Não é produto
-oficial do iFood.
+Protótipo de case. Não é produto oficial.
 
 ---
 
@@ -19,7 +18,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**753 testes em 54 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+**812 testes em 56 arquivos**, na última medição (PR #67, 07/12). O limite nas escritas públicas entrou e está no ar. O que
 ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
 [Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
@@ -38,7 +37,7 @@ O briefing pede cinco coisas. Aqui está onde cada uma está respondida, em orde
 | **Solução funcionando** | O link acima, e [§3](#3-a-resposta) | Toda segunda, três ações; o dono decide; na semana seguinte, o que aconteceu, medido |
 | **Profundidade da construção** | [§5](#5-a-medição-é-o-produto) e [§7](#7-como-isto-foi-construído) | Grupo de controle por cliente, calibragem do próprio estimador testada, e um agente que não consegue escrever um dígito |
 | **Visão de negócio** | [§6](#6-visão-de-negócio) | Uma métrica norte semanal, visitas a mais medidas contra o controle, com contrapeso em reais e KPIs do parceiro ao usuário ativo |
-| **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`DOCUMENTOS.md`](DOCUMENTOS.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
+| **Domínio da solução** | [§9](#9-o-que-este-produto-não-sabe) e [`docs/README.md`](docs/README.md) | Toda afirmação carrega como foi conhecida, e as lacunas estão nomeadas |
 
 **Se você só tem um minuto:** abra o link e procure uma leitura que diga *"ainda não sei"*. Um painel
 sempre mostra um número. Este prefere calar a boca.
@@ -47,9 +46,8 @@ sempre mostra um número. Este prefere calar a boca.
 
 ## 1. O problema
 
-O desafio escolhido é  fazer o dono do restaurante entrar, divulgar no salão e ter mais
-retorno com isso, Além maior controle dos números em poucos passos.
-
+O desafio escolhido é fazer o dono do restaurante entrar no Comer Fora, divulgar no salão e ter mais
+retorno com isso, com controle dos números em poucos passos.
 
 Os números de partida do briefing são **fictícios**, e estão marcados como tal em todo o repositório.
 Eles não provam nada; eles dizem o que o iFood quer discutir.
@@ -97,7 +95,7 @@ cliente sentado à mesa, que lê o QR e faz check-in.
 ## 2. A pesquisa
 
 Discover e Define do Double Diamond, completos, em
-[`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md).
+[`docs/pesquisa/pesquisa-comer-fora-discover-define.md`](docs/pesquisa/pesquisa-comer-fora-discover-define.md).
 
 **O método é a etiqueta.** Cada afirmação carrega como ela foi conhecida, e quem lê pode conferir uma
 por uma:
@@ -110,7 +108,7 @@ suposto, a validar · `[LACUNA]` **não foi possível confirmar**
 |---|---|
 | **Literatura de escolha de restaurante** 🇧🇷 | Revisão em *Food Research International* (2024) e o estudo de contexto em *CBTH* (2026): a ocasião muda o critério de escolha `[FATO 🇧🇷]` |
 | **Saúde financeira do setor** 🇧🇷 | Abrasel: o que derruba a casa é o cliente que falta, não o custo do insumo `[FATO 🇧🇷]` |
-| **Quais indicadores dizem que uma promoção funcionou** | Validação própria da hipótese 3B.3, em [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md): visita nova e retorno se sustentam; gasto do cliente **não** `[FATO, EUA]` |
+| **Quais indicadores dizem que uma promoção funcionou** | Validação própria da hipótese 3B.3, em [`docs/pesquisa/validacao-3B3-indicadores.md`](docs/pesquisa/validacao-3B3-indicadores.md): visita nova e retorno se sustentam; gasto do cliente **não** `[FATO, EUA]` |
 | **Cartela de selos** | Kivetz, Urminsky e Zheng (2006): aceleração perto do prêmio, progresso dado, recomeço depois da recompensa `[FATO]` |
 | **Benchmark e casos internacionais** | O #Logout de 2019 como o que acontece quando o desconto come a margem e ninguém mede `[FATO]` |
 | **Uso do app** | O benefício aparece sem separar "vale agora" de "vale outro dia"; a janela de reserva é curta `[OBS-ANA, 1 sessão]` |
@@ -313,7 +311,7 @@ o texto aprovado pelas travas fica, com o achado registrado. O juiz entra só no
 
 A régua é a mesma no script de avaliação, [`scripts/avaliar-textos.ts`](scripts/avaliar-textos.ts),
 que compara escritores sem gravar nada. O resultado, com os limites dele, está em
-[`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md). **Nota de juiz mostra que o texto ficou
+[`docs/engenharia/avaliacao-do-texto.md`](docs/engenharia/avaliacao-do-texto.md). **Nota de juiz mostra que o texto ficou
 melhor; não mostra que ele ajuda o dono.** Isso só o piloto mede.
 
 **A régua ainda não foi batida nas casas de exemplo, e o README não esconde isso.** Esgotadas as
@@ -362,7 +360,7 @@ gravar texto na semana, e mede:
 - com o juiz, a nota e o ruído dela, que é o mesmo texto julgado mais duas vezes.
 
 Cada execução vai para o `ai_runs` com o hash da entrada. A conta do relatório tem teste próprio,
-com cliente falso. O resultado está em [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md).
+com cliente falso. O resultado está em [`docs/engenharia/avaliacao-do-texto.md`](docs/engenharia/avaliacao-do-texto.md).
 
 ### O reserva, e o modelo
 
@@ -464,7 +462,7 @@ fictícias; o desenho abaixo vale com qualquer número no lugar delas.
 contadas pelo limite **baixo** do intervalo de 90% **da soma**. Não é a soma dos limites baixos de
 cada casa: essa soma lê prejuízo com o produto funcionando (dez casas com +20 visitas cada dão −94
 somando os limites, e +107 pelo limite da soma). A conta está em
-[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §4.1.
+[`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md), §4.1.
 
 - É boa para os três lados ao mesmo tempo: para o dono é cliente a mais; para o iFood é gente usando
   o Comer Fora; para o cliente é benefício quando a casa tem lugar.
@@ -472,7 +470,7 @@ somando os limites, e +107 pelo limite da soma). A conta está em
 - Anda toda semana, então o produto corrige o rumo em dias, e não em meses.
 - A literatura de promoções aponta visita nova e retorno como o que separa promoção lucrativa de
   promoção que dá prejuízo; gasto do cliente, não. `[FATO, EUA]`, em
-  [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md)
+  [`docs/pesquisa/validacao-3B3-indicadores.md`](docs/pesquisa/validacao-3B3-indicadores.md)
 
 **Contrapeso da norte: valor final por casa, em reais** — visitas a mais × margem − resgates × custo.
 Se as visitas sobem e o valor final cai, o produto está comprando cliente com a margem do dono.
@@ -505,7 +503,7 @@ passam a divulgar. Como o iFood ganha na mensalidade, o resultado principal dess
 que **paga a 1ª mensalidade**, no 4º mês. E, como o CRM da casa só alcança quem já é cliente, o
 cliente novo se mede com um sorteio **na vitrine**, entre quem vê a casa no app. O desenho, o tamanho
 de amostra, os contrapesos e a base legal de cada dado estão em
-[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
+[`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md).
 
 ### Os contrapesos do produto inteiro
 
@@ -520,7 +518,7 @@ de amostra, os contrapesos e a base legal de cada dado estão em
 **Cada contrapeso tem contenção:** o limite, o que o produto faz sozinho quando ele é passado e quem
 decide depois. A tabela completa, com o deslocamento de clientes entre parceiros e o custo por
 check-in quando o iFood paga o benefício, está em
-[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §6.3.
+[`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md), §6.3.
 
 **O que explicitamente não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas. São
 uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.
@@ -547,14 +545,14 @@ aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 
 | Etapa | Produto | Onde |
 |---|---|---|
-| O caminho inteiro | Discover, Define, Develop e Deliver, com o que foi descartado | [`docs/double-diamond.md`](docs/double-diamond.md) |
-| Discover e Define | Pesquisa com fontes públicas, etiquetadas uma a uma | [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) |
-| Validação de uma hipótese | A 3B.3, sobre quais indicadores servem | [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) |
-| A primeira proposta | O copiloto de salão com sorteio de turnos, os cortes e por que foi substituído | [`docs/proposta-anterior/`](docs/proposta-anterior/README.md) |
-| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`docs/decisao-final.md`](docs/decisao-final.md) |
-| Spec de implementação | Blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
-| Como medir o sucesso | A norte, a métrica do case, a prova do negócio, contrapesos e LGPD | [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md) |
-| O texto da semana | A régua do juiz e o que a nota não prova | [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) |
+| O caminho inteiro | Discover, Define, Develop e Deliver, com o que foi descartado | [`docs/pesquisa/double-diamond.md`](docs/pesquisa/double-diamond.md) |
+| Discover e Define | Pesquisa com fontes públicas, etiquetadas uma a uma | [`docs/pesquisa/pesquisa-comer-fora-discover-define.md`](docs/pesquisa/pesquisa-comer-fora-discover-define.md) |
+| Validação de uma hipótese | A 3B.3, sobre quais indicadores servem | [`docs/pesquisa/validacao-3B3-indicadores.md`](docs/pesquisa/validacao-3B3-indicadores.md) |
+| A primeira proposta | O copiloto de salão com sorteio de turnos, os cortes e por que foi substituído | [`docs/historico/proposta-anterior/`](docs/historico/proposta-anterior/README.md) |
+| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`docs/produto/decisao-final.md`](docs/produto/decisao-final.md) |
+| Spec de implementação | Blocos, schema, assinaturas, invariantes | [`docs/engenharia/spec-implementacao-casa-cheia.md`](docs/engenharia/spec-implementacao-casa-cheia.md) |
+| Como medir o sucesso | A norte, a métrica do case, a prova do negócio, contrapesos e LGPD | [`docs/produto/metricas-de-sucesso.md`](docs/produto/metricas-de-sucesso.md) |
+| O texto da semana | A régua do juiz e o que a nota não prova | [`docs/engenharia/avaliacao-do-texto.md`](docs/engenharia/avaliacao-do-texto.md) |
 
 **A spec foi reescrita no meio do caminho**, quando o sorteio de turnos deixou de ser o motor do
 produto. A versão antiga está no histórico do git, e o que sobreviveu dela está no Apêndice A da spec,
@@ -592,7 +590,7 @@ separadas, e a rodada que vale para a apresentação é contra a URL pública.
 | Risco | Mitigação, no código |
 |---|---|
 | **O modelo inventa número** | A trava de números: o modelo escreve marcador, o motor substitui e confere o texto final |
-| **O modelo promete resultado** | O revisor de saída, com quatro motivos de reprovação |
+| **O modelo promete resultado** | O revisor de saída, com cinco motivos de reprovação |
 | **Texto seguro, mas ruim para o dono** | O juiz do texto com rubrica de cinco critérios, aprovação calculada no código e correção devolvida ao escritor |
 | **A evidência externa envelhece** | Prazo por tipo de ficha, ficha vencida não chega ao prompt, e um conferidor fora da suíte |
 | **Recomendação que destrói margem** | Catálogo fechado de frentes, teto de resgates obrigatório, pior caso em reais antes de aprovar, segunda confirmação acima do limite |
@@ -655,24 +653,60 @@ apaga em cascata o que a casa deu.
 **Next.js 16 (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** (14 tabelas) ·
 **Zod** nos contratos · **Tailwind 4** · **Vitest + PGlite** nos testes · **`tsx`** nos scripts.
 
+### Estrutura do repositório
+
+O código segue o laço do produto: o motor calcula, o agente escreve, o banco guarda e as telas
+mostram. Cada pasta tem um papel só, e `tests/` repete as mesmas áreas.
+
+```
+app/              rotas do Next (App Router) e as Server Actions de escrita
+  casa/[id]/        as telas de uma casa: semana, ação, benefício, cartela, horários, kit, resultados
+  api/saude/        GET /api/saude, a conferência pública do que está no ar
+componentes/      componentes React, um por pasta, com index.ts
+  telas/            uma tela inteira por componente (TelaDaSemana, TelaDoBeneficio...)
+  semana/           as peças das telas: cartão de ação, indicador, evidências, moldura...
+  oportunidade/     o "Entender esta ação" de cada cartão
+logica/           funções puras que as telas usam, sem React, testadas em tests/componentes
+contratos/        os tipos que front e back compartilham (a semana como a tela recebe)
+estilos/          tokens.css (cores e tipografia do design system) e semana.css
+lib/
+  motor/            todas as contas, determinísticas: sem I/O, sem relógio, sem Math.random
+  agente/           o escritor, a trava de números, as fichas, o revisor, o juiz e o reserva
+  dados/            o tratamento da semana: contrato Zod, proteção de contagens, confiança
+  db/               schema do Drizzle, leitura, gravação e o registro ai_runs
+  privacidade/      o limite de escritas do link e o filtro de texto livre
+  ambiente.ts       as variáveis obrigatórias, conferidas na partida por instrumentation.ts
+  saude.ts          a conta por trás de /api/saude
+mocks/            fixture das casas de exemplo, usada só sem DATABASE_URL (desenvolvimento)
+drizzle/          migrations SQL e o diário do drizzle-kit (versionado de propósito)
+scripts/          o que roda fora da tela, com tsx: gerar casas, semear, pré-calcular, avaliar
+evals/            dataset de avaliação, gabarito do juiz e placar de regressão
+tests/            Vitest, por área: motor, agente, db, dados, privacidade, componentes, evals
+public/           arquivos servidos como estão, incluindo proposta-final.html, a tela de referência
+docs/             pesquisa, produto, engenharia e histórico, com índice em docs/README.md
+```
+
+Na raiz ficam só este README, o `AGENTS.md` (escrito pelo `next dev`, com avisos para agentes de
+código) e os arquivos de configuração.
+
 ### Como rodar
 
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 753 testes. Não toca a rede nem a chave
+npm test               # a suíte inteira. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
-npm run db:generate    # migrations do Drizzle
-npm run db:migrate
+npm run db:generate    # gera migration nova a partir de lib/db/schema.ts
+npm run db:migrate     # aplica as migrations na Neon
+npm run db:seed        # semeia as casas de exemplo na Neon; rodar duas vezes não duplica
 ```
 
 Scripts fora da suíte, com `npx tsx`:
 
 ```bash
-npx tsx scripts/gerar-casas.ts        # as três casas de exemplo, com semente fixa
-npx tsx scripts/seed.ts               # popula o banco
+npx tsx scripts/gerar-casas.ts        # as quatro casas de exemplo, com semente fixa
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
 npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
@@ -726,7 +760,7 @@ tag de congelamento.
 ### A ordem de corte, decidida antes da madrugada
 
 Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
-vira imagem estática; a tela de decisão vira link para a `docs/decisao-final.md`; e o agente ao vivo para
+vira imagem estática; a tela de decisão vira link para a `docs/produto/decisao-final.md`; e o agente ao vivo para
 casa nova cai no reserva.
 
 **Nunca saem:** a conta do benefício, o grupo de controle com "ainda não sei", a trava de números, as
@@ -776,8 +810,10 @@ Esta seção não é rodapé. Ela é parte do produto: as mesmas linhas aparecem
 
 ## Documentos
 
-[`DOCUMENTOS.md`](DOCUMENTOS.md) é o índice da pesquisa e das decisões, com a ordem de leitura sugerida
-para cada objetivo: entender o produto, construir, ou discutir uma decisão.
+[`docs/README.md`](docs/README.md) é o índice da documentação, com a ordem de leitura sugerida para
+cada objetivo: entender o produto, construir, ou discutir uma decisão. A pasta está dividida em
+`pesquisa/`, `produto/`, `engenharia/` e `historico/`; o que está em `historico/` é registro do
+processo e não vale como especificação.
 
 ---
 

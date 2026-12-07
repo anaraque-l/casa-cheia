@@ -1,6 +1,6 @@
 // Contrato da semana do Comer Fora, lado do front.
 //
-// Fonte: docs/spec-implementacao-casa-cheia.md §4.7 (frentes), §5 (as três
+// Fonte: docs/engenharia/spec-implementacao-casa-cheia.md §4.7 (frentes), §5 (as três
 // casas), §7.3 (transparência) e §9 (telas). Enquanto o bloco N1/N4 do motor e
 // do banco não entra, as telas leem este contrato a partir de `mocks/casas.ts`.
 // Quando entrar, o mock some e a leitura passa a vir do banco: o contrato é o

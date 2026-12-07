@@ -3,11 +3,11 @@
 Os documentos desta pasta descrevem o **primeiro desenho** do Casa Cheia, de 05/12/2026: um
 copiloto de salão que media se o display do Comer Fora funcionava sorteando **turnos** em pares.
 Esse desenho foi substituído no mesmo dia pela proposta escolhida, **a semana do Comer Fora**,
-descrita em [`../decisao-final.md`](../decisao-final.md).
+descrita em [`../decisao-final.md`](../../produto/decisao-final.md).
 
 Eles ficam aqui como registro do processo, e não como especificação. Quem quer saber o que o
-produto faz hoje lê a [`../decisao-final.md`](../decisao-final.md) e a
-[`../spec-implementacao-casa-cheia.md`](../spec-implementacao-casa-cheia.md).
+produto faz hoje lê a [`../decisao-final.md`](../../produto/decisao-final.md) e a
+[`../spec-implementacao-casa-cheia.md`](../../engenharia/spec-implementacao-casa-cheia.md).
 
 ## O que era
 
@@ -31,7 +31,7 @@ produto faz hoje lê a [`../decisao-final.md`](../decisao-final.md) e a
 | Papel da IA | Explica o resultado | Lê as métricas e prepara a ação, com travas |
 
 A tabela completa, com força da prova e risco de entrega, está na §7 da
-[`../decisao-final.md`](../decisao-final.md).
+[`../decisao-final.md`](../../produto/decisao-final.md).
 
 ## O que sobreviveu
 

@@ -25,7 +25,7 @@ Escrito em 05/12/2026, em modo de análise. **Nenhum arquivo de código foi cria
 
 ## Como ler
 
-**A fonte de verdade é a `docs/spec-implementacao-casa-cheia.md`.** O escopo (`docs/escopo-mvp-casa-cheia.md`) fecha o produto; a spec manda na construção e já resolveu os quatro choques entre os dois (§9 da spec antiga, §1.1 e §1.3 da atual). A `docs/stack-recomendada.md` vale para custo, proteção da chave e setup — **a §4.1 dela, com a árvore de pastas, está superada** e é citada aqui só para avisar disso.
+**A fonte de verdade é a `docs/engenharia/spec-implementacao-casa-cheia.md`.** O escopo (`docs/historico/proposta-anterior/escopo-mvp-casa-cheia.md`) fecha o produto; a spec manda na construção e já resolveu os quatro choques entre os dois (§9 da spec antiga, §1.1 e §1.3 da atual). A `docs/historico/proposta-anterior/stack-recomendada.md` vale para custo, proteção da chave e setup — **a §4.1 dela, com a árvore de pastas, está superada** e é citada aqui só para avisar disso.
 
 **As etiquetas são as do projeto**, e este documento acrescenta nenhuma:
 
@@ -183,7 +183,7 @@ Isto é divergência entre documentos, não erro de ninguém, e vale decidir com
 
 | Recomendado | Onde | O que o motor tem no lugar | Por que não é a mesma coisa |
 |---|---|---|---|
-| **Receita por assento no turno**, comparada ao mesmo turno sem benefício e ao pico vizinho (item 4 da §3 da validação) | `docs/validacao-3B3-indicadores.md` | `variacao_pico_vizinho`, em clientes | Receita por assento precisa de `lugares`, que é **opcional** por decisão (§10 do escopo). Com ele vazio, o indicador não existe para aquele restaurante |
+| **Receita por assento no turno**, comparada ao mesmo turno sem benefício e ao pico vizinho (item 4 da §3 da validação) | `docs/pesquisa/validacao-3B3-indicadores.md` | `variacao_pico_vizinho`, em clientes | Receita por assento precisa de `lugares`, que é **opcional** por decisão (§10 do escopo). Com ele vazio, o indicador não existe para aquele restaurante |
 | **Retorno a preço cheio dos clientes novos**, numa janela (item 2) | idem | `retornos_cartela`, contagem diária sem janela | A janela de 30, 60 ou 90 dias é [LACUNA] declarada na própria validação (L3). Sem janela fixada, "retorno" não é indicador, é contagem |
 
 **O que a validação confirma e o produto já respeita:** visita nova e retorno são os dois fatores ligados a promoção lucrativa e **ticket não é** (E1, E2) — e o ticket, no Casa Cheia, entra dentro da margem, não como cartão próprio. Essa parte está certa e vale defender assim.
@@ -335,7 +335,7 @@ Dez restaurantes, doze semanas, seed fixa, efeito plantado — positivo, nulo ou
 
 ## 7. Testes
 
-O catálogo nomeado está em `docs/testes-automatizados-casa-cheia.md` e o laço em `docs/proposta-tdd-casa-cheia.md`. O que esta auditoria acrescenta são **as famílias de cenário por área**, para quem for escrever a lista de nomes antes do código do bloco.
+O catálogo nomeado está em `docs/historico/proposta-anterior/testes-automatizados-casa-cheia.md` e o laço em `docs/historico/proposta-anterior/proposta-tdd-casa-cheia.md`. O que esta auditoria acrescenta são **as famílias de cenário por área**, para quem for escrever a lista de nomes antes do código do bloco.
 
 | Área | Cenários que precisam existir | O que cada um prova |
 |---|---|---|
