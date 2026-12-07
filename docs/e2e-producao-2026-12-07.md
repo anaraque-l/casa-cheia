@@ -10,6 +10,10 @@ pelo #76 (`8970eea`), trazendo a frase na tela quando a ação vai para a plataf
 conteúdo das medições abaixo vale para os dois commits. Refeito e confirmado contra o
 `8970eea`: `/api/saude` em 200 e `POST /api/comer-fora/acoes` em 503.
 
+Depois destas medições a `main` andou mais uma vez, para **`8179dfe`** (#79, que levou a §9
+do #78). Só documentação: nenhum código, nenhuma rota, nada que invalide o que está medido
+aqui.
+
 ## 1. O que a visitante vê
 
 | Caso | Esperado | Medido |
@@ -98,9 +102,14 @@ corpo ser lido, de propósito, então corpo malformado com assinatura ausente d�
 HTTP contra produção. A precedência completa, do lado de fora para dentro, é:
 
 ```
-405 (roteador do Next) → 503 (segredo ausente) → 401 (assinatura, só em /eventos)
+413 (corpo grande demais, cortado pela Vercel) → 405 (roteador do Next)
+  → 503 (segredo ausente) → 401 (assinatura, só em /eventos)
   → 400 (corpo não é JSON) → 409 (chave já usada) → 422 (pedido inválido)
 ```
+
+O primeiro degrau veio depois, da sessão da API: um corpo de 6 MB volta **413
+`FUNCTION_PAYLOAD_TOO_LARGE`**, cortado pela plataforma antes de a rota existir. Vale
+registrar porque é o único código desta lista que o repositório não escreve.
 
 **O caminho feliz assinado foi medido pela sessão da API**, não nesta bateria: assinar exige
 o segredo, e o valor não passa por este agente. Medições dela, logo depois do redeploy:
@@ -121,6 +130,33 @@ fora do roteiro ao vivo.
 
 O laço completo continua provado por teste determinístico em
 `tests/comer-fora/laco-completo.test.ts`.
+
+#### O 404 do §6 aconteceu, e a leitura otimista acima cai
+
+Medição posterior da sessão da API, em produção: seis `POST /acoes` disparados **ao mesmo
+tempo**, e o `GET` da ação logo em seguida devolveu **404 `acao_desconhecida`**. As chamadas
+se espalharam por instâncias, e a que serviu o `GET` nunca viu a escrita.
+
+Ou seja: o 200 reconferido acima e este 404 são a mesma rota, medida duas vezes. Em sequência
+morna, a instância é reaproveitada e o estado sobrevive; com concorrência no meio, não. A
+primeira medição não provava nada — esta prova o contrário. **O `GET` fica fora do roteiro ao
+vivo**, agora com as duas medições em vez de uma suposição.
+
+#### A idempotência da identidade está provada; a do relato, não
+
+Na mesma rajada de seis `POST` simultâneos com a **mesma** `chaveDeIdempotencia`, a sessão da
+API mediu **seis 201, todos com `repetida: false` e todos com o mesmo id**
+(`acao_465fdc473094`).
+
+A identidade aguenta, e é o que importa: o id sai de HMAC do pedido, então as seis execuções
+concordam e **nenhuma ação duplicada nasce**. O que não aguenta é o relato — `porChave` e
+`guardar` não são atômicos, os `await` intercalam, e cada execução se acha a primeira. Pelo
+fio, quem clicasse duas vezes no mesmo instante leria "já está valendo" duas vezes, em vez de
+"já estava valendo" na segunda.
+
+Não publica duas vezes, não escreve no banco, não duplica nada: o efeito é a frase. **Não
+corrigido hoje, de propósito** — é 07/12, e a correção mexe no repositório que o §6 já marca
+para depois do congelamento.
 
 ### 3.3 Uma assimetria não declarada no contrato do simulador
 
@@ -186,7 +222,8 @@ de tabela ou texto de exceção do banco. As de 503 trazem só a frase de indisp
    com casa, ordem e decisão — que a Vercel coleta. O isolamento continua igual (o fluxo e
    o `return null` não mudaram), e o conteúdo do ajuste, escrito pelo dono, fica fora do
    log.
-3. **Estado em memória.** `lib/comer-fora/repositorio.ts` guarda uma instância por
+3. **Estado em memória** — **deixou de ser risco e virou medição**. O 404
+   `acao_desconhecida` aconteceu em produção, sob concorrência (§3.2). `lib/comer-fora/repositorio.ts` guarda uma instância por
    processo. Em serverless, um POST numa instância e um GET noutra dão 404. O risco é
    mitigado pelo reúso de instâncias do Fluid Compute, mas não eliminado, e o caso que
    interessa é o pior: o dono aprova pela tela (uma invocação) e o GET é aberto depois
@@ -196,5 +233,11 @@ de tabela ou texto de exceção do banco. As de 503 trazem só a frase de indisp
    contenção de graça é não demonstrar o GET ao vivo: o laço completo já está provado por
    teste determinístico em `tests/comer-fora/laco-completo.test.ts`.
 
-Nenhum dos três é defeito de tela. Os três são do laço com o Comer Fora, que é a parte
-que ainda não foi exercitada em produção.
+4. **A idempotência do relato, sob concorrência.** Seis `POST` simultâneos com a mesma
+   chave devolvem seis `repetida: false` (§3.2). A identidade aguenta e nada duplica; o que
+   mente é a frase. Mesma causa do item 3 — `porChave` e `guardar` não são atômicos — e
+   mesmo conserto: a implementação persistente, que resolve os dois numa transação só.
+   Cosmético, e só sob clique simultâneo. **Não corrigido hoje.**
+
+Nenhum dos quatro é defeito de tela. Os quatro são do laço com o Comer Fora, que é a parte
+que ainda não foi exercitada em produção pela tela.
