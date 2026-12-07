@@ -77,8 +77,10 @@ export class ErroDoModelo extends Error {
  * `AMOSTRAGEM_DO_JUIZ`, em `lib/agente/juiz.ts`, junto do limite que ela
  * protege.
  *
- * Temperatura baixa reduz a variação; não a elimina. O que se mediu nesta casa
- * está em `evals/README.md`, com a data.
+ * O que temperatura baixa faz com a variação da nota do juiz **não está
+ * medido nesta casa**: a rodada de 07/12/2026 gastou a cota antes de repetir
+ * um caso duas vezes. `evals/README.md` registra isso, com a data e o que
+ * falta para fechar a medida. Não tome por determinismo o que ninguém mediu.
  */
 export type Amostragem = {
   /** 0 a 1 nos dois provedores. */

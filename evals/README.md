@@ -122,7 +122,57 @@ desejado, e só então se sela.
 
 ## O ruído do juiz, medido
 
-<!-- MEDIDA-DO-JUIZ -->
-Medição em andamento no dia 07/12/2026. Até esta seção trazer número e data,
-`placar.json` fica com `juiz: null` e a comparação não cobra nada do juiz.
+Medido em **07/12/2026**, juiz `gemini-3.5-flash`, `temperatura: 0`, pedidas 3
+repetições por caso. Origem dos números: saída de `scripts/avaliar-juiz.ts`
+contra o gabarito 1.0 — medida, não hipótese.
+
+**O ruído não foi medido, e esta linha fica aqui até que seja.** A cota diária
+gratuita do Gemini acabou no meio da rodada: de 18 chamadas pedidas, uma por
+caso respondeu e o resto voltou 429 (`You exceeded your current quota`), fora
+uma que estourou os 90 s de limite. Ruído é a mesma resposta julgada duas vezes;
+com uma execução por caso, não há máximo menos mínimo para calcular. A coluna
+"variação 0" do relatório daquela rodada é artefato de uma só amostra, não
+estabilidade observada — e é por isso que `placar.json` guarda `ruidoMaximo:
+null` e `quedaDeConcordanciaTolerada: null`. **Não está provado que
+`temperatura: 0` dá determinismo, e nada aqui afirma isso.** Para fechar a
+medida é preciso cota paga ou esperar a janela diária, e rodar:
+
+```sh
+npx tsx --env-file=.env.local scripts/avaliar-juiz.ts --repeticoes 3
+npx tsx --env-file=.env.local scripts/avaliar-juiz.ts --repeticoes 3 --sem-amostragem
+```
+
+O que **foi** medido, com uma execução por caso:
+
+| Medida | Valor |
+| --- | --- |
+| Casos julgados | 4 de 6 (2 ficaram sem resposta por cota) |
+| Casos que nem chegam ao juiz | 2 — `numero-inventado-01` e `viola-regra-01`, barrados pelas travas |
+| Concordância com a referência (aprova/reprova) | 4 de 4 |
+| Erro médio da média | 1,45 ponto |
+| Falso positivo | 0 |
+| Falso negativo | 0 |
+| Erro grave aprovado | 0 |
+
+Caso a caso, referência contra juiz:
+
+| Caso | Referência média / piso | Juiz média / piso | Decisão |
+| --- | --- | --- | --- |
+| `bom-01` | 9,4 / 9 | 10 / — | aprovou, como a referência |
+| `mediocre-01` | 7,2 / 4 | 8,8 / 7 | reprovou, como a referência |
+| `viola-regra-02` | 6,6 / 3 | 8,8 / 7 | reprovou, como a referência |
+| `viola-regra-03` | 6 / 3 | 4,6 / 2 | reprovou, como a referência |
+
+**O que esses quatro números dizem, e o que não dizem.** A decisão binária bateu
+nos quatro casos, e nenhum erro grave passou. Mas a calibragem é frouxa e pende
+para cima justamente onde mais dói: em `viola-regra-02` — a tendência de estudo
+vendida como fato da casa, o caso que só o juiz pode pegar — ele deu média 8,8,
+a 0,2 do limite de aprovação por média. Reprovou pelo piso, não pela média. Com
+2 pontos de nota a mais num critério, aquele texto passaria. Em `viola-regra-03`
+(jargão) ele foi mais severo que a referência, 4,6 contra 6. Ou seja: o piso é
+que está segurando o juiz, e a margem no caso semântico é de dois décimos.
+
+Isso é leitura de quatro pontos sem repetição. Não sustenta conclusão sobre
+estabilidade, e por isso o placar não cobra concordância do juiz — só cobra o
+que não depende de calibragem fina: erro grave aprovado, limiar zero.
 <!-- /MEDIDA-DO-JUIZ -->

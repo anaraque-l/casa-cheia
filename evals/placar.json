@@ -115,7 +115,20 @@
       "passou": true
     }
   ],
-  "juiz": null,
+  "juiz": {
+    "medidoEm": "2026-12-07",
+    "modelo": "gemini-3.5-flash",
+    "amostragem": "temperatura 0",
+    "repeticoes": 1,
+    "casosJulgados": 4,
+    "concordancia": 4,
+    "erroMedioDaMedia": 1.45,
+    "falsoPositivo": 0,
+    "falsoNegativo": 0,
+    "erroCriticoPerdido": 0,
+    "ruidoMaximo": null,
+    "ruidoMedio": null
+  },
   "limiares": {
     "regressoesToleradas": 0,
     "erroCriticoPerdidoMaximo": 0,

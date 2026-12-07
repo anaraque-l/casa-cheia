@@ -35,7 +35,9 @@ export const LIMITE_DO_JUIZ = { media: 9, piso: 8 } as const
  * `temperatura: 0` pede ao provedor o caminho mais provável em cada passo.
  * **Isso não é determinismo**, e não se deve dizer que é: o lote em que a
  * chamada cai, a versão do modelo e a aritmética do servidor continuam
- * variando. O que medimos nesta casa, com data, está em `evals/README.md`.
+ * variando. Nem o tamanho da variação está medido aqui: a rodada de
+ * 07/12/2026 gastou a cota do Gemini antes de julgar o mesmo texto duas vezes.
+ * `evals/README.md` tem o que foi medido, o que não foi e o que falta.
  *
  * O escritor não usa isto de propósito: variedade de redação é desejável
  * nele, e quem responde pelo que não pode variar são as quatro travas.
