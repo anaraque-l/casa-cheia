@@ -14,7 +14,9 @@
 // banco não é engolida: sobe como erro, e a tela diz que não deu.
 //
 // Criar a casa passa pelo limite de uso do link (`comLimiteDoLink`). Os dados
-// são conferidos antes, para que um nome errado não gaste uma tentativa.
+// são conferidos antes, para que um nome errado não gaste uma tentativa. O
+// mesmo limite segura as chamadas ao modelo: a primeira semana da casa nova é
+// escrita por ele, com tempo limite curto, e cai no reserva se ele falhar.
 
 import { cookies } from 'next/headers'
 import { refresh } from 'next/cache'
@@ -24,6 +26,28 @@ import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
 import { COOKIE_MINHA_CASA, VALIDADE_DO_COOKIE_EM_SEGUNDOS } from '@/logica/casa-criada'
 import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
 import type { MotivoDaBarreira } from '@/lib/privacidade/frase-da-barreira'
+import {
+  chaveQueOModeloPede,
+  clienteDoModelo,
+  TEMPO_LIMITE_NO_LINK_MS,
+  type ClienteLlm,
+} from '@/lib/agente/cliente'
+import { modeloDoAgente } from '@/lib/agente/config'
+
+/**
+ * O cliente do modelo para a casa nova, ou `null` quando falta o modelo ou a
+ * chave dele: aí a casa nasce com o reserva, como antes. A chave fica só no
+ * servidor e nunca leva `NEXT_PUBLIC_`.
+ */
+function clienteDoLink(): ClienteLlm | null {
+  try {
+    const modelo = modeloDoAgente()
+    if (!modelo || !process.env[chaveQueOModeloPede(modelo)]) return null
+    return clienteDoModelo(modelo, process.env, { tempoLimiteMs: TEMPO_LIMITE_NO_LINK_MS })
+  } catch {
+    return null
+  }
+}
 
 export type RespostaDoCadastro =
   | { criou: true; slug: string }
@@ -51,7 +75,7 @@ export async function cadastrarNoBanco(
       const anterior = loja.get(COOKIE_MINHA_CASA)?.value
       if (anterior) await apagarCasaCriada(db, anterior)
       const hoje = new Date().toISOString().slice(0, 10)
-      return cadastrarCasa(db, dados, SEMANA_DAS_TELAS, hoje)
+      return cadastrarCasa(db, dados, SEMANA_DAS_TELAS, hoje, clienteDoLink())
     })
     if (!p.liberada) return { criou: false, motivo: p.motivo }
     const slug = p.resultado

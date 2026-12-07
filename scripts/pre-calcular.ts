@@ -9,7 +9,8 @@
 // (`un_acao_ordem`), e ação já decidida pelo dono não é reescrita.
 //
 // **Por padrão roda no reserva, sem modelo e sem chave.** O modelo só entra
-// com `--modelo`, e aí exige `ANTHROPIC_API_KEY` e `MODELO_AGENTE`.
+// com `--modelo`, e aí exige `MODELO_AGENTE` e a chave do provedor dele
+// (`GEMINI_API_KEY` para `gemini-…`, `ANTHROPIC_API_KEY` para os outros).
 //
 // **Por padrão não escreve.** Sem `--escrever`, mostra o que gravaria. O
 // banco é o de `DATABASE_URL`, que na máquina vem de `.env.local` e é a Neon da

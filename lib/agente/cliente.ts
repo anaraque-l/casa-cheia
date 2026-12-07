@@ -264,12 +264,21 @@ export function clienteGemini(opcoes: {
  */
 export function clienteDoModelo(
   modelo: string,
-  env: Record<string, string | undefined> = process.env
+  env: Record<string, string | undefined> = process.env,
+  opcoes: { tempoLimiteMs?: number } = {}
 ): ClienteLlm {
   return modelo.startsWith('gemini')
-    ? clienteGemini({ chave: env.GEMINI_API_KEY ?? '', modelo })
-    : clienteAnthropic({ chave: env.ANTHROPIC_API_KEY ?? '', modelo })
+    ? clienteGemini({ chave: env.GEMINI_API_KEY ?? '', modelo, ...opcoes })
+    : clienteAnthropic({ chave: env.ANTHROPIC_API_KEY ?? '', modelo, ...opcoes })
 }
+
+/**
+ * O tempo limite de cada chamada quando a casa nova é criada pelo link. Quem
+ * clicou está esperando na tela, então é bem mais curto que o do pré-cálculo:
+ * com as duas tentativas do agente, a espera nunca passa de 40 segundos, e
+ * passou disso a casa abre com o reserva.
+ */
+export const TEMPO_LIMITE_NO_LINK_MS = 20_000
 
 /** A chave que o modelo pede, para a mensagem de erro dos scripts. */
 export function chaveQueOModeloPede(modelo: string): 'GEMINI_API_KEY' | 'ANTHROPIC_API_KEY' {

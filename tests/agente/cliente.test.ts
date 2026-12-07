@@ -170,6 +170,26 @@ describe('clienteGemini', () => {
 })
 
 describe('clienteDoModelo: o provedor sai do identificador do modelo', () => {
+  it('no link, as duas tentativas do agente cabem em 40 segundos de espera', async () => {
+    const { TEMPO_LIMITE_NO_LINK_MS } = await import('../../lib/agente/cliente')
+    expect(TEMPO_LIMITE_NO_LINK_MS * 2).toBeLessThanOrEqual(40_000)
+  })
+
+  it('o tempo limite passado chega ao cliente', async () => {
+    const buscar = ((_: string, init: RequestInit) =>
+      new Promise<Response>((_, rejeitar) => {
+        init.signal?.addEventListener('abort', () => rejeitar(init.signal!.reason))
+      })) as unknown as typeof fetch
+    const original = globalThis.fetch
+    globalThis.fetch = buscar
+    try {
+      const c = clienteDoModelo('gemini-teste', { GEMINI_API_KEY: 'k' }, { tempoLimiteMs: 50 })
+      expect((await c.responder(pedido).catch((e) => e)).tipo).toBe('tempo')
+    } finally {
+      globalThis.fetch = original
+    }
+  })
+
   it('gemini-… vai ao Gemini com GEMINI_API_KEY; o resto, à Anthropic', async () => {
     expect(chaveQueOModeloPede('gemini-teste')).toBe('GEMINI_API_KEY')
     expect(chaveQueOModeloPede('outro-modelo')).toBe('ANTHROPIC_API_KEY')

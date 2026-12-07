@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**711 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
+**715 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
 avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
 a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
 
@@ -328,7 +328,7 @@ Cada chamada ao modelo fica registrada na tabela `ai_runs`, em
 | `versao_prompt` | A versão do prompt, a mesma de `VERSAO_PROMPT` |
 | `latencia_ms` | O tempo da execução inteira, com as tentativas |
 | `status` | `sucesso` (ficou o texto do modelo), `fallback` (ficou o reserva) ou `erro` (o modelo falhou ou não respondeu) |
-| `origem` | `pre_calculo`, `avaliacao` ou `cadastro` (a casa nova criada no link, que nunca chama o modelo) |
+| `origem` | `pre_calculo`, `avaliacao` ou `cadastro` (a casa nova criada no link) |
 | `chamadas`, `nota_media`, `detalhe` | Quantas tentativas, a nota do juiz e o motivo curto da falha |
 | `hash_entrada` | O mesmo hash gravado no cartão: liga a execução à semana que ela escreveu |
 | `tokens_entrada`, `tokens_saida` | Os tokens que a API contou, somados nas tentativas. Vazio quando não houve chamada |
@@ -634,7 +634,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 711 testes. Não toca a rede nem a chave
+npm test               # 715 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -675,7 +675,7 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N6 · Agente** | ✅ Esquema, trava de números, revisor, juiz do texto com rubrica, até três tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
 | **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
 | **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
-| **N9 · Proteger o link** | ◐ O texto é pré-calculado e o link não chama o modelo. **Falta** o limite nas escritas públicas |
+| **N9 · Proteger o link** | ✓ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
 **O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto
