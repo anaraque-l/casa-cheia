@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { conferirResposta } from '../../lib/agente/agente'
 import { textoReserva } from '../../lib/agente/reserva'
-import { travasDoCartao, vereditoSemDado } from '../../lib/agente/travas'
+import { fechoRepeteAbertura, PALAVRAS_DE_REPETICAO, travasDoCartao, vereditoSemDado } from '../../lib/agente/travas'
 import { montarSemana } from '../../lib/agente/semana-da-casa'
 import { nomear } from '../../lib/motor/numeros'
 import { casasDeExemplo, HOJE } from './semana-de-exemplo'
@@ -104,3 +104,61 @@ describe('§7.2 — dado curto não dá veredito', () => {
 // As travas no banco (check constraints da 0002 e a parada do Bistrô lida do
 // histórico) estão em pre-calcular.test.ts, que já sobe um PGlite: um banco a
 // mais em paralelo estourava o tempo dos testes de tests/db.
+
+
+describe('o fecho que só reescreve a abertura', () => {
+  // O texto que saiu em produção em 07/12/2026, copiado da tela. O prompt
+  // mandava abrir e fechar com a mesma frase, e o modelo obedeceu.
+  const defeitoEmProducao =
+    'O cliente já começa a cartela com selos de presente, o que ajuda a puxar o interesse ' +
+    'para o prêmio que pede 6 selos. Aceite este cartão e o cliente já começa a cartela com ' +
+    'selos de presente.'
+
+  it('pega o texto que saiu em produção, e diz qual trecho repetiu', () => {
+    const repetido = fechoRepeteAbertura(defeitoEmProducao)
+    expect(repetido).not.toBeNull()
+    expect(repetido?.split(' ')).toHaveLength(PALAVRAS_DE_REPETICAO)
+    expect(repetido).toContain('cliente já começa a cartela')
+  })
+
+  it('a trava do cartão reprova esse texto', () => {
+    const motivos = travasDoCartao({ ...base, fraseComMarcador: defeitoEmProducao })
+    expect(motivos.some((m) => m.startsWith('o fecho repete a abertura'))).toBe(true)
+  })
+
+  it('o fecho que acrescenta passa', () => {
+    const bom =
+      'O cliente já começa a cartela com selos de presente, e continuam as mesmas visitas ' +
+      'até o prêmio. Aceite e a cartela nova vale já na próxima mesa.'
+    expect(fechoRepeteAbertura(bom)).toBeNull()
+    expect(travasDoCartao({ ...base, fraseComMarcador: bom })).toEqual([])
+  })
+
+  it('não confunde marcador repetido com palavra repetida', () => {
+    const comMarcador =
+      'Há {{cartela_a_um_do_premio}} clientes a um selo do prêmio. ' +
+      'Mande a mensagem a esses {{cartela_a_um_do_premio}} clientes pelo app do Comer Fora.'
+    expect(fechoRepeteAbertura(comMarcador)).toBeNull()
+  })
+
+  it('uma frase só nunca repete o próprio fecho', () => {
+    expect(fechoRepeteAbertura('O cupom tem teto na semana e vale só nos horários vazios.')).toBeNull()
+  })
+
+  it('abaixo do limite de palavras não reprova', () => {
+    const curto = 'Peça ao garçom para lembrar da cartela. Na conta, peça ao garçom para lembrar.'
+    const ecoado = fechoRepeteAbertura(curto)
+    if (ecoado !== null) expect(ecoado.split(' ').length).toBeGreaterThanOrEqual(PALAVRAS_DE_REPETICAO)
+  })
+
+  it('o texto reserva de toda casa passa na trava nova', () => {
+    // Se o reserva reprovasse, o app não teria para onde cair: o agente trata
+    // isso como defeito de código, e com razão.
+    for (const [slug, casa] of Object.entries(casas)) {
+      const { entrada } = montarSemana(casa, HOJE)
+      for (const cartao of textoReserva(entrada).cartoes) {
+        expect(fechoRepeteAbertura(cartao.frase_abertura), slug).toBeNull()
+      }
+    }
+  })
+})
