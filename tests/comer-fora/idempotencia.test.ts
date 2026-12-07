@@ -14,7 +14,7 @@ const CUPOM = {
   slug: 'casa-cheia-exemplo',
   ordem: 1,
   tipo: 'cupom_em_horario' as const,
-  parametros: { diaSemana: 2, periodo: 'jantar' as const, percentualDesconto: 15, limiteDeResgates: 40 },
+  parametros: { tipo: 'cupom' as const, valor: 12, minimoPedido: 40, tetoResgatesSemana: 60, validadeDias: 14, periodo: 'jantar' as const, diasSemana: [2, 3] },
   chaveDeIdempotencia: 'casa-cheia-exemplo-2026-W49-1',
 }
 
@@ -42,7 +42,7 @@ describe('a mesma chave não cria duas ações', () => {
 
     const outra = await publicarAcao(ctx, {
       ...CUPOM,
-      parametros: { ...CUPOM.parametros, percentualDesconto: 25 },
+      parametros: { ...CUPOM.parametros, valor: 25 },
     })
     expect(outra.ok).toBe(false)
     if (!outra.ok) expect(outra.erro).toBe('chave_ja_usada')

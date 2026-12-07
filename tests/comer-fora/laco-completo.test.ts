@@ -42,7 +42,7 @@ describe('o laço completo', () => {
         slug: 'casa-cheia-exemplo',
         ordem: 1,
         tipo: 'cupom_em_horario',
-        parametros: { diaSemana: 2, periodo: 'jantar', percentualDesconto: 15, limiteDeResgates: 40 },
+        parametros: { tipo: 'cupom', valor: 12, minimoPedido: 40, tetoResgatesSemana: 60, validadeDias: 14, periodo: 'jantar', diasSemana: [2, 3] },
         chaveDeIdempotencia: 'casa-cheia-exemplo-2026-W49-1',
       }
     )

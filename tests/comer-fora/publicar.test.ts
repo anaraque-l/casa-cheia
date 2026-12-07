@@ -17,7 +17,7 @@ const CUPOM = {
   slug: 'casa-cheia-exemplo',
   ordem: 1,
   tipo: 'cupom_em_horario',
-  parametros: { diaSemana: 2, periodo: 'jantar', percentualDesconto: 15, limiteDeResgates: 40 },
+  parametros: { tipo: 'cupom', valor: 12, minimoPedido: 40, tetoResgatesSemana: 60, validadeDias: 14, periodo: 'jantar', diasSemana: [2, 3] },
   chaveDeIdempotencia: 'casa-cheia-exemplo-2026-W49-1',
 }
 
@@ -34,7 +34,7 @@ describe('o contrato de cada tipo de ação', () => {
       {
         ...CUPOM,
         tipo: 'troca_de_cartela',
-        parametros: { totalSelosAtual: 10, totalSelosNovo: 8, mantemSelosAcumulados: true },
+        parametros: { metaCartela: 8, seloInicial: 1 },
         chaveDeIdempotencia: 'chave-cartela-01',
       },
       {
@@ -56,7 +56,7 @@ describe('o contrato de cada tipo de ação', () => {
     const r = await publicarAcao(contexto(), {
       ...CUPOM,
       tipo: 'display_no_salao',
-      parametros: { diaSemana: 2, periodo: 'jantar', percentualDesconto: 15, limiteDeResgates: 40 },
+      parametros: { tipo: 'cupom', valor: 12, minimoPedido: 40, tetoResgatesSemana: 60, validadeDias: 14, periodo: 'jantar', diasSemana: [2, 3] },
     })
     expect(r.ok).toBe(false)
     if (!r.ok && r.erro === 'pedido_invalido') expect(r.problemas.length).toBeGreaterThan(0)
@@ -73,7 +73,7 @@ describe('o contrato de cada tipo de ação', () => {
   it('recusa desconto fora da faixa e ordem fora da semana', async () => {
     const fora = await publicarAcao(contexto(), {
       ...CUPOM,
-      parametros: { ...CUPOM.parametros, percentualDesconto: 90 },
+      parametros: { ...CUPOM.parametros, valor: -5 },
     })
     expect(fora.ok).toBe(false)
 
@@ -109,11 +109,11 @@ describe('a recusa da plataforma simulada', () => {
   it('é 201 com status recusada, não erro', async () => {
     const r = await publicarAcao(contexto(), {
       ...CUPOM,
-      parametros: { ...CUPOM.parametros, percentualDesconto: 55 },
+      parametros: { ...CUPOM.parametros, valor: 80 },
     })
     expect(r.ok).toBe(true)
     if (r.ok) {
-      expect(r.acao.recusa).toBe('desconto_acima_do_teto')
+      expect(r.acao.recusa).toBe('beneficio_acima_do_teto')
       expect(statusDaAcao(r.acao, AGORA)).toBe('recusada')
     }
   })
@@ -121,7 +121,7 @@ describe('a recusa da plataforma simulada', () => {
   it('só depende dos parâmetros: a mesma ação é recusada sempre', () => {
     const pedido = {
       ...CUPOM,
-      parametros: { ...CUPOM.parametros, percentualDesconto: 55 },
+      parametros: { ...CUPOM.parametros, valor: 80 },
     } as never
     expect(recusaDaPlataforma(pedido)).toBe(recusaDaPlataforma(pedido))
   })
@@ -130,7 +130,7 @@ describe('a recusa da plataforma simulada', () => {
     const cartela = await publicarAcao(contexto(), {
       ...CUPOM,
       tipo: 'troca_de_cartela',
-      parametros: { totalSelosAtual: 8, totalSelosNovo: 16, mantemSelosAcumulados: false },
+      parametros: { metaCartela: 16, seloInicial: null },
     })
     const display = await publicarAcao(contexto(), {
       ...CUPOM,

@@ -38,7 +38,7 @@ export type StatusDaAcao = 'agendada' | 'no_ar' | 'encerrada' | 'recusada'
 
 /** Os três motivos de recusa da plataforma simulada (spec §4). */
 export type MotivoDaRecusa =
-  | 'desconto_acima_do_teto'
+  | 'beneficio_acima_do_teto'
   | 'cartela_longa_demais'
   | 'tiragem_acima_do_teto'
 

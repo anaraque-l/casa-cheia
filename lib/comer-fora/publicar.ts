@@ -27,8 +27,9 @@ const UM_DIA_EM_MS = 24 * 60 * 60 * 1000
  * comerciais próprias; os números são de partida, do case.
  */
 export const TETOS_DA_PLATAFORMA = {
-  percentualDesconto: 40,
-  totalSelosNovo: 12,
+  /** R$ por resgate, ou pontos percentuais no cashback, como `BeneficioLido` documenta. */
+  valorDoBeneficio: 50,
+  metaCartela: 12,
   tiragemDoDisplay: 30,
 } as const
 
@@ -38,11 +39,11 @@ export type Recusa = { motivo: MotivoDaRecusa; frase: string }
 export function recusaDaPlataforma(pedido: PedidoDePublicacao): MotivoDaRecusa | null {
   switch (pedido.tipo) {
     case 'cupom_em_horario':
-      return pedido.parametros.percentualDesconto > TETOS_DA_PLATAFORMA.percentualDesconto
-        ? 'desconto_acima_do_teto'
+      return pedido.parametros.valor > TETOS_DA_PLATAFORMA.valorDoBeneficio
+        ? 'beneficio_acima_do_teto'
         : null
     case 'troca_de_cartela':
-      return pedido.parametros.totalSelosNovo > TETOS_DA_PLATAFORMA.totalSelosNovo
+      return pedido.parametros.metaCartela > TETOS_DA_PLATAFORMA.metaCartela
         ? 'cartela_longa_demais'
         : null
     case 'display_no_salao':
@@ -55,8 +56,8 @@ export function recusaDaPlataforma(pedido: PedidoDePublicacao): MotivoDaRecusa |
 }
 
 export const FRASE_DA_RECUSA: Record<MotivoDaRecusa, string> = {
-  desconto_acima_do_teto: `a plataforma não publica cupom acima de ${TETOS_DA_PLATAFORMA.percentualDesconto}% de desconto`,
-  cartela_longa_demais: `a plataforma não aceita cartela com mais de ${TETOS_DA_PLATAFORMA.totalSelosNovo} selos`,
+  beneficio_acima_do_teto: `a plataforma não publica benefício acima de ${TETOS_DA_PLATAFORMA.valorDoBeneficio} por resgate`,
+  cartela_longa_demais: `a plataforma não aceita cartela com meta acima de ${TETOS_DA_PLATAFORMA.metaCartela} visitas`,
   tiragem_acima_do_teto: `a plataforma não envia mais de ${TETOS_DA_PLATAFORMA.tiragemDoDisplay} peças por pedido`,
 }
 

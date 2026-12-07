@@ -28,12 +28,26 @@ const Periodo = z.enum(['almoco', 'jantar'])
 // §4 — os parâmetros de cada tipo de ação
 // ---------------------------------------------------------------------------
 
+/**
+ * Espelha `AjusteDoBeneficio` de `lib/db/decisao.ts`, campo a campo, e não por
+ * acaso: **esse é o único lugar do produto onde os parâmetros operacionais de
+ * uma ação existem de verdade.** Um schema com, digamos, `percentualDesconto`
+ * obrigaria quem publica a inventar o número na hora do clique — e número sem
+ * origem não entra em lugar nenhum deste projeto.
+ */
 const CupomEmHorario = z
   .object({
-    diaSemana: z.number().int().min(0).max(6),
-    periodo: Periodo,
-    percentualDesconto: z.number().int().min(5).max(60),
-    limiteDeResgates: z.number().int().min(1).max(500),
+    tipo: z.enum(['cupom', 'cashback', 'item_gratis', 'cortesia', 'leve2pague1']),
+    valor: z.number().positive().max(10_000),
+    minimoPedido: z.number().positive().max(10_000).nullable(),
+    tetoResgatesSemana: z.number().int().min(1).max(10_000),
+    validadeDias: z.number().int().min(1).max(365),
+    periodo: z.enum(['almoco', 'jantar', 'dia_todo']),
+    diasSemana: z
+      .array(z.number().int().min(0).max(6))
+      .min(1)
+      .max(7)
+      .refine((d) => new Set(d).size === d.length, 'dia repetido'),
   })
   .strict()
 
@@ -46,14 +60,20 @@ const MensagemPertoDoPremio = z
   })
   .strict()
 
+/**
+ * Espelha `AjusteDaCartela`, pelo mesmo motivo do cupom. `seloInicial` é
+ * anulável porque o ajuste é parcial: o dono pode mexer só na meta.
+ */
 const TrocaDeCartela = z
   .object({
-    totalSelosAtual: z.number().int().min(2).max(20),
-    totalSelosNovo: z.number().int().min(2).max(20),
-    mantemSelosAcumulados: z.boolean(),
+    metaCartela: z.number().int().min(1).max(50),
+    seloInicial: z.number().int().min(0).max(50).nullable(),
   })
   .strict()
-  .refine((p) => p.totalSelosAtual !== p.totalSelosNovo, 'a troca precisa mudar o tamanho da cartela')
+  .refine(
+    (p) => p.seloInicial === null || p.seloInicial < p.metaCartela,
+    'selo inicial precisa ser menor que a meta da cartela'
+  )
 
 const DisplayNoSalao = z
   .object({

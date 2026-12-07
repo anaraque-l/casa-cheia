@@ -69,7 +69,8 @@ São as mesmas quatro frentes que o motor já elege (`lib/dados/contrato.ts`, `l
   "slug": "casa-cheia-exemplo",
   "ordem": 1,
   "tipo": "cupom_em_horario",
-  "parametros": { "diaSemana": 2, "periodo": "jantar", "percentualDesconto": 15, "limiteDeResgates": 40 },
+  "parametros": { "tipo": "cupom", "valor": 12, "minimoPedido": 40, "tetoResgatesSemana": 60,
+                  "validadeDias": 14, "periodo": "jantar", "diasSemana": [2, 3] },
   "chaveDeIdempotencia": "casa-cheia-exemplo-2026-W49-1"
 }
 ```
@@ -79,15 +80,21 @@ São as mesmas quatro frentes que o motor já elege (`lib/dados/contrato.ts`, `l
 - `ordem`: inteiro de 1 a 3, a posição do cartão na semana.
 - `chaveDeIdempotencia`: texto de 8 a 120 caracteres, escolhido por quem chama (§6).
 
+**Os parâmetros espelham os schemas do editor do dono.** `cupom_em_horario` tem os campos de
+`AjusteDoBeneficio` e `troca_de_cartela` os de `AjusteDaCartela`, ambos de `lib/db/decisao.ts`
+`[CÓDIGO]`. Não é estética: §11 mostra que esse é o **único** lugar do produto onde os parâmetros
+operacionais de uma ação existem. Um schema com campo próprio obrigaria quem publica a inventar o
+número na hora do clique.
+
 **Parâmetros, por tipo.** Cada tipo tem o seu schema; parâmetro de outro tipo é recusado, e campo
 desconhecido também — o schema é estrito, para que um campo digitado errado seja erro visível e não
 silêncio.
 
 | `tipo` | Campos |
 |---|---|
-| `cupom_em_horario` | `diaSemana` 0–6, `periodo` `almoco`\|`jantar`, `percentualDesconto` inteiro 5–60, `limiteDeResgates` inteiro 1–500 |
+| `cupom_em_horario` | `tipo` (`cupom`, `cashback`, `item_gratis`, `cortesia`, `leve2pague1`), `valor`, `minimoPedido` (anulável), `tetoResgatesSemana`, `validadeDias`, `periodo` `almoco`\|`jantar`\|`dia_todo`, `diasSemana` (1 a 7 dias, sem repetir) |
 | `mensagem_perto_do_premio` | `selosFaltando` inteiro 1–3, `texto` 10–500 caracteres |
-| `troca_de_cartela` | `totalSelosAtual` e `totalSelosNovo` inteiros 2–20, diferentes entre si, `mantemSelosAcumulados` booleano |
+| `troca_de_cartela` | `metaCartela` inteiro 1–50, `seloInicial` inteiro 0–50 ou nulo, sempre menor que a meta |
 | `display_no_salao` | `peca` `mesa`\|`balcao`\|`vitrine`, `quantidade` inteiro 1–50 |
 
 O `texto` de `mensagem_perto_do_premio` passa pelo filtro de dado pessoal de
@@ -127,8 +134,8 @@ fixas e só dependem dos parâmetros `[FICTÍCIO]`:
 
 | Motivo | Regra |
 |---|---|
-| `desconto_acima_do_teto` | `cupom_em_horario` com `percentualDesconto` acima de 40 |
-| `cartela_longa_demais` | `troca_de_cartela` com `totalSelosNovo` acima de 12 |
+| `beneficio_acima_do_teto` | `cupom_em_horario` com `valor` acima de 50 |
+| `cartela_longa_demais` | `troca_de_cartela` com `metaCartela` acima de 12 |
 | `tiragem_acima_do_teto` | `display_no_salao` com `quantidade` acima de 30 |
 
 Elas existem para que o Casa Cheia tenha o caminho da recusa construído e testado antes de existir
@@ -300,3 +307,40 @@ mensagem de erro repete o segredo, a assinatura esperada ou qualquer trecho dele
   `lib/motor/` `[CÓDIGO]`.
 - Não tem versionamento de contrato, reenvio, fila, nem ordem garantida de eventos — tudo isso
   existiria numa integração de verdade e está fora do escopo deste case `[LACUNA]`.
+
+---
+
+## 11. O fio com a decisão do dono, e o que ele mediu
+
+A API só vale se o botão do dono chegar nela. Ao ligar o fio, apareceu um fato do produto que não
+estava escrito em lugar nenhum, e que vale mais do que o fio:
+
+**O cartão da semana não carrega parâmetro operacional nenhum.** `lib/agente/gravar.ts` grava a ação
+com `beneficio_proposto` nulo e sem `beneficio_id` `[CÓDIGO]`. O que o cartão tem é frente,
+variante, texto para o dono e números citados. Não tem o dia do cupom, o valor, o teto de resgates,
+o texto que o cliente leria nem a tiragem da peça. O único lugar do produto onde esses campos
+existem é o **ajuste**: `AjusteDoBeneficio` e `AjusteDaCartela` `[CÓDIGO]`.
+
+A consequência, que é uma decisão de projeto e não um acidente:
+
+| Caminho do dono | Publica? | Por quê |
+|---|---|---|
+| **Ajustar** (benefício de horário ou retorno) | Sim | `AjusteDoBeneficio` tem os sete campos, e o contrato os espelha |
+| **Ajustar** (cartela) | Sim | `AjusteDaCartela` traz a meta e o selo inicial |
+| **Aprovar** sem ajustar | Não — `cartao_sem_parametros` | Publicar exigiria inventar dia, valor e teto no clique |
+| Frente `salao` | Não — `frente_sem_parametros_no_produto` | Peça e tiragem não existem no produto |
+| **Recusar** ou desfazer | Não — `decisao_que_nao_publica` | Só ação viva vai para a plataforma |
+
+Não publicar **não é falha**: é a lista do que falta para uma integração de verdade, escrita em
+`lib/comer-fora/traducao.ts` e coberta por teste. Se um dia o cartão passar a carregar o benefício
+proposto, é esse arquivo que muda primeiro.
+
+**A decisão do dono nunca depende do fio** `[CÓDIGO]`. `publicarNoComerFora` roda **depois** da
+escrita, não lança, e o que devolve não entra na resposta da tela: publicação que falha, que é
+recusada ou que nem acontece deixa a aprovação exatamente como estava. Sem `SEGREDO_COMER_FORA` o
+fio não lê nem o banco. Isso está medido em `tests/comer-fora/fio.test.ts`, inclusive com um
+armazém que lança.
+
+A publicação acontece contra o mesmo armazém que as rotas servem, então a ação publicada pelo botão
+aparece em `GET /api/comer-fora/acoes/<id>`. Numa integração de verdade, é nesse ponto que entraria
+o cliente HTTP para o endereço da plataforma: muda o transporte, não o contrato `[HIPÓTESE]`.
