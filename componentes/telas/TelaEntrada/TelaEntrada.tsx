@@ -141,7 +141,7 @@ export function TelaEntrada({
               faixa, e imprimir a peça do kit.
             </li>
             <li>
-              <b>Ainda não sei:</b> onde as cartelas param e quais turnos estão vazios. A
+              <b>Em análise:</b> onde as cartelas param e quais turnos estão vazios. A
               tela diz quantas semanas faltam, e não arrisca um veredito no lugar.
             </li>
           </ul>

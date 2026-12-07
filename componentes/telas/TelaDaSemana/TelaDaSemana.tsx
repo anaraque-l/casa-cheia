@@ -154,7 +154,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
         {casa.aindaNaoSei.length > 0 ? (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="nao-sei">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="nao-sei">O que esta casa ainda não me deixa dizer</h3>
               <ul className="cc-lista-limpa">
                 {casa.aindaNaoSei.map((lacuna) => {
@@ -187,7 +187,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
         {casa.cartoes.length === 0 ? (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="sem-frente">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="sem-frente">Nenhuma ação para esta semana</h3>
               <p>
                 Nenhuma das contas desta semana ficou acima do mínimo que o Casa Cheia exige para

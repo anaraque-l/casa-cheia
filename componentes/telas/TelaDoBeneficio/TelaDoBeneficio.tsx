@@ -268,7 +268,7 @@ export function TelaDoBeneficio({
             <div className="cc-conta" aria-live="polite">
               {!conta.ok ? (
                 <span>
-                  <b>Ainda não sei:</b> com esses campos a conta não fecha. {conta.erro}
+                  <b>Em análise:</b> com esses campos a conta não fecha. {conta.erro}
                 </span>
               ) : (
                 <>

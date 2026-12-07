@@ -141,11 +141,22 @@ export function TelaDosHorarios({
                 que aparece fraco aqui, e por isso a tela nunca chama isso de lotação.
               </p>
             </section>
+            {cheio.size > 0 && vazio.size > 0 ? (
+              <section className="cc-cartao" aria-labelledby="dica-cheio">
+                <h3 id="dica-cheio">Dica: use o movimento dos dias cheios nos dias fracos</h3>
+                <p>
+                  Os turnos com contorno verde já puxam a casa e não precisam de incentivo.
+                  Quem está no salão nesses turnos pode receber uma{' '}
+                  <b>promoção presencial para voltar num dia fraco</b>, como um brinde, um
+                  desconto ou um selo em dobro no turno de contorno vermelho.
+                </p>
+              </section>
+            ) : null}
           </div>
         ) : (
           <div className="cc-moldura">
             <section className="cc-cartao" aria-labelledby="curto">
-              <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+              <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
               <h3 id="curto">Ainda não dá para dizer qual turno está fraco</h3>
               <p>
                 O mapa precisa de três semanas de check-ins para separar turno fraco de
@@ -188,7 +199,7 @@ function SemCheckin({ casa }: { casa: CasaDeExemplo }) {
         </div>
         <div className="cc-moldura">
           <section className="cc-cartao" aria-labelledby="curto">
-            <span className="cc-etiqueta cc-etiqueta--cinza">Ainda não sei</span>
+            <span className="cc-etiqueta cc-etiqueta--cinza">Em análise</span>
             <h3 id="curto">Sua casa ainda não tem check-in no Comer Fora</h3>
             <p>
               O mapa precisa de três semanas de check-ins para separar turno fraco de

@@ -39,7 +39,7 @@ export function RodapeDoCase() {
           <li>
             <b>Não chama de resultado o que não foi medido.</b> Com menos de{' '}
             {ELEGIVEIS_MINIMOS_NO_CONTROLE} clientes no grupo de controle, a tela diz
-            “ainda não sei” em vez de dar um número.
+            “em análise” em vez de dar um número.
           </li>
           <li>
             <b>Não guarda dado pessoal.</b> CPF, CNPJ, e-mail e telefone no texto livre
