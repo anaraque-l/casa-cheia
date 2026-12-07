@@ -1,5 +1,7 @@
 import { CabecaDaCasa } from '@/componentes/semana/CabecaDaCasa'
+import { ListaDeDicas } from '@/componentes/semana/ListaDeDicas'
 import { RodapeDoCase } from '@/componentes/semana/RodapeDoCase'
+import { dicasDaCasa } from '@/logica/dicas-da-casa'
 import { lerHorarios } from '@/lib/motor/horarios'
 import { DIAS, ORDEM_DA_SEMANA, PERIODOS, chaveDoTurno } from '@/mocks/horarios'
 import type { CasaDeExemplo } from '@/contratos/semana'
@@ -32,6 +34,10 @@ export function TelaDosHorarios({
 
   const vazio = new Set(leitura.vazios.map(chaveDoTurno))
   const cheio = new Set(leitura.cheios.map(chaveDoTurno))
+  const dicas = dicasDaCasa(
+    { mapaDecide: decide, turnosCheios: cheio.size, turnosFracos: vazio.size },
+    'horarios',
+  )
 
   return (
     <div className="cc-tela">
@@ -141,17 +147,6 @@ export function TelaDosHorarios({
                 que aparece fraco aqui, e por isso a tela nunca chama isso de lotação.
               </p>
             </section>
-            {cheio.size > 0 && vazio.size > 0 ? (
-              <section className="cc-cartao" aria-labelledby="dica-cheio">
-                <h3 id="dica-cheio">Dica: use o movimento dos dias cheios nos dias fracos</h3>
-                <p>
-                  Os turnos com contorno verde já puxam a casa e não precisam de incentivo.
-                  Quem está no salão nesses turnos pode receber uma{' '}
-                  <b>promoção presencial para voltar num dia fraco</b>, como um brinde, um
-                  desconto ou um selo em dobro no turno de contorno vermelho.
-                </p>
-              </section>
-            ) : null}
           </div>
         ) : (
           <div className="cc-moldura">
@@ -174,6 +169,8 @@ export function TelaDosHorarios({
             </section>
           </div>
         )}
+
+        <ListaDeDicas dicas={dicas} />
       </main>
       <RodapeDoCase />
     </div>
@@ -210,6 +207,10 @@ function SemCheckin({ casa }: { casa: CasaDeExemplo }) {
             </p>
           </section>
         </div>
+
+        <ListaDeDicas
+          dicas={dicasDaCasa({ mapaDecide: false, turnosCheios: 0, turnosFracos: 0 }, 'horarios')}
+        />
       </main>
       <RodapeDoCase />
     </div>
