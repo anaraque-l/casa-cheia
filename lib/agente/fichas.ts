@@ -243,7 +243,7 @@ const BASE: readonly FichaBase[] = Object.freeze([
     frente: ['retorno', 'salao'],
     transversal: false,
     afirmacao:
-      'A comunicação com o cliente sai pelo CRM do próprio Comer Fora, um a um, e não por lista exportada.',
+      'A comunicação com o cliente sai pelo app do próprio Comer Fora, um a um, e não por lista exportada.',
     numero: null,
     fonte: 'iFood, blog de parceiros — regras do Comer Fora.',
     limite:
