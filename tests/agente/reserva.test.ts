@@ -56,10 +56,10 @@ describe('texto reserva', () => {
     }
   })
 
-  it('o diagnóstico do Café diz quantas semanas de check-in faltam', () => {
+  it('o diagnóstico do Café diz quantas semanas de visitas faltam', () => {
     const { entrada } = montarSemana(casas.cafe, HOJE)
     const r = conferirResposta(textoReserva(entrada), entrada)
     expect(r.ok).toBe(true)
-    if (r.ok) expect(r.diagnostico).toMatch(/faltam \S+ semanas de check-in/)
+    if (r.ok) expect(r.diagnostico).toMatch(/faltam \S+ semanas de visitas/)
   })
 })

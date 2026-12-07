@@ -36,6 +36,13 @@
       "when": 1796581469124,
       "tag": "0004_avaliacao_semana",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796600765606,
+      "tag": "0005_ai_runs",
+      "breakpoints": true
     }
   ]
 }

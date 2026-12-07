@@ -18,11 +18,10 @@ oficial do iFood.
 
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
-**Estado em 05/12/2026.** O motor, o banco e a camada de evidência do agente estão em pé e verdes:
-**386 testes em 26 arquivos**. O que ainda não está de pé é a junta entre o banco e as telas, e o laço
-do agente contra o modelo real. A tabela de [Estado da construção](#estado-da-construção) diz, bloco a
-bloco, o que está verde e o que não está. **Nada neste README descreve tela que já funciona** —
-descreve o produto que os dez blocos constroem até o congelamento de **07/12/2026**.
+**Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
+**667 testes em 49 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
+avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
+a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
 há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele não prova o efeito.
@@ -291,10 +290,56 @@ Depois da trava, a frase passa por um segundo leitor, em
 O revisor também declara o que **não** faz, e isso é teste verde: ele não entende sentido, então
 extrapolação educada passa; e ele não confere número, porque isso é da trava.
 
+### O juiz do texto
+
+A trava e o revisor dizem se o texto é **seguro**. Não dizem se ele é **bom**: um texto pode passar
+em tudo e ainda falar "0,357 dos resgates" para o dono. Por isso há um terceiro leitor, em
+[`lib/agente/juiz.ts`](lib/agente/juiz.ts): um segundo modelo, mais forte que o escritor, que lê o
+texto como o dono lê, com os números do motor ao lado, e dá nota de 0 a 10 em cinco critérios:
+
+| Critério | A pergunta |
+|---|---|
+| `clareza` | O dono entende na primeira leitura, sem fração nem decimal para decifrar? |
+| `acao_concreta` | Cada cartão diz quem faz, onde e quando, nesta semana? |
+| `numeros_honestos` | O número está explicado em palavras e respeita a confiança (medido, estimado, contado)? |
+| `tom_do_dono` | Fala com "você", como quem trabalha junto, sem tom de relatório ou de vendedor? |
+| `sem_promessa_nem_jargao` | Nenhuma promessa e nenhum termo interno? |
+
+**Quem aprova é o código, não o juiz:** média 9 ou mais e nenhum critério abaixo de 8. Reprovado, o
+escritor recebe as correções do juiz e tenta de novo, até três vezes; fica o texto de maior nota entre
+os que passaram na trava. O juiz **nunca** libera texto que a trava ou o revisor barraram, e se ele cair,
+o texto aprovado pelas travas fica, com o achado registrado. O juiz entra só no pré-cálculo
+(`--juiz`, com o modelo em `MODELO_JUIZ`), nunca na tela ao vivo.
+
+A régua é a mesma no script de avaliação, [`scripts/avaliar-textos.ts`](scripts/avaliar-textos.ts),
+que compara escritores sem gravar nada. O resultado, com os limites dele, está em
+[`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md). **Nota de juiz mostra que o texto ficou
+melhor; não mostra que ele ajuda o dono.** Isso só o piloto mede.
+
+### Observabilidade do agente
+
+Cada chamada ao modelo fica registrada na tabela `ai_runs`, em
+[`lib/db/ai-runs.ts`](lib/db/ai-runs.ts). Uma linha por execução:
+
+| Coluna | O que guarda |
+|---|---|
+| `agente` | Quem foi chamado: `escritor` ou `juiz` |
+| `modelo` | O modelo usado, lido da variável de ambiente. Vazio quando a semana saiu sem modelo |
+| `versao_prompt` | A versão do prompt, a mesma de `VERSAO_PROMPT` |
+| `latencia_ms` | O tempo da execução inteira, com as tentativas |
+| `status` | `sucesso` (ficou o texto do modelo), `fallback` (ficou o reserva) ou `erro` (o modelo falhou ou não respondeu) |
+| `origem` | `pre_calculo` ou `avaliacao`, para não misturar a semana real com o teste de escritores |
+| `chamadas`, `nota_media`, `detalhe` | Quantas tentativas, a nota do juiz e o motivo curto da falha |
+
+**A tabela não guarda texto nem número do restaurante**, só o que diz como o agente se comportou. Um
+teste confere a lista exata de colunas, para que ninguém acrescente o texto ali por descuido. O
+`avaliar-textos.ts` imprime ao final o resumo por agente, modelo, versão e status, com a latência média
+e a nota média.
+
 ### O reserva, e o modelo
 
-Duas tentativas. Barrado duas vezes, ou com erro de API, o texto cai no **reserva** — template puro do
-motor, que passa pela mesma trava. **A tela nunca fica vazia.**
+Duas tentativas, três com o juiz. Barrado em todas, ou com erro de API, o texto cai no **reserva** —
+template puro do motor, que passa pela mesma trava. **A tela nunca fica vazia.**
 
 O modelo nunca aparece literal no código: é a variável `MODELO_AGENTE`, e há um teste que varre o
 repositório procurando nome de modelo escrito à mão. A casa nova usa o modelo barato ao vivo; as três
@@ -501,6 +546,7 @@ separadas, e a rodada que vale para a apresentação é contra a URL pública.
 |---|---|
 | **O modelo inventa número** | A trava de números: o modelo escreve marcador, o motor substitui e confere o texto final |
 | **O modelo promete resultado** | O revisor de saída, com quatro motivos de reprovação |
+| **Texto seguro, mas ruim para o dono** | O juiz do texto com rubrica de cinco critérios, aprovação calculada no código e correção devolvida ao escritor |
 | **A evidência externa envelhece** | Prazo por tipo de ficha, ficha vencida não chega ao prompt, e um conferidor fora da suíte |
 | **Recomendação que destrói margem** | Catálogo fechado de frentes, teto de resgates obrigatório, pior caso em reais antes de aprovar, segunda confirmação acima do limite |
 | **Afirmar efeito que não existe** | Veredito conservador, "ainda não sei" com dado curto, e a calibragem testada na E1 |
@@ -559,7 +605,7 @@ apaga em cascata o que a casa deu.
 
 ### Stack
 
-**Next.js 16 (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** (13 tabelas) ·
+**Next.js 16 (App Router) + TypeScript** na Vercel · **Neon Postgres + Drizzle** (14 tabelas) ·
 **Zod** nos contratos · **Tailwind 4** · **Vitest + PGlite** nos testes · **`tsx`** nos scripts.
 
 ### Como rodar
@@ -567,7 +613,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 386 testes. Não toca a rede nem a chave
+npm test               # 667 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -581,9 +627,12 @@ Scripts fora da suíte, com `npx tsx`:
 npx tsx scripts/gerar-casas.ts        # as três casas de exemplo, com semente fixa
 npx tsx scripts/seed.ts               # popula o banco
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
+npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
+npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
 ```
 
-Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e `ANTHROPIC_API_KEY`. O arquivo `.env*`
+Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e `ANTHROPIC_API_KEY`. Uma opcional,
+`MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O arquivo `.env*`
 está no `.gitignore` desde o primeiro commit, e a chave nunca leva o prefixo `NEXT_PUBLIC_`.
 
 ### Estado da construção
@@ -596,9 +645,9 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N1 · Motor da semana** | ✅ `beneficio`, `cartela`, `horarios`, com os números da spec escritos à mão no teste |
 | **N2 · Controle e semana** | ✅ `estimarF`, `veredito`, `valorFinal`, `elegerFrentes` com os invariantes |
 | **N3 · Casas de exemplo** | ✅ Gerador com semente fixa; o E1 de calibragem dentro do `npm test` |
-| **N4 · Banco** | ✅ 13 tabelas, migration, seed, revogação, invariantes rodando no PGlite |
+| **N4 · Banco** | ✅ 14 tabelas, migrations, seed, revogação, invariantes rodando no PGlite; `ai_runs` registra cada chamada ao modelo |
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
-| **N6 · Agente** | ✅ Esquema, trava de números, revisor, duas tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
+| **N6 · Agente** | ✅ Esquema, trava de números, revisor, juiz do texto com rubrica, até três tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
 | **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
 | **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
 | **N9 · Proteger o link** | ◐ O texto é pré-calculado e o link não chama o modelo. **Falta** o limite nas escritas públicas |
