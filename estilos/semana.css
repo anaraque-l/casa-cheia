@@ -89,9 +89,12 @@
 .cc-btn--leve { background: transparent; border-color: var(--linha-neutra); color: var(--tinta); }
 .cc-btn[disabled] { opacity: 0.55; cursor: default; }
 .cc-linha-botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
-/* Os botões repartem a linha em vez de um deles sobrar sozinho na linha de baixo:
-   dois cartões lado a lado, um com "Ajustar" e outro sem, ficam alinhados. */
+/* Os botões repartem a linha entre si, em vez de ficarem com a largura do texto. */
 .cc-linha-botoes > .cc-btn { flex: 1 1 0; min-width: max-content; }
+/* E o último fica sozinho na linha de baixo, tenha o cartão "Ajustar" ou não.
+   Sem isto, o cartão sem "Ajustar" cabe numa linha só e os três, lado a lado,
+   terminam com os botões em alturas diferentes. */
+.cc-linha-botoes > .cc-btn:last-child { flex-basis: 100%; }
 
 /* etiquetas, caixa de conta, bloco da IA */
 .cc-etiqueta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; width: max-content; }
