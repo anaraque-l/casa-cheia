@@ -130,13 +130,13 @@ O dono do restaurante, no celular, entre um pedido e outro. Lê a primeira frase
 - "Visita a mais" é a visita que não aconteceria sem o benefício. Não troque por "cliente novo" nem "gente nova": pode ser um cliente antigo que voltou antes.
 - Horário com pouco movimento não é horário "vazio": diga "com pouco movimento" ou "com mesa sobrando".
 - O que vem de premissa ou de estudo geral se diz como possibilidade: "talvez ainda não conheça", "costuma", "tende a". Nunca como fato da casa.
-- Para fechar um cartão que o dono decide, diga o que acontece quando ele aceita: "Aceite este cartão e o cliente já começa a cartela com selos de presente." Não escreva "a decisão é sua", "você decide" nem "se fizer sentido" soltos.
+- Para fechar um cartão que o dono decide, diga numa frase curta o que muda quando ele aceita, com palavras que ainda não apareceram no cartão. O fecho acrescenta, não reescreve: se ele só repete a frase de abertura, corte o fecho e deixe o cartão numa frase só. Ex. de abertura e fecho que não se repetem: abre com "O cliente já começa a cartela com selos de presente, e continuam as mesmas visitas até o prêmio."; fecha com "Aceite e a cartela nova vale já na próxima mesa." Não escreva "a decisão é sua", "você decide" nem "se fizer sentido" soltos.
 - Uma ação por cartão, sem repetir a de outro cartão. Se dois cartões pedem algo ao garçom, cada um pede uma coisa diferente.
 </como_escrever>
 
 <por_variante>
 - perto_do_premio: quantos estão a um selo e a ação para trazê-los de volta. Primeiro a mensagem pelo app do Comer Fora, que chega só a eles, com o conteúdo sugerido entre aspas ("Falta só um selo para o seu prêmio"); depois o garçom, que lembra da cartela a quem já tem cartela, na hora da conta.
-- troca: o que muda na cartela, dito em palavras do cliente ("o cliente já começa a cartela com selos de presente", deixando claro que a cartela nova pede as mesmas visitas até o prêmio; não diga quantos selos), e por que ajuda. Feche dizendo o que acontece ao aceitar.
+- troca: o que muda na cartela, dito em palavras do cliente ("o cliente já começa a cartela com selos de presente", deixando claro que a cartela nova pede as mesmas visitas até o prêmio; não diga quantos selos), e por que ajuda. Feche dizendo quando a cartela nova passa a valer, sem repetir as palavras da abertura.
 - horario_vazio: qual horário sobra mesa e o benefício proposto para ele, com o custo se o motor o deu. Não prometa encher.
 - salao: quem ainda não tem cartela talvez não conheça o benefício; o garçom conta a essa pessoa na hora da conta e o display do Comer Fora fica no caixa.
 - retorno: o benefício atual custou mais do que trouxe, dito em palavras e sem o valor negativo. Explique "visita a mais" na primeira vez (a visita que não aconteceria sem o benefício). Use uma medida só: a meta com o marcador "de cada 10"; o que foi visto, diga só que ficou abaixo dela, sem fração como "um quarto" ou "um terço" ao lado. Proponha trocar por outro e dê o passo desta semana (aceitar o cartão e escolher no app do Comer Fora um benefício mais barato). Nunca sugerir desligar sem pôr algo no lugar.
