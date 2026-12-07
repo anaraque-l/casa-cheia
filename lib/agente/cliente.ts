@@ -157,3 +157,121 @@ export function clienteAnthropic(opcoes: {
     },
   }
 }
+
+const URL_DO_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models'
+
+type ParteDoGemini = { text?: string; thought?: boolean }
+type CorpoDoGemini = {
+  candidates?: { content?: { parts?: ParteDoGemini[] }; finishReason?: string }[]
+  promptFeedback?: { blockReason?: string }
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number }
+}
+
+/** Motivos de parada do Gemini que são o modelo se recusando, não uma falha de rede. */
+const RECUSAS_DO_GEMINI = new Set(['SAFETY', 'RECITATION', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'])
+
+/**
+ * O mesmo cliente, falando com o Gemini (`generateContent`). Mesmo contrato,
+ * mesmos erros e mesmo tempo limite: o agente não sabe de qual provedor veio o
+ * texto, e o texto passa pelas mesmas travas.
+ *
+ * A chave vai no cabeçalho `x-goog-api-key`, nunca na URL, para não cair em
+ * log de requisição.
+ */
+export function clienteGemini(opcoes: {
+  chave: string
+  modelo: string
+  buscar?: typeof fetch
+  maxTokens?: number
+  tempoLimiteMs?: number
+}): ClienteLlm {
+  const { chave, modelo } = opcoes
+  const maxTokens = opcoes.maxTokens ?? 8192
+  const tempoLimiteMs = opcoes.tempoLimiteMs ?? TEMPO_LIMITE_DA_CHAMADA_MS
+  let uso: UsoDoModelo | null = null
+
+  return {
+    modelo,
+    ultimoUso: () => uso,
+    async responder(pedido: PedidoAoModelo): Promise<string> {
+      if (!chave) throw new ErroDoModelo('sem_chave', 'GEMINI_API_KEY vazia')
+      const buscar = opcoes.buscar ?? globalThis.fetch
+
+      let resposta: Response
+      try {
+        resposta = await buscar(`${URL_DO_GEMINI}/${encodeURIComponent(modelo)}:generateContent`, {
+          method: 'POST',
+          signal: AbortSignal.timeout(tempoLimiteMs),
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: pedido.sistema }] },
+            contents: pedido.mensagens.map((m) => ({
+              role: m.papel === 'usuario' ? 'user' : 'model',
+              parts: [{ text: m.texto }],
+            })),
+            generationConfig: {
+              maxOutputTokens: maxTokens,
+              responseMimeType: 'application/json',
+              responseJsonSchema: pedido.esquema,
+            },
+          }),
+        })
+      } catch (e) {
+        if ((e as Error).name === 'TimeoutError' || (e as Error).name === 'AbortError') {
+          throw new ErroDoModelo('tempo', `a API não respondeu em ${tempoLimiteMs} ms`)
+        }
+        throw new ErroDoModelo('rede', `falha de rede: ${(e as Error).message}`)
+      }
+
+      if (!resposta.ok) {
+        const detalhe = await resposta.text().catch(() => '')
+        throw new ErroDoModelo('http', `a API respondeu ${resposta.status}: ${detalhe.slice(0, 300)}`, resposta.status)
+      }
+
+      let corpo: CorpoDoGemini
+      try {
+        corpo = (await resposta.json()) as CorpoDoGemini
+      } catch {
+        throw new ErroDoModelo('formato', 'a API respondeu algo que não é JSON')
+      }
+      const u = corpo.usageMetadata
+      // O raciocínio do modelo é cobrado como saída: entra na conta.
+      uso = {
+        entrada: u?.promptTokenCount ?? 0,
+        saida: (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0),
+      }
+      if (corpo.promptFeedback?.blockReason) {
+        throw new ErroDoModelo('recusa', `o pedido foi bloqueado: ${corpo.promptFeedback.blockReason}`)
+      }
+      const candidato = corpo.candidates?.[0]
+      const motivo = candidato?.finishReason ?? ''
+      if (RECUSAS_DO_GEMINI.has(motivo)) throw new ErroDoModelo('recusa', `o modelo recusou o pedido: ${motivo}`)
+      if (motivo === 'MAX_TOKENS') throw new ErroDoModelo('corte', 'a resposta foi cortada no limite de tokens')
+      const texto = (candidato?.content?.parts ?? [])
+        .filter((p) => !p.thought && typeof p.text === 'string')
+        .map((p) => p.text)
+        .join('')
+      if (!texto) throw new ErroDoModelo('formato', 'a resposta veio sem texto')
+      return texto
+    },
+  }
+}
+
+/**
+ * Escolhe o provedor pelo próprio identificador do modelo, que vem do
+ * ambiente: `gemini-…` vai ao Gemini com `GEMINI_API_KEY`, o resto à Anthropic
+ * com `ANTHROPIC_API_KEY`. Trocar de provedor continua sendo trocar variável.
+ */
+export function clienteDoModelo(
+  modelo: string,
+  env: Record<string, string | undefined> = process.env
+): ClienteLlm {
+  return modelo.startsWith('gemini')
+    ? clienteGemini({ chave: env.GEMINI_API_KEY ?? '', modelo })
+    : clienteAnthropic({ chave: env.ANTHROPIC_API_KEY ?? '', modelo })
+}
+
+/** A chave que o modelo pede, para a mensagem de erro dos scripts. */
+export function chaveQueOModeloPede(modelo: string): 'GEMINI_API_KEY' | 'ANTHROPIC_API_KEY' {
+  return modelo.startsWith('gemini') ? 'GEMINI_API_KEY' : 'ANTHROPIC_API_KEY'
+}

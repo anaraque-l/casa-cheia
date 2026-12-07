@@ -71,9 +71,13 @@ O texto reserva seguiu as mesmas regras. **A v8 ainda não tem nota:** ela depen
 
 Escritor: o modelo médio. Juiz: o modelo mais forte. A combinação deu a maior nota, e o custo não
 pesa porque **o texto é pré-calculado uma vez por semana**, fora da tela: o link publicado nunca chama
-o modelo. Uma semana das cinco casas, com até três tentativas e o juiz em cada uma, custa centavos de
-dólar pela tabela de preço pública da Anthropic. O modelo é variável de ambiente (`MODELO_AGENTE` e
-`MODELO_JUIZ`), então trocar não pede código novo.
+o modelo. O que gastou o crédito da API não foi a semana das casas: foram as rodadas de avaliação,
+com várias versões do prompt, vários escritores e o juiz mais forte lendo cada texto, todas no mesmo
+dia. Por isso a avaliação agora roda uma vez por casa, a não ser que se peça mais com `--vezes`.
+
+O modelo é variável de ambiente (`MODELO_AGENTE` e `MODELO_JUIZ`), e o provedor sai do nome dele: um
+modelo `gemini-…` usa o Gemini, os outros a Anthropic. Trocar de provedor não pede código novo. As
+notas das rodadas acima são do Claude; com outro modelo, elas valem só depois de rodar de novo.
 
 Cada chamada fica registrada na tabela `ai_runs`, com o agente, o modelo, a versão do prompt, a
 latência e o status. O README explica em "Observabilidade do agente".

@@ -19,7 +19,7 @@ oficial do iFood.
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
 **Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**699 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
+**711 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
 avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
 a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
 
@@ -650,11 +650,14 @@ npx tsx scripts/seed.ts               # popula o banco
 npx tsx scripts/conferir-validade.ts  # confere o prazo das fichas de evidência
 npx tsx --env-file=.env.local scripts/pre-calcular.ts --modelo --juiz --escrever  # texto da semana, com o juiz
 npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --juiz <modelo>  # nota do texto, sem gravar
-npx tsx --env-file=.env.local scripts/eval-ia.ts --vezes 3 --juiz --saida avaliacao.md      # avaliação da IA com o modelo real
+npx tsx --env-file=.env.local scripts/eval-ia.ts --juiz --saida avaliacao.md                # avaliação da IA com o modelo real, uma vez por casa
 ```
 
-Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e `ANTHROPIC_API_KEY`. Uma opcional,
-`MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O arquivo `.env*`
+Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e a chave do provedor. Uma opcional,
+`MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
+`gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
+(`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo
+limite e passam pelas mesmas travas. O arquivo `.env*`
 está no `.gitignore` desde o primeiro commit, e a chave nunca leva o prefixo `NEXT_PUBLIC_`.
 
 ### Estado da construção

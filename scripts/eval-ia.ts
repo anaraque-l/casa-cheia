@@ -13,7 +13,7 @@
 // Cada execução vai para `ai_runs` com origem "avaliacao" e o hash da entrada.
 // O relatório sai na tela e, com --saida, num arquivo em markdown.
 //
-//   npx tsx --env-file=.env.local scripts/eval-ia.ts [--vezes 3] [--juiz] [--casa <slug>,<slug>] [--saida <arquivo.md>]
+//   npx tsx --env-file=.env.local scripts/eval-ia.ts [--vezes 1] [--juiz] [--casa <slug>,<slug>] [--saida <arquivo.md>]
 //
 // O escritor vem de MODELO_AGENTE e o juiz de MODELO_JUIZ. Gasta chamadas de
 // API: por casa, até 2 chamadas por vez (3 com o juiz), mais 2 do juiz para o ruído.
@@ -23,7 +23,7 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { EtapaDoAchado, SaidaDoAgente } from '../lib/agente/agente'
 import { gravarExecucoes } from '../lib/db/ai-runs'
-import { clienteAnthropic, TEMPO_LIMITE_DA_CHAMADA_MS } from '../lib/agente/cliente'
+import { chaveQueOModeloPede, clienteDoModelo, TEMPO_LIMITE_DA_CHAMADA_MS } from '../lib/agente/cliente'
 import { modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
 import { julgar } from '../lib/agente/juiz'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
@@ -115,16 +115,17 @@ export function relatorioEmMarkdown(titulo: string, r: Relatorio): string {
 
 async function principal(args: string[]) {
   const { clienteNeon } = await import('../lib/db/cliente')
-  const chave = process.env.ANTHROPIC_API_KEY ?? ''
-  if (!chave) throw new Error('pede ANTHROPIC_API_KEY')
-  const vezes = Number(valorDe(args, '--vezes') ?? 3)
+  const vezes = Number(valorDe(args, '--vezes') ?? 1)
   const slugs = valorDe(args, '--casa')?.split(',')
   const modelo = modeloDoAgente(process.env)
   if (!modelo) throw new Error('pede MODELO_AGENTE')
+  for (const m of [modelo, args.includes('--juiz') ? modeloDoJuiz(process.env) : null]) {
+    if (m && !process.env[chaveQueOModeloPede(m)]) throw new Error(`pede ${chaveQueOModeloPede(m)}`)
+  }
   const modeloJuiz = args.includes('--juiz') ? modeloDoJuiz(process.env) : null
   if (args.includes('--juiz') && !modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ')
-  const escritor = clienteAnthropic({ chave, modelo })
-  const juiz = modeloJuiz ? clienteAnthropic({ chave, modelo: modeloJuiz }) : null
+  const escritor = clienteDoModelo(modelo)
+  const juiz = modeloJuiz ? clienteDoModelo(modeloJuiz) : null
   const db = clienteNeon()
   const hoje = new Date().toISOString().slice(0, 10)
 
