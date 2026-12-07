@@ -454,7 +454,10 @@ fictícias; o desenho abaixo vale com qualquer número no lugar delas.
 ### A métrica norte, olhada toda semana
 
 **Visitas a mais por semana, medidas contra o grupo de controle**, somadas em todas as casas e
-contadas pelo limite **baixo** do intervalo.
+contadas pelo limite **baixo** do intervalo de 90% **da soma**. Não é a soma dos limites baixos de
+cada casa: essa soma lê prejuízo com o produto funcionando (dez casas com +20 visitas cada dão −94
+somando os limites, e +107 pelo limite da soma). A conta está em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §4.1.
 
 - É boa para os três lados ao mesmo tempo: para o dono é cliente a mais; para o iFood é gente usando
   o Comer Fora; para o cliente é benefício quando a casa tem lugar.
@@ -473,17 +476,24 @@ Se as visitas sobem e o valor final cai, o produto está comprando cliente com a
 |---|---|---|---|---|
 | **Adesão** | Parceiros só delivery que ativam o Comer Fora | Trimestral | Saída em até 90 dias de quem entrou: adesão empurrada sai rápido | Não, é dado do iFood |
 | **Ativação** | Casas novas com a 1ª ação decidida em até 2 semanas | Semanal | Tempo até a 1ª decisão: entrada que pede trabalho não ativa | Sim |
-| **Divulgação no salão** | Casas com check-in vindo do QR da mesa, e check-ins de mesa por semana | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Em parte, pela frente `salao` |
+| **Divulgação no salão** | Casas com check-in de origem salão (QR da mesa ou totem) em 3 de cada 4 semanas | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Não: hoje é só o que o dono declara; o check-in ainda não traz a origem |
 | **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
 | **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
 | **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
 | **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
-| **Usuário ativo** | Clientes cuja 1ª visita no Comer Fora veio de uma ação da casa | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
+| **Usuário ativo** | Usuários do Comer Fora a mais: 1ª visita, tratados contra controle | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
 
 **A permanência continua sendo o resultado que paga a conta**, mas virou a última linha, e não a
 métrica do produto: ela chega meses depois, mistura preço, estação e concorrência, e não diz o que
 mudar na semana. Para atribuir a permanência ao produto, o jeito honesto é o mesmo do resto: liberar
 o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `[HIPÓTESE]`
+
+**A métrica do case, e a prova do negócio.** O case parte de "só 20% divulgam no salão"
+`[FICTÍCIO]`. A norte mede se a casa ganhou cliente; a parte das casas com divulgação no salão
+**verificada** é o número que o iFood acompanha. A tese de que uma move a outra se testa com o mesmo
+sorteio: casas que recebem o Casa Cheia agora contra casas que recebem oito semanas depois, e quantas
+passam a divulgar. O desenho, o tamanho de amostra, os contrapesos e a base legal de cada dado estão
+em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
 
 ### Os contrapesos do produto inteiro
 
@@ -520,15 +530,14 @@ aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 
 | Etapa | Produto | Onde |
 |---|---|---|
+| O caminho inteiro | Discover, Define, Develop e Deliver, com o que foi descartado | [`docs/double-diamond.md`](docs/double-diamond.md) |
 | Discover e Define | Pesquisa com fontes públicas, etiquetadas uma a uma | [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) |
 | Validação de uma hipótese | A 3B.3, sobre quais indicadores servem | [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) |
-| Escopo congelado | O que entra, o que fica de fora, e por quê | [`docs/escopo-mvp-casa-cheia.md`](docs/escopo-mvp-casa-cheia.md) |
-| O que pode dar errado | Doze gargalos, com custo de tratar e custo de ignorar | [`docs/revisao-gargalos-escopo.md`](docs/revisao-gargalos-escopo.md) |
-| Decisões que o código não conta | Grupo de controle, cartão de ação, o que foi cortado | [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) |
-| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`proposta/DECISAO-FINAL.md`](proposta/DECISAO-FINAL.md) |
-| Spec de implementação | Dez blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
-| Teste antes do código | O laço vermelho-verde, bloco a bloco | [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) |
-| Os testes, nomeados | O que cada um prova **e o que deixa de fora** | [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) |
+| A primeira proposta | O copiloto de salão com sorteio de turnos, os cortes e por que foi substituído | [`docs/proposta-anterior/`](docs/proposta-anterior/README.md) |
+| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`docs/decisao-final.md`](docs/decisao-final.md) |
+| Spec de implementação | Blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
+| Como medir o sucesso | A norte, a métrica do case, a prova do negócio, contrapesos e LGPD | [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md) |
+| O texto da semana | A régua do juiz e o que a nota não prova | [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) |
 
 **A spec foi reescrita no meio do caminho**, quando o sorteio de turnos deixou de ser o motor do
 produto. A versão antiga está no histórico do git, e o que sobreviveu dela está no Apêndice A da spec,
@@ -685,7 +694,7 @@ tag de congelamento.
 ### A ordem de corte, decidida antes da madrugada
 
 Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
-vira imagem estática; a tela de decisão vira link para o `DECISAO-FINAL.md`; e o agente ao vivo para
+vira imagem estática; a tela de decisão vira link para a `docs/decisao-final.md`; e o agente ao vivo para
 casa nova cai no reserva.
 
 **Nunca saem:** a conta do benefício, o grupo de controle com "ainda não sei", a trava de números, as

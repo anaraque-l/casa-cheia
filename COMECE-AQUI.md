@@ -200,11 +200,11 @@ As três primeiras dá para fazer hoje. As duas últimas são do dia 7.
 
 ## O que roda em paralelo com o Lovable, e o que precisa existir antes do bloco 4
 
-**Tudo nesta lista roda em paralelo com o Lovable.** Nenhum dos sete itens precisa de uma única tela pronta, e o Lovable não precisa de nenhuma conta desta lista: ele desenha contra dados de mentira, com os contratos que estão no `prompt-lovable-front.md`. Os dois caminhos só se encontram no acoplamento, nos blocos 4 a 7.
+**Tudo nesta lista roda em paralelo com o Lovable.** Nenhum dos sete itens precisa de uma única tela pronta, e o Lovable não precisa de nenhuma conta desta lista: ele desenha contra dados de mentira, com os contratos que estão no `docs/proposta-anterior/prompt-lovable-front.md`. Os dois caminhos só se encontram no acoplamento, nos blocos 4 a 7.
 
 **A ordem que eu seguiria hoje:**
 
-1. Abra o Lovable e cole o `prompt-lovable-front.md`. Ele vai levar alguns minutos trabalhando sozinho.
+1. Abra o Lovable e cole o `docs/proposta-anterior/prompt-lovable-front.md`. Ele vai levar alguns minutos trabalhando sozinho.
 2. Enquanto isso, faça os itens 1 a 4 desta lista: Anthropic, workspace, GitHub, Vercel. São 30 minutos e matam o risco de deploy.
 3. Volte ao Lovable, veja o que saiu, peça os ajustes.
 4. Faça os itens 5, 6 e 7: Neon, variáveis, conferência no `README`.
@@ -220,4 +220,4 @@ Não há passo 5: as três decisões da §9 já estão tomadas, e a seção acim
 
 As duas decisões que apareciam aqui, §9.2 e §9.3, saíram da lista: estão tomadas. O bloco 4 já sabe que escreve cinco tabelas e que a tela das três métricas entra nele.
 
-**O que não precisa esperar o bloco 4:** o front do Lovable. Ele pode estar pronto, desacoplado de dados e com os tipos exportados, antes de existir uma linha de banco. É exatamente para isso que o `prompt-lovable-front.md` exige contrato de dados explícito — o acoplamento vira importar tipos e trocar o mock pela chamada, não reescrever componente.
+**O que não precisa esperar o bloco 4:** o front do Lovable. Ele pode estar pronto, desacoplado de dados e com os tipos exportados, antes de existir uma linha de banco. É exatamente para isso que o `docs/proposta-anterior/prompt-lovable-front.md` exige contrato de dados explícito — o acoplamento vira importar tipos e trocar o mock pela chamada, não reescrever componente.
