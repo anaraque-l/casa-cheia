@@ -8,7 +8,7 @@
 import type { ExecucaoDeIa } from '../agente/agente'
 import type { ExecutorLeitura } from './leitura'
 
-export type OrigemDaExecucao = 'pre_calculo' | 'avaliacao'
+export type OrigemDaExecucao = 'pre_calculo' | 'avaliacao' | 'cadastro'
 
 export type ContextoDaExecucao = {
   origem: OrigemDaExecucao
@@ -27,9 +27,10 @@ export async function gravarExecucoes(
     await db.query(
       `insert into ai_runs
          (agente, modelo, versao_prompt, latencia_ms, status, origem,
-          restaurante_id, semana_iso, chamadas, nota_media, detalhe)
+          restaurante_id, semana_iso, chamadas, nota_media, detalhe,
+          hash_entrada, tokens_entrada, tokens_saida)
        values ($1::ai_run_agente, $2, $3, $4, $5::ai_run_status, $6::ai_run_origem,
-               $7, $8, $9, $10, $11)`,
+               $7, $8, $9, $10, $11, $12, $13, $14)`,
       [
         e.agente,
         e.modelo,
@@ -42,6 +43,9 @@ export async function gravarExecucoes(
         e.chamadas,
         e.notaMedia,
         e.detalhe ? e.detalhe.slice(0, LIMITE_DO_DETALHE) : null,
+        e.hashEntrada,
+        e.tokensEntrada,
+        e.tokensSaida,
       ]
     )
   }

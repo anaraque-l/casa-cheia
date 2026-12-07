@@ -19,7 +19,7 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { ExecucaoDeIa } from '../lib/agente/agente'
 import { gravarExecucoes, resumirExecucoes } from '../lib/db/ai-runs'
-import { clienteAnthropic } from '../lib/agente/cliente'
+import { chaveQueOModeloPede, clienteDoModelo, TENTATIVAS_FORA_DA_TELA } from '../lib/agente/cliente'
 import { CRITERIOS, julgar } from '../lib/agente/juiz'
 import type { Veredito } from '../lib/agente/juiz'
 import { lerDadosDaCasa, montarSemana } from '../lib/agente/semana-da-casa'
@@ -32,12 +32,12 @@ function valorDe(args: string[], nome: string): string | undefined {
 
 async function principal(args: string[]) {
   const { clienteNeon } = await import('../lib/db/cliente')
-  const chave = process.env.ANTHROPIC_API_KEY ?? ''
   const modeloJuiz = valorDe(args, '--juiz')
-  if (!chave || !modeloJuiz) throw new Error('pede ANTHROPIC_API_KEY e --juiz')
+  if (!modeloJuiz) throw new Error('pede --juiz')
+  if (!process.env[chaveQueOModeloPede(modeloJuiz)]) throw new Error(`pede ${chaveQueOModeloPede(modeloJuiz)}`)
   const escritores = ['reserva', ...(valorDe(args, '--escritores')?.split(',') ?? [])]
   const slugs = valorDe(args, '--casa')?.split(',')
-  const juiz = clienteAnthropic({ chave, modelo: modeloJuiz })
+  const juiz = clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA)
   const db = clienteNeon()
   const hoje = new Date().toISOString().slice(0, 10)
 
@@ -50,7 +50,7 @@ async function principal(args: string[]) {
     for (const escritor of escritores) {
       // "modelo+juiz": o escritor roda com o juiz no laço, como no pré-cálculo com --juiz.
       const [modelo, comJuiz] = escritor.split('+')
-      const cliente = modelo === 'reserva' ? null : clienteAnthropic({ chave, modelo })
+      const cliente = modelo === 'reserva' ? null : clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
       const saida = await executarAgente(entrada, cliente, { juiz: comJuiz ? juiz : null })
       const inicio = performance.now()
       const v = await julgar(juiz, entrada, saida)
@@ -63,6 +63,9 @@ async function principal(args: string[]) {
         chamadas: 1,
         notaMedia: v.media,
         detalhe: `avaliação final de ${escritor}`,
+        hashEntrada: saida.hashEntrada,
+        tokensEntrada: juiz.ultimoUso?.()?.entrada ?? null,
+        tokensSaida: juiz.ultimoUso?.()?.saida ?? null,
       }
       await gravarExecucoes(db, [...saida.execucoes, juizFinal], { origem: 'avaliacao', restauranteId: casa.id, semanaIso: SEMANA_DO_SEED })
       linhas.push({ casa: casa.slug, escritor, v, fonte: saida.fonteTexto })

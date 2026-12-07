@@ -120,6 +120,34 @@ describe('o agente com juiz', () => {
     expect(semModelo.execucoes[0]).toMatchObject({ status: 'fallback', modelo: null, chamadas: 0 })
   })
 
+  it('rastro: toda execução leva o hash da entrada, e o escritor soma os tokens das tentativas', async () => {
+    const usos = [{ entrada: 4000, saida: 800 }, { entrada: 4500, saida: 700 }]
+    const escritor = clienteFalso([respostaComPromessa(entrada), respostaBoa(entrada)])
+    let i = -1
+    const responder = escritor.responder.bind(escritor)
+    escritor.responder = async (p) => { const r = await responder(p); i++; return r }
+    escritor.ultimoUso = () => usos[i] ?? null
+    const juiz = clienteFalso([notas(9)])
+    juiz.ultimoUso = () => ({ entrada: 3000, saida: 400 })
+    const s = await executarAgente(entrada, escritor, { juiz })
+    expect(s.execucoes.every((e) => e.hashEntrada === s.hashEntrada)).toBe(true)
+    expect(s.execucoes[0]).toMatchObject({ agente: 'escritor', tokensEntrada: 8500, tokensSaida: 1500 })
+    expect(s.execucoes[1]).toMatchObject({ agente: 'juiz', tokensEntrada: 3000, tokensSaida: 400 })
+  })
+
+  it('sem cliente que conte tokens, os tokens ficam vazios, não zero', async () => {
+    const s = await executarAgente(entrada, null)
+    expect(s.execucoes[0]).toMatchObject({ tokensEntrada: null, tokensSaida: null })
+  })
+
+  it('a chamada que passa do tempo limite cai no reserva com status erro', async () => {
+    const { ErroDoModelo } = await import('../../lib/agente/cliente')
+    const s = await executarAgente(entrada, clienteFalso([new ErroDoModelo('tempo', 'a API não respondeu')]))
+    expect(s.fonteTexto).toBe('reserva')
+    expect(s.execucoes[0]).toMatchObject({ status: 'erro', chamadas: 1 })
+    expect(s.execucoes[0].detalhe).toMatch(/tempo/)
+  })
+
   it('sem juiz, nada muda: duas tentativas e sem nota', async () => {
     const s = await executarAgente(entrada, clienteFalso([respostaBoa(entrada)]))
     expect(s.notaDoJuiz).toBeNull()

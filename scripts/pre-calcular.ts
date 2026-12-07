@@ -9,7 +9,8 @@
 // (`un_acao_ordem`), e ação já decidida pelo dono não é reescrita.
 //
 // **Por padrão roda no reserva, sem modelo e sem chave.** O modelo só entra
-// com `--modelo`, e aí exige `ANTHROPIC_API_KEY` e `MODELO_AGENTE`.
+// com `--modelo`, e aí exige `MODELO_AGENTE` e a chave do provedor dele
+// (`GEMINI_API_KEY` para `gemini-…`, `ANTHROPIC_API_KEY` para os outros).
 //
 // **Por padrão não escreve.** Sem `--escrever`, mostra o que gravaria. O
 // banco é o de `DATABASE_URL`, que na máquina vem de `.env.local` e é a Neon da
@@ -29,7 +30,7 @@ import { listarCasas } from '../lib/db/leitura'
 import { executarAgente } from '../lib/agente/agente'
 import type { SaidaDoAgente } from '../lib/agente/agente'
 import type { ClienteLlm } from '../lib/agente/cliente'
-import { clienteAnthropic } from '../lib/agente/cliente'
+import { chaveQueOModeloPede, clienteDoModelo, TENTATIVAS_FORA_DA_TELA } from '../lib/agente/cliente'
 import { VERSAO_MOTOR, VERSAO_PROMPT, modeloDoAgente, modeloDoJuiz } from '../lib/agente/config'
 import { gravarSemana } from '../lib/agente/gravar'
 import { gravarExecucoes } from '../lib/db/ai-runs'
@@ -121,19 +122,19 @@ async function principal(args: string[]): Promise<void> {
 
   let cliente: ClienteLlm | null = null
   if (args.includes('--modelo')) {
-    const chave = process.env.ANTHROPIC_API_KEY ?? ''
     const modelo = modeloDoAgente()
-    if (!chave || !modelo) {
-      throw new Error('--modelo pede ANTHROPIC_API_KEY e MODELO_AGENTE no ambiente')
+    if (!modelo) throw new Error('--modelo pede MODELO_AGENTE no ambiente')
+    if (!process.env[chaveQueOModeloPede(modelo)]) {
+      throw new Error(`--modelo pede ${chaveQueOModeloPede(modelo)} no ambiente`)
     }
-    cliente = clienteAnthropic({ chave, modelo })
+    cliente = clienteDoModelo(modelo, process.env, TENTATIVAS_FORA_DA_TELA)
   }
   // O juiz só entra junto com o modelo: o reserva é texto fixo, sem o que corrigir.
   let juiz: ClienteLlm | null = null
   const modeloJuiz = modeloDoJuiz()
   if (cliente && args.includes('--juiz')) {
     if (!modeloJuiz) throw new Error('--juiz pede MODELO_JUIZ no ambiente')
-    juiz = clienteAnthropic({ chave: process.env.ANTHROPIC_API_KEY ?? '', modelo: modeloJuiz })
+    juiz = clienteDoModelo(modeloJuiz, process.env, TENTATIVAS_FORA_DA_TELA)
   }
   const escrever = args.includes('--escrever')
   const db = clienteNeon()

@@ -96,6 +96,11 @@ export type ExecucaoDeIa = {
   chamadas: number
   notaMedia: number | null
   detalhe: string | null
+  /** O hash da entrada do motor: liga a execução à semana que ela escreveu. */
+  hashEntrada: string
+  /** Tokens somados das chamadas que responderam. `null` quando o cliente não conta. */
+  tokensEntrada: number | null
+  tokensSaida: number | null
 }
 
 export type NotaDoJuiz = { modelo: string; media: number; piso: number; aprovado: boolean }
@@ -340,6 +345,15 @@ export async function executarAgente(
   let escolhida: Candidata | null = null
   const juizes: ExecucaoDeIa[] = []
   let msEscritor = 0
+  let tokens: { entrada: number; saida: number } | null = null
+  const somarUso = (c: ClienteLlm) => {
+    const u = c.ultimoUso?.()
+    if (u) tokens = { entrada: (tokens?.entrada ?? 0) + u.entrada, saida: (tokens?.saida ?? 0) + u.saida }
+  }
+  const usoDoJuiz = (j: ClienteLlm) => {
+    const u = j.ultimoUso?.()
+    return { tokensEntrada: u?.entrada ?? null, tokensSaida: u?.saida ?? null }
+  }
   const agora = () => performance.now()
   const execucaoDoEscritor = (status: ExecucaoDeIa['status']): ExecucaoDeIa => ({
     agente: 'escritor',
@@ -350,6 +364,9 @@ export async function executarAgente(
     chamadas,
     notaMedia: null,
     detalhe: achados.length ? achados.map(linhaDoAchado).join(' · ') : null,
+    hashEntrada: hash,
+    tokensEntrada: tokens?.entrada ?? null,
+    tokensSaida: tokens?.saida ?? null,
   })
 
   const saidaDoModelo = (c: { diagnostico: string; cartoes: CartaoPronto[] }, nota: NotaDoJuiz | null): SaidaDoAgente => ({
@@ -377,6 +394,7 @@ export async function executarAgente(
         chamadas++
         bruto = await cliente.responder(montarPedido(entrada, anterior))
         msEscritor += agora() - inicio
+        somarUso(cliente)
       } catch (e) {
         msEscritor += agora() - inicio
         const detalhe = e instanceof ErroDoModelo ? `${e.tipo}${e.status ? ` ${e.status}` : ''}: ${e.message}` : String(e)
@@ -398,7 +416,7 @@ export async function executarAgente(
         v = await julgar(juiz, entrada, r)
       } catch (e) {
         const detalhe = `o juiz falhou: ${e instanceof Error ? e.message : String(e)}`
-        juizes.push({ agente: 'juiz', modelo: juiz.modelo, versaoPrompt: VERSAO_PROMPT, latenciaMs: Math.round(agora() - inicioJuiz), status: 'erro', chamadas: 1, notaMedia: null, detalhe })
+        juizes.push({ agente: 'juiz', modelo: juiz.modelo, versaoPrompt: VERSAO_PROMPT, latenciaMs: Math.round(agora() - inicioJuiz), status: 'erro', chamadas: 1, notaMedia: null, detalhe, hashEntrada: hash, tokensEntrada: null, tokensSaida: null })
         achados.push({ etapa: 'juiz', ordem: null, detalhe })
         return saidaDoModelo(escolhida ?? r, escolhida?.nota ?? null)
       }
@@ -411,6 +429,8 @@ export async function executarAgente(
         chamadas: 1,
         notaMedia: v.media,
         detalhe: v.aprovado ? null : v.correcoes.join(' | ') || null,
+        hashEntrada: hash,
+        ...usoDoJuiz(juiz),
       })
       const nota: NotaDoJuiz = { modelo: juiz.modelo, media: v.media, piso: v.piso, aprovado: v.aprovado }
       escolhida = melhor(escolhida, { diagnostico: r.diagnostico, cartoes: r.cartoes, nota })

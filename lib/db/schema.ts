@@ -479,7 +479,7 @@ export const avaliacaoSemana = pgTable('avaliacao_semana', {
 
 export const aiRunAgenteEnum = pgEnum('ai_run_agente', ['escritor', 'juiz'])
 export const aiRunStatusEnum = pgEnum('ai_run_status', ['sucesso', 'fallback', 'erro'])
-export const aiRunOrigemEnum = pgEnum('ai_run_origem', ['pre_calculo', 'avaliacao'])
+export const aiRunOrigemEnum = pgEnum('ai_run_origem', ['pre_calculo', 'avaliacao', 'cadastro'])
 
 export const aiRuns = pgTable('ai_runs', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -498,11 +498,17 @@ export const aiRuns = pgTable('ai_runs', {
   /** A média do juiz, de 0 a 10. Só no juiz que respondeu. */
   notaMedia: numeric('nota_media', { precision: 3, scale: 1, mode: 'number' }),
   detalhe: text('detalhe'),
+  /** O hash da entrada do motor, o mesmo de `acao.hash_entrada`: liga a execução à semana. */
+  hashEntrada: text('hash_entrada'),
+  /** Tokens que a API contou, somados nas tentativas. Vazio quando não houve chamada. */
+  tokensEntrada: integer('tokens_entrada'),
+  tokensSaida: integer('tokens_saida'),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
   check('ck_ai_runs_latencia', sql`${t.latenciaMs} >= 0`),
   check('ck_ai_runs_chamadas', sql`${t.chamadas} between 0 and 3`),
   check('ck_ai_runs_semana_iso', sql`${t.semanaIso} is null or ${t.semanaIso} ~ '^[0-9]{4}-W[0-9]{2}$'`),
   check('ck_ai_runs_detalhe', sql`${t.detalhe} is null or length(${t.detalhe}) <= 500`),
+  check('ck_ai_runs_tokens', sql`coalesce(${t.tokensEntrada}, 0) >= 0 and coalesce(${t.tokensSaida}, 0) >= 0`),
   index('ix_ai_runs_criado_em').on(t.criadoEm)
 ])
