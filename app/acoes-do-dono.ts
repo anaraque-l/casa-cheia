@@ -21,7 +21,11 @@
 import { cookies } from 'next/headers'
 import { refresh } from 'next/cache'
 import { clienteNeon } from '@/lib/db/cliente'
-import { casaPorSlug } from '@/lib/db/leitura'
+import { casaPorSlug, lerAcoesDaSemana } from '@/lib/db/leitura'
+import type { ExecutorLeitura } from '@/lib/db/leitura'
+import { publicarDecisao } from '@/lib/comer-fora/fio'
+import { repositorioDoProcesso } from '@/lib/comer-fora/repositorio'
+import { segredoDoAmbiente } from '@/lib/comer-fora/segredo'
 import { decidirAcao, desfazerDecisao, recomecarDemonstracao, type Decisao } from '@/lib/db/decisao'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
 import { apagarCasaCriada } from '@/lib/db/cadastro'
@@ -42,6 +46,53 @@ async function casaDoBanco(slug: string) {
   return casa ? { db, casa } : null
 }
 
+/**
+ * O fio com o Comer Fora, depois da decisão gravada.
+ *
+ * **A decisão do dono não depende disto.** Esta função roda depois da escrita,
+ * nunca lança e o que ela devolve não entra na resposta da tela: publicação
+ * que falha, que é recusada pela plataforma ou que nem acontece deixa a
+ * aprovação exatamente como estava. Sem `SEGREDO_COMER_FORA` ela nem lê o
+ * banco.
+ *
+ * Hoje a maior parte dos cartões não publica, e isso está medido: o cartão da
+ * semana é gravado sem parâmetro operacional nenhum, então só o **ajuste** do
+ * dono tem o que a plataforma pediria. O porquê está em
+ * `lib/comer-fora/traducao.ts`.
+ */
+async function publicarNoComerFora(
+  db: ExecutorLeitura,
+  casaId: string,
+  slug: string,
+  ordem: number,
+  decisao: Decisao,
+  ajuste: unknown
+): Promise<void> {
+  const segredo = segredoDoAmbiente(process.env)
+  if (!segredo.tem) return
+
+  try {
+    const acoes = await lerAcoesDaSemana(db, casaId, SEMANA_DAS_TELAS)
+    const acao = acoes.find((a) => a.ordem === ordem)
+    if (!acao) return
+
+    await publicarDecisao(
+      { repositorio: repositorioDoProcesso(), segredo: segredo.valor, agora: new Date() },
+      {
+        slug,
+        ordem,
+        frente: acao.frente,
+        decisao: decisao === 'aprovada' || decisao === 'ajustada' ? decisao : 'recusada',
+        ajuste,
+        semanaIso: SEMANA_DAS_TELAS,
+      }
+    )
+  } catch {
+    // O fio é um anexo da demonstração. Nada do que acontece nele pode chegar
+    // à tela do dono, que já teve a decisão gravada.
+  }
+}
+
 export async function decidirNoBanco(slug: string, ordem: number, decisao: Decisao): Promise<RespostaDaDecisao> {
   const r = await casaDoBanco(slug)
   if (r === 'sem_banco') return { gravou: false, motivo: 'sem_banco' }
@@ -52,6 +103,7 @@ export async function decidirNoBanco(slug: string, ordem: number, decisao: Decis
     decidirAcao(r.db, { restauranteId: r.casa.id, semanaIso: SEMANA_DAS_TELAS, ordem, decisao })
   )
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
+  if (p.resultado.gravou) await publicarNoComerFora(r.db, r.casa.id, slug, ordem, decisao, null)
   refresh()
   return p.resultado.gravou ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
 }
@@ -81,6 +133,7 @@ export async function ajustarNoBanco(slug: string, ordem: number, ajuste: unknow
     decidirAcao(r.db, { restauranteId: r.casa.id, semanaIso: SEMANA_DAS_TELAS, ordem, decisao: 'ajustada', ajuste })
   )
   if (!p.liberada) return { gravou: false, motivo: p.motivo }
+  if (p.resultado.gravou) await publicarNoComerFora(r.db, r.casa.id, slug, ordem, 'ajustada', ajuste)
   refresh()
   return p.resultado.gravou ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
 }
