@@ -215,6 +215,24 @@ describe('preCalcular', () => {
     }
   })
 
+  it('registra cada execução em ai_runs, sem texto, e nada quando não escreve', async () => {
+    await db.query('delete from ai_runs')
+    await preCalcular(db, { hoje: HOJE, cliente: clienteQueRespondeBem() })
+    const linhas = await db.query<{ agente: string; modelo: string; versao_prompt: string; status: string; origem: string; chamadas: number; latencia_ms: number; restaurante_id: string | null }>(
+      'select agente, modelo, versao_prompt, status, origem, chamadas, latencia_ms, restaurante_id from ai_runs'
+    )
+    expect(linhas.rows.length).toBeGreaterThan(0)
+    for (const l of linhas.rows) {
+      expect(l).toMatchObject({ agente: 'escritor', modelo: MODELO_DE_TESTE, versao_prompt: VERSAO_PROMPT, status: 'sucesso', origem: 'pre_calculo', chamadas: 1 })
+      expect(l.latencia_ms).toBeGreaterThanOrEqual(0)
+      expect(l.restaurante_id).not.toBeNull()
+    }
+    const antes = linhas.rows.length
+    await preCalcular(db, { hoje: HOJE, escrever: false })
+    const depois = await db.query<{ n: number }>('select count(*)::int as n from ai_runs')
+    expect(depois.rows[0].n).toBe(antes)
+  })
+
   it('não reescreve cartão que o dono já decidiu', async () => {
     await db.query(
       `update acao set decisao = 'aprovada', decidida_em = now()

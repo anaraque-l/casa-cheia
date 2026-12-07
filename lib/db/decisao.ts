@@ -8,8 +8,9 @@
 // - **Decidir é uma vez só.** O `update` só pega ação com `decisao =
 //   'pendente'`. Clicar duas vezes, ou duas abas ao mesmo tempo, não troca a
 //   primeira decisão pela segunda: a segunda volta `gravou: false`.
-// - **Ajuste só do que o dono pode ajustar.** `ajuste_do_dono` é um
-//   `Partial<BeneficioCfg>`, validado com Zod antes de chegar ao banco. Campo
+// - **Ajuste só do que o dono pode ajustar.** `ajuste_do_dono` é a cartela
+//   (`Partial<BeneficioCfg>`) ou o benefício inteiro do editor, validado com
+//   Zod antes de chegar ao banco. Campo
 //   desconhecido, número fora da faixa ou ajuste vazio são barrados aqui; o
 //   banco nunca recebe jsonb que o motor não saberia ler.
 // - **Sem permissão, nada se escreve.** Mesma regra da leitura (§3.2): a
@@ -32,10 +33,10 @@ export type Decisao = 'aprovada' | 'ajustada' | 'recusada'
 const SEMANA_ISO = /^\d{4}-W\d{2}$/
 
 /**
- * O ajuste do dono: qualquer subconjunto do `BeneficioCfg`, com pelo menos um
- * campo, e nenhum campo que o `BeneficioCfg` não tenha.
+ * O ajuste da cartela: qualquer subconjunto do `BeneficioCfg`, com pelo menos
+ * um campo, e nenhum campo que o `BeneficioCfg` não tenha.
  */
-export const AjusteDoDono = z
+export const AjusteDaCartela = z
   .strictObject({
     pratoRecompensaId: z.string().min(1).max(80).nullable(),
     metaCartela: z.number().int().min(1).max(50),
@@ -49,7 +50,30 @@ export const AjusteDoDono = z
     message: 'selo inicial precisa ser menor que a meta da cartela'
   })
 
-export type AjusteDoDono = Partial<BeneficioCfg>
+/**
+ * O ajuste do benefício de horário ou de retorno, como o editor monta: o
+ * benefício inteiro, porque o dono vê e aprova o conjunto, e não um campo solto.
+ */
+export const AjusteDoBeneficio = z.strictObject({
+  tipo: z.enum(['cupom', 'cashback', 'item_gratis', 'cortesia', 'leve2pague1']),
+  valor: z.number().positive().max(10_000),
+  minimoPedido: z.number().positive().max(10_000).nullable(),
+  tetoResgatesSemana: z.number().int().min(1).max(10_000),
+  validadeDias: z.number().int().min(1).max(365),
+  periodo: z.enum(['almoco', 'jantar', 'dia_todo']),
+  diasSemana: z
+    .array(z.number().int().min(0).max(6))
+    .min(1)
+    .max(7)
+    .refine((d) => new Set(d).size === d.length, { message: 'dia repetido' })
+})
+
+export type AjusteDoBeneficio = z.infer<typeof AjusteDoBeneficio>
+
+/** O que o dono pode ajustar: a cartela, ou o benefício inteiro. */
+export const AjusteDoDono = z.union([AjusteDaCartela, AjusteDoBeneficio])
+
+export type AjusteDoDono = Partial<BeneficioCfg> | AjusteDoBeneficio
 
 export type PedidoDeDecisao = {
   restauranteId: string

@@ -12,7 +12,7 @@ import { EsquemaAmbiente } from '../ambiente'
  * Sobe a cada mudança no texto do sistema, no formato do pedido ou nos
  * modelos do texto reserva.
  */
-export const VERSAO_PROMPT = 'semana-n6-v5'
+export const VERSAO_PROMPT = 'semana-n6-v7'
 
 /**
  * A versão do motor que elegeu as frentes e calculou os números. Vai para
@@ -37,4 +37,14 @@ export function modeloDoAgente(
     throw new Error(`MODELO_AGENTE malformada: ${r.error.issues.map((i) => i.message).join('; ')}`)
   }
   return r.data
+}
+
+/**
+ * Lê `MODELO_JUIZ`, o modelo que dá nota ao texto (`lib/agente/juiz.ts`). Mesma
+ * forma de `MODELO_AGENTE`. Opcional: sem ela, o pré-cálculo roda sem juiz.
+ */
+export function modeloDoJuiz(
+  env: Record<string, string | undefined> = process.env
+): string | null {
+  return modeloDoAgente({ MODELO_AGENTE: env.MODELO_JUIZ })
 }

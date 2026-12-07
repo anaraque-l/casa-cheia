@@ -407,7 +407,7 @@ export const acao = pgTable('acao', {
   versaoMotor: text('versao_motor'),
   hashEntrada: text('hash_entrada'),
   decisao: decisaoEnum('decisao').notNull().default('pendente'),
-  ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg>>(),
+  ajusteDoDono: jsonb('ajuste_do_dono').$type<Partial<BeneficioCfg> | Record<string, unknown>>(),  // cartela ou benefício; forma conferida em decisao.ts
   decididaEm: timestamp('decidida_em', { withTimezone: true }),
   criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
@@ -465,4 +465,44 @@ export const avaliacaoSemana = pgTable('avaliacao_semana', {
   respondidaEm: timestamp('respondida_em', { withTimezone: true }).notNull().defaultNow()
 }, (t) => [
   check('ck_avaliacao_semana_iso', sql`${t.semanaIso} ~ '^[0-9]{4}-W[0-9]{2}$'`)
+])
+
+// ---------------------------------------------------------------------------
+// ai_runs — observabilidade do agente
+//
+// Uma linha por execução de IA: o escritor da semana (uma por casa e semana,
+// somando as tentativas) e o juiz (uma por chamada). Guarda quem rodou, com
+// que modelo e prompt, quanto tempo levou e se deu certo, caiu no reserva ou
+// errou. Não guarda texto do dono, nem resposta do modelo, nem dado de cliente:
+// `detalhe` é só o resumo dos achados das travas e do juiz, cortado.
+// ---------------------------------------------------------------------------
+
+export const aiRunAgenteEnum = pgEnum('ai_run_agente', ['escritor', 'juiz'])
+export const aiRunStatusEnum = pgEnum('ai_run_status', ['sucesso', 'fallback', 'erro'])
+export const aiRunOrigemEnum = pgEnum('ai_run_origem', ['pre_calculo', 'avaliacao'])
+
+export const aiRuns = pgTable('ai_runs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  agente: aiRunAgenteEnum('agente').notNull(),
+  /** `null` quando o escritor nem chamou modelo (só o reserva). */
+  modelo: text('modelo'),
+  versaoPrompt: text('versao_prompt').notNull(),
+  latenciaMs: integer('latencia_ms').notNull(),
+  status: aiRunStatusEnum('status').notNull(),
+  origem: aiRunOrigemEnum('origem').notNull(),
+  restauranteId: uuid('restaurante_id')
+    .references(() => restaurante.id, { onDelete: 'set null' }),
+  semanaIso: text('semana_iso'),
+  /** Chamadas ao modelo nesta execução: 0 a 3 no escritor, 1 no juiz. */
+  chamadas: integer('chamadas').notNull(),
+  /** A média do juiz, de 0 a 10. Só no juiz que respondeu. */
+  notaMedia: numeric('nota_media', { precision: 3, scale: 1, mode: 'number' }),
+  detalhe: text('detalhe'),
+  criadoEm: timestamp('criado_em', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+  check('ck_ai_runs_latencia', sql`${t.latenciaMs} >= 0`),
+  check('ck_ai_runs_chamadas', sql`${t.chamadas} between 0 and 3`),
+  check('ck_ai_runs_semana_iso', sql`${t.semanaIso} is null or ${t.semanaIso} ~ '^[0-9]{4}-W[0-9]{2}$'`),
+  check('ck_ai_runs_detalhe', sql`${t.detalhe} is null or length(${t.detalhe}) <= 500`),
+  index('ix_ai_runs_criado_em').on(t.criadoEm)
 ])

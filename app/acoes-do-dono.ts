@@ -67,6 +67,23 @@ export async function desfazerNoBanco(slug: string, ordem: number): Promise<Resp
 }
 
 /**
+ * O "Ajustar" que termina no editor: a ação fica "ajustada", com o benefício
+ * ou a cartela que o dono montou. A forma do ajuste é conferida em
+ * `lib/db/decisao.ts`; o que não passa volta `nao_gravou`, sem gravar nada.
+ */
+export async function ajustarNoBanco(slug: string, ordem: number, ajuste: unknown): Promise<RespostaDaDecisao> {
+  const r = await casaDoBanco(slug)
+  if (r === 'sem_banco') return { gravou: false, motivo: 'sem_banco' }
+  if (!r) return { gravou: false, motivo: 'casa_inexistente' }
+  const p = await comLimiteDoLink('decisao', () =>
+    decidirAcao(r.db, { restauranteId: r.casa.id, semanaIso: SEMANA_DAS_TELAS, ordem, decisao: 'ajustada', ajuste })
+  )
+  if (!p.liberada) return { gravou: false, motivo: p.motivo }
+  refresh()
+  return p.resultado.gravou ? { gravou: true } : { gravou: false, motivo: 'nao_gravou' }
+}
+
+/**
  * O botão "recomeçar demonstração": a semana das telas volta a pendente nas
  * casas de exemplo, e as casas criadas na entrada são apagadas.
  */
