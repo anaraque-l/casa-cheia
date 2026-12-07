@@ -21,7 +21,7 @@
 import { cookies } from 'next/headers'
 import { refresh } from 'next/cache'
 import { clienteNeon } from '@/lib/db/cliente'
-import { apagarCasaCriada, cadastrarCasa, conferirCadastro, ErroDeCadastro } from '@/lib/db/cadastro'
+import { apagarCasaCriada, apagarCasasVencidas, cadastrarCasa, conferirCadastro, ErroDeCadastro } from '@/lib/db/cadastro'
 import { SEMANA_DAS_TELAS } from '@/lib/db/telas'
 import { COOKIE_MINHA_CASA, VALIDADE_DO_COOKIE_EM_SEGUNDOS } from '@/logica/casa-criada'
 import { comLimiteDoLink } from '@/lib/privacidade/limite-do-link'
@@ -81,7 +81,6 @@ export type RespostaDoCadastro =
   | { criou: false; motivo: MotivoDaBarreira }
 
 export async function cadastrarNoBanco(
-  nome: string,
   ticket: number,
   margemPct: number,
   aceite: boolean
@@ -91,7 +90,7 @@ export async function cadastrarNoBanco(
     return { criou: false, motivo: 'invalido', mensagem: 'Marque a permissão para continuar.' }
   }
   try {
-    const dados = conferirCadastro({ nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) })
+    const dados = conferirCadastro({ ticket: Number(ticket), margemPct: Number(margemPct) })
     const db = clienteNeon()
     const loja = await cookies()
     const p = await comLimiteDoLink('cadastro', async () => {
@@ -99,6 +98,9 @@ export async function cadastrarNoBanco(
       // anterior não fica esquecida no banco.
       const anterior = loja.get(COOKIE_MINHA_CASA)?.value
       if (anterior) await apagarCasaCriada(db, anterior)
+      // O prazo da casa criada (7 dias): quem não clicou em apagar não deixa a
+      // casa no banco para sempre.
+      await apagarCasasVencidas(db)
       const hoje = new Date().toISOString().slice(0, 10)
       return cadastrarCasa(db, dados, SEMANA_DAS_TELAS, hoje, clienteDoLink())
     })

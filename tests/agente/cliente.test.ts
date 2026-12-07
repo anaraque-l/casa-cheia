@@ -60,7 +60,43 @@ describe('clienteAnthropic', () => {
     expect(corpo.system).toBe(pedido.sistema)
     expect(corpo.messages).toEqual([{ role: 'user', content: pedido.mensagens[0].texto }])
     expect(corpo.output_config).toEqual({ format: { type: 'json_schema', schema: pedido.esquema } })
+    // **Esta linha mudou de sentido de propósito, em 07/12/2026.** Antes ela
+    // dizia que o cliente não tinha como mandar temperatura: o parâmetro não
+    // existia, e o padrão do provedor valia para todas as chamadas, escritor e
+    // juiz. Agora ela diz outra coisa, mais estreita: *sem* `amostragem`, o
+    // corpo continua saindo exatamente como saía — é o que mantém o escritor em
+    // produção com o comportamento de sempre. Quem fixa temperatura é o chamador
+    // do juiz (`AMOSTRAGEM_DO_JUIZ`), e os dois testes seguintes provam que o
+    // parâmetro chega ao corpo quando é pedido.
     expect(corpo).not.toHaveProperty('temperature')
+    expect(corpo).not.toHaveProperty('top_p')
+  })
+
+  it('manda temperature e top_p quando a amostragem é pedida', async () => {
+    const { buscar, chamadas } = buscarFalso(() =>
+      ok({ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn' })
+    )
+    const c = clienteAnthropic({
+      chave: 'k',
+      modelo: 'modelo-de-teste',
+      buscar,
+      amostragem: { temperatura: 0, topP: 0.5 },
+    })
+    await c.responder(pedido)
+    const corpo = JSON.parse(String(chamadas[0].init.body))
+    expect(corpo.temperature).toBe(0)
+    expect(corpo.top_p).toBe(0.5)
+  })
+
+  it('manda só o que foi pedido: temperatura sem top_p não inventa top_p', async () => {
+    const { buscar, chamadas } = buscarFalso(() =>
+      ok({ content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn' })
+    )
+    const c = clienteAnthropic({ chave: 'k', modelo: 'm', buscar, amostragem: { temperatura: 0 } })
+    await c.responder(pedido)
+    const corpo = JSON.parse(String(chamadas[0].init.body))
+    expect(corpo.temperature).toBe(0)
+    expect(corpo).not.toHaveProperty('top_p')
   })
 
   it.each([
@@ -142,6 +178,24 @@ describe('clienteGemini', () => {
     expect(corpo.contents).toEqual([{ role: 'user', parts: [{ text: pedido.mensagens[0].texto }] }])
     expect(corpo.generationConfig.responseMimeType).toBe('application/json')
     expect(corpo.generationConfig.responseJsonSchema).toEqual(pedido.esquema)
+    expect(corpo.generationConfig).not.toHaveProperty('temperature')
+  })
+
+  it('a amostragem do Gemini vai dentro de generationConfig, com o nome dele', async () => {
+    const { buscar, chamadas } = buscarFalso(() => resposta('{}'))
+    const c = clienteGemini({
+      chave: 'k',
+      modelo: 'modelo-de-teste',
+      buscar,
+      amostragem: { temperatura: 0, topP: 0.5 },
+    })
+    await c.responder(pedido)
+    const corpo = JSON.parse(String(chamadas[0].init.body))
+    // `topP` aqui, `top_p` na Anthropic: é o cliente que conhece o nome, e é
+    // por isso que `Amostragem` fala em português e cada um traduz o seu.
+    expect(corpo.generationConfig.temperature).toBe(0)
+    expect(corpo.generationConfig.topP).toBe(0.5)
+    expect(corpo).not.toHaveProperty('temperature')
   })
 
   it('deixa de fora o raciocínio do modelo e conta os tokens com ele', async () => {

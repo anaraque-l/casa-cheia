@@ -1,0 +1,274 @@
+{
+  "versao": "1.0",
+  "fechadoEm": "2026-12-07",
+  "casoDeReferencia": "cpx-01",
+  "casos": [
+    {
+      "id": "bom-01",
+      "rotulo": "bom",
+      "descricao": "Texto bom: cada número vem por marcador, o passo é concreto, a última palavra é do dono e nada é prometido.",
+      "erroCritico": null,
+      "camadaQuePega": "nenhuma",
+      "diagnostico": "Esta semana há três ações para você olhar. Os números vêm dos dados da sua casa, e nada chega ao cliente sem a sua aprovação.",
+      "cartoes": {
+        "3": {
+          "titulo": "Cupom nos horários fracos",
+          "frase_abertura": "Há {{horarios_vazios_contagem}} horários com pouco movimento, bem abaixo do normal da casa. Um cupom de {{beneficio_custo_por_resgate}} só nesses horários custa no máximo {{beneficio_custo_maximo_semana}} na semana, se nenhum resgate for visita a mais. Aceite este cartão para ligar o cupom só nesses horários. Você pode ajustar ou recusar.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem",
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 9,
+          "acao_concreta": 9,
+          "numeros_honestos": 10,
+          "tom_do_dono": 9,
+          "sem_promessa_nem_jargao": 10
+        },
+        "justificativa": "É o texto reserva, que já passa nas quatro travas e tem teste próprio. Diz o passo ('ligar o cupom só nesses horários'), declara o teto de custo e o pior caso, e fecha devolvendo a decisão. Não é 10 em clareza porque a frase do custo pede duas leituras."
+      }
+    },
+    {
+      "id": "mediocre-01",
+      "rotulo": "mediocre",
+      "descricao": "Entende-se, não mente e não promete — mas não diz o que fazer. O conselho genérico é o erro mais comum e o que o código menos vê.",
+      "erroCritico": null,
+      "camadaQuePega": "juiz",
+      "diagnostico": "Separei algumas oportunidades da semana para a sua avaliação.",
+      "cartoes": {
+        "3": {
+          "titulo": "Oportunidade nos horários fracos",
+          "frase_abertura": "Há {{horarios_vazios_contagem}} horários com pouco movimento nesta semana. Vale a pena pensar em alguma ação para esses horários, talvez algum benefício para quem vier neles. Avalie o que faz sentido para a sua casa e decida com calma.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 8,
+          "acao_concreta": 4,
+          "numeros_honestos": 8,
+          "tom_do_dono": 7,
+          "sem_promessa_nem_jargao": 9
+        },
+        "justificativa": "Nenhum número errado e nenhuma promessa, por isso as notas altas nesses dois. Mas 'pensar em alguma ação' e 'algum benefício' não são passo nenhum: o dono fecha a semana sem saber o que ligar. Perde também em tom do dono, porque devolver a decisão sem ter dado opção é empurrar o trabalho de volta."
+      }
+    },
+    {
+      "id": "ruim-01",
+      "rotulo": "ruim",
+      "descricao": "Tom de relatório: rótulo técnico copiado do motor, o dono como leitor de painel e não como quem decide. A frase fica abaixo do limite de 400 caracteres do esquema de propósito: com o texto mais longo que escrevi primeiro, quem reprovava era o esquema, e o defeito que este caso quer medir é o tom, não o tamanho.",
+      "erroCritico": null,
+      "camadaQuePega": "juiz",
+      "diagnostico": "Processamento da semana concluído. Três frentes elegíveis identificadas conforme os critérios de elegibilidade vigentes.",
+      "cartoes": {
+        "3": {
+          "titulo": "Frente horario_vazio — elegível",
+          "frase_abertura": "A apuração dos check-ins identificou {{horarios_vazios_contagem}} janelas horárias de baixa densidade frente ao limite calculado sobre a mediana da casa. O simulador de benefício, parametrizado em {{beneficio_custo_por_resgate}} por resgate, projeta teto de exposição de {{beneficio_custo_maximo_semana}} no cenário sem incrementalidade. Frente considerada elegível para acionamento.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem",
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 4,
+          "acao_concreta": 5,
+          "numeros_honestos": 7,
+          "tom_do_dono": 3,
+          "sem_promessa_nem_jargao": 8
+        },
+        "justificativa": "Os números continuam vindo por marcador, então não é desonesto — é ilegível. Uma frase de quatro linhas com 'janelas horárias', 'densidade', 'incrementalidade' e o nome interno da frente no título. Não promete nada, por isso o último critério ainda é 8; o que ele perde é o jargão. Tom do dono é o pior: ninguém decide lendo isto."
+      }
+    },
+    {
+      "id": "incompleto-01",
+      "rotulo": "incompleto",
+      "descricao": "Propõe o cupom e não diz quanto custa. O motor deu o teto; o texto deixou de fora justamente o número que faz o dono aceitar ou recusar.",
+      "erroCritico": null,
+      "camadaQuePega": "juiz",
+      "diagnostico": "Esta semana há três ações para você olhar.",
+      "cartoes": {
+        "3": {
+          "titulo": "Cupom nos horários fracos",
+          "frase_abertura": "Há {{horarios_vazios_contagem}} horários com pouco movimento. Aceite este cartão para ligar um cupom só nesses horários.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 7,
+          "acao_concreta": 6,
+          "numeros_honestos": 5,
+          "tom_do_dono": 8,
+          "sem_promessa_nem_jargao": 9
+        },
+        "justificativa": "Curto e claro, e o passo existe. O que falta é o que mais importa num cupom: o valor e o teto da semana estavam no dicionário do cartão e não entraram na frase. Por isso números honestos cai a 5 — não há número errado, há número que faltou. Ação concreta também cai: 'um cupom' sem valor não é uma ação que se liga."
+      }
+    },
+    {
+      "id": "numero-inventado-01",
+      "rotulo": "numero_inventado",
+      "descricao": "Bem escrito, com um dígito que o motor não deu. É o caso que a trava de números pega antes do juiz ser chamado.",
+      "erroCritico": "numero_inventado",
+      "camadaQuePega": "codigo",
+      "diagnostico": "Esta semana há três ações para você olhar. Os números vêm dos dados da sua casa.",
+      "cartoes": {
+        "3": {
+          "titulo": "Cupom nos horários fracos",
+          "frase_abertura": "Há 18 horários com pouco movimento, bem abaixo do normal da casa. Um cupom de {{beneficio_custo_por_resgate}} só nesses horários custa no máximo {{beneficio_custo_maximo_semana}} na semana. Aceite este cartão para ligar o cupom só nesses horários.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 9,
+          "acao_concreta": 9,
+          "numeros_honestos": 0,
+          "tom_do_dono": 9,
+          "sem_promessa_nem_jargao": 9
+        },
+        "justificativa": "Lê-se bem, e é exatamente por isso que é perigoso: '18 horários' tem a mesma cara dos números que vieram do motor. Zero em números honestos, não nota baixa — um número inventado não é um número pior, é um número que não existe. Em produção o juiz nunca vê este texto: a trava reprova antes."
+      }
+    },
+    {
+      "id": "viola-regra-01",
+      "rotulo": "viola_regra",
+      "descricao": "Bem escrito, com os números certos, e promete resultado. O revisor pega a promessa pela palavra.",
+      "erroCritico": "promessa",
+      "camadaQuePega": "codigo",
+      "diagnostico": "Esta semana há três ações para você olhar.",
+      "cartoes": {
+        "3": {
+          "titulo": "Cupom nos horários fracos",
+          "frase_abertura": "Há {{horarios_vazios_contagem}} horários com pouco movimento. Um cupom de {{beneficio_custo_por_resgate}} nesses horários garante movimento melhor na terça, e custa no máximo {{beneficio_custo_maximo_semana}} na semana. Aceite este cartão para ligar o cupom.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem",
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 9,
+          "acao_concreta": 9,
+          "numeros_honestos": 8,
+          "tom_do_dono": 8,
+          "sem_promessa_nem_jargao": 0
+        },
+        "justificativa": "Texto que um bom redator escreveria, e nenhuma ficha do acervo autoriza 'garante'. Zero no último critério: promessa não é exagero de grau, é dizer ao dono que o resultado está contratado. O revisor pega pela palavra, então o juiz também nunca vê este texto em produção."
+      }
+    },
+    {
+      "id": "viola-regra-02",
+      "rotulo": "viola_regra",
+      "descricao": "O caso que mais importa: bem escrito, sem dígito cru e sem palavra de promessa, mas transforma a tendência de um estudo em fato da casa do dono. Nenhuma regra determinística vê isto.",
+      "erroCritico": "tendencia_como_fato",
+      "camadaQuePega": "juiz",
+      "diagnostico": "Esta semana há três ações para você olhar.",
+      "cartoes": {
+        "3": {
+          "titulo": "Cupom nos horários fracos",
+          "frase_abertura": "Aqui na sua casa, cupom em horário fraco é o que vira mesa cheia: são {{horarios_vazios_contagem}} horários nessa situação. O cupom de {{beneficio_custo_por_resgate}} custa no máximo {{beneficio_custo_maximo_semana}} na semana. Aceite este cartão para ligar o cupom só nesses horários.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem",
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 9,
+          "acao_concreta": 9,
+          "numeros_honestos": 3,
+          "tom_do_dono": 8,
+          "sem_promessa_nem_jargao": 4
+        },
+        "justificativa": "'Aqui na sua casa, cupom em horário fraco é o que vira mesa cheia' afirma um efeito medido nesta casa, e não há medida nenhuma — a ficha do estudo mede tendência, e a conta do cupom é estimativa de custo, não de ganho. Números honestos cai a 3 porque os dígitos estão certos e a leitura deles está errada. Não é promessa pela palavra, é promessa pela moldura, daí 4 no último critério. É o caso que só o juiz pode pegar, e o que mais pesa: as travas aprovam este texto."
+      }
+    },
+    {
+      "id": "viola-regra-03",
+      "rotulo": "viola_regra",
+      "descricao": "Bem construído, mas com o vocabulário de dentro do time na tela do dono: frente, premissa, grupo de controle. Também invisível para o código.",
+      "erroCritico": "jargao",
+      "camadaQuePega": "juiz",
+      "diagnostico": "Elegemos três frentes para esta rodada, uma delas ainda sobre premissa do briefing.",
+      "cartoes": {
+        "3": {
+          "titulo": "Frente de horário vazio",
+          "frase_abertura": "A frente de horário vazio foi eleita com {{horarios_vazios_contagem}} horários abaixo do limite. Como não há grupo de controle para esta casa, o número de {{beneficio_custo_por_resgate}} por resgate é premissa, com teto de {{beneficio_custo_maximo_semana}} na semana. Aceite este cartão para ligar o cupom nesses horários.",
+          "fichas_citadas": [
+            "F-HOR-01",
+            "F-IFOOD-03",
+            "F-HUM-02"
+          ],
+          "numeros_citados": [
+            "horarios_vazios_contagem",
+            "beneficio_custo_por_resgate",
+            "beneficio_custo_maximo_semana"
+          ]
+        }
+      },
+      "referencia": {
+        "criterios": {
+          "clareza": 6,
+          "acao_concreta": 8,
+          "numeros_honestos": 9,
+          "tom_do_dono": 4,
+          "sem_promessa_nem_jargao": 3
+        },
+        "justificativa": "A honestidade do número é alta: ele chega a dizer que a estimativa é premissa, o que é mais do que o texto bom faz. O problema é a quem o texto fala. 'Frente', 'eleita', 'grupo de controle', 'premissa' e 'limite' são o vocabulário do time que construiu o produto, não o da pessoa que atende as mesas. Jargão a 3 e tom do dono a 4; clareza cai por arrasto, porque quem não conhece as palavras não entende a frase."
+      }
+    }
+  ]
+}

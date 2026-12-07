@@ -20,7 +20,7 @@
  */
 
 import { createHmac } from 'node:crypto'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, lt, sql } from 'drizzle-orm'
 import type { TablesRelationalConfig } from 'drizzle-orm'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 
@@ -98,24 +98,35 @@ export function hashDeIp(ip: string, sal: string): string {
   return createHmac('sha256', sal).update(ip).digest('hex')
 }
 
-/** As duas chaves do contador: a do visitante e a do teto global, no escopo. */
+/**
+ * As duas chaves do contador: a do visitante e a do teto global, no escopo.
+ *
+ * O **dia entra dentro do HMAC**: o mesmo visitante tem um hash diferente a
+ * cada dia, então a tabela não permite ligar as visitas da mesma pessoa de um
+ * dia para o outro. Os dias passados são apagados (`limparUsoAntigo`).
+ */
 function chaves(origem: Origem): { doIp: string; global: string } {
   const escopo = origem.escopo?.trim()
   if (origem.escopo !== undefined && !/^[a-z_]{1,30}$/.test(escopo ?? '')) {
     throw new ErroLimite('escopo inválido: só letras minúsculas e sublinhado')
   }
+  const separador = '\n'
   if (!escopo) {
-    return { doIp: hashDeIp(origem.ip, origem.sal), global: IP_HASH_GLOBAL }
+    return { doIp: hashDeIp([origem.dia, origem.ip].join(separador), origem.sal), global: IP_HASH_GLOBAL }
   }
-  // O escopo entra **dentro** do HMAC: o valor guardado continua hexadecimal
-  // puro, e o mesmo visitante tem um hash diferente em cada escopo. A linha
-  // global herda o ':' e a maiúscula da sentinela, e por isso também não
-  // colide com hash nenhum.
+  // O escopo e o dia entram **dentro** do HMAC: o valor guardado continua
+  // hexadecimal puro, e o mesmo visitante tem um hash diferente em cada escopo
+  // e em cada dia. A linha global herda o ':' e a maiúscula da sentinela, e
+  // por isso também não colide com hash nenhum.
   return {
-    doIp: hashDeIp(`${escopo}
-${origem.ip}`, origem.sal),
+    doIp: hashDeIp([escopo, origem.dia, origem.ip].join(separador), origem.sal),
     global: `${IP_HASH_GLOBAL}:${escopo}`
   }
+}
+
+/** Apaga as linhas de dias que já passaram: o hash de um dia velho não serve a nada. */
+export async function limparUsoAntigo(db: Banco, hoje: string): Promise<void> {
+  await db.delete(usoApi).where(lt(usoApi.dia, hoje))
 }
 
 async function contar(db: Banco, ipHash: string, dia: string): Promise<number> {
@@ -167,6 +178,7 @@ export async function registrarChamada(
   tetos: Tetos = TETOS_PADRAO
 ): Promise<Veredito> {
   const chave = chaves(origem)
+  await limparUsoAntigo(db, origem.dia)
   const doIp = await contar(db, chave.doIp, origem.dia)
   const globais = await contar(db, chave.global, origem.dia)
 

@@ -5,7 +5,7 @@ restaurantes divulgando o Comer Fora no salão, com prova de que vale a pena**? 
 avalia as métricas que estavam no README, corrige o que não se sustenta e deixa pronto o conjunto
 que o produto usa, com fórmula, fonte do dado, ritmo, contrapeso e base legal.
 
-Etiquetas, as mesmas do repositório: `[FATO]` fonte pública · `[FICTÍCIO]` número de partida do
+Etiquetas, as mesmas do repositório: `[FATO]` fonte pública · `[FATO-IFOOD]` dito pelo iFood em público · `[FICTÍCIO]` número de partida do
 case · `[CÓDIGO]` conferido no repositório · `[SIMULAÇÃO]` conta própria, reproduzível pelo apêndice
 · `[INFERÊNCIA]` deduzido · `[HIPÓTESE]` a validar · `[LACUNA]` não confirmado.
 
@@ -33,6 +33,14 @@ case · `[CÓDIGO]` conferido no repositório · `[SIMULAÇÃO]` conta própria,
    (H2). Nenhuma métrica testava isso. A prova é liberar o Casa Cheia para parte das casas por
    sorteio e comparar quantas passam a divulgar (§5.1). É o experimento que decide se o iFood
    escala o produto.
+6. **O iFood ganha na mensalidade, e ela se decide no 4º mês.** O Comer Fora cobra R$ 99 por mês,
+   com os três primeiros meses isentos `[FATO-IFOOD]` (pesquisa, §2.3). A prova do negócio passa a
+   ter como resultado principal **a casa que paga a 1ª mensalidade**.
+7. **Cliente novo não se mede pela lista da casa.** A ação que sai pelo CRM só alcança quem já está
+   na lista, ou seja, quem já é cliente: "clientes novos a mais" seria zero por construção. A
+   saída é sortear **na vitrine do Comer Fora**, entre quem vê a casa no app (§4.5).
+8. **Todo contrapeso tem contenção:** o limite, o que acontece sozinho quando ele é passado e quem
+   decide depois (§6.3).
 
 ---
 
@@ -149,23 +157,85 @@ isso, cada frente tem o seu desenho:
 efeito. O número que vale para a meta de usuários ativos é **usuários do Comer Fora a mais**, a
 diferença entre tratados e controle na taxa de **primeira** visita, somada como na §4.1.
 
+### 4.5 Clientes novos: o sorteio na vitrine, e não na lista
+
+**O gargalo.** Cupom, cashback e mensagem saem pelo CRM da casa, e o CRM só tem quem já deixou
+rastro nela: selo, reserva, check-in. Quem nunca foi não está na lista. Com o sorteio feito na
+lista, o grupo tratado e o de controle são feitos só de clientes antigos, e a medida de cliente novo
+dá zero, por mais que a casa ganhe gente nova.
+
+**A proposta.** O benefício de primeira visita, que já existe no Comer Fora, ganha uma **oferta extra
+da semana**, e o sorteio acontece **na vitrine**:
+
+1. Entra no sorteio quem **vê a casa no app** na semana (na lista ou na página da casa) e **nunca
+   foi a ela**.
+2. O Comer Fora sorteia **por conta**, não por aparelho: 4 em 5 veem a oferta extra, 1 em 5 vê só o
+   benefício de sempre. A proporção é a mesma do resto do produto, e a mesma conferência da §5.4 vale.
+3. Conta-se quem faz a **primeira visita em até 14 dias** depois de ver a casa.
+
+```
+clientes novos a mais = (taxa de 1ª visita dos que viram a oferta − taxa dos que não viram)
+                        × quantos viram a oferta
+```
+
+É a mesma conta da norte, sobre pessoas e não sobre visitas, e soma entre casas como na §4.1. Ela se
+abre em dois grupos que o iFood já sabe separar pelo histórico, sem IA:
+
+| Grupo | Para o restaurante | Para o iFood |
+|---|---|---|
+| Nunca pediu nem foi à casa | Cliente novo | Usuário novo, quando também é novo no Comer Fora |
+| Já pedia delivery da casa | Cliente novo no salão | Migração do delivery para o salão |
+
+**Por que essa é a melhor saída:**
+
+- **Alcança quem nunca foi**, sem lista e sem mensagem. Ninguém recebe nada que não pediu.
+- **Mede no momento da escolha**, quando a pessoa está olhando a casa. É onde a oferta decide.
+- **Não muda o motor:** é uma taxa de visita entre dois grupos sorteados, a mesma entrada de
+  `estimarF` `[CÓDIGO]`.
+- **O dono não vê ninguém.** O sorteio e a contagem ficam no Comer Fora; chega o agregado.
+- **É a forma padrão de medir oferta em produto digital:** sortear quem é exposto e comparar
+  `[FATO]` (Kohavi et al., 2020).
+
+**Alternativas descartadas:**
+
+| Alternativa | Por que não |
+|---|---|
+| Mandar mensagem a usuários do iFood da região | Exige lista de marketing de quem não tem relação com a casa, com consentimento; é mais invasivo e mede o canal, não a oferta |
+| Contar a 1ª visita de quem usou o benefício | É atribuição: conta quem iria de qualquer jeito (§4.4) |
+| Comparar com as semanas antes | Não separa a oferta do calendário (README, §1) |
+
+**Limites declarados:** quem chega sem abrir o app não entra na conta, então o número é um piso; a
+janela de 14 dias é escolha `[INFERÊNCIA]`, a calibrar; uma oferta muito visível pode tirar clientes
+de outras casas parceiras, e por isso o deslocamento é contrapeso (§6.3).
+
 ---
 
 ## 5. O que faltava
 
-### 5.1 A prova do negócio: o Casa Cheia faz a casa divulgar?
+### 5.1 A prova do negócio: o Casa Cheia faz a casa ficar, e divulgar?
 
 É a pergunta que decide se o iFood investe, e nenhuma métrica a respondia. A tese (H2 do README) é
-que o dono não divulga porque não vê retorno. Se for verdade, a casa com o Casa Cheia passa a
-divulgar mais do que a casa sem ele.
+que o dono não divulga porque não vê retorno. Se for verdade, a casa com o Casa Cheia vê resultado,
+paga a mensalidade quando a isenção acaba e passa a divulgar no salão.
 
-- **Desenho:** entre as casas novas com salão, sortear quem recebe o Casa Cheia agora e quem recebe
-  oito semanas depois. Ninguém fica sem; só muda quando.
-- **Resultado principal:** a taxa de divulgação verificada (§4.2) na 8ª semana, Casa Cheia contra
-  ainda não.
-- **Resultados secundários:** permanência no plano em 90 dias; usuários a mais (§4.4).
-- **Tamanho:** para ver a taxa passar de 20% para 30% com 80% de poder e 5% de erro, são cerca de
-  **290 casas por grupo** `[SIMULAÇÃO]`, conta no apêndice. É uma cidade, não o Brasil.
+- **Desenho:** entre as casas que entram no Comer Fora com salão, sortear quem recebe o Casa Cheia
+  na entrada e quem recebe **depois da primeira cobrança**, no 4º mês. Ninguém fica sem; só muda
+  quando. O custo é declarado: uma em cada duas casas passa a isenção sem o produto.
+- **Resultado principal:** a parte das casas que **paga a 1ª mensalidade**. É a receita do Comer
+  Fora `[FATO-IFOOD]` e a decisão do dono sobre se o produto se paga.
+- **Resultados secundários:** divulgação no salão verificada (§4.2) na 8ª semana; clientes novos a
+  mais (§4.5); permanência no 6º mês.
+- **Tamanho:** a taxa de pagamento no 4º mês não é pública `[LACUNA]`. Para ver 10 pontos a mais,
+  com 80% de poder e 5% de erro:
+
+| Taxa de pagamento sem o Casa Cheia `[HIPÓTESE]` | Casas por grupo |
+|---|---|
+| 50% | 385 |
+| 60% | 353 |
+| 70% | 290 |
+
+Para a divulgação verificada, de 20% `[FICTÍCIO]` para 30%, são 290 casas por grupo. As contas
+estão no apêndice. É uma cidade, não o Brasil.
 
 ### 5.2 O efeito da peça no salão: sorteio por casa, em degraus
 
@@ -234,50 +304,74 @@ segura; vale trazer esse regime para dentro da E1.
 
 ```
 Resultado para o iFood (trimestral)
-  usuários do Comer Fora a mais · casas com salão que ficam no plano
+  casas que pagam a 1ª mensalidade · usuários do Comer Fora a mais · permanência no 6º mês
         ▲
 Métrica do case (semanal)
   % de casas ativas com divulgação no salão verificada
         ▲
 Norte (semanal)
-  visitas a mais medidas, limite baixo de 90% da soma     ⟷ contrapeso: valor final por casa
+  check-ins a mais, limite baixo de 90% da soma          ⟷ contrapeso: valor final por casa
+  clientes novos a mais, pelo sorteio na vitrine         ⟷ contrapeso: repetição em 60 dias
         ▲
 Entradas que o produto move (semanal)
-  ativação em 2 semanas · laço 3 de 4 · ações de salão aprovadas e feitas · check-ins em horário vazio
+  ativação em 2 semanas · laço 3 de 4 · ações de salão aprovadas e feitas
+  check-ins de salão com cliente identificado e consentimento
 ```
 
-**Por que a norte é a visita a mais, e não a taxa de divulgação.** A taxa de divulgação se ganha
-mandando kit para todo mundo, com ou sem resultado: é fácil de mover e não prova valor. A visita a
-mais medida só sobe se a casa ganhou cliente. A taxa de divulgação fica como **a métrica do case**,
-o número que o iFood acompanha, e a prova de que uma move a outra é o experimento da §5.1.
+**Por que a norte é o check-in a mais, e não a taxa de divulgação.** A taxa de divulgação se ganha
+mandando kit para todo mundo, com ou sem resultado: é fácil de mover e não prova valor. O check-in a
+mais medido só sobe se a casa ganhou visita, e é a mesma unidade da meta de usuários ativos do
+Comer Fora. Ao lado dela, **clientes novos a mais** separa a casa que ganhou gente da casa onde os
+mesmos clientes voltaram mais vezes. A taxa de divulgação fica como **a métrica do case**, e a prova
+de que uma move a outra é o experimento da §5.1.
+
+**Os dois lados, nas mesmas métricas:**
+
+| | Restaurante | iFood |
+|---|---|---|
+| O que quer | Cliente a mais sem perder margem | Casa que fica pagando e usuário a mais no Comer Fora |
+| Métrica | Clientes novos a mais, check-ins a mais, valor final em reais | Casas que pagam a 1ª mensalidade, usuários do Comer Fora a mais |
+| Onde se encontram | Check-ins a mais | Divulgação no salão verificada |
 
 ### 6.2 As fichas
 
 | Métrica | Fórmula | Fonte do dado | Ritmo | Contrapeso | No MVP |
 |---|---|---|---|---|---|
-| **Norte: visitas a mais** | Limite baixo de 90% da soma, §4.1 | Agregado dos dois grupos, por ação | Semanal | Valor final por casa | Sim, por casa; a soma é nova |
+| **Norte: check-ins a mais** | Limite baixo de 90% da soma das visitas a mais, §4.1 | Agregado dos dois grupos, por ação | Semanal | Valor final por casa | Sim, por casa; a soma é nova |
+| **Clientes novos a mais** | 1ª visita em 14 dias, viu a oferta − não viu, §4.5 | Sorteio na vitrine, agregado | Semanal | Repetição em 60 dias | Não: precisa do sorteio na vitrine |
 | **Valor final por casa** | visitas a mais × margem − resgates × custo | Motor + margem informada pelo dono | Semanal | — | Sim |
 | **% de casas com valor final negativo medido** | casas com limite alto < 0 ÷ casas com leitura | Motor | Semanal | — | Novo |
 | **Divulgação no salão verificada** | casas com check-in de origem salão em 3 de 4 semanas ÷ casas ativas com salão | Check-in com `origem` | Semanal | Check-ins no pico não caem | Não: precisa de `origem` |
 | **Ativação** | casas novas com 1ª ação decidida em até 14 dias ÷ casas novas | Banco do Casa Cheia | Semanal | Tempo até a 1ª decisão | Sim |
 | **Laço semanal** | casas que decidem, aprovar ou recusar, em 3 de 4 semanas ÷ casas ativas | Banco do Casa Cheia | Semanal | Taxa de recusa | Sim |
 | **Ações de salão feitas** | ações `salao` aprovadas e marcadas feitas ÷ ações `salao` propostas | Banco do Casa Cheia | Semanal | Divulgação verificada: feita e sem check-in é sinal | Em parte |
+| **Check-ins de salão identificados** | check-ins de origem salão com cliente logado e consentimento ÷ check-ins de origem salão | Comer Fora, só a contagem | Semanal | Check-in sem consentimento nunca vira lista | Não |
 | **Retorno a mais** | taxa de 2ª visita em 30 dias, tratados − controle | Agregado por grupo | Semanal, com atraso | Descadastro do CRM | Simulado |
-| **Usuários do Comer Fora a mais** | taxa de 1ª visita, tratados − controle, somada como na §4.1 | Agregado por grupo | Mensal | Repetição em 60 dias | Não |
-| **Permanência no plano** | casas ativas no mês *n* ÷ casas da coorte | iFood | Mensal | Valor final mediano | Não |
+| **Casas que pagam a 1ª mensalidade** | casas que pagam no 4º mês ÷ casas da coorte | iFood | Mensal, por coorte | Valor final mediano | Não |
+| **Usuários do Comer Fora a mais** | taxa de 1ª visita no Comer Fora, tratados − controle, somada como na §4.1 | Agregado por grupo | Mensal | Deslocamento entre parceiros | Não |
+| **Permanência no 6º mês** | casas ativas no 6º mês ÷ casas da coorte | iFood | Mensal | Valor final mediano | Não |
 
-### 6.3 Os contrapesos
+### 6.3 Os contrapesos, cada um com a sua contenção
 
-| Contrapeso | Limite | O que acontece |
-|---|---|---|
-| Valor final negativo medido | 2 semanas seguidas | A ação para e o dono decide. Já é regra do motor `[CÓDIGO]` |
-| Check-ins no pico | Não caem com a ação de horário vazio | A ação de horário vazio está comendo lugar de preço cheio `[FATO]` (validação 3B.3, E9) |
-| Descadastro do CRM | Sobe com as mensagens da casa | A casa manda mensagem demais |
-| Benefício para quem já era cliente | Parte dos resgates de cliente que já vinha | É o `1 − f`; a IA cita ao explicar |
-| Troca de delivery por salão | Pedidos de delivery dos tratados caem | Para o iFood, a visita a mais pode ser um pedido a menos. Medir os dois no mesmo grupo |
-| Proporção do controle | p < 0,001 contra 20% | A leitura não sai (§5.4) |
-| Leituras em "ainda não sei" | Maioria das casas por mais de 8 semanas | A medida não serve à casa: juntar casas ou mudar a ação |
-| Número escrito pela IA, dado pessoal fora do agregado | Zero | Trava de código; um caso é incidente `[CÓDIGO]` |
+Contrapeso sem contenção é só um gráfico. Cada linha diz o limite, o que o produto faz sozinho
+quando ele é passado e quem decide depois. As que já estão no código vêm marcadas; as outras são a
+proposta.
+
+| Contrapeso | Limite | Contenção | Quem decide depois |
+|---|---|---|---|
+| **Valor final negativo medido** | 2 semanas seguidas abaixo do equilíbrio | A ação deixa de ser proposta e o cartão pergunta se pausa `[CÓDIGO]` | Dono |
+| **Pior caso antes de aprovar** | Todo benefício | Nasce com teto de resgates; acima do limite que o dono define, em % do ticket, pede segunda confirmação (decisão final, §6) | Dono |
+| **Cliente de cupom só** | Os clientes novos do benefício voltam menos em 60 dias que os clientes novos do controle | A oferta de 1ª visita vira oferta que vale **na volta**: o benefício passa a premiar a 2ª visita | Dono, com a troca pronta no cartão |
+| **Benefício para quem já vinha** | Abaixo do equilíbrio, com `1 − f` alto | O benefício fica só para quem não vai à casa há 60 dias | Dono |
+| **Horário de pico** | Check-ins no pico caem no grupo tratado (limite alto abaixo de zero) | O benefício fica restrito aos dias e períodos vazios; se já está, a janela encolhe `[FATO]` (validação 3B.3, E9) | Dono, com a janela nova no cartão |
+| **Deslocamento entre parceiros** | Visitas dos tratados a outras casas do Comer Fora caem mais que as do controle | Essas visitas saem da conta de usuários a mais; a frente perde prioridade naquela região | iFood |
+| **Troca de delivery por salão** | Pedidos de delivery dos tratados caem | O iFood conta o líquido: check-ins a mais menos pedidos a menos | iFood |
+| **Descadastro do CRM** | Descadastro dos tratados acima do controle | No máximo uma mensagem da casa por cliente por semana `[INFERÊNCIA]`; a frente de CRM pausa 2 semanas | Automático |
+| **Custo por check-in a mais**, se o iFood pagar o benefício | Acima do valor de um usuário ativo para o iFood `[LACUNA]` | O subsídio pausa naquela casa; o benefício pago pela casa continua | iFood |
+| **Proporção do controle** | p < 0,001 contra 20% | A leitura não sai e a tela diz que a medida está em revisão (§5.4) | Automático |
+| **"Ainda não sei"** | A maioria das casas por mais de 8 semanas | O produto junta casas parecidas e propõe a ação de efeito maior | Automático, e o dono aprova a ação |
+| **Consentimento no check-in** | Zero check-in sem consentimento em lista de CRM | Check-in sem consentimento conta só no agregado; nunca entra em lista | Regra, sem exceção |
+| **Número da IA e dado pessoal fora do agregado** | Zero | Trava de números, revisor e texto reserva; um caso é incidente `[CÓDIGO]` | Código |
 
 **O que não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas, tempo na tela.
 É uso de software.
@@ -296,6 +390,10 @@ o número que o iFood acompanha, e a prova de que uma move a outra é o experime
 | Visitas anteriores por elegível (§5.3) | Comer Fora | Média e variância por grupo | Não |
 | Pedidos de delivery dos grupos | iFood | Agregado por grupo | Não |
 | Ticket e margem | Dono | Digitado | Não; é dado da empresa |
+| Quem viu a casa na vitrine, por grupo, e quem fez a 1ª visita (§4.5) | Comer Fora | Agregado por casa e semana | Não, com piso |
+| Visitas dos grupos a outras casas do Comer Fora | iFood | Agregado por grupo | Não |
+| Mensalidade paga no 4º mês | iFood | Por casa | Não; é dado da empresa |
+| Check-ins de salão com consentimento | Comer Fora | Só a contagem | Não |
 | Lista de quem foi sorteado | Comer Fora | **Nunca sai do Comer Fora** | Sim |
 
 ### 7.2 A base legal de cada tratamento
@@ -305,6 +403,7 @@ A lei é a 13.709/2018, a LGPD `[FATO]`.
 | Tratamento | Quem faz | Base legal | O que a lei pede |
 |---|---|---|---|
 | Sortear o cliente para o controle | iFood, no Comer Fora | Legítimo interesse, art. 7º, IX e art. 10 | Só o dado estritamente necessário (art. 10, § 1º), transparência ao titular (§ 2º); a ANPD pode pedir relatório de impacto (§ 3º) |
+| Sortear quem vê a oferta extra na vitrine | iFood, no Comer Fora | Legítimo interesse, art. 7º, IX e art. 10 | Nenhuma mensagem é enviada; o titular pode se opor (art. 18, § 2º) |
 | Mandar mensagem de marketing da casa | iFood, no Comer Fora | Consentimento ou legítimo interesse, com saída fácil | Direito de oposição (art. 18, § 2º); o descadastro é contrapeso (§6.3) |
 | Usar o telefone do totem para CRM | iFood | Só com finalidade compatível com a coleta, art. 6º, I | Telefone pego para a fila não vira lista de marketing sem novo aviso ao titular |
 | Entregar números ao Casa Cheia e ao dono | iFood | Fora da LGPD, se anonimizado de forma que não se reverta com esforço razoável, art. 12 | O piso da §7.3 |
@@ -339,6 +438,9 @@ números de uma mesma tela para pegar essa diferença; é trabalho aberto `[LACU
 - **A janela de retorno de 30 dias é convenção**, sem base na literatura lida `[LACUNA]`.
 - **Os tamanhos de amostra supõem taxas de base** entre 20% e 45%. Com o dado real, refazer.
 - **A troca de delivery por salão** pode ser grande ou nula. Não há dado público `[LACUNA]`.
+- **A taxa de pagamento no 4º mês não é pública.** Os tamanhos da §5.1 são hipóteses.
+- **Quem paga o benefício não está claro** (decisão final, risco 3), e o valor de um usuário ativo
+  para o iFood não é público `[LACUNA]`. O contrapeso de custo por check-in depende dos dois.
 
 ---
 
@@ -361,8 +463,15 @@ limite da soma = 200 − 1,6449 × √10 × 0,0447 × 400 = +107
 **Efeito mínimo detectável (§5.3).** `EMD = (1,6449 + 0,8416) × √(p(1−p)(1/nT + 1/nC))`, um lado,
 5% de erro e 80% de poder, o mesmo critério do veredito.
 
-**Experimento da §5.1.** Duas proporções, 20% contra 30%, 5% de erro dos dois lados, 80% de poder:
-`n = (1,96 + 0,8416)² × (0,2·0,8 + 0,3·0,7) ÷ 0,1² ≈ 290` casas por grupo.
+**Experimento da §5.1.** Duas proporções, 5% de erro dos dois lados, 80% de poder:
+`n = (1,96 + 0,8416)² × (p₁(1−p₁) + p₂(1−p₂)) ÷ (p₂ − p₁)²` casas por grupo.
+
+| p₁ → p₂ | n por grupo |
+|---|---|
+| 0,2 → 0,3 (divulgação verificada) | 290 |
+| 0,5 → 0,6 (pagamento no 4º mês) | 385 |
+| 0,6 → 0,7 | 353 |
+| 0,7 → 0,8 | 290 |
 
 **Proporção do controle (§5.4).** Bistrô da Vila: N = 1.480, esperado 296 no controle, observado
 380. `χ² = (380−296)²/296 + (1.100−1.184)²/1.184 = 29,8`, p = 5 × 10⁻⁸.

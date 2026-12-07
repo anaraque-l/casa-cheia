@@ -10,6 +10,8 @@ import { casaPorSlug, listarCasas } from '../../lib/db/leitura'
 import {
   apagarCasaCriada,
   apagarCasasCriadas,
+  apagarCasasVencidas,
+  nomeDaCasaCriada,
   cadastrarCasa,
   conferirCadastro,
   ErroDeCadastro,
@@ -35,22 +37,18 @@ afterAll(async () => {
 })
 
 describe('conferirCadastro', () => {
-  it('limpa espaços e arredonda', () => {
-    expect(conferirCadastro({ nome: '  Bar   do Zé ', ticket: 45.678, margemPct: 32.4 })).toEqual({
-      nome: 'Bar do Zé',
+  it('arredonda o ticket e a margem', () => {
+    expect(conferirCadastro({ ticket: 45.678, margemPct: 32.4 })).toEqual({
       ticket: 45.68,
       margemPct: 32,
     })
   })
 
   it.each([
-    [{ nome: 'A', ticket: 50, margemPct: 30 }],
-    [{ nome: 'Bar 21 98765-4321', ticket: 50, margemPct: 30 }],
-    [{ nome: 'contato@bar.com', ticket: 50, margemPct: 30 }],
-    [{ nome: 'Bar', ticket: 0, margemPct: 30 }],
-    [{ nome: 'Bar', ticket: 50, margemPct: 0 }],
-    [{ nome: 'Bar', ticket: 50, margemPct: 101 }],
-    [{ nome: 'Bar', ticket: Number.NaN, margemPct: 30 }],
+    [{ ticket: 0, margemPct: 30 }],
+    [{ ticket: 50, margemPct: 0 }],
+    [{ ticket: 50, margemPct: 101 }],
+    [{ ticket: Number.NaN, margemPct: 30 }],
   ])('recusa %j', (d) => {
     expect(() => conferirCadastro(d)).toThrow(ErroDeCadastro)
   })
@@ -58,11 +56,12 @@ describe('conferirCadastro', () => {
 
 describe('cadastrarCasa', () => {
   it('cria a casa com permissão, ticket e margem, e grava a primeira semana', async () => {
-    const slug = await cadastrarCasa(db, { nome: 'Bar da Esquina', ticket: 55, margemPct: 28 }, SEMANA, HOJE)
+    const slug = await cadastrarCasa(db, { ticket: 55, margemPct: 28 }, SEMANA, HOJE)
     expect(slug.startsWith(PREFIXO_DA_CASA_CRIADA)).toBe(true)
 
     const casa = (await casaPorSlug(db, slug))!
-    expect(casa.nome).toBe('Bar da Esquina')
+    expect(casa.nome).toBe(nomeDaCasaCriada(slug))
+    expect(casa.nome).toMatch(/^Sua casa [0-9A-F]{4}$/)
     expect(casa.permissaoAtiva).toBe(true)
     expect(inicioDoEditor(casa)).toEqual({ ticket: 55, margemPct: 28 })
 
@@ -77,12 +76,12 @@ describe('cadastrarCasa', () => {
     const cliente = {
       modelo: MODELO_DE_TESTE,
       async responder() {
-        const casa = (await listarCasas(db)).find((c) => c.nome === 'Casa da IA')!
+        const casa = (await listarCasas(db)).find((c) => c.slug.startsWith(PREFIXO_DA_CASA_CRIADA))!
         const { entrada } = montarSemana(await lerDadosDaCasa(db, casa, SEMANA), HOJE)
         return respostaBoa(entrada)
       },
     }
-    const slug = await cadastrarCasa(db, { nome: 'Casa da IA', ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
+    const slug = await cadastrarCasa(db, { ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
     const casa = (await casaPorSlug(db, slug))!
     const acoes = await db.query<{ titulo: string; fonte_texto: string; modelo: string | null }>(
       `select titulo, fonte_texto, modelo from acao where restaurante_id = $1 order by ordem`,
@@ -103,7 +102,7 @@ describe('cadastrarCasa', () => {
 
   it('se o modelo falha, a casa nova nasce com o reserva, sem erro na tela', async () => {
     const cliente = clienteFalso([new ErroDoModelo('tempo', 'demorou'), new ErroDoModelo('tempo', 'demorou')])
-    const slug = await cadastrarCasa(db, { nome: 'Casa Sem Resposta', ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
+    const slug = await cadastrarCasa(db, { ticket: 45, margemPct: 30 }, SEMANA, HOJE, cliente)
     const casa = (await casaPorSlug(db, slug))!
     const acoes = await db.query<{ fonte_texto: string }>(`select fonte_texto from acao where restaurante_id = $1`, [casa.id])
     expect(acoes.rows.length).toBeGreaterThan(0)
@@ -111,7 +110,7 @@ describe('cadastrarCasa', () => {
   })
 
   it('sem cliente, a casa nova não chama o modelo, e a execução fica em ai_runs com origem cadastro', async () => {
-    const slug = await cadastrarCasa(db, { nome: 'Lanchonete do Teste', ticket: 30, margemPct: 25 }, SEMANA, HOJE)
+    const slug = await cadastrarCasa(db, { ticket: 30, margemPct: 25 }, SEMANA, HOJE)
     const casa = (await casaPorSlug(db, slug))!
     const r = await db.query<{ agente: string; modelo: string | null; status: string; chamadas: number; hash_entrada: string | null }>(
       `select agente, modelo, status, chamadas, hash_entrada from ai_runs where origem = 'cadastro' and restaurante_id = $1`,
@@ -123,7 +122,7 @@ describe('cadastrarCasa', () => {
   })
 
   it('a cartela nasce com 6 selos, o padrão do Comer Fora, como as casas de exemplo', async () => {
-    const slug = await cadastrarCasa(db, { nome: 'Bar do Selo', ticket: 40, margemPct: 30 }, SEMANA, HOJE)
+    const slug = await cadastrarCasa(db, { ticket: 40, margemPct: 30 }, SEMANA, HOJE)
     const r = await db.query<{ total_selos: number; selos_boas_vindas: number }>(
       `select b.total_selos, b.selos_boas_vindas from beneficio b
          join restaurante r on r.id = b.restaurante_id
@@ -133,17 +132,69 @@ describe('cadastrarCasa', () => {
     expect(r.rows).toEqual([{ total_selos: 6, selos_boas_vindas: 0 }])
   })
 
-  it('não grava nada quando o nome traz dado pessoal', async () => {
-    const antes = (await listarCasas(db)).length
-    await expect(
-      cadastrarCasa(db, { nome: 'Bar 123.456.789-09', ticket: 50, margemPct: 30 }, SEMANA, HOJE)
-    ).rejects.toThrow(ErroDeCadastro)
-    expect((await listarCasas(db)).length).toBe(antes)
+  it('não pede nem guarda o nome: o cadastro nem tem esse campo, e o banco não leva texto digitado', async () => {
+    // Um nome de pessoa passado por fora do tipo não chega ao banco.
+    const slug = await cadastrarCasa(
+      db,
+      { nome: 'Maria da Silva', ticket: 50, margemPct: 30 } as never,
+      SEMANA,
+      HOJE
+    )
+    const r = await db.query<{ nome: string }>(`select nome from restaurante where id_portal = $1`, ['portal-' + slug])
+    expect(r.rows[0].nome).toBe(nomeDaCasaCriada(slug))
+    expect(JSON.stringify((await db.query(`select * from restaurante where id_portal = $1`, ['portal-' + slug])).rows)).not.toContain('Maria')
+    await apagarCasaCriada(db, slug)
+  })
+
+  it('apagar a casa leva também as execuções de IA dela, e deixa as das outras', async () => {
+    const minha = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const outra = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const ids = async (slug: string) =>
+      (await db.query<{ id: string }>(`select id from restaurante where id_portal = $1`, ['portal-' + slug])).rows[0].id
+    const idMinha = await ids(minha)
+    const idOutra = await ids(outra)
+    for (const id of [idMinha, idOutra]) {
+      await db.query(
+        `insert into ai_runs (agente, modelo, versao_prompt, latencia_ms, status, origem, restaurante_id, chamadas)
+         values ('escritor', null, 'v', 1, 'fallback', 'cadastro', $1, 0)`,
+        [id]
+      )
+    }
+    const contar = async (id: string) =>
+      (await db.query<{ n: number }>(`select count(*)::int as n from ai_runs where restaurante_id = $1`, [id])).rows[0].n
+    expect(await apagarCasaCriada(db, minha)).toBe(true)
+    expect(await contar(idMinha)).toBe(0)
+    expect(await contar(idOutra)).toBeGreaterThan(0)
+    expect(await apagarCasasCriadas(db)).toBeGreaterThan(0)
+    expect(await contar(idOutra)).toBe(0)
+  })
+
+  it('apagarCasasVencidas leva só a casa com mais de 7 dias, com o rastro de IA', async () => {
+    const velha = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const nova = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const exemplos = (await listarCasas(db)).filter((c) => !c.slug.startsWith(PREFIXO_DA_CASA_CRIADA)).length
+    await db.query(
+      `update restaurante set criado_em = now() - interval '8 days' where id_portal = $1`,
+      ['portal-' + velha]
+    )
+    await db.query(
+      `update restaurante set criado_em = now() - interval '6 days' where id_portal = $1`,
+      ['portal-' + nova]
+    )
+    expect(await apagarCasasVencidas(db)).toBe(1)
+    expect(await casaPorSlug(db, velha)).toBeNull()
+    expect(await casaPorSlug(db, nova)).not.toBeNull()
+    expect((await listarCasas(db)).filter((c) => !c.slug.startsWith(PREFIXO_DA_CASA_CRIADA)).length).toBe(exemplos)
+    const orfas = await db.query<{ n: number }>(
+      `select count(*)::int as n from ai_runs where origem = 'cadastro' and restaurante_id is null`
+    )
+    expect(orfas.rows[0].n).toBe(0)
+    await apagarCasaCriada(db, nova)
   })
 
   it('apagarCasaCriada ("Apagar meus dados") leva só a casa pedida, e nunca uma de exemplo', async () => {
-    const minha = await cadastrarCasa(db, { nome: 'Minha Casa', ticket: 60, margemPct: 30 }, SEMANA, HOJE)
-    const outra = await cadastrarCasa(db, { nome: 'Outra Pessoa', ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const minha = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
+    const outra = await cadastrarCasa(db, { ticket: 60, margemPct: 30 }, SEMANA, HOJE)
     expect(await apagarCasaCriada(db, 'cantina-do-bairro')).toBe(false)
     expect(await casaPorSlug(db, 'cantina-do-bairro')).not.toBeNull()
     expect(await apagarCasaCriada(db, minha)).toBe(true)
@@ -158,7 +209,8 @@ describe('cadastrarCasa', () => {
       .map((c) => c.slug)
       .filter((s) => !s.startsWith(PREFIXO_DA_CASA_CRIADA))
       .sort()
-    await cadastrarCasa(db, { nome: 'Outra Casa', ticket: 80, margemPct: 35 }, SEMANA, HOJE)
+    await cadastrarCasa(db, { ticket: 80, margemPct: 35 }, SEMANA, HOJE)
+    await cadastrarCasa(db, { ticket: 80, margemPct: 35 }, SEMANA, HOJE)
     const criadas = (await listarCasas(db)).filter((c) => c.slug.startsWith(PREFIXO_DA_CASA_CRIADA))
     expect(criadas.length).toBeGreaterThanOrEqual(2)
     expect(await apagarCasasCriadas(db)).toBe(criadas.length)

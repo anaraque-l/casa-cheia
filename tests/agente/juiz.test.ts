@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { executarAgente } from '../../lib/agente/agente'
-import { CRITERIOS, LIMITE_DO_JUIZ, lerVeredito, pedidoAoJuiz } from '../../lib/agente/juiz'
+import { CRITERIO_DE_VETO, CRITERIOS, LIMITE_DO_JUIZ, lerVeredito, pedidoAoJuiz } from '../../lib/agente/juiz'
 import { montarSemana } from '../../lib/agente/semana-da-casa'
 import { casasDeExemplo, HOJE } from './semana-de-exemplo'
 import { clienteFalso, respostaBoa, respostaComPromessa } from './clientes-falsos'
@@ -28,14 +28,34 @@ function boaCom(titulo: string): string {
 }
 
 describe('lerVeredito', () => {
-  it('aprova só com média e piso na régua', () => {
+  it('aprova só com a média na régua', () => {
     expect(lerVeredito(notas(9)).aprovado).toBe(true)
     expect(lerVeredito(notas(10)).media).toBe(10)
-    // Média 9,2, mas um critério abaixo do piso.
-    const v = lerVeredito(notas([10, 10, 10, 10, LIMITE_DO_JUIZ.piso - 1]))
+    expect(lerVeredito(notas(8)).aprovado).toBe(false)
+  })
+
+  it('o critério de segurança veta sozinho, mesmo com a média na régua', () => {
+    // `numeros_honestos` é o terceiro de CRITERIOS.
+    const i = CRITERIOS.indexOf(CRITERIO_DE_VETO)
+    const valores = [10, 10, 10, 10, 10]
+    valores[i] = LIMITE_DO_JUIZ.piso - 1
+    const v = lerVeredito(notas(valores))
     expect(v.media).toBeGreaterThanOrEqual(LIMITE_DO_JUIZ.media)
     expect(v.aprovado).toBe(false)
-    expect(lerVeredito(notas(8)).aprovado).toBe(false)
+  })
+
+  it('critério de gosto abaixo do piso não reprova mais sozinho', () => {
+    // A troca de 07/12/2026: o piso dos cinco deixou de vetar porque a nota
+    // do juiz tem ruído medido de até 1,2 ponto, e gosto não decide entrega.
+    // O piso continua sendo calculado e relatado, só não aprova nem reprova.
+    for (const c of CRITERIOS.filter((c) => c !== CRITERIO_DE_VETO)) {
+      const valores = [10, 10, 10, 10, 10]
+      valores[CRITERIOS.indexOf(c)] = LIMITE_DO_JUIZ.piso - 1
+      const v = lerVeredito(notas(valores))
+      expect(v.media, c).toBeGreaterThanOrEqual(LIMITE_DO_JUIZ.media)
+      expect(v.piso, c).toBeLessThan(LIMITE_DO_JUIZ.piso)
+      expect(v.aprovado, c).toBe(true)
+    }
   })
 
   it('recusa resposta sem todos os critérios', () => {

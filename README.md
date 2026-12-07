@@ -487,6 +487,8 @@ Se as visitas sobem e o valor final cai, o produto está comprando cliente com a
 | **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
 | **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
 | **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
+| **Clientes novos** | Clientes novos a mais: 1ª visita de quem viu a oferta extra na vitrine, contra quem não viu | Semanal | Repetição em 60 dias: cliente de um cupom só não é cliente | Não: o sorteio na vitrine é pedido ao iFood |
+| **1ª mensalidade** | Casas que pagam o 4º mês, quando acaba a isenção | Mensal, por coorte | Valor final mediano das casas que pagam | Não, é dado do iFood |
 | **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
 | **Usuário ativo** | Usuários do Comer Fora a mais: 1ª visita, tratados contra controle | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
 
@@ -499,8 +501,11 @@ o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `
 `[FICTÍCIO]`. A norte mede se a casa ganhou cliente; a parte das casas com divulgação no salão
 **verificada** é o número que o iFood acompanha. A tese de que uma move a outra se testa com o mesmo
 sorteio: casas que recebem o Casa Cheia agora contra casas que recebem oito semanas depois, e quantas
-passam a divulgar. O desenho, o tamanho de amostra, os contrapesos e a base legal de cada dado estão
-em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
+passam a divulgar. Como o iFood ganha na mensalidade, o resultado principal desse sorteio é a casa
+que **paga a 1ª mensalidade**, no 4º mês. E, como o CRM da casa só alcança quem já é cliente, o
+cliente novo se mede com um sorteio **na vitrine**, entre quem vê a casa no app. O desenho, o tamanho
+de amostra, os contrapesos e a base legal de cada dado estão em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
 
 ### Os contrapesos do produto inteiro
 
@@ -511,6 +516,11 @@ em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
   muitas semanas, a medida não está servindo ao dono.
 - **Zero número escrito pela IA** e **zero dado pessoal** fora do agregado. São travas de código,
   e um caso que passe é incidente.
+
+**Cada contrapeso tem contenção:** o limite, o que o produto faz sozinho quando ele é passado e quem
+decide depois. A tabela completa, com o deslocamento de clientes entre parceiros e o custo por
+check-in quando o iFood paga o benefício, está em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §6.3.
 
 **O que explicitamente não é métrica:** recomendações geradas, cartões abertos, mensagens trocadas. São
 uso de software, e nenhuma delas diz se o restaurante ganhou dinheiro.
@@ -733,9 +743,10 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 | A partida falha quando falta variável | 07/12/2026 | `next start` com o ambiente vazio: `Failed to prepare server`, as três nomeadas, e HTTP 500 em `/` |
 | `GET /api/saude` responde o estado | 07/12/2026 | 503 com `banco.respondeu: false` e as quatro variáveis em `true`, sem vazar valor nenhum |
 | `GET /api/saude` com a Neon de verdade | 07/12/2026 | Na prévia do PR: 200, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, e a versão do prompt no ar |
-| Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
-| Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
-| Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
+| `GET /api/saude` no link publicado | 07/12/2026 | Depois da promoção: 200, `no-store`, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, `gemini-2.5-flash`, prompt `semana-n6-v9` |
+| Uma escrita pelo link, ponta a ponta | 07/12/2026 | Tentada em produção: a trava barrou com "Muitas tentativas agora", e o log disse `teto_do_ip` — o sal e o contador na Neon estão vivos. A escrita em si segue sem prova: são 3 cadastros por endereço por dia, e o deste já estava gasto |
+| Limite de gasto do provedor, abaixo do crédito | — | Pendente, e é da Ana: fica na conta Google que emitiu a chave, fora da Vercel. Chave do plano gratuito não tem gasto a limitar; chave de projeto com faturamento tem orçamento no faturamento do projeto |
+| Recarga automática de crédito desligada | — | Pendente, na mesma conta |
 | A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
 
 ---
