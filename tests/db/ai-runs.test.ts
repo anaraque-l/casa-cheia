@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
 import { aplicarMigrations, semearCasas, SEMANA_DO_SEED } from '../../scripts/seed'
 import { casaPorSlug } from '../../lib/db/leitura'
-import { gravarExecucoes, resumirExecucoes } from '../../lib/db/ai-runs'
+import { detalheParaGuardar, gravarExecucoes, resumirExecucoes } from '../../lib/db/ai-runs'
 import type { ExecucaoDeIa } from '../../lib/agente/agente'
 
 let db: PGlite
@@ -74,5 +74,28 @@ describe('ai_runs', () => {
     const resumo = await resumirExecucoes(db)
     expect(resumo).toContainEqual(expect.objectContaining({ agente: 'juiz', modelo: 'modelo-b', execucoes: 1, notaMedia: 8.6 }))
     expect(resumo).toContainEqual(expect.objectContaining({ agente: 'escritor', modelo: null, status: 'fallback' }))
+  })
+
+  it('o detalhe guardado não leva o corpo do erro da API, nem trecho do modelo, nem a correção do juiz', async () => {
+    const bruto = [
+      'diagnóstico ou resposta (modelo): http 429: a API respondeu 429: {"error":{"message":"Quota exceeded for project 123"}}',
+      'diagnóstico ou resposta (revisor): diagnóstico: promessa ("vai lotar o salão do Bar do Fulano")',
+      'diagnóstico ou resposta (juiz): média 6.2, piso 4: troque "lotar" por "trazer" | encurte a frase',
+    ].join(' · ')
+    const limpo = detalheParaGuardar(bruto)!
+    expect(limpo).toContain('a API respondeu 429')
+    expect(limpo).toContain('média 6.2, piso 4')
+    expect(limpo).toContain('promessa')
+    for (const proibido of ['Quota', 'project', 'Bar do Fulano', 'lotar', 'encurte']) expect(limpo).not.toContain(proibido)
+
+    await gravarExecucoes(db, [{ ...escritor, detalhe: bruto }], { origem: 'avaliacao', semanaIso: SEMANA_DO_SEED })
+    const r = await db.query<{ detalhe: string }>(`select detalhe from ai_runs where detalhe like '%piso 4%'`)
+    expect(r.rows).toEqual([{ detalhe: limpo }])
+  })
+
+  it('o resumo do juiz em JSON fica como está', () => {
+    const json = JSON.stringify({ decisao: 'revisar', notas: { clareza: 7 }, falhas_graves: ['promessa'] })
+    expect(detalheParaGuardar(json)).toBe(json)
+    expect(detalheParaGuardar(null)).toBeNull()
   })
 })

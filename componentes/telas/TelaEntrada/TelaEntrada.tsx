@@ -296,7 +296,7 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
     e.preventDefault()
     const problema = problemaNoNome(nome)
     if (problema) return setErro(problema)
-    if (!aceite) return setErro('Marque que permite a leitura para continuar.')
+    if (!aceite) return setErro('Marque a permissão para continuar.')
     setErro(null)
     setCriando(true)
     try {
@@ -372,6 +372,10 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
             aparece como &quot;menos de 5&quot;.
           </span>
           <span>
+            <b>Guarda:</b> o nome da casa, o ticket e a margem que você digitou, junto com as
+            ações da semana.
+          </span>
+          <span>
             <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
           </span>
           <span>
@@ -384,7 +388,8 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
           </span>
           <label className="cc-aceite">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
-            Permito que o Casa Cheia leia os números somados da minha casa.
+            Permito que o Casa Cheia guarde o que eu digitei e leia os números somados da
+            minha casa.
           </label>
         </div>
 
