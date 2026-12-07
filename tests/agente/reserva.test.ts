@@ -56,6 +56,26 @@ describe('texto reserva', () => {
     }
   })
 
+  it.each(variacoes)('%s: nenhum valor negativo chega à frase do dono', (_, dados) => {
+    const { entrada } = montarSemana(dados, HOJE)
+    if (entrada.cartoes.length === 0) return
+    const r = conferirResposta(textoReserva(entrada), entrada)
+    if (!r.ok) return
+    for (const t of [r.diagnostico, ...r.cartoes.map((c) => c.fraseAbertura)]) {
+      expect(t).not.toMatch(/-\s?R\$|R\$\s?-|−/)
+    }
+  })
+
+  it('o cartão de troca do Bistrô diz o prejuízo em palavras e o passo da semana', () => {
+    const { entrada } = montarSemana(casas.bistro, HOJE)
+    const r = conferirResposta(textoReserva(entrada), entrada)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const retorno = r.cartoes.find((c) => c.titulo === 'Trocar o benefício atual')
+    expect(retorno?.fraseAbertura).toMatch(/deu prejuízo/)
+    expect(retorno?.fraseAbertura).toMatch(/Aceite este cartão/)
+  })
+
   it('o diagnóstico do Café diz quantas semanas de visitas faltam', () => {
     const { entrada } = montarSemana(casas.cafe, HOJE)
     const r = conferirResposta(textoReserva(entrada), entrada)
