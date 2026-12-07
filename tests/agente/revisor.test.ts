@@ -60,6 +60,52 @@ describe('o revisor recusa promessa, que nenhuma ficha do acervo autoriza', () =
   })
 })
 
+describe('o revisor recusa promessa causal, dita sem as palavras da lista', () => {
+  // Cada par é a frase e o trecho que o achado devolve ao escritor.
+  const causais: [string, string][] = [
+    ['Isso faz essas pessoas voltarem mais vezes e enche a sua casa.', 'faz essas pessoas voltarem'],
+    ['A cartela faz as pessoas voltarem antes.', 'faz as pessoas voltarem'],
+    ['O selo faz os clientes voltar na terça.', 'faz os clientes voltar'],
+    ['Esse recado faz eles voltarem.', 'faz eles voltarem'],
+    ['O prêmio vai fazer voltar quem sumiu.', 'fazer voltar'],
+    ['A mensagem vai trazer de volta quem sumiu.', 'vai trazer'],
+    ['Com a cartela, a terça vai encher.', 'vai encher'],
+    ['O combo enche a casa na terça.', 'enche a casa'],
+    ['O combo enche a sua casa na terça.', 'enche a sua casa'],
+    ['O cupom lota a casa no almoço.', 'lota a casa']
+  ]
+
+  for (const [frase, trecho] of causais) {
+    it(`recusa: ${frase}`, () => {
+      const r = revisarFrase(frase, ESTUDO)
+      expect(r.aprovada).toBe(false)
+      expect(r.achados).toContainEqual({ motivo: 'promessa', trecho })
+    })
+  }
+
+  it('o exemplo real reprova pelas duas construções, não só pela primeira', () => {
+    const r = revisarFrase('Isso faz essas pessoas voltarem mais vezes e enche a sua casa.', ESTUDO)
+    expect(r.achados.filter((a) => a.motivo === 'promessa').map((a) => a.trecho)).toEqual([
+      'faz essas pessoas voltarem',
+      'enche a sua casa'
+    ])
+  })
+
+  const legitimas = [
+    'Quem está perto do prêmio tende a voltar antes.',
+    'Mande a eles pelo app do Comer Fora.',
+    'A cartela faz parte do que a casa já oferece.',
+    'Faz sentido começar pela terça.'
+  ]
+
+  for (const frase of legitimas) {
+    it(`aprova: ${frase}`, () => {
+      const r = revisarFrase(frase, fichasPara('cartela'))
+      expect(r.achados).toEqual([])
+    })
+  }
+})
+
 describe('o revisor recusa magnitude sem medida', () => {
   const magnitudes = [
     'A cartela dobra o movimento da terça.',

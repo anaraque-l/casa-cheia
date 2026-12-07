@@ -18,10 +18,10 @@ oficial do iFood.
 
 <!-- PRINTS DA DEMO: inserir aqui 2 ou 3 imagens — a semana, o editor de benefício, resultados -->
 
-**Estado em 06/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
-**720 testes em 52 arquivos**. O que ainda não está de pé é o limite nas escritas públicas e as
-avaliações contra a URL publicada. A tabela de [Estado da construção](#estado-da-construção) diz, bloco
-a bloco, o que está verde e o que não está, até o congelamento de **07/12/2026**.
+**Estado em 07/12/2026.** O motor, o banco, o agente com o juiz do texto e as telas estão em pé e verdes:
+**753 testes em 54 arquivos**, medidos hoje. O limite nas escritas públicas entrou e está no ar. O que
+ainda não está de pé são as avaliações contra a URL publicada e a tag de congelamento. A tabela de
+[Estado da construção](#estado-da-construção) diz, bloco a bloco, o que está verde e o que não está.
 
 **Todos os dados são sintéticos.** Nenhum número vem de restaurante real, nenhum vem do iFood, e não
 há dado pessoal em lugar nenhum do banco. O produto demonstra o método; ele não prova o efeito.
@@ -316,6 +316,13 @@ que compara escritores sem gravar nada. O resultado, com os limites dele, está 
 [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md). **Nota de juiz mostra que o texto ficou
 melhor; não mostra que ele ajuda o dono.** Isso só o piloto mede.
 
+**A régua ainda não foi batida nas casas de exemplo, e o README não esconde isso.** Esgotadas as
+tentativas, o agente publica o candidato de maior nota entre os que passaram nas quatro travas, e não
+só o que bateu a régua do juiz ([`lib/agente/agente.ts`](lib/agente/agente.ts), linha 444). Hoje o
+bistrô está com média 8,2 e pior critério 6, o café com 7,2 e pior critério 5 — abaixo da média 9 e do
+piso 8. A cantina e a pizzaria ficaram com o texto reserva. A régua decide a reprovação e a nova
+tentativa; ela não é condição para publicar. As notas também ainda não foram refeitas com o Gemini.
+
 ### Observabilidade do agente
 
 Cada chamada ao modelo fica registrada na tabela `ai_runs`, em
@@ -454,7 +461,10 @@ fictícias; o desenho abaixo vale com qualquer número no lugar delas.
 ### A métrica norte, olhada toda semana
 
 **Visitas a mais por semana, medidas contra o grupo de controle**, somadas em todas as casas e
-contadas pelo limite **baixo** do intervalo.
+contadas pelo limite **baixo** do intervalo de 90% **da soma**. Não é a soma dos limites baixos de
+cada casa: essa soma lê prejuízo com o produto funcionando (dez casas com +20 visitas cada dão −94
+somando os limites, e +107 pelo limite da soma). A conta está em
+[`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md), §4.1.
 
 - É boa para os três lados ao mesmo tempo: para o dono é cliente a mais; para o iFood é gente usando
   o Comer Fora; para o cliente é benefício quando a casa tem lugar.
@@ -473,17 +483,24 @@ Se as visitas sobem e o valor final cai, o produto está comprando cliente com a
 |---|---|---|---|---|
 | **Adesão** | Parceiros só delivery que ativam o Comer Fora | Trimestral | Saída em até 90 dias de quem entrou: adesão empurrada sai rápido | Não, é dado do iFood |
 | **Ativação** | Casas novas com a 1ª ação decidida em até 2 semanas | Semanal | Tempo até a 1ª decisão: entrada que pede trabalho não ativa | Sim |
-| **Divulgação no salão** | Casas com check-in vindo do QR da mesa, e check-ins de mesa por semana | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Em parte, pela frente `salao` |
+| **Divulgação no salão** | Casas com check-in de origem salão (QR da mesa ou totem) em 3 de cada 4 semanas | Semanal | Check-ins no pico não podem cair: o salão cheio não é o alvo | Não: hoje é só o que o dono declara; o check-in ainda não traz a origem |
 | **Uso do laço** | Casas que decidem pelo menos uma ação em 3 de cada 4 semanas, recusar incluído | Semanal | Taxa de recusa: se o dono recusa quase tudo, as ações são ruins | Sim |
 | **Check-ins** | Check-ins por semana, e a parte deles em horário vazio | Semanal | Custo por visita a mais abaixo do equilíbrio | Sim |
 | **Retorno** | Segunda visita em 30 dias, tratado contra controle | Semanal, com atraso de 30 dias | Descadastro das mensagens do CRM: fadiga apaga o canal | Sim, simulado |
 | **Permanência no plano** | Curva de retenção mensal por coorte, do 1º ao 6º mês | Mensal | Valor final mediano das casas que ficam | Não, precisa de meses |
-| **Usuário ativo** | Clientes cuja 1ª visita no Comer Fora veio de uma ação da casa | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
+| **Usuário ativo** | Usuários do Comer Fora a mais: 1ª visita, tratados contra controle | Mensal | Repetição desses clientes: usuário de um cupom só não é ativo | Não, é dado do iFood |
 
 **A permanência continua sendo o resultado que paga a conta**, mas virou a última linha, e não a
 métrica do produto: ela chega meses depois, mistura preço, estação e concorrência, e não diz o que
 mudar na semana. Para atribuir a permanência ao produto, o jeito honesto é o mesmo do resto: liberar
 o Casa Cheia para uma parte das casas novas por sorteio e comparar as coortes. `[HIPÓTESE]`
+
+**A métrica do case, e a prova do negócio.** O case parte de "só 20% divulgam no salão"
+`[FICTÍCIO]`. A norte mede se a casa ganhou cliente; a parte das casas com divulgação no salão
+**verificada** é o número que o iFood acompanha. A tese de que uma move a outra se testa com o mesmo
+sorteio: casas que recebem o Casa Cheia agora contra casas que recebem oito semanas depois, e quantas
+passam a divulgar. O desenho, o tamanho de amostra, os contrapesos e a base legal de cada dado estão
+em [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md).
 
 ### Os contrapesos do produto inteiro
 
@@ -520,15 +537,14 @@ aqui: a pesquisa, as decisões descartadas, o escopo congelado e a spec.
 
 | Etapa | Produto | Onde |
 |---|---|---|
+| O caminho inteiro | Discover, Define, Develop e Deliver, com o que foi descartado | [`docs/double-diamond.md`](docs/double-diamond.md) |
 | Discover e Define | Pesquisa com fontes públicas, etiquetadas uma a uma | [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) |
 | Validação de uma hipótese | A 3B.3, sobre quais indicadores servem | [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) |
-| Escopo congelado | O que entra, o que fica de fora, e por quê | [`docs/escopo-mvp-casa-cheia.md`](docs/escopo-mvp-casa-cheia.md) |
-| O que pode dar errado | Doze gargalos, com custo de tratar e custo de ignorar | [`docs/revisao-gargalos-escopo.md`](docs/revisao-gargalos-escopo.md) |
-| Decisões que o código não conta | Grupo de controle, cartão de ação, o que foi cortado | [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) |
-| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`proposta/DECISAO-FINAL.md`](proposta/DECISAO-FINAL.md) |
-| Spec de implementação | Dez blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
-| Teste antes do código | O laço vermelho-verde, bloco a bloco | [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) |
-| Os testes, nomeados | O que cada um prova **e o que deixa de fora** | [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) |
+| A primeira proposta | O copiloto de salão com sorteio de turnos, os cortes e por que foi substituído | [`docs/proposta-anterior/`](docs/proposta-anterior/README.md) |
+| A decisão de produto | A semana do Comer Fora, e por que ela ganhou do desenho anterior | [`docs/decisao-final.md`](docs/decisao-final.md) |
+| Spec de implementação | Blocos, schema, assinaturas, invariantes | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) |
+| Como medir o sucesso | A norte, a métrica do case, a prova do negócio, contrapesos e LGPD | [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md) |
+| O texto da semana | A régua do juiz e o que a nota não prova | [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) |
 
 **A spec foi reescrita no meio do caminho**, quando o sorteio de turnos deixou de ser o motor do
 produto. A versão antiga está no histórico do git, e o que sobreviveu dela está no Apêndice A da spec,
@@ -634,7 +650,7 @@ apaga em cascata o que a casa deu.
 ```bash
 npm install
 npm run dev            # servidor local
-npm test               # 720 testes. Não toca a rede nem a chave
+npm test               # 753 testes. Não toca a rede nem a chave
 npm run test:watch     # o laço vermelho-verde
 npm run build          # build de produção, com TypeScript
 npm run lint
@@ -653,7 +669,22 @@ npx tsx --env-file=.env.local scripts/avaliar-textos.ts --escritores <modelo> --
 npx tsx --env-file=.env.local scripts/eval-ia.ts --juiz --saida avaliacao.md                # avaliação da IA com o modelo real, uma vez por casa
 ```
 
-Três variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE` e a chave do provedor. Uma opcional,
+Quatro variáveis de ambiente: `DATABASE_URL`, `MODELO_AGENTE`, a chave do provedor e
+`SAL_LIMITE_USO`, que embaralha o endereço de quem escreve pelo link. Sem o sal, toda escrita pública
+fica fechada: é o desenho do guarda em `lib/privacidade/guarda-escrita.ts`. A conferência das quatro
+roda na partida do servidor, em [`instrumentation.ts`](instrumentation.ts): faltando qualquer uma, o
+servidor não atende, com a variável nomeada no erro. É melhor que servir um link navegável com todo
+botão mudo. E dá para conferir de fora, sem entrar em painel nenhum:
+
+```bash
+curl -s https://casa-cheia-ebon.vercel.app/api/saude
+```
+
+A rota [`app/api/saude/route.ts`](app/api/saude/route.ts) responde 200 quando as quatro variáveis
+existem e o banco responde, e 503 quando falta alguma, dizendo **qual**. Ela diz se cada variável
+existe, nunca o valor de nenhuma; não escreve nada e não chama o modelo, então não custa chamada de
+API. Traz também a versão do prompt e a do motor, que é o que torna um texto da semana rastreável. Uma
+opcional,
 `MODELO_JUIZ`, para o juiz do texto no pré-cálculo. O provedor sai do nome do modelo: um modelo
 `gemini-…` usa o Gemini com `GEMINI_API_KEY`; os outros usam a Anthropic com `ANTHROPIC_API_KEY`
 (`clienteDoModelo`, em `lib/agente/cliente.ts`). Os dois clientes têm o mesmo contrato, o mesmo tempo
@@ -674,18 +705,18 @@ Dez blocos, **19 horas** de orçamento. O que está verde hoje:
 | **N5 · Fichas** | ✅ 15 fichas com fonte, limite, procedência e prazo; seleção por regra; validador de citação |
 | **N6 · Agente** | ✅ Esquema, trava de números, revisor, juiz do texto com rubrica, até três tentativas com todos os achados, texto reserva, cliente injetado, pré-cálculo e proveniência (versão do cálculo e hash da entrada) |
 | **N7 · Telas** | ✅ As telas leem a Neon; "Entender esta ação" em cada cartão; aprovar, ajustar e recusar gravam no banco, com "recomeçar demonstração"; a avaliação da semana é gravada |
-| **N8 · Travas e telas estáticas** | ◐ Travas no código e no banco feitas; a tela do kit existe |
-| **N9 · Proteger o link** | ✓ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
+| **N8 · Travas e telas estáticas** | ✅ Travas no código e no banco feitas; a tela do kit existe |
+| **N9 · Proteger o link** | ✅ As casas de exemplo são pré-calculadas. A casa nova chama o modelo uma vez, atrás do limite de escritas do link (3 casas por visitante, 50 no dia), com tempo limite de 20 segundos e o reserva se falhar |
 | **N10 · Evals contra a URL e a tag** | ○ Depois do deploy |
 
-**O que falta:** o limite nas escritas públicas, as avaliações contra a URL publicada, o texto
-escrito pelo modelo nas casas de exemplo (hoje é o texto reserva, que passa pelas mesmas travas) e a
+**O que falta:** as avaliações contra a URL publicada, o texto escrito pelo modelo em duas das
+quatro casas de exemplo (cantina e pizzaria estão no texto reserva, que passa pelas mesmas travas) e a
 tag de congelamento.
 
 ### A ordem de corte, decidida antes da madrugada
 
 Se o relógio apertar, sai nesta ordem: a eval E5 automática vira demonstração manual; a tela do kit
-vira imagem estática; a tela de decisão vira link para o `DECISAO-FINAL.md`; e o agente ao vivo para
+vira imagem estática; a tela de decisão vira link para a `docs/decisao-final.md`; e o agente ao vivo para
 casa nova cai no reserva.
 
 **Nunca saem:** a conta do benefício, o grupo de controle com "ainda não sei", a trava de números, as
@@ -697,11 +728,15 @@ Nenhuma é código, e por isso nenhuma tem teste automático. Registradas aqui, 
 
 | Conferência | Feita em | Resultado |
 |---|---|---|
-| Deploy abre numa aba anônima | — | — |
-| Limite de gasto configurado no workspace, abaixo do crédito | — | — |
-| A chave em uso pertence a esse workspace | — | — |
-| Recarga automática de crédito desligada | — | — |
-| A tag de congelamento aponta para o último deploy bom | — | — |
+| Deploy abre em navegador sem sessão | 07/12/2026 | A entrada e `/casa/cantina-do-bairro` leem do banco, sem erro de console |
+| As variáveis do link existem em produção | 07/12/2026 | `DATABASE_URL`, `MODELO_AGENTE`, `GEMINI_API_KEY` e `SAL_LIMITE_USO` presentes, e o deploy no ar é posterior a todas |
+| A partida falha quando falta variável | 07/12/2026 | `next start` com o ambiente vazio: `Failed to prepare server`, as três nomeadas, e HTTP 500 em `/` |
+| `GET /api/saude` responde o estado | 07/12/2026 | 503 com `banco.respondeu: false` e as quatro variáveis em `true`, sem vazar valor nenhum |
+| `GET /api/saude` com a Neon de verdade | 07/12/2026 | Na prévia do PR: 200, quatro variáveis em `true`, `banco.respondeu: true` com 5 casas, e a versão do prompt no ar |
+| Uma escrita pelo link, ponta a ponta | — | Pendente. Não foi feita para não gravar em produção |
+| Limite de gasto do provedor, abaixo do crédito | — | Pendente. Fica no painel do provedor, fora da Vercel |
+| Recarga automática de crédito desligada | — | Pendente, no mesmo painel |
+| A tag de congelamento aponta para o último deploy bom | — | Pendente até o congelamento |
 
 ---
 

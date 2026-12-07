@@ -41,13 +41,37 @@ import { modeloDoAgente } from '@/lib/agente/config'
  * servidor e nunca leva `NEXT_PUBLIC_`.
  */
 function clienteDoLink(): ClienteLlm | null {
-  try {
-    const modelo = modeloDoAgente()
-    if (!modelo || !process.env[chaveQueOModeloPede(modelo)]) return null
-    return clienteDoModelo(modelo, process.env, { tempoLimiteMs: TEMPO_LIMITE_NO_LINK_MS, ...TENTATIVAS_NO_LINK })
-  } catch {
+  const modelo = (() => {
+    try {
+      return modeloDoAgente()
+    } catch (erro) {
+      // `modeloDoAgente` lanca quando MODELO_AGENTE existe mas esta malformada.
+      // Desde `instrumentation.ts` o servidor nao sobe nesse estado, entao
+      // chegar aqui e defeito, nao configuracao: o aviso nomeia o motivo em vez
+      // de o `catch` engolir e a casa nascer no reserva sem explicacao.
+      console.warn(
+        `[casa-nova] MODELO_AGENTE malformada, a casa nasce com o reserva: ${
+          erro instanceof Error ? erro.message : 'erro'
+        }`,
+      )
+      return null
+    }
+  })()
+
+  if (!modelo) {
+    console.warn('[casa-nova] sem MODELO_AGENTE: a casa nasce com o reserva')
     return null
   }
+  const chave = chaveQueOModeloPede(modelo)
+  if (!process.env[chave]) {
+    // So o nome da variavel. O valor dela nunca vai para log nenhum.
+    console.warn(`[casa-nova] sem ${chave}: a casa nasce com o reserva`)
+    return null
+  }
+  return clienteDoModelo(modelo, process.env, {
+    tempoLimiteMs: TEMPO_LIMITE_NO_LINK_MS,
+    ...TENTATIVAS_NO_LINK,
+  })
 }
 
 export type RespostaDoCadastro =
@@ -64,7 +88,7 @@ export async function cadastrarNoBanco(
 ): Promise<RespostaDoCadastro> {
   if (!process.env.DATABASE_URL) return { criou: false, motivo: 'sem_banco' }
   if (aceite !== true) {
-    return { criou: false, motivo: 'invalido', mensagem: 'Marque que permite a leitura para continuar.' }
+    return { criou: false, motivo: 'invalido', mensagem: 'Marque a permissão para continuar.' }
   }
   try {
     const dados = conferirCadastro({ nome: String(nome), ticket: Number(ticket), margemPct: Number(margemPct) })

@@ -1,45 +1,69 @@
 # Pesquisa e decisões do Casa Cheia
 
-Índice dos documentos de pesquisa e de decisão, todos na pasta `docs/`,
-escritos em 05/12/2026. Eles guardam o porquê de cada escolha; o material de
-construção é o `README.md`, o `COMECE-AQUI.md` e o `prompt-lovable-front.md`.
+Índice dos documentos de pesquisa e de decisão, todos na pasta `docs/`. Eles guardam o porquê de
+cada escolha; o produto em si está no [`README.md`](README.md).
 
-**As etiquetas de evidência são parte do método, não enfeite.** Cada afirmação
-carrega como ela foi conhecida: `[FATO]` e `[FATO-IFOOD]` para o que tem fonte
-pública, `[FICTÍCIO]` para os números da premissa de partida, `[OBS-ANA]` para o
-que foi observado no app, `[INFERÊNCIA]` e `[HIPÓTESE]` para o que foi deduzido,
-e `[LACUNA]` para o que não foi possível confirmar. Quem ler pode conferir cada
-uma. Quem escrever depois mantém a etiqueta.
+A documentação está dividida em duas partes:
 
-## O que cada documento responde
+- **A proposta escolhida, a semana do Comer Fora:** o que está construído, completa, na ordem do
+  Double Diamond.
+- **A proposta anterior, o copiloto de salão:** o primeiro desenho, substituído em 05/12/2026,
+  guardado como registro do processo em [`docs/proposta-anterior/`](docs/proposta-anterior/README.md).
 
-| Documento | A pergunta que ele responde |
+**As etiquetas de evidência são parte do método, não enfeite.** Cada afirmação carrega como ela foi
+conhecida: `[FATO]` e `[FATO-IFOOD]` para o que tem fonte pública, `[FICTÍCIO]` para os números da
+premissa de partida, `[OBS-ANA]` para o que foi observado no app, `[INFERÊNCIA]` e `[HIPÓTESE]` para
+o que foi deduzido, `[CÓDIGO]` e `[SIMULAÇÃO]` para o que foi conferido no repositório ou por conta
+reproduzível, e `[LACUNA]` para o que não foi possível confirmar. Quem escrever depois mantém a
+etiqueta.
+
+## A proposta escolhida: a semana do Comer Fora
+
+| Fase | Documento | A pergunta que ele responde |
+|---|---|---|
+| Todas | [`docs/double-diamond.md`](docs/double-diamond.md) | Como o produto saiu do problema e chegou ao link: Discover, Define, Develop e Deliver, com o que foi descartado |
+| Discover e Define | [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) | Para quem é e qual é o problema, com as fontes públicas, o que cada uma sustenta e o que ficou sem fonte |
+| Discover | [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) | Quais indicadores dizem se um benefício de salão funcionou. Testa a hipótese 3B.3 contra 16 fontes |
+| Develop | [`docs/decisao-final.md`](docs/decisao-final.md) | O que o produto é, por que ganhou do desenho anterior, as travas e os riscos declarados |
+| Develop | [`public/proposta-final.html`](public/proposta-final.html) | A tela de referência da decisão |
+| Deliver | [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) | Como construir: blocos, schema, assinaturas, invariantes. Manda na construção |
+| Deliver | [`docs/metricas-de-sucesso.md`](docs/metricas-de-sucesso.md) | Como medir o sucesso: a norte, a métrica do case, a prova do negócio, os contrapesos, os dados e a LGPD |
+| Deliver | [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) | Se o texto da semana é bom para o dono ler: a régua do juiz, as notas e o que a nota não prova |
+
+Na raiz, fora de `docs/`:
+
+| Documento | O que é |
 |---|---|
-| [`docs/pesquisa-comer-fora-discover-define.md`](docs/pesquisa-comer-fora-discover-define.md) | Para quem é e qual é o problema. Discover e Define completos, com as fontes públicas, o que cada uma sustenta e o que ficou sem fonte |
-| [`docs/validacao-3B3-indicadores.md`](docs/validacao-3B3-indicadores.md) | Quais indicadores servem para dizer se um benefício de salão funcionou. Testa uma hipótese específica da pesquisa, a 3B.3 |
-| [`docs/escopo-mvp-casa-cheia.md`](docs/escopo-mvp-casa-cheia.md) | O que entra e o que fica de fora do MVP, e por quê. Congelado em 05/12 |
-| [`docs/revisao-gargalos-escopo.md`](docs/revisao-gargalos-escopo.md) | O que pode dar errado. Doze gargalos do mais grave ao menos grave, cada um com o custo de tratar e o custo de ignorar |
-| [`docs/stack-recomendada.md`](docs/stack-recomendada.md) | Com quais ferramentas se constrói, quanto custa e como a chave e o crédito ficam protegidos |
-| [`docs/proposta-controle-acoes-mcp-visao.md`](docs/proposta-controle-acoes-mcp-visao.md) | Como medir sem grupo de controle de verdade, o que o produto manda o dono fazer, e por que o MCP entra com três ferramentas de leitura |
-| [`docs/spec-implementacao-casa-cheia.md`](docs/spec-implementacao-casa-cheia.md) | Como construir. Doze blocos, schema, assinaturas, invariantes. Manda na construção |
-| [`docs/proposta-tdd-casa-cheia.md`](docs/proposta-tdd-casa-cheia.md) | Por que o teste vem antes e como o laço vermelho-verde roda, bloco a bloco |
-| [`docs/testes-automatizados-casa-cheia.md`](docs/testes-automatizados-casa-cheia.md) | Cada teste que precisa existir, com nome de arquivo, o que prova e **o que deixa de fora** |
-| [`docs/avaliacao-do-texto.md`](docs/avaliacao-do-texto.md) | Se o texto da semana é bom para o dono ler: a régua do juiz, as notas por rodada e o que a nota não prova |
+| [`descricao-do-produto-casa-cheia.md`](descricao-do-produto-casa-cheia.md) | O produto descrito para quem não vai ler código |
+| [`design-system-casa-cheia.md`](design-system-casa-cheia.md) | Cores, tipografia, componentes e tom |
+| [`avaliacao-do-case.md`](avaliacao-do-case.md) | O produto contra os critérios de avaliação do case |
+| [`COMECE-AQUI.md`](COMECE-AQUI.md) | Guia de quem chega para construir |
+
+## A proposta anterior: o copiloto de salão
+
+Registro do primeiro desenho, que media o display sorteando turnos. O que ele era, por que foi
+substituído e o que sobreviveu estão em [`docs/proposta-anterior/README.md`](docs/proposta-anterior/README.md).
+
+| Documento | O que registra |
+|---|---|
+| [`escopo-mvp-casa-cheia.md`](docs/proposta-anterior/escopo-mvp-casa-cheia.md) | O escopo do copiloto de salão |
+| [`revisao-gargalos-escopo.md`](docs/proposta-anterior/revisao-gargalos-escopo.md) | Doze gargalos e o corte de escopo |
+| [`proposta-controle-acoes-mcp-visao.md`](docs/proposta-anterior/proposta-controle-acoes-mcp-visao.md) | Sorteio de turnos, cartão de ação, MCP e foto |
+| [`stack-recomendada.md`](docs/proposta-anterior/stack-recomendada.md) | A primeira escolha de stack |
+| [`proposta-tdd-casa-cheia.md`](docs/proposta-anterior/proposta-tdd-casa-cheia.md) | A estratégia de testes daquele desenho |
+| [`testes-automatizados-casa-cheia.md`](docs/proposta-anterior/testes-automatizados-casa-cheia.md) | A lista de testes daquele desenho |
+| [`BACKEND_DESIGN_REVIEW.md`](docs/proposta-anterior/BACKEND_DESIGN_REVIEW.md) | A revisão do backend e do contrato com o front |
+| [`prompt-lovable-front.md`](docs/proposta-anterior/prompt-lovable-front.md) | O prompt do front |
+| [`prompt-lovable-padrao-visual.md`](docs/proposta-anterior/prompt-lovable-padrao-visual.md) | O padrão visual pedido ao front |
 
 ## Em que ordem ler
 
-**Para entender o produto** (4 documentos, nesta ordem): a pesquisa dá o
-problema e a pessoa; a validação dos indicadores mostra como a medição foi
-checada; o escopo diz o que virou MVP; a revisão de gargalos diz o que ainda
-dói.
+**Para entender o produto:** o `double-diamond.md`, depois a `decisao-final.md`. Quem quer as
+fontes desce para a pesquisa e a validação dos indicadores.
 
-**Para construir**: a spec primeiro, porque é ela que manda — o escopo é a base
-dela e os dois não repetem regra um do outro. Depois a proposta de TDD, que
-explica o laço, e a lista de testes, que é o que se escreve antes de cada
-função. A stack entra quando chegar a hora de instalar, deployar ou mexer na
-chave.
+**Para avaliar o negócio:** as `metricas-de-sucesso.md`, depois a §6 do `README.md`.
 
-**Para discutir uma decisão**: a proposta de controle, ações e MCP guarda o
-raciocínio de três escolhas que ninguém adivinha pelo código — o sorteio de
-turnos no lugar de um grupo de controle, o cartão de ação, e por que só três
-ferramentas de leitura entram no MCP.
+**Para construir:** a spec primeiro, porque é ela que manda. Os testes estão em `tests/`, por área.
+
+**Para entender uma escolha que o código não conta:** a `decisao-final.md`, §7, e o README da
+proposta anterior.

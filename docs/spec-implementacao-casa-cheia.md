@@ -4,7 +4,7 @@ Versão reestruturada em 05/12/2026, depois do fechamento de escopo. Substitui a
 
 **Fontes desta spec, em ordem de autoridade:**
 
-1. `proposta/DECISAO-FINAL.md`, a decisão de produto.
+1. `decisao-final.md`, a decisão de produto.
 2. `public/proposta-final.html`, as nove telas e o tom visual.
 3. Esta spec, que diz como construir e como provar.
 
@@ -49,7 +49,7 @@ Toda segunda-feira, o dono do restaurante recebe **três ações para a semana**
 | Peça | Como entra | Por quê |
 |---|---|---|
 | Kit | Prévia do display com o QR oficial, sem gerar PDF | O kit é do Comer Fora. O produto só sugere qual peça usar e quando |
-| Decisão (tela 9) | Página estática, lida do `DECISAO-FINAL.md` | É argumento para a banca, não função do produto |
+| Decisão (tela 9) | Página estática, lida do `decisao-final.md` | É argumento para a banca, não função do produto |
 | Sorteio de turnos | Módulo opcional, atrás de um link "medir o display" | Já está construído e testado (`lib/motor/pareado.ts`, `emd.ts`). Sai do caminho principal, não do repositório (Apêndice A) |
 
 ### 1.3 Não entra
@@ -674,7 +674,7 @@ Se o relógio apertar, sai nesta ordem e não se discute de madrugada:
 
 1. **E5 automático** (0,5 h). Vira casos mostrados à mão.
 2. **Tela do kit** (dentro do N8). Vira uma imagem estática na tela da semana.
-3. **Tela de decisão** (dentro do N8). Vira link para o `DECISAO-FINAL.md`.
+3. **Tela de decisão** (dentro do N8). Vira link para o `decisao-final.md`.
 4. **O agente ao vivo para casa nova** (parte do N6). As três casas continuam com texto pré-calculado; a casa nova usa só o reserva.
 
 **Nunca saem:**
@@ -722,7 +722,7 @@ A especificação completa deles está no commit `df633c4` deste arquivo:
 - **§4.1 e §4.2:** catálogo A1 a A6 e elegibilidade;
 - **§6.1 a §6.3:** link, lacuna e onboarding.
 
-O documento `testes-automatizados-casa-cheia.md` cita essas seções pelo número antigo, e esses números valem **naquele commit**.
+O documento `proposta-anterior/testes-automatizados-casa-cheia.md` cita essas seções pelo número antigo, e esses números valem **naquele commit**.
 
 **Onde o módulo entra agora.** Uma única pergunta: "o display no salão traz primeira visita?". O cliente do display não tem como ser sorteado um a um, porque o display está na mesa para todos. Então o turno é a unidade de sorteio. A rota `/casa/[id]/display` monta o calendário de pares e mostra a leitura quando ele fecha. Ela não está no caminho principal, nem na ordem de construção.
 

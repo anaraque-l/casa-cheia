@@ -124,7 +124,7 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
           </p>
           {ehCasaCriada(casa.id) ? (
             <p className="cc-etiqueta cc-etiqueta--verde" style={{ marginTop: 10 }}>
-              ✓ Sua casa está salva, só neste navegador.{' '}
+              ✓ Sua casa e as suas decisões ficam guardadas no Casa Cheia.{' '}
               <Link href="/#minha-casa">Apagar meus dados</Link>
             </p>
           ) : null}
@@ -249,8 +249,8 @@ export function TelaDaSemana({ casa }: { casa: CasaDeExemplo }) {
               Recomeçar demonstração
             </button>
             <span className="cc-sub">
-              Volta as ações desta semana para “sem decisão” e apaga as casas criadas na
-              entrada, para quem abrir o link depois.
+              Volta as ações desta semana para “sem decisão”, para quem abrir o link depois,
+              e apaga a casa que você criou neste navegador.
             </span>
           </div>
         ) : null}

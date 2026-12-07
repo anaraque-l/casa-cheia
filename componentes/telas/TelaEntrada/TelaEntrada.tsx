@@ -22,8 +22,11 @@ import { fraseDaBarreira } from '@/lib/privacidade/frase-da-barreira'
  *
  * O aceite da leitura é uma caixa que a pessoa marca, separada do botão de
  * entrar: aceite empacotado no login é o que a tela de limites critica. A casa
- * criada fica salva só neste navegador (cookie do servidor), e "Apagar meus
- * dados" a remove do banco com tudo o que é dela.
+ * criada fica no banco, e este navegador guarda só qual é a dela (cookie do
+ * servidor). "Apagar meus dados" a remove do banco com tudo o que é dela.
+ *
+ * A entrada da sua casa e as casas de exemplo ficam em blocos separados: uma
+ * é o login, as outras são para ver como o Casa Cheia age em cada momento.
  */
 const PASSOS = [
   {
@@ -89,19 +92,18 @@ export function TelaEntrada({
         <Passos passos={PASSOS} />
 
         <Moldura rotuladoPor="entrar">
-          <h3 id="entrar">Escolha a casa e entre</h3>
+          <h3 id="entrar">Entre na sua casa</h3>
           <p className="cc-sub">
-            Cada casa entra direto, sem senha. As de exemplo usam dados simulados, e a sua
-            fica salva só neste navegador.
+            Você entra sem senha. A sua casa e as suas decisões ficam guardadas no Casa
+            Cheia, e este navegador só lembra qual casa é a sua.
           </p>
           {apagada ? (
             <p className="cc-etiqueta cc-etiqueta--verde" role="status">
               ✓ Seus dados foram apagados.
             </p>
           ) : null}
-          <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
+          <Suspense fallback={<p className="cc-sub">Carregando a sua casa…</p>}>
             <Logins
-              casas={casas}
               minhaCasa={minhaCasa}
               cadastrando={cadastrando}
               aoAbrirCadastro={() => {
@@ -118,6 +120,17 @@ export function TelaEntrada({
             <Cadastro aoCancelar={() => setCadastrando(false)} />
           </Moldura>
         ) : null}
+
+        <Moldura rotuladoPor="exemplos">
+          <h3 id="exemplos">Veja o Casa Cheia em outras casas</h3>
+          <p className="cc-sub">
+            Quatro casas de exemplo, com dados simulados, cada uma num momento do Comer
+            Fora. Entre para ver as ações da semana e o que elas deram.
+          </p>
+          <Suspense fallback={<p className="cc-sub">Carregando as casas…</p>}>
+            <Exemplos casas={casas} />
+          </Suspense>
+        </Moldura>
 
         <Moldura rotuladoPor="frio">
           <span className="cc-etiqueta cc-etiqueta--rosa">Café da Praça · semana 1</span>
@@ -140,21 +153,18 @@ export function TelaEntrada({
   )
 }
 
-/** Os cartões de login: a casa deste navegador, o "Primeira vez?" e as de exemplo. */
+/** O login: a casa deste navegador, ou o "Primeira vez?" quando ainda não há. */
 function Logins({
-  casas,
   minhaCasa,
   cadastrando,
   aoAbrirCadastro,
   aoApagar,
 }: {
-  casas: Promise<CasaNaEntrada[]>
   minhaCasa: Promise<MinhaCasaNaEntrada>
   cadastrando: boolean
   aoAbrirCadastro: () => void
   aoApagar: () => void
 }) {
-  const lista = use(casas)
   const minha = use(minhaCasa)
 
   return (
@@ -170,7 +180,7 @@ function Logins({
               <span className="cc-sub">Sua casa</span>
             </span>
           </div>
-          <span className="cc-etiqueta cc-etiqueta--verde">✓ Salvo neste navegador</span>
+          <span className="cc-etiqueta cc-etiqueta--verde">✓ Este navegador lembra a sua casa</span>
           <Link className="cc-btn cc-btn--cheio" href={`/casa/${minha.id}`}>
             Entrar
           </Link>
@@ -199,7 +209,15 @@ function Logins({
           </button>
         </li>
       )}
+    </ul>
+  )
+}
 
+/** As casas de exemplo, para ver o Casa Cheia em momentos diferentes do Comer Fora. */
+function Exemplos({ casas }: { casas: Promise<CasaNaEntrada[]> }) {
+  const lista = use(casas)
+  return (
+    <ul className="cc-logins">
       {lista.map((casa) => (
         <li className="cc-login" key={casa.id}>
           <div className="cc-login-topo">
@@ -296,7 +314,7 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
     e.preventDefault()
     const problema = problemaNoNome(nome)
     if (problema) return setErro(problema)
-    if (!aceite) return setErro('Marque que permite a leitura para continuar.')
+    if (!aceite) return setErro('Marque a permissão para continuar.')
     setErro(null)
     setCriando(true)
     try {
@@ -372,6 +390,10 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
             aparece como &quot;menos de 5&quot;.
           </span>
           <span>
+            <b>Guarda:</b> o nome da casa, o ticket e a margem que você digitou, junto com as
+            ações da semana.
+          </span>
+          <span>
             <b>Pra quê:</b> só pra montar e medir as ações da sua semana.
           </span>
           <span>
@@ -384,7 +406,8 @@ function Cadastro({ aoCancelar }: { aoCancelar: () => void }) {
           </span>
           <label className="cc-aceite">
             <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />
-            Permito que o Casa Cheia leia os números somados da minha casa.
+            Permito que o Casa Cheia guarde o que eu digitei e leia os números somados da
+            minha casa.
           </label>
         </div>
 

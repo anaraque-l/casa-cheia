@@ -38,7 +38,9 @@ const SEMANA_ISO = /^\d{4}-W\d{2}$/
  */
 export const AjusteDaCartela = z
   .strictObject({
-    pratoRecompensaId: z.string().min(1).max(80).nullable(),
+    // Só a forma de um id: letra, número, '_' e '-'. Um texto livre aqui iria
+    // para o banco sem passar pelo filtro de dado pessoal.
+    pratoRecompensaId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/).nullable(),
     metaCartela: z.number().int().min(1).max(50),
     seloInicial: z.number().int().min(0).max(50),
     limiteCanibalizacao: z.number().min(0).max(1),

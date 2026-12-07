@@ -2,8 +2,10 @@
 //
 // Observabilidade do agente: grava em `ai_runs` cada execução de IA que o
 // agente devolve em `SaidaDoAgente.execucoes`, e resume o que foi gravado.
-// Não recebe texto do dono nem resposta do modelo; o `detalhe` é cortado em
-// 500 caracteres, o mesmo limite da tabela.
+// Não recebe texto do dono nem resposta do modelo. O `detalhe` passa por
+// `detalheParaGuardar` antes de entrar: sai o trecho que o modelo escreveu, sai
+// o corpo do erro da API, e o que sobra é cortado em 500 caracteres, o mesmo
+// limite da tabela.
 
 import type { ExecucaoDeIa } from '../agente/agente'
 import type { ExecutorLeitura } from './leitura'
@@ -17,6 +19,39 @@ export type ContextoDaExecucao = {
 }
 
 const LIMITE_DO_DETALHE = 500
+
+/**
+ * O `detalhe` como ele pode ficar no banco: o motivo de cada achado, sem o
+ * texto que o modelo escreveu nem o que a API devolveu.
+ *
+ * - O corpo do erro HTTP sai; fica `a API respondeu 429`.
+ * - Todo trecho entre aspas sai: é o pedaço do texto do modelo que o revisor
+ *   barrou, a palavra que o modelo mandou no lugar do veredito, ou o pedaço da
+ *   resposta que o `JSON.parse` cita quando ela não é JSON.
+ * - As correções do juiz saem; ficam a média e o piso.
+ * - O resumo do juiz em JSON (só notas, decisão e tipos de falha) fica como está.
+ */
+export function detalheParaGuardar(detalhe: string | null): string | null {
+  if (!detalhe) return null
+  if (ehJsonDeObjeto(detalhe)) return detalhe.slice(0, LIMITE_DO_DETALHE)
+  const limpo = detalhe
+    .replace(/(a API respondeu \d{3}):[^·]*/g, '$1 ')
+    .replace(/"[^"]*"/g, '"…"')
+    .replace(/(média [\d.]+, piso [\d.]+):[^·]*/g, '$1 ')
+    .replace(/\s+·/g, ' ·')
+    .trim()
+  return limpo.slice(0, LIMITE_DO_DETALHE) || null
+}
+
+function ehJsonDeObjeto(texto: string): boolean {
+  if (!texto.startsWith('{')) return false
+  try {
+    const v: unknown = JSON.parse(texto)
+    return typeof v === 'object' && v !== null && !Array.isArray(v)
+  } catch {
+    return false
+  }
+}
 
 export async function gravarExecucoes(
   db: ExecutorLeitura,
@@ -42,7 +77,7 @@ export async function gravarExecucoes(
         ctx.semanaIso ?? null,
         e.chamadas,
         e.notaMedia,
-        e.detalhe ? e.detalhe.slice(0, LIMITE_DO_DETALHE) : null,
+        detalheParaGuardar(e.detalhe),
         e.hashEntrada,
         e.tokensEntrada,
         e.tokensSaida,

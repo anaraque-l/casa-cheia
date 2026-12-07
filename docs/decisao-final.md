@@ -4,6 +4,12 @@ A tela de referência está em [`public/proposta-final.html`](../public/proposta
 proposta de front, não o front no ar. A implementação fica com quem pegar daqui: spec, back e
 front. Este arquivo diz o que foi decidido, por quê, e o que continua sem resposta.
 
+> **Estado em 07/12/2026.** A decisão foi construída. O que mudou desde que este texto foi escrito:
+> as casas de exemplo são quatro, com a Pizzaria; cada casa tem o seu login; a casa nova chama o
+> modelo de verdade, atrás de limite de uso; o modelo é escolhido por variável de ambiente. As
+> métricas de sucesso foram revistas em [`metricas-de-sucesso.md`](metricas-de-sucesso.md), e o
+> caminho até aqui está em [`double-diamond.md`](double-diamond.md).
+
 ## 1. A decisão
 
 O Casa Cheia deixa de ser um teste que termina e vira **a semana do Comer Fora**. Toda segunda, o
