@@ -1,7 +1,14 @@
 # Bateria de ponta a ponta em produção — 07/12/2026
 
-Alvo: `https://casa-cheia-ebon.vercel.app`, no estado promovido para `main` (69b11e6).
+Alvo: `https://casa-cheia-ebon.vercel.app`, no estado promovido para `main` (**`8970eea`**).
 Tudo leitura: nenhuma rota desta bateria escreve no banco.
+
+A bateria rodou duas vezes no mesmo dia, porque o alvo mudou no meio: a primeira passada
+mediu `69b11e6`; depois o #75 entrou na develop (`19cf0d6`) e a develop foi promovida
+pelo #76 (`8970eea`), trazendo a frase na tela quando a ação vai para a plataforma.
+**Nada do #75 toca as três rotas** — ele muda a tela do dono e a server action —, então o
+conteúdo das medições abaixo vale para os dois commits. Refeito e confirmado contra o
+`8970eea`: `/api/saude` em 200 e `POST /api/comer-fora/acoes` em 503.
 
 ## 1. O que a visitante vê
 
@@ -39,6 +46,11 @@ Registro de medição: a primeira passada marcou este caso como defeito. O erro 
 teste: ele procurava no corpo a frase "não encontrada", que a tela não usa. A tela diz
 "Não achamos esta casa". Conferir HTML cru de página com PPR não decide nada, porque o
 conteúdo chega em payload escapado; quem decide é ler a página renderizada.
+
+O alcance dessa lição é a **tela**, e só ela. As três rotas de `app/api/comer-fora/` são
+Route Handlers que devolvem JSON, com `connection()` e `cache-control: no-store`: sem
+prerender, sem `<Suspense>`, sem payload escapado. Medição por corpo JSON e código de
+status decide ali, e não precisa de navegador.
 
 ## 3. As três rotas do Comer Fora
 
@@ -79,16 +91,28 @@ de tabela ou texto de exceção do banco. As de 503 trazem só a frase de indisp
 
 ## 6. O que fica aberto
 
-1. **`SEGREDO_COMER_FORA` na Vercel.** Até ele existir, as três rotas ficam em 503. Quem
-   põe é a Ana; o valor não passa por aqui.
-2. **Falha de publicação é invisível.** `publicarNoComerFora`, em `app/acoes-do-dono.ts`,
-   está envolvida em `try { … } catch { }` sem registro. Em produção, uma publicação que
-   falha não deixa linha em `ai_runs`, nem contador, nem log. A decisão do dono grava
-   certo — o que some é a notícia de que o Comer Fora não recebeu.
+1. **`SEGREDO_COMER_FORA` na Vercel.** Até ele existir, as três rotas ficam em 503.
+   Registro de uma confusão que vale evitar: **esse segredo não é do iFood, e não existe
+   API real do iFood aqui.** As três rotas são um simulador escrito neste repositório — a
+   nossa própria metade fingindo ser a plataforma, que é o que o briefing pede ("use dados
+   públicos ou de exemplo criados por você"). O segredo é só a chave que as duas metades
+   usam para assinar o HMAC entre si: qualquer string aleatória de 16 caracteres ou mais
+   serve, não há valor certo e não se pede a ninguém. Quem gera e põe é a Ana; o valor não
+   passa pelo agente nem por este documento.
+2. ~~**Falha de publicação é invisível.**~~ **Fechado** no PR #77: o `catch` de
+   `publicarNoComerFora`, em `app/acoes-do-dono.ts`, passou a registrar `console.error`
+   com casa, ordem e decisão — que a Vercel coleta. O isolamento continua igual (o fluxo e
+   o `return null` não mudaram), e o conteúdo do ajuste, escrito pelo dono, fica fora do
+   log.
 3. **Estado em memória.** `lib/comer-fora/repositorio.ts` guarda uma instância por
-   processo. Em serverless, um POST numa instância e um GET noutra dão 404. Para demo ao
-   vivo, vale fixar a mesma instância ou aceitar que o laço só fecha dentro de uma
-   chamada.
+   processo. Em serverless, um POST numa instância e um GET noutra dão 404. O risco é
+   mitigado pelo reúso de instâncias do Fluid Compute, mas não eliminado, e o caso que
+   interessa é o pior: o dono aprova pela tela (uma invocação) e o GET é aberto depois
+   (outra). O único conserto de verdade é uma implementação persistente atrás da mesma
+   interface `Repositorio` — quatro métodos, sem tocar em rota nenhuma —, que pede tabela,
+   logo migration, logo o "pode" da Ana. **Não feito, por ser o dia do congelamento.** A
+   contenção de graça é não demonstrar o GET ao vivo: o laço completo já está provado por
+   teste determinístico em `tests/comer-fora/laco-completo.test.ts`.
 
 Nenhum dos três é defeito de tela. Os três são do laço com o Comer Fora, que é a parte
 que ainda não foi exercitada em produção.
