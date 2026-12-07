@@ -76,6 +76,37 @@ const PROMESSA = [
 ]
 
 /**
+ * Promessa dita sem as palavras da lista acima: a construção causal. "Isso faz
+ * essas pessoas voltarem e enche a sua casa" não tem "garante" nem "sempre",
+ * mas promete o mesmo resultado, e chegava à tela do dono.
+ *
+ * Cada padrão exige o resultado na própria frase (voltar, trazer, encher,
+ * lotar), para não pegar "faz parte", "faz sentido" ou "tende a voltar": quem
+ * tende não promete. Mesma borda de palavra de `contem`, em minúsculas.
+ */
+const PALAVRA = '[0-9a-zà-öø-ÿ]+'
+const PROMESSA_CAUSAL: readonly RegExp[] = [
+  // "faz (essas pessoas / os clientes / eles) voltar(em)", "vai fazer voltar"
+  new RegExp(`(faz|fazem|fará|farão|fazer)(\\s+${PALAVRA}){0,3}?\\s+voltar(em)?`),
+  // "vai trazer", "vai encher", "vão lotar"
+  /(vai|vão|irá|irão)\s+(trazer|encher|lotar)/,
+  // "enche a (sua) casa", "lota o salão"
+  /(enche|enchem|encher|lota|lotam|lotar)\s+(a|o)\s+((sua|seu)\s+)?(casa|salão|restaurante)/
+]
+
+/** Devolve o trecho causal que casou, para a segunda tentativa saber o que evitar. */
+function promessasCausais(texto: string): string[] {
+  const borda = '[^0-9a-zà-öø-ÿ]'
+  const minusculo = texto.toLowerCase()
+  const achados: string[] = []
+  for (const padrao of PROMESSA_CAUSAL) {
+    const re = new RegExp(`(?:^|${borda})(${padrao.source})(?=$|${borda})`, 'g')
+    for (const m of minusculo.matchAll(re)) achados.push(m[1])
+  }
+  return achados
+}
+
+/**
  * Magnitude sem medida. Dizer que algo "dobra" é afirmar um tamanho, e tamanho
  * neste produto só vem do motor — por marcador. Com marcador na frase, o
  * tamanho tem origem e estas palavras deixam de ser problema.
@@ -172,6 +203,7 @@ export function revisarFrase(
   for (const expressao of PROMESSA) {
     if (contem(frase, expressao)) achados.push({ motivo: 'promessa', trecho: expressao })
   }
+  for (const trecho of promessasCausais(frase)) achados.push({ motivo: 'promessa', trecho })
 
   // Com marcador na frase, o tamanho veio do motor e tem origem.
   const temMarcador = new RegExp(MARCADOR.source).test(frase)
